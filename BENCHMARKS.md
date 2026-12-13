@@ -140,6 +140,9 @@ Each model is trained from scratch for the *same wall-clock budget* on the task,
 | # | model | family | **val_bpc** ↓ | val nats | gen ms/token (1T) | params | FLOPs | steps | train samples/s | train mem MB | lat bs1 1T ms | lat bs1 ms | thrpt bs64 /s | infer mem MB |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | `gpt_nano` | transformer | **1.1180** | 0.775 | 0.84 | 820K | 239.5M | 15,337 | 273 | 444 | 3.53 | 2.16 | 947 | 0 |
+| 2 | `mingru` | rnn | **1.1210** | 0.777 | 0.55 | 951K | 239.5M | 10,936 | 194 | 645 | 4.82 | 3.67 | 774 | 0 |
+| 3 | `gated_retnet` | rnn | **1.1362** | 0.788 | 1.02 | 888K | 256.8M | 10,171 | 181 | 652 | 5.52 | 3.72 | 517 | 0 |
+| 4 | `lstm` | rnn | **1.1875** | 0.823 | 0.93 | 891K | 7.2M | 20,453 | 364 | 222 | 5.04 | 2.79 | 1,429 | 11 |
 
 <details><summary>Sample from <code>gpt_nano</code></summary>
 
