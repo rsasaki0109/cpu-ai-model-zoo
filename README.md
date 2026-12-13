@@ -145,6 +145,14 @@ model trained from scratch within the stated wall-clock budget. Latency = batch 
    reward was too weak a signal (planning at random level) while the 2-D displacement worked.
    The comparison is not information-equal: `tdmpc_wm` sees the task signal during training,
    pixel models do not — that is precisely the task-centric trade-off.
+   **A learned value function substitutes for planning depth.** Adding an offline
+   double-DQN head on `tdmpc_wm`'s latent (reward 1 on catch, trained on the same random
+   transitions, not shaping the world model) and using max_a Q as the terminal value lets a
+   **2-step** planner reach **0.92 ± 0.01** vs 0.84 ± 0.04 with the hand-made distance
+   heuristic (3 seeds); acting greedily on Q with *no* planning at all gets 0.91 ± 0.02 —
+   above RSSM-based planning (0.87) and far above the model-free chaser (0.66). (The
+   per-step saving is small here, 2.6 vs 3.1 ms, because filtering the observation history
+   dominates the cost of this tiny model.)
 8. **ViTs and ternary weights cost accuracy at this scale.** ViT-tiny trails small CNNs on
    every image task; BitNet b1.58 QAT costs 3-11 accuracy points (images) and 0.05 bpc
    (text), and is slower until packed ternary kernels are added (roadmap).

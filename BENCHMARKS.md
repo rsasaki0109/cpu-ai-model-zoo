@@ -157,9 +157,11 @@ Each model is trained from scratch for the *same wall-clock budget* on the task,
 | 2 | `conv_wm` | world-model | **0.7571** ± 0.0158 | 1.000 | 0.549 | 0.0048 | 0.797 | 92.37 | 273K | 26.6M | 1,666 | 296 | 353 | 0.92 | 0.74 | 11,188 | 0 |
 | 3 | `rssm_wm` | world-model | **0.6120** ± 0.0494 | 0.887 | 0.265 | 0.0064 | 0.875 | 14.50 | 519K | 6.4M | 3,850 | 684 | 163 | 1.05 | 0.93 | 17,939 | 1 |
 | 4 | `jepa_wm` | world-model | **0.5022** ± 0.0001 | 1.000 | 0.004 | 0.0061 | 0.414 | 50.07 | 826K | 9.2M | 4,610 | 819 | 178 | 1.21 | 1.12 | 12,637 | 0 |
-| 5 | `tdmpc_wm` | world-model | **0.3016** ± 0.0162 | 0.312 | 0.254 | 0.0135 | 0.945 | 3.24 | 509K | 6.1M | 3,862 | 686 | 167 | 0.91 | 0.76 | 22,784 | 1 |
+| 5 | `tdmpc_wm` | world-model | **0.3013** ± 0.0130 | 0.320 | 0.254 | 0.0137 | 0.930 | 3.12 | 544K | 6.1M | 3,702 | 658 | 171 | 0.92 | 0.79 | 21,966 | 1 |
 
 **MPC catch-the-ball** (random-shooting planner, 64 candidates x 8 steps, 12 env steps, 128 episodes; reference policies without a learned model: oracle simulator 0.977, greedy chase of the last seen ball 0.672, random 0.266).
+
+**Value-function ablation** (`tdmpc_wm`): MPC catch rate with horizon 8 0.930; horizon 2 + distance heuristic 0.859; horizon 2 + learned Q value 0.906 (2.62 ms/step); greedy w.r.t. Q, no planning 0.891.
 
 
 # Deployment backends
