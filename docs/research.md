@@ -1,0 +1,149 @@
+# Research notes: what makes a model "CPU-native"?
+
+This document records the survey and reasoning behind the model and method choices in
+the zoo. It is a living document: every claim here should eventually be backed by a
+benchmark in [`BENCHMARKS.md`](../BENCHMARKS.md), and several already are (see the
+"Findings" section at the end).
+
+## 1. How a CPU differs from a GPU, and what follows from it
+
+| Property | Commodity CPU (4-16 cores) | GPU | Consequence for model design |
+|---|---|---|---|
+| Peak FP32 throughput | ~0.1-2 TFLOP/s | 10-100+ TFLOP/s | 10-100x less compute: **time** is the binding budget, so measure quality at a fixed wall-clock budget, not a fixed number of epochs |
+| Memory bandwidth | 20-100 GB/s | 1-3 TB/s | Element-wise ops, normalisation layers and depthwise convs are bandwidth-bound and cost far more than their FLOPs suggest |
+| Cache | 1-2 MB L2 per core, 8-64 MB L3 | small, explicitly managed | Models whose **weights fit in cache** (weight sharing, looping) get compute almost for free from re-use |
+| Parallelism | few wide cores, SIMD (AVX2/AVX-512/AMX, NEON) | thousands of lanes | Large dense GEMMs (BLAS / oneDNN) are efficient; tiny ops and Python-level loops are dominated by dispatch overhead |
+| Latency at batch 1 | good: no kernel launch, no transfer | poor at batch 1 | CPUs are the natural home of **streaming, batch-1 inference**: recurrent models with O(1) state per step shine |
+| Memory capacity | large (16-512 GB) | small (8-80 GB) | Memory is rarely the limit; memory *traffic* is |
+
+From this we derive the design principles used throughout the zoo:
+
+1. **Time-to-accuracy is the metric.** Every model gets the same wall-clock training
+   budget (`budget_s`). The LR schedule is defined over *progress* = elapsed / budget so
+   warm-up and annealing always complete.
+2. **FLOPs are a poor proxy for CPU cost.** We report FLOPs *and* measured latency and
+   throughput, at 1 thread and all threads, so the gap is visible.
+3. **Prefer GEMM-shaped compute.** Dense matmuls / standard 3x3 convs in NHWC
+   (`channels_last`, oneDNN's native layout - 15-35% faster training measured here).
+4. **Re-use weights.** Looped / recursive models trade parameters for iterations; the
+   working set stays in cache and depth becomes a test-time knob.
+5. **Don't use gradients when you don't need them.** Closed-form and count-based models
+   (ridge regression on random/k-means features, n-grams) are the strongest baselines
+   at very small budgets and map onto BLAS perfectly.
+6. **Streaming inference wants recurrence.** RNNs with parallel-trainable recurrences
+   (minGRU, linear attention, SSMs) train like transformers and infer like RNNs.
+
+## 2. Survey of candidate architectures and methods
+
+### 2.1 Vision
+
+| Candidate | Why it is interesting on CPU | Status |
+|---|---|---|
+| LeNet-5, MLP | Classic baselines, microsecond latency | ✅ `lenet5`, `mlp` |
+| ResNet (CIFAR-style ResNet-8) | Dense 3x3 convs = oneDNN's best case | ✅ `resnet8` |
+| MobileNetV2 / depthwise-separable | Very few FLOPs, but depthwise convs are bandwidth-bound on CPU | ✅ `mobilenetv2_tiny` (included to *demonstrate* the FLOPs-vs-latency gap) |
+| ConvMixer (Trockman & Kolter, 2022) | Simple isotropic design, strong on CIFAR at small scale | ✅ `convmixer_tiny` |
+| **Looped ConvMixer** (this zoo) | One shared block iterated with input injection: weights fit in L2, depth adjustable at test time | ✅ `looped_convmixer` (novel) |
+| airbench / hlb-CIFAR10 (Jordan, 2024; Balsam, 2023; Page, 2018) | Fastest known CIFAR-10 training recipes: patch-whitening init, BN without scale, Nesterov SGD, label smoothing, TTA. Designed for GPUs but the *ideas* (fewer epochs to accuracy) matter even more on CPU | ✅ `airnet` (our CPU re-implementation of the ideas) |
+| ViT (Dosovitskiy et al., 2021) | Data-hungry; known to lose to CNNs at small data / compute | ✅ `vit_tiny` (reference point) |
+| BitNet b1.58 (Ma et al., 2024) | Ternary weights → matmul becomes add/sub; 1.58 bit/weight. bitnet.cpp shows large CPU speed/energy wins | ✅ `vit_tiny_bitnet`, `gpt_nano_bitnet` (QAT; packed kernels are roadmap) |
+| k-means features + ridge (Coates, Lee & Ng, 2011) | No backprop; k-means and ridge are a few large GEMMs + one eigendecomposition | ✅ `kmeans_ridge` |
+| Random features / ELM / scattering transforms | Same family as above; scattering needs a filter-bank library | 🔜 roadmap |
+| Forward-Forward (Hinton, 2022), local learning | Avoids storing activations; accuracy still behind backprop | 🔬 considered, not prioritised |
+| KANs | Spline evaluation is gather-heavy, slow on CPU | ❌ rejected |
+
+### 2.2 Sequence models / language
+
+| Candidate | Why | Status |
+|---|---|---|
+| Interpolated n-gram (Ney et al., 1994) | Trains in seconds, strong at character level | ✅ `ngram` |
+| LSTM | Mature fused CPU kernels (oneDNN RNN) | ✅ `lstm` |
+| GPT-style transformer (RoPE, SwiGLU, RMSNorm) | Reference architecture | ✅ `gpt_nano` |
+| **minGRU** (Feng et al., 2024) | Input-only gates → parallel scan for training, O(1)-state recurrence for inference | ✅ `mingru`. We replaced the log-space `logcumsumexp` scan with a **chunked cumsum scan** that is ~15x faster on CPU (see `chunked_scan`) |
+| Looped / Universal Transformer (Dehghani et al., 2019; Saunshi et al., 2025) | Same compute, fraction of the parameters, cache-resident | ✅ `looped_gpt` |
+| Mamba / S4 / S5 | Need custom scan kernels to be fast; minGRU / linear attention capture the core idea with plain PyTorch ops | 🔜 roadmap (`linear_attention`, `retnet`) |
+| RWKV | Same idea as minGRU with richer token shift; good CPU inference story | 🔜 roadmap |
+
+### 2.3 Reasoning with iterative computation (Looped Transformers & recursion)
+
+Looped models are the most CPU-relevant recent idea: they decouple *parameters* (memory
+traffic) from *depth* (compute), and depth can be increased at test time.
+
+* **Looped Transformers for length generalisation** (Fan et al., ICLR 2025): one block
+  looped `n` times where `n` is problem size; trained without intermediate supervision,
+  it extrapolates to longer inputs by running more loops. → `looped_transformer_algo`.
+* **Tiny Recursive Model, TRM** (Jolicoeur-Martineau, 2025): a single 2-layer network
+  with 7M parameters recursively updates a latent `z` and answer `y` with deep
+  supervision; it beat much larger LLMs on ARC-AGI and Sudoku-Extreme. Small networks
+  + many iterations is exactly the CPU-friendly trade-off. → `trm_algo`, adapted to
+  sequence tasks, with test-time scaling of supervision steps with input length.
+* HRM (Wang et al., 2025) - TRM's predecessor; two networks at two frequencies. TRM
+  is simpler and stronger, so only TRM is implemented.
+* Baselines: a fixed-depth transformer (fails to extrapolate by construction) and a GRU
+  (whose sequential inductive bias fits carry-propagation perfectly - an honest strong
+  baseline that the looped models must be compared against).
+
+Tasks: multi-digit **addition** (carry propagation) and **running parity**, trained on
+lengths 1-8 and tested on 9-16. Both are generated on the fly, so the benchmark is
+download-free and infinitely sized.
+
+### 2.4 World models
+
+World models are usually trained on GPUs on Atari/DMC. To make them CPU-tractable we
+built **BallRoom**, a procedural 16x16, 2-channel environment with a controllable agent
+(tests action conditioning) and a bouncing ball (tests inferring velocity from history).
+Evaluation is **12-step open-loop imagination** from 4 context frames, scored by object
+position accuracy (and pixel MSE), which is what matters for planning.
+
+| Candidate | Status |
+|---|---|
+| Pixel-space next-frame predictor (U-Net + action planes) | ✅ `conv_wm` |
+| RSSM (PlaNet / DreamerV2-V3: GRU + categorical latents, KL balancing, free nats, unimix) | ✅ `rssm_wm` |
+| Transformer world model (IRIS, TWM, STORM flavour; continuous per-frame tokens) | ✅ `transformer_wm` |
+| **JEPA-style latent world model** (I-JEPA / V-JEPA; LeWorldModel, 2026, ~15M params, single-GPU) - predicts *embeddings* not pixels, anti-collapse regulariser instead of reconstruction | ✅ `jepa_wm` (VICReg regulariser; pixel decoder trained as a detached probe only for scoring) |
+| TD-MPC2 (latent, reward-centric, no decoder) | 🔜 needs rewards + planning loop (roadmap: MPC benchmark on BallRoom) |
+| Diffusion world models (DIAMOND, GameNGen) | ❌ too expensive for the CPU budget class |
+
+## 3. Training-method ideas for CPUs (implemented and planned)
+
+| Method | Where | Notes |
+|---|---|---|
+| Wall-clock budgeted training with progress-based LR schedule | `cpuzoo/train.py` | Makes results comparable across machines and models |
+| `channels_last` (NHWC) for CNNs | default for image tasks | 15-35% faster training steps measured on our CPU |
+| Patch-whitening initialisation (frozen) | `airnet` | Removes the slowest-to-learn part of the network |
+| Closed-form solvers with holdout-tuned ridge | `kmeans_ridge` | One eigendecomposition gives the whole regularisation path |
+| Chunked linear-recurrence scan | `mingru` | Replaces `logcumsumexp` (~29 ms) with cumsum (~2 ms) for (32,128,256) |
+| Stochastic loop count during training | `looped_convmixer` | Gives an anytime model: any loop count works at test time |
+| Ternary QAT (BitNet b1.58) | `*_bitnet` | Accuracy cost measured now; speed needs packed kernels (roadmap) |
+| Deep supervision with detached recursion | `trm_algo` | Memory per step is one recursion, not all of them |
+| Planned: progressive resizing, low-precision (bf16/AMX) training, int8 dynamic quantisation for inference, ONNX Runtime export, sparse/low-rank adapters | roadmap | |
+
+## 4. Hypotheses under test
+
+1. At budgets of 1-5 minutes, **backprop-free** models (`kmeans_ridge`, `ngram`) are
+   competitive with or better than small neural nets.
+2. **FLOPs mislead on CPU**: `mobilenetv2_tiny` will be slower per FLOP than `resnet8`.
+3. **Looped models** reach similar quality to unshared models of equal compute with
+   ~1/depth of the parameters, and only looped/recursive models (and RNNs) extrapolate
+   on algorithmic tasks.
+4. **ViTs lose to CNNs** at small compute budgets.
+5. **Latent (JEPA) world models** are cheaper to train than pixel-reconstruction models
+   but need a careful anti-collapse regulariser to produce rollouts that a probe can decode.
+
+See the "Findings" section in the README for which hypotheses held on our hardware.
+
+## References
+
+* Coates, Lee, Ng. *An analysis of single-layer networks in unsupervised feature learning.* AISTATS 2011.
+* Dehghani et al. *Universal Transformers.* ICLR 2019.
+* Fan, Du, Ramchandran, Lee. *Looped Transformers for Length Generalization.* ICLR 2025 (arXiv:2409.15647).
+* Feng et al. *Were RNNs All We Needed?* 2024 (minGRU / minLSTM).
+* Hafner et al. *Mastering Diverse Domains through World Models* (DreamerV3), 2023.
+* Heinsen. *Efficient Parallelization of a Ubiquitous Sequential Computation.* 2023.
+* Jolicoeur-Martineau. *Less is More: Recursive Reasoning with Tiny Networks.* 2025 (arXiv:2510.04871).
+* Jordan. *94% on CIFAR-10 in 3.29 seconds on a single GPU* (airbench), 2024.
+* Ma et al. *The Era of 1-bit LLMs: All Large Language Models are in 1.58 Bits.* 2024.
+* Micheli, Alonso, Fleuret. *Transformers are Sample-Efficient World Models* (IRIS). ICLR 2023.
+* Saunshi et al. *Reasoning with Latent Thoughts: On the Power of Looped Transformers.* ICLR 2025.
+* Trockman, Kolter. *Patches Are All You Need?* (ConvMixer). TMLR 2022.
+* Bardes, Ponce, LeCun. *VICReg.* ICLR 2022. Assran et al. *I-JEPA.* CVPR 2023.

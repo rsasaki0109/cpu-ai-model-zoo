@@ -1,0 +1,39 @@
+"""Benchmark suites: named lists of runs. Budgets are wall-clock training seconds.
+
+Every model in a suite gets the *same* budget on the same task, so the leaderboard
+answers "what is the best model I can train on this CPU in N seconds?"
+"""
+from __future__ import annotations
+
+VISION = ["mlp", "lenet5", "resnet8", "mobilenetv2_tiny", "convmixer_tiny", "looped_convmixer", "airnet",
+          "vit_tiny", "vit_tiny_bitnet", "kmeans_ridge"]
+LMS = ["ngram", "lstm", "mingru", "gpt_nano", "looped_gpt", "gpt_nano_bitnet"]
+ALGO = ["gru_algo", "transformer_algo", "looped_transformer_algo", "trm_algo"]
+WORLD = ["conv_wm", "rssm_wm", "transformer_wm", "jepa_wm"]
+
+
+def _runs(task, models, budget, **kw):
+    return [dict(task=task, model=m, budget=budget, **kw) for m in models]
+
+
+SUITES = {
+    # seconds-long sanity check on procedural data (no downloads) -- used by CI
+    "smoke": (
+        _runs("shapes", ["lenet5", "looped_convmixer", "kmeans_ridge"], 5, task_kwargs={"n_train": 2000})
+        + _runs("synthetic_text", ["ngram", "mingru", "looped_gpt"], 5)
+        + _runs("parity", ["looped_transformer_algo", "trm_algo"], 5)
+        + _runs("ballroom", ["conv_wm", "jepa_wm"], 5, task_kwargs={"n_train": 500})
+    ),
+    "mnist": _runs("mnist", VISION, 60),
+    "fashion_mnist": _runs("fashion_mnist", VISION, 60),
+    "cifar10": _runs("cifar10", VISION, 300),
+    "tinyshakespeare": _runs("tinyshakespeare", LMS, 300),
+    "addition": _runs("addition", ALGO, 180),
+    "parity": _runs("parity", ALGO, 60),
+    "ballroom": _runs("ballroom", WORLD, 180),
+    # accuracy-vs-time curves for a few representative models
+    "cifar10_scaling": [dict(task="cifar10", model=m, budget=b) for m in ("resnet8", "airnet", "convmixer_tiny")
+                        for b in (60, 120, 600)],
+}
+SUITES["all"] = (SUITES["mnist"] + SUITES["fashion_mnist"] + SUITES["cifar10"] + SUITES["tinyshakespeare"]
+                 + SUITES["addition"] + SUITES["parity"] + SUITES["ballroom"])

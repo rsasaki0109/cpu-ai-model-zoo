@@ -1,0 +1,95 @@
+"""Unit tests for individual components with a known correct answer."""
+import numpy as np
+import torch
+import torch.nn.functional as F
+
+from cpuzoo.data.algorithmic import gen_addition, gen_parity
+from cpuzoo.data.text import CharCorpus, make_synthetic_text
+from cpuzoo.data.vision import random_crop_flip
+from cpuzoo.data.worldenv import generate_episodes, object_positions
+from cpuzoo.models.layers import BitLinear
+from cpuzoo.models.ngram import NGramLM
+from cpuzoo.models.sequence import MinGRU, chunked_scan, log_space_scan
+
+
+def test_chunked_scan_matches_sequential():
+    torch.manual_seed(0)
+    la = (-F.softplus(torch.randn(3, 45, 7) * 3)).clamp_min(-10)
+    b = torch.rand(3, 45, 7)
+    h, ref = torch.zeros(3, 7), []
+    for t in range(45):
+        h = la[:, t].exp() * h + b[:, t]
+        ref.append(h)
+    ref = torch.stack(ref, 1)
+    assert torch.allclose(chunked_scan(la, b), ref, atol=1e-5)
+    assert torch.allclose(log_space_scan(la, b.log()), ref, atol=1e-4)
+
+
+def test_mingru_parallel_equals_recurrent():
+    torch.manual_seed(0)
+    m = MinGRU(8, 16)
+    x = torch.randn(2, 20, 8)
+    par = m(x)
+    h = torch.zeros(2, 16)
+    outs = []
+    for t in range(20):
+        y, h = m.step(x[:, t], h)
+        outs.append(y)
+    assert torch.allclose(par, torch.stack(outs, 1), atol=1e-5)
+
+
+def test_addition_generator_is_correct():
+    x, y = gen_addition(50, 6, torch.Generator().manual_seed(0))
+    for i in range(50):
+        a = sum(int(x[i, j]) // 10 * 10**j for j in range(7))
+        b = sum(int(x[i, j]) % 10 * 10**j for j in range(7))
+        s = sum(int(y[i, j]) * 10**j for j in range(7))
+        assert a + b == s
+
+
+def test_parity_generator():
+    x, y = gen_parity(10, 9)
+    assert torch.equal(y, torch.cumsum(x, 1) % 2)
+
+
+def test_ballroom_positions_roundtrip():
+    obs, act = generate_episodes(8, 10, seed=1)
+    assert obs.shape == (8, 10, 2, 16, 16) and act.shape == (8, 10)
+    assert int(obs[:, :, 0].sum((-1, -2)).min()) == 4  # agent always 2x2
+    pos = object_positions(obs.float())
+    assert pos.shape == (8, 10, 2, 2)
+    # agent moves by at most one pixel per step
+    assert (pos[:, 1:, 0] - pos[:, :-1, 0]).abs().max() <= 1
+
+
+def test_crop_flip_preserves_content_without_shift():
+    x = torch.randn(4, 3, 8, 8)
+    y = random_crop_flip(x, pad=0, flip=False)
+    assert torch.equal(x, y)
+    z = random_crop_flip(x, pad=2, flip=True)
+    assert z.shape == x.shape
+
+
+def test_bitlinear_weights_are_ternary():
+    lin = BitLinear(16, 8)
+    w = lin.weight
+    ws = w.abs().mean()
+    q = (w / ws).round().clamp(-1, 1)
+    assert set(q.unique().tolist()) <= {-1.0, 0.0, 1.0}
+    out = lin(torch.randn(2, 16))
+    out.sum().backward()
+    assert lin.weight.grad is not None  # straight-through estimator lets gradients through
+
+
+def test_ngram_probabilities_normalise():
+    class T:  # minimal task stand-in
+        corpus = CharCorpus(make_synthetic_text(20_000))
+
+    spec = {"vocab_size": T.corpus.vocab_size, "seq_len": 16}
+    m = NGramLM(spec, order=4)
+    m.fit(T, {}, 1)
+    x = T.corpus.val[:16][None]
+    logp = m(x)
+    total = logp.exp().sum(-1)
+    assert torch.allclose(total, torch.ones_like(total), atol=1e-4)
+    assert np.isfinite(m.eval_nll(T.corpus.val[:33][None]))

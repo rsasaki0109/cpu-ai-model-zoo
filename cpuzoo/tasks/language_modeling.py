@@ -1,0 +1,76 @@
+"""Character-level language modelling. Metric: validation bits-per-character (lower is better)."""
+from __future__ import annotations
+
+import math
+
+import torch
+import torch.nn.functional as F
+
+from ..data.text import CharCorpus, load_tinyshakespeare, make_synthetic_text
+from ..registry import register_task
+from .base import Task
+
+
+class CharLM(Task):
+    kind = "lm"
+    metric = "val_bpc"
+    higher_is_better = False
+    default_recipe = {"optimizer": "adamw", "lr": 3e-3, "weight_decay": 0.1, "batch_size": 32,
+                      "warmup": 0.05, "grad_clip": 1.0}
+
+    def setup(self):
+        text = load_tinyshakespeare() if self.name == "tinyshakespeare" else make_synthetic_text(seed=self.seed)
+        self.corpus = CharCorpus(text)
+        self.seq_len = self.kwargs.get("seq_len", 128)
+        # fixed, deterministic evaluation windows (shared by every model, including n-grams)
+        n_eval = self.kwargs.get("n_eval_windows", 256)
+        val = self.corpus.val
+        g = torch.Generator().manual_seed(1234)
+        starts = torch.randint(0, len(val) - self.seq_len - 1, (n_eval,), generator=g)
+        self.eval_windows = torch.stack([val[s:s + self.seq_len + 1] for s in starts.tolist()])
+        return self
+
+    def spec(self):
+        return {"vocab_size": self.corpus.vocab_size, "seq_len": self.seq_len, "task": self.name}
+
+    def sample_batch(self, batch_size, gen, train=True):
+        data = self.corpus.train if train else self.corpus.val
+        starts = torch.randint(0, len(data) - self.seq_len - 1, (batch_size,), generator=gen)
+        idx = starts[:, None] + torch.arange(self.seq_len + 1)[None]
+        w = data[idx]
+        return w[:, :-1], w[:, 1:]
+
+    def loss(self, model, batch, recipe):
+        if hasattr(model, "loss"):
+            return model.loss(batch, recipe)
+        x, y = batch
+        logits = model(x)
+        return F.cross_entropy(logits.reshape(-1, logits.size(-1)), y.reshape(-1)), {}
+
+    @torch.inference_mode()
+    def evaluate(self, model, recipe, bs: int = 64):
+        if hasattr(model, "eval"):
+            model.eval()
+        if hasattr(model, "eval_nll"):
+            nll = model.eval_nll(self.eval_windows)
+        else:
+            tot, n = 0.0, 0
+            for i in range(0, len(self.eval_windows), bs):
+                w = self.eval_windows[i:i + bs]
+                logits = model(w[:, :-1])
+                tot += float(F.cross_entropy(logits.reshape(-1, logits.size(-1)), w[:, 1:].reshape(-1), reduction="sum"))
+                n += w[:, 1:].numel()
+            nll = tot / n
+        out = {"val_loss": nll, "val_bpc": nll / math.log(2)}
+        if hasattr(model, "generate"):
+            prompt = self.corpus.encode("ROMEO:\n" if self.name == "tinyshakespeare" else "the cat")
+            ids = model.generate(prompt[None], 120, generator=torch.Generator().manual_seed(0))
+            out["sample"] = self.corpus.decode(ids[0].tolist())
+        return out
+
+    def example_input(self, batch_size):
+        return (self.eval_windows[:batch_size, :-1].clone(),)
+
+
+register_task("tinyshakespeare")(type("Task_tinyshakespeare", (CharLM,), {}))
+register_task("synthetic_text")(type("Task_synthetic_text", (CharLM,), {}))

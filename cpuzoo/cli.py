@@ -1,0 +1,115 @@
+"""Command-line interface: ``cpuzoo list | tasks | train | bench | report``."""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+
+from .bench import parse_kv, run_in_subprocess, run_one
+from .registry import list_models, list_tasks
+from .report import build_report
+from .suites import SUITES
+
+
+def cmd_list(a):
+    print(f"{'model':26s} {'family':14s} {'kinds':12s} description")
+    for m in sorted(list_models(a.kind), key=lambda m: (m.kinds, m.family, m.name)):
+        tags = f" [{', '.join(m.tags)}]" if m.tags else ""
+        print(f"{m.name:26s} {m.family:14s} {','.join(m.kinds):12s} {m.description}{tags}")
+
+
+def cmd_tasks(a):
+    for name, cls in sorted(list_tasks().items()):
+        print(f"{name:18s} kind={cls.kind:6s} metric={cls.metric} ({'higher' if cls.higher_is_better else 'lower'} is better)")
+
+
+def cmd_train(a):
+    rec = run_one(a.task, a.model, a.budget, a.seed, a.threads, parse_kv(a.set), parse_kv(a.hp), parse_kv(a.task_arg),
+                  save=a.save, measure=not a.no_measure)
+    show = {k: v for k, v in rec.items() if k not in ("history", "hardware", "recipe", "train_logs")}
+    print(json.dumps(show, indent=1, default=str))
+    if a.json_out:
+        with open(a.json_out, "w") as f:
+            json.dump(rec, f, indent=1)
+
+
+def cmd_bench(a):
+    if a.suite:
+        runs = [dict(r) for r in SUITES[a.suite]]
+    else:
+        if not (a.task and a.models):
+            sys.exit("give --suite or --task and --models")
+        runs = [dict(task=a.task, model=m, budget=a.budget) for m in a.models.split(",")]
+    if a.budget_scale != 1.0:
+        for r in runs:
+            r["budget"] = r["budget"] * a.budget_scale
+    if a.only:
+        keep = set(a.only.split(","))
+        runs = [r for r in runs if r["model"] in keep]
+    seeds = [int(s) for s in a.seeds.split(",")]
+    print(f"running {len(runs) * len(seeds)} benchmark runs -> {a.out}")
+    for r in runs:
+        for s in seeds:
+            run_in_subprocess(r["task"], r["model"], r["budget"], a.out, seed=s, threads=a.threads,
+                              recipe=r.get("recipe"), hparams=r.get("hparams"), task_kwargs=r.get("task_kwargs"),
+                              tag=r.get("tag"))
+    if not a.no_report:
+        build_report(a.out, a.md, a.csv)
+
+
+def cmd_report(a):
+    build_report(a.raw, a.md, a.csv)
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser("cpuzoo", description="CPU Model Zoo")
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    s = sub.add_parser("list", help="list registered models")
+    s.add_argument("--kind", choices=["image", "lm", "algo", "world"])
+    s.set_defaults(fn=cmd_list)
+
+    s = sub.add_parser("tasks", help="list tasks")
+    s.set_defaults(fn=cmd_tasks)
+
+    s = sub.add_parser("train", help="train + evaluate one model in-process")
+    s.add_argument("--task", required=True)
+    s.add_argument("--model", required=True)
+    s.add_argument("--budget", type=float, default=60, help="training wall-clock budget in seconds")
+    s.add_argument("--seed", type=int, default=0)
+    s.add_argument("--threads", type=int)
+    s.add_argument("--set", action="append", help="recipe override, e.g. --set lr=1e-3")
+    s.add_argument("--hp", action="append", help="model hyper-parameter, e.g. --hp dim=64")
+    s.add_argument("--task-arg", action="append", help="task kwarg, e.g. --task-arg n_train=10000")
+    s.add_argument("--save", help="path to save a checkpoint")
+    s.add_argument("--json-out")
+    s.add_argument("--no-measure", action="store_true", help="skip latency/FLOP measurement")
+    s.set_defaults(fn=cmd_train)
+
+    s = sub.add_parser("bench", help="run a benchmark suite (each run in its own subprocess)")
+    s.add_argument("--suite", choices=sorted(SUITES))
+    s.add_argument("--task")
+    s.add_argument("--models", help="comma-separated model names")
+    s.add_argument("--budget", type=float, default=60)
+    s.add_argument("--budget-scale", type=float, default=1.0, help="multiply all suite budgets")
+    s.add_argument("--only", help="restrict a suite to these comma-separated models")
+    s.add_argument("--seeds", default="0")
+    s.add_argument("--threads", type=int)
+    s.add_argument("--out", default="results/raw")
+    s.add_argument("--md", default="BENCHMARKS.md")
+    s.add_argument("--csv", default="results/leaderboard.csv")
+    s.add_argument("--no-report", action="store_true")
+    s.set_defaults(fn=cmd_bench)
+
+    s = sub.add_parser("report", help="aggregate raw results into BENCHMARKS.md")
+    s.add_argument("--raw", default="results/raw")
+    s.add_argument("--md", default="BENCHMARKS.md")
+    s.add_argument("--csv", default="results/leaderboard.csv")
+    s.set_defaults(fn=cmd_report)
+
+    a = p.parse_args(argv)
+    a.fn(a)
+
+
+if __name__ == "__main__":
+    main()
