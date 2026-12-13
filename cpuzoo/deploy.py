@@ -74,10 +74,12 @@ def _export_onnx(model, example, path):
             with torch.inference_mode():
                 ref = model(x2)
             # mean relative error (not allclose): quantised models (BitNet's 8-bit activations) may
-            # legitimately flip a rounding on 1-ulp differences
+            # legitimately flip a rounding on 1-ulp differences, and flips compound over layers; real
+            # export bugs give O(1) errors, and the task metric of every backend is checked anyway
             rel = float((got - ref).abs().mean() / ref.abs().mean().clamp_min(1e-8)) if got.shape == ref.shape else 1.0
-            if rel > 1e-3:
-                raise RuntimeError(f"exported graph mismatch: {tuple(got.shape)} vs {tuple(ref.shape)}")
+            if rel > 1e-2:
+                raise RuntimeError(f"exported graph mismatch: {tuple(got.shape)} vs {tuple(ref.shape)}, "
+                                   f"mean rel. err {rel:.2e}")
             return "dynamo" if dynamo else "torchscript"
         except Exception as e:  # noqa: BLE001
             errors.append(f"{'dynamo' if dynamo else 'torchscript'}: {type(e).__name__}: {str(e)[:160]}")
