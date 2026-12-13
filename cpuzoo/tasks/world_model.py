@@ -6,8 +6,9 @@ Models must implement::
     rollout(obs_ctx, actions, horizon) -> predicted frames (B,horizon,2,S,S) in [0,1]
 
 ``rollout`` sees ``ctx`` real frames and the actions ``a_0..a_{ctx+horizon-2}`` and must
-imagine frames ``ctx .. ctx+horizon-1`` open loop. Metrics: per-pixel MSE and object
-position accuracy (agent & ball) averaged over the imagined horizon.
+imagine frames ``ctx .. ctx+horizon-1`` open loop. Metrics: object position accuracy
+(agent & ball, against the *true* state even when the flickering ball is invisible),
+averaged over the imagined horizon, and per-pixel MSE against the observed frames.
 """
 from __future__ import annotations
 
@@ -32,9 +33,11 @@ class BallRoom(Task):
         self.horizon = self.kwargs.get("horizon", 12)
         n_train = self.kwargs.get("n_train", 4000)
         n_test = self.kwargs.get("n_test", 256)
+        flicker = self.kwargs.get("flicker", 0.3)
         ep_len = self.ctx + self.horizon
-        self.obs_tr, self.act_tr = generate_episodes(n_train, max(ep_len, self.train_len), seed=self.seed)
-        self.obs_te, self.act_te = generate_episodes(n_test, ep_len, seed=10_000 + self.seed)
+        self.obs_tr, self.act_tr = generate_episodes(n_train, max(ep_len, self.train_len), seed=self.seed, flicker=flicker)
+        self.obs_te, self.act_te, self.state_te = generate_episodes(n_test, ep_len, seed=10_000 + self.seed,
+                                                                    flicker=flicker, return_state=True)
         return self
 
     def spec(self):
@@ -64,7 +67,7 @@ class BallRoom(Task):
             pred = model.rollout(obs[:, :C], act[:, :C + H - 1], H)
             tgt = obs[:, C:C + H]
             mse_sum += ((pred - tgt) ** 2).mean(dim=(2, 3, 4)).sum(0)
-            ok = (object_positions(pred) == object_positions(tgt)).all(-1).float()  # (B,H,2)
+            ok = (object_positions(pred) == self.state_te[i:i + bs, C:C + H]).all(-1).float()  # (B,H,2)
             acc_sum += ok.sum(0)
             n += len(obs)
         mse = mse_sum / n

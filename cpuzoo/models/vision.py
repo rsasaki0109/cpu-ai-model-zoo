@@ -189,10 +189,17 @@ class LoopedConvMixer(nn.Module):
         self.loops = loops
         self.train_loops = tuple(train_loops) if train_loops else (max(1, loops - 2), loops)
         self.head = nn.Linear(dim, spec["num_classes"])
+        self.eval_loops = loops
+
+    # test-time compute knob, swept by the benchmark harness
+    anytime_values = (1, 2, 4, 6, 8)
+
+    def set_anytime(self, v):
+        self.eval_loops = v
 
     def forward(self, x, loops=None):
         if loops is None:
-            loops = int(torch.randint(self.train_loops[0], self.train_loops[1] + 1, (1,))) if self.training else self.loops
+            loops = int(torch.randint(self.train_loops[0], self.train_loops[1] + 1, (1,))) if self.training else self.eval_loops
         e = self.stem(x)
         h = e
         for i in range(loops):

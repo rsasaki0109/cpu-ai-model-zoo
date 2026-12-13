@@ -1,7 +1,7 @@
 """World models for the BallRoom environment.
 
 * ``conv_wm``        : pixel-space next-frame predictor (frame stack + action -> U-Net)
-* ``rssm_wm``        : Dreamer-style recurrent state-space model (GRU + categorical latents)
+* ``rssm_wm``        : PlaNet/Dreamer-style recurrent state-space model (GRU + Gaussian latents)
 * ``transformer_wm`` : per-frame tokens + causal transformer (IRIS / TWM-flavoured, continuous tokens)
 * ``jepa_wm``        : decoder-free latent prediction (JEPA / LeWorldModel-flavoured) + detached decoder probe
 
@@ -119,85 +119,85 @@ def conv_wm(spec, width=32):
 
 
 class RSSM(nn.Module):
-    """Recurrent State-Space Model with categorical latents (Hafner et al., DreamerV2/V3)."""
+    """Recurrent State-Space Model (Hafner et al., PlaNet / Dreamer) with Gaussian latents.
 
-    def __init__(self, spec, deter=128, groups=8, classes=8, embed=128, kl_scale=1.0, free_nats=1.0):
+    h_t = GRU(h_{t-1}, [z_{t-1}, a_{t-1}]);  prior p(z_t | h_t);  posterior q(z_t | h_t, enc(o_t));
+    decoder p(o_t | h_t, z_t). Trained with reconstruction + KL balancing (DreamerV2) and free nats.
+
+    Note: we first implemented DreamerV2/V3's categorical latents (straight-through), but on
+    this budget they learn far too slowly (a 300-step autoencoder probe with an 8x8, 16x16
+    or 32x32 categorical bottleneck stays at ~105 BCE vs ~28 for Gaussian latents), so the
+    zoo uses PlaNet-style Gaussian latents.
+    """
+
+    def __init__(self, spec, deter=128, stoch=32, embed=128, kl_scale=3.0, free_nats=1.0):
         super().__init__()
         c, A = spec["channels"], spec["n_actions"]
-        self.A, self.G, self.K = A, groups, classes
-        stoch = groups * classes
+        self.A, self.stoch = A, stoch
         self.enc = Encoder(c, embed)
         self.dec = Decoder(c, deter + stoch)
         self.inp = nn.Sequential(nn.Linear(stoch + A, deter), nn.GELU())
         self.gru = nn.GRUCell(deter, deter)
-        self.prior = nn.Sequential(nn.Linear(deter, deter), nn.GELU(), nn.Linear(deter, stoch))
-        self.post = nn.Sequential(nn.Linear(deter + embed, deter), nn.GELU(), nn.Linear(deter, stoch))
+        self.prior = nn.Sequential(nn.Linear(deter, deter), nn.GELU(), nn.Linear(deter, 2 * stoch))
+        self.post = nn.Sequential(nn.Linear(deter + embed, deter), nn.GELU(), nn.Linear(deter, 2 * stoch))
         self.deter = deter
         self.kl_scale, self.free = kl_scale, free_nats
 
-    def _sample(self, logits, sample=True):
-        logits = logits.view(*logits.shape[:-1], self.G, self.K)
-        probs = F.softmax(logits, -1)
-        probs = 0.99 * probs + 0.01 / self.K  # unimix (DreamerV3)
-        if sample:
-            idx = torch.multinomial(probs.reshape(-1, self.K), 1).view(probs.shape[:-1])
-        else:
-            idx = probs.argmax(-1)
-        onehot = F.one_hot(idx, self.K).float()
-        z = onehot + probs - probs.detach()  # straight-through
-        return z.flatten(-2), probs
+    @staticmethod
+    def _dist(out):
+        mu, s = out.chunk(2, -1)
+        return mu, F.softplus(s) + 0.1
 
     def img_step(self, h, z, a):
         return self.gru(self.inp(torch.cat([z, F.one_hot(a, self.A).float()], -1)), h)
+
+    @staticmethod
+    def _kl(mu1, s1, mu2, s2):
+        return (torch.log(s2 / s1) + (s1 ** 2 + (mu1 - mu2) ** 2) / (2 * s2 ** 2) - 0.5).sum(-1)
 
     def loss(self, batch, recipe):
         obs, act = batch
         B, T = obs.shape[:2]
         emb = self.enc(obs)
         h = torch.zeros(B, self.deter)
-        z = torch.zeros(B, self.G * self.K)
-        feats, kls = [], []
+        z = torch.zeros(B, self.stoch)
+        feats, kl_dyn, kl_rep = [], [], []
         for t in range(T):
             if t > 0:
                 h = self.img_step(h, z, act[:, t - 1])
-            prior_logits = self.prior(h)
-            post_logits = self.post(torch.cat([h, emb[:, t]], -1))
-            z, post_p = self._sample(post_logits)
-            _, prior_p = self._sample(prior_logits, sample=False)
+            pm, ps = self._dist(self.prior(h))
+            qm, qs = self._dist(self.post(torch.cat([h, emb[:, t]], -1)))
+            z = qm + qs * torch.randn_like(qs)
             feats.append(torch.cat([h, z], -1))
-            kls.append((post_p, prior_p))
+            kl_dyn.append(self._kl(qm.detach(), qs.detach(), pm, ps))
+            kl_rep.append(self._kl(qm, qs, pm.detach(), ps.detach()))
         recon = bce(self.dec(torch.stack(feats, 1)), obs)
-
-        def kl(p, q):
-            return (p * (p.clamp_min(1e-8).log() - q.clamp_min(1e-8).log())).sum((-1, -2))
-
-        kl_dyn = torch.stack([kl(p.detach(), q) for p, q in kls], 1).mean()
-        kl_rep = torch.stack([kl(p, q.detach()) for p, q in kls], 1).mean()
-        kl_loss = 0.5 * torch.clamp(kl_dyn, min=self.free) + 0.1 * torch.clamp(kl_rep, min=self.free)
-        return recon + self.kl_scale * kl_loss, {"kl": float(kl_dyn)}
+        kd, kr = torch.stack(kl_dyn, 1).mean(), torch.stack(kl_rep, 1).mean()
+        kl_loss = 0.8 * torch.clamp(kd, min=self.free) + 0.2 * torch.clamp(kr, min=self.free)
+        return recon + self.kl_scale * kl_loss, {"kl": float(kd.detach())}
 
     def rollout(self, obs_ctx, actions, horizon):
         B, C = obs_ctx.shape[:2]
         emb = self.enc(obs_ctx)
         h = torch.zeros(B, self.deter)
-        z = torch.zeros(B, self.G * self.K)
+        z = torch.zeros(B, self.stoch)
         for t in range(C):
             if t > 0:
                 h = self.img_step(h, z, actions[:, t - 1])
-            z, _ = self._sample(self.post(torch.cat([h, emb[:, t]], -1)), sample=False)
+            z, _ = self._dist(self.post(torch.cat([h, emb[:, t]], -1)))
         preds = []
         for i in range(horizon):
             h = self.img_step(h, z, actions[:, C - 1 + i])
-            z, _ = self._sample(self.prior(h), sample=False)
+            z, _ = self._dist(self.prior(h))  # mean imagination
             preds.append(torch.sigmoid(self.dec(torch.cat([h, z], -1))))
         return torch.stack(preds, 1)
 
 
 @register_model("rssm_wm", family="world-model", kinds=WORLD,
-                description="Dreamer-style RSSM: GRU(128) + 8x8 categorical latents, KL balancing, free nats",
-                reference="Hafner et al. 2019-2023 (PlaNet, DreamerV2/V3)")
-def rssm_wm(spec, deter=128, groups=8, classes=8):
-    return RSSM(spec, deter, groups, classes)
+                description="RSSM: GRU(128) + 32-d Gaussian latents, KL balancing, free nats (PlaNet/Dreamer)",
+                reference="Hafner et al. 2019 (PlaNet), 2020-2023 (Dreamer V1-V3)")
+def rssm_wm(spec, deter=128, stoch=32):
+    return RSSM(spec, deter, stoch)
 
 
 # ----------------------------------------------------------------------------- transformer world model
@@ -254,9 +254,15 @@ class JEPAWM(nn.Module):
     (anti-collapse, in the spirit of LeWorldModel's isotropic-Gaussian regulariser).
     Imagination runs entirely in latent space. A pixel decoder is trained as a *probe* on
     detached latents only, so that rollouts can be scored in pixel space like the others.
+
+    Known failure mode (measured on BallRoom): with any variance regulariser the encoder
+    satisfies it with the easily-predictable *agent* and drops the passive, flickering ball
+    entirely (probe ball accuracy ~0 even on real latents). An optional in-batch InfoNCE
+    term (``nce_w``) with the variance/covariance terms disabled keeps the ball in the
+    latent (probe ~0.65) but makes open-loop latent rollouts drift. Kept as an open problem.
     """
 
-    def __init__(self, spec, dim=128, depth=3, heads=4, max_len=64, var_w=1.0, cov_w=0.04):
+    def __init__(self, spec, dim=128, depth=3, heads=4, max_len=64, var_w=1.0, cov_w=0.04, nce_w=0.0, tau=0.1):
         super().__init__()
         c, A = spec["channels"], spec["n_actions"]
         self.enc = Encoder(c, dim)
@@ -265,7 +271,7 @@ class JEPAWM(nn.Module):
         self.blocks = nn.ModuleList([Block(dim, heads, max_len=max_len, mlp_ratio=2) for _ in range(depth)])
         self.norm = RMSNorm(dim)
         self.out = nn.Linear(dim, dim)
-        self.var_w, self.cov_w = var_w, cov_w
+        self.var_w, self.cov_w, self.nce_w, self.tau = var_w, cov_w, nce_w, tau
 
     def predict(self, s, act):
         h = s + self.act(act)
@@ -287,7 +293,13 @@ class JEPAWM(nn.Module):
         l_cov = (off ** 2).sum() / s.shape[-1]
         l_probe = bce(self.probe(s.detach()), obs)
         loss = l_pred + 25 * self.var_w * l_var + self.cov_w * l_cov + l_probe
-        return loss, {"pred": float(l_pred), "probe": float(l_probe)}
+        if self.nce_w:
+            # InfoNCE: each prediction must identify its own next embedding among all others in the batch
+            p = F.normalize(pred.reshape(-1, pred.shape[-1]), dim=-1)
+            q = F.normalize(s[:, 1:].reshape(-1, s.shape[-1]), dim=-1)
+            logits = p @ q.T / self.tau
+            loss = loss + self.nce_w * F.cross_entropy(logits, torch.arange(len(p)))
+        return loss, {"pred": float(l_pred.detach()), "probe": float(l_probe.detach())}
 
     def rollout(self, obs_ctx, actions, horizon):
         C = obs_ctx.shape[1]

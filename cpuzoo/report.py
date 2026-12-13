@@ -14,7 +14,7 @@ TASK_TITLES = {
     "tinyshakespeare": "TinyShakespeare (character language modelling)",
     "addition": "Multi-digit addition (length generalisation: train <= 8 digits, test 9-16)",
     "parity": "Running parity (length generalisation: train <= 8 bits, test 9-16)",
-    "ballroom": "BallRoom (action-conditioned world model, 12-step open-loop imagination)",
+    "ballroom": "BallRoom (action-conditioned world model with a flickering ball, 12-step open-loop imagination)",
     "shapes": "Shapes (procedural, smoke test)",
     "synthetic_text": "Synthetic text (procedural, smoke test)",
 }
@@ -137,6 +137,17 @@ def render_markdown(rows, title="Benchmarks"):
                 ]
                 out.append("| " + " | ".join(cells) + " |")
             out.append("")
+            anytime = [r for r in br if r.get("anytime")]
+            if anytime:
+                out += ["**Test-time compute sweep** (looped / recursive models re-evaluated with more or fewer "
+                        "iterations than trained; cell = score / batch-1 single-thread latency):", ""]
+                for r in anytime:
+                    knob = {"looped_transformer_algo": "extra loops", "trm_algo": "x supervision steps"}.get(r["model"], "loops")
+                    vals = r["anytime"]
+                    out.append(f"| `{r['model']}` ({knob}) | " + " | ".join(str(v["value"]) for v in vals) + " |")
+                    out.append("|---|" + "---|" * len(vals))
+                    out.append(f"| {metric} / ms | " + " | ".join(f"{v['score']:.4f} / {v['latency_bs1_1t_ms']:.2f}" for v in vals) + " |")
+                    out.append("")
             samples = [r for r in br if r["metrics"].get("sample")]
             if samples:
                 best = samples[0]

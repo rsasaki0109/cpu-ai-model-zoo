@@ -60,6 +60,13 @@ class LoopedTransformer(nn.Module):
     def n_loops(self, n):
         return self.fixed_loops or (int(n) + self.offset)
 
+    # test-time knob: extra loops on top of the adaptive n + offset schedule
+    anytime_values = (-2, 0, 2, 4, 8)
+
+    def set_anytime(self, v):
+        self._base_offset = getattr(self, "_base_offset", self.offset)
+        self.offset = self._base_offset + v
+
     def forward(self, x, n=None, loops=None):
         e = self.emb(x)
         h = torch.zeros_like(e)
@@ -101,6 +108,12 @@ class TinyRecursiveModel(nn.Module):
         nn.init.normal_(self.y0, std=0.02)
         nn.init.normal_(self.z0, std=0.02)
 
+    # test-time knob: multiplier on the number of supervision steps
+    anytime_values = (1, 2, 3, 4)
+
+    def set_anytime(self, v):
+        self.n_sup_mult = v
+
     def cycle(self, x, y, z):
         for _ in range(self.n_latent):
             z = self.net(x + y + z)
@@ -123,8 +136,10 @@ class TinyRecursiveModel(nn.Module):
         e, y, z = self.init_state(x)
         if n_sup is None:
             n_sup = self.n_sup
-            if self.adaptive and n is not None and not self.training:
-                n_sup = max(self.n_sup, -(-self.n_sup * int(n) // self.train_max))
+            if not self.training:
+                if self.adaptive and n is not None:
+                    n_sup = max(self.n_sup, -(-self.n_sup * int(n) // self.train_max))
+                n_sup = n_sup * getattr(self, "n_sup_mult", 1)
         for _ in range(n_sup):
             y, z, logits = self.sup_step(e, y, z)
         return logits

@@ -1,4 +1,4 @@
-"""Count-based character n-gram LM with interpolated absolute discounting.
+"""Count-based character n-gram LM with interpolated Kneser-Ney smoothing.
 
 The zero-gradient baseline every neural LM must beat: "training" is a few
 ``np.unique`` calls (seconds), inference is a few binary searches. Discounts per order
@@ -39,21 +39,37 @@ class NGramLM:
             code = code * self.V + ids[j:n - k + j]
         return code
 
+    def _table(self, full_codes, counts):
+        """Build a lookup table from unique (ctx, w) codes and their (raw or continuation) counts."""
+        ctx = full_codes // self.V
+        cu, inv = np.unique(ctx, return_inverse=True)
+        ctot = np.bincount(inv, weights=counts)
+        types = np.bincount(inv)
+        n1, n2 = (counts == 1).sum(), (counts == 2).sum()
+        D = n1 / max(n1 + 2 * n2, 1)
+        return full_codes, counts.astype(np.float64), cu, ctot.astype(np.float64), types.astype(np.float64), D
+
     def fit(self, task, recipe, budget_s):
+        """Interpolated Kneser-Ney: the highest order uses raw counts, every lower order uses
+        *continuation* counts N1+(. ctx w) = number of distinct left extensions of (ctx w)."""
         t0 = time.perf_counter()
         ids = task.corpus.train.numpy().astype(np.int64)
-        cnt = np.bincount(ids, minlength=self.V).astype(np.float64) + 1.0
-        self.unigram = cnt / cnt.sum()
+        raw = []
+        for k in range(1, self.order):
+            full = self._codes(ids, k) * self.V + ids[k:]
+            fu, fc = np.unique(full, return_counts=True)
+            raw.append((fu, fc))
         self.tables = []
         for k in range(1, self.order):
-            ctx = self._codes(ids, k)
-            full = ctx * self.V + ids[k:]
-            fu, fc = np.unique(full, return_counts=True)
-            cu, ctot = np.unique(ctx, return_counts=True)
-            types = np.unique(fu // self.V, return_counts=True)[1]  # distinct followers per ctx (same order as cu)
-            n1, n2 = (fc == 1).sum(), (fc == 2).sum()
-            D = n1 / max(n1 + 2 * n2, 1)
-            self.tables.append((fu, fc.astype(np.float64), cu, ctot.astype(np.float64), types.astype(np.float64), D))
+            if k == self.order - 1:
+                fu, fc = raw[k - 1]
+            else:
+                # drop the oldest char of each unique (k+1)-context code -> continuation counts at order k
+                fu, fc = np.unique(raw[k][0] % (self.V ** (k + 1)), return_counts=True)
+            self.tables.append(self._table(fu, fc))
+        # unigram: continuation probability (how many distinct chars precede w), add-one smoothed
+        cont = np.bincount(raw[0][0] % self.V, minlength=self.V).astype(np.float64) + 1.0
+        self.unigram = cont / cont.sum()
         return {"steps": 1, "samples": len(ids), "fit_time_s": time.perf_counter() - t0}
 
     @staticmethod
@@ -117,7 +133,7 @@ class NGramLM:
 
 
 @register_model("ngram", family="count-based", kinds=("lm",),
-                description="Order-6 char n-gram, interpolated absolute discounting (no gradients)",
+                description="Char n-gram with interpolated Kneser-Ney smoothing (no gradients)",
                 reference="Ney, Essen & Kneser 1994", tags=("no-backprop",))
 def ngram(spec, order=6):
     return NGramLM(spec, order)

@@ -79,6 +79,11 @@ class LoopedGPT(nn.Module, GenerateMixin):
         init_weights(self)
         scale_residual_init(self.blocks, loops * n_shared)
 
+    anytime_values = (1, 2, 4, 6, 8)
+
+    def set_anytime(self, v):
+        self.loops = v
+
     def forward(self, x, loops=None):
         e = self.emb(x)
         h = e

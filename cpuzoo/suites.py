@@ -26,7 +26,7 @@ SUITES = {
     ),
     "mnist": _runs("mnist", VISION, 60),
     "fashion_mnist": _runs("fashion_mnist", VISION, 60),
-    "cifar10": _runs("cifar10", VISION, 300),
+    "cifar10": _runs("cifar10", VISION, 180),
     "tinyshakespeare": _runs("tinyshakespeare", LMS, 300),
     "addition": _runs("addition", ALGO, 180),
     "parity": _runs("parity", ALGO, 60),

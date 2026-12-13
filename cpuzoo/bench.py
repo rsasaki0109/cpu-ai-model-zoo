@@ -85,6 +85,16 @@ def count_flops(task, model):
         return None
 
 
+def anytime_sweep(task, model, recipe):
+    """Re-evaluate a model with a variable amount of test-time compute (loops, recursion steps)."""
+    out = []
+    for v in model.anytime_values:
+        model.set_anytime(v)
+        m = task.evaluate(model, recipe)
+        out.append({"value": v, "score": m[task.metric], "latency_bs1_1t_ms": measure_latency(task, model, 1, 1, min_time=0.5)})
+    return out  # note: runs last, so the model is left at the final knob value
+
+
 def run_one(task_name, model_name, budget_s, seed=0, threads=None, recipe_overrides=None, hparams=None,
             task_kwargs=None, verbose=True, save=None, measure=True):
     threads = set_threads(threads)
@@ -148,6 +158,8 @@ def run_one(task_name, model_name, budget_s, seed=0, threads=None, recipe_overri
         lat64 = measure_latency(task, model, bs, threads)
         rec["throughput_bs64"] = bs / (lat64 / 1000.0)
         rec["infer_mem_mb"] = max(0.0, peak_rss_mb() - before)
+        if hasattr(model, "anytime_values"):
+            rec["anytime"] = anytime_sweep(task, model, recipe)
     if verbose:
         print(f"   -> {task.metric} = {metrics[task.metric]:.4f}  ({train_logs.get('steps')} steps in "
               f"{train_logs.get('train_time_s', 0):.1f}s)", flush=True)
