@@ -33,9 +33,9 @@ cpuzoo bench --suite smoke                               # 2-minute sanity check
 | Task (kind) | Models | Metric |
 |---|---|---|
 | **Image classification** — MNIST, Fashion-MNIST, CIFAR-10 | `mlp`, `lenet5`, `resnet8`, `mobilenetv2_tiny`, `convmixer_tiny`, **`looped_convmixer`**, **`airnet`**, `vit_tiny`, **`vit_tiny_bitnet`**, **`kmeans_ridge`** | test accuracy |
-| **Character language modelling** — TinyShakespeare | **`ngram`** (Kneser-Ney), `lstm`, **`mingru`**, `gpt_nano`, **`looped_gpt`**, **`gpt_nano_bitnet`** | validation bits/char |
+| **Character language modelling** — TinyShakespeare | **`ngram`** (Kneser-Ney), `lstm`, **`mingru`**, **`retnet`**, `gpt_nano`, **`looped_gpt`**, **`gpt_nano_bitnet`** | validation bits/char |
 | **Algorithmic reasoning / length generalisation** — addition, parity (train ≤ 8, test 9–16) | `gru_algo`, `transformer_algo`, **`looped_transformer_algo`**, **`trm_algo`** | OOD exact-match accuracy |
-| **World models** — BallRoom (procedural, action-conditioned, 12-step open-loop imagination) | `conv_wm`, `rssm_wm`, `transformer_wm`, **`jepa_wm`** | object-position accuracy |
+| **World models** — BallRoom (procedural, action-conditioned, 12-step open-loop imagination) | `conv_wm`, `rssm_wm`, `transformer_wm`, **`jepa_wm`** | object-position accuracy + MPC catch rate |
 
 Bold = CPU-oriented or recent architectures/methods that are the zoo's focus:
 
@@ -48,6 +48,7 @@ Bold = CPU-oriented or recent architectures/methods that are the zoo's focus:
 | `kmeans_ridge` | k-means patch features + closed-form ridge (Coates & Ng 2011), budget-aware | No backprop: a few GEMMs + one eigendecomposition |
 | `ngram` | Interpolated Kneser-Ney, vectorised numpy | "Trains" in under a second |
 | `mingru` | minGRU (Feng et al., 2024) with a CPU-fast chunked scan | Parallel training, O(1)-state streaming inference |
+| `retnet` | Multi-scale retention (Sun et al., 2023): attention with per-head exponential decay, no softmax | Trains in parallel like attention; generates recurrently with a fixed (d×d) matrix state per head |
 | `*_bitnet` | BitNet b1.58 ternary weights, 8-bit activations (QAT) | Matmuls become additions with packed kernels (bitnet.cpp) |
 | `jepa_wm` | Predicts next-state *embeddings* (JEPA / LeWorldModel-style) with VICReg anti-collapse | No pixel decoder in the training loop; imagination runs in latent space |
 
@@ -171,10 +172,10 @@ automatically covered by the test-suite. `pytest -q` runs in about a minute.
 
 ## Roadmap
 
-* Packed ternary / int8 inference kernels and ONNX Runtime export so that the BitNet and
-  quantised models show their real CPU speed.
-* More CPU-native sequence models: linear attention / RetNet, RWKV, Mamba-style SSMs.
-* World-model planning benchmark (MPC on BallRoom) and TD-MPC2-style latent models.
+* Packed ternary inference kernels so that the BitNet models show their real CPU speed
+  (ONNX Runtime fp32/int8 export is done: `cpuzoo bench --suite deploy`).
+* More CPU-native sequence models: RWKV-7, Mamba-style selective SSMs (RetNet and minGRU are in).
+* TD-MPC2-style latent world models trained for planning (the MPC benchmark is in).
 * Larger tasks within the CPU budget class: Tiny ImageNet at 32 px, TinyStories (byte level).
 * Multi-machine leaderboards (results contributed from different CPUs: x86 AVX-512/AMX, Apple M-series, ARM servers).
 

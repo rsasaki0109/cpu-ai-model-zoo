@@ -38,9 +38,9 @@ cpuzoo bench --suite smoke                               # 約 2 分の動作確
 | タスク | モデル | 指標 |
 |---|---|---|
 | 画像分類（MNIST / Fashion-MNIST / CIFAR-10） | `mlp`, `lenet5`, `resnet8`, `mobilenetv2_tiny`, `convmixer_tiny`, `looped_convmixer`, `airnet`, `vit_tiny`, `vit_tiny_bitnet`, `kmeans_ridge` | テスト精度 |
-| 文字単位言語モデル（TinyShakespeare） | `ngram`, `lstm`, `mingru`, `gpt_nano`, `looped_gpt`, `gpt_nano_bitnet` | 検証 bits/char |
+| 文字単位言語モデル（TinyShakespeare） | `ngram`, `lstm`, `mingru`, `retnet`, `gpt_nano`, `looped_gpt`, `gpt_nano_bitnet` | 検証 bits/char |
 | アルゴリズム推論・長さ汎化（加算 / パリティ、長さ ≤8 で学習し 9〜16 でテスト） | `gru_algo`, `transformer_algo`, `looped_transformer_algo`, `trm_algo` | 分布外の完全一致率 |
-| World Model（BallRoom: 行動条件付き、点滅するボール、12 ステップの開ループ想像） | `conv_wm`, `rssm_wm`, `transformer_wm`, `jepa_wm` | 物体位置の正解率 |
+| World Model（BallRoom: 行動条件付き、点滅するボール、12 ステップの開ループ想像） | `conv_wm`, `rssm_wm`, `transformer_wm`, `jepa_wm` | 物体位置の正解率 + MPC でのボール捕獲率 |
 
 ## ベンチマークの方針
 
