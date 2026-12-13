@@ -81,25 +81,26 @@ Each model is trained from scratch for the *same wall-clock budget* on the task,
 
 | # | model | family | **val_bpc** ↓ | val nats | gen ms/token (1T) | params | FLOPs | steps | train samples/s | train mem MB | lat bs1 1T ms | lat bs1 ms | thrpt bs64 /s | infer mem MB |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | `lstm` | rnn | **2.1682** | 1.503 | 0.63 | 877K | 4.3M | 3,697 | 394 | 220 | 4.37 | 2.60 | 1,746 | 8 |
-| 2 | `gpt_nano` | transformer | **2.1745** | 1.507 | 0.99 | 808K | 238.1M | 2,796 | 298 | 428 | 3.98 | 2.53 | 1,067 | 0 |
-| 3 | `mingru` | rnn | **2.1853** | 1.515 | 0.44 | 939K | 238.1M | 2,010 | 214 | 636 | 4.16 | 3.14 | 952 | 0 |
-| 4 | `looped_gpt` | looped | **2.2054** | 1.529 | 0.66 | 215K | 238.1M | 2,922 | 312 | 419 | 3.87 | 2.35 | 928 | 0 |
-| 5 | `gpt_nano_bitnet` | transformer | **2.2210** | 1.540 | 2.99 | 811K | 238.1M | 1,890 | 202 | 620 | 7.37 | 6.32 | 534 | 0 |
-| 6 | `ngram` | count-based | **2.2881** | 1.586 | 0.24 | 1.31M | - | 1 | - | 42 | 2.35 | 2.08 | 265 | 54 |
+| 1 | `lstm` | rnn | **2.1557** | 1.494 | 1.13 | 877K | 4.3M | 3,487 | 372 | 215 | 4.91 | 2.77 | 1,772 | 12 |
+| 2 | `gpt_nano` | transformer | **2.1601** | 1.497 | 0.62 | 808K | 238.1M | 2,819 | 301 | 433 | 3.45 | 1.99 | 1,083 | 0 |
+| 3 | `mingru` | rnn | **2.1855** | 1.515 | 0.59 | 939K | 238.1M | 2,019 | 215 | 646 | 5.17 | 4.09 | 676 | 0 |
+| 4 | `looped_gpt` | looped | **2.2082** | 1.531 | 0.75 | 215K | 238.1M | 2,922 | 312 | 426 | 4.09 | 2.64 | 1,033 | 0 |
+| 5 | `gpt_nano_bitnet` | transformer | **2.2242** | 1.542 | 1.40 | 811K | 238.1M | 1,917 | 204 | 619 | 5.64 | 4.19 | 624 | 0 |
+| 6 | `retnet` | rnn | **2.2432** | 1.555 | 0.88 | 874K | 254.8M | 2,336 | 249 | 561 | 5.43 | 4.00 | 803 | 0 |
+| 7 | `ngram` | count-based | **2.2881** | 1.586 | 0.24 | 1.31M | - | 1 | - | 42 | 2.35 | 2.34 | 255 | 54 |
 
 **Test-time compute sweep** (looped / recursive models re-evaluated with more or fewer iterations than trained; cell = score / batch-1 single-thread latency):
 
 | `looped_gpt` (loops) | 1 | 2 | 4 | 6 | 8 |
 |---|---|---|---|---|---|
-| val_bpc / ms | 4.1980 / 0.97 | 2.6590 / 1.86 | 2.2054 / 3.61 | 2.2846 / 5.43 | 2.4367 / 7.16 |
+| val_bpc / ms | 4.1969 / 1.08 | 2.6792 / 2.06 | 2.2082 / 4.03 | 2.2845 / 6.08 | 2.4302 / 7.99 |
 
 <details><summary>Sample from <code>lstm</code></summary>
 
 > ROMEO:
-> Thou must know the fire, and that you will strike
-> For thy heart bear again to be convident,
-> Should watch your way were c
+> Thou must know the fire of means from whence there
+> pounting them here he hath been even in the contrary,
+> And sit by my c
 
 </details>
 
@@ -149,10 +150,11 @@ Each model is trained from scratch for the *same wall-clock budget* on the task,
 
 ![ballroom quality vs latency](results/plots/ballroom_b180.svg)
 
-| # | model | family | **pos_acc** ↑ | agent acc | ball acc | MSE | params | FLOPs | steps | train samples/s | train mem MB | lat bs1 1T ms | lat bs1 ms | thrpt bs64 /s | infer mem MB |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | `transformer_wm` | world-model | **0.9243** | 0.993 | 0.855 | 0.0029 | 809K | 10.0M | 5,449 | 969 | 168 | 1.37 | 1.17 | 12,494 | 0 |
-| 2 | `rssm_wm` | world-model | **0.8963** | 0.997 | 0.796 | 0.0031 | 519K | 6.4M | 4,636 | 824 | 166 | 0.85 | 0.78 | 23,604 | 0 |
-| 3 | `conv_wm` | world-model | **0.7435** | 1.000 | 0.487 | 0.0053 | 273K | 26.6M | 2,104 | 374 | 337 | 0.85 | 0.74 | 12,310 | 0 |
-| 4 | `jepa_wm` | world-model | **0.5015** | 1.000 | 0.003 | 0.0062 | 826K | 9.2M | 5,499 | 977 | 185 | 1.22 | 1.07 | 13,538 | 0 |
+| # | model | family | **pos_acc** ↑ | agent acc | ball acc | MSE | MPC catch rate | plan ms/step | params | FLOPs | steps | train samples/s | train mem MB | lat bs1 1T ms | lat bs1 ms | thrpt bs64 /s | infer mem MB |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | `transformer_wm` | world-model | **0.9243** | 0.993 | 0.855 | 0.0029 | - | - | 809K | 10.0M | 5,449 | 969 | 168 | 1.37 | 1.17 | 12,494 | 0 |
+| 2 | `rssm_wm` | world-model | **0.8963** | 0.997 | 0.796 | 0.0031 | - | - | 519K | 6.4M | 4,636 | 824 | 166 | 0.85 | 0.78 | 23,604 | 0 |
+| 3 | `conv_wm` | world-model | **0.7435** | 1.000 | 0.487 | 0.0053 | - | - | 273K | 26.6M | 2,104 | 374 | 337 | 0.85 | 0.74 | 12,310 | 0 |
+| 4 | `jepa_wm` | world-model | **0.5015** | 1.000 | 0.003 | 0.0062 | - | - | 826K | 9.2M | 5,499 | 977 | 185 | 1.22 | 1.07 | 13,538 | 0 |
+
 

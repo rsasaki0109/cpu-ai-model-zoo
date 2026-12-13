@@ -1,0 +1,211 @@
+{
+ "task": "tinyshakespeare",
+ "model": "retnet",
+ "family": "rnn",
+ "tags": [
+  "modern-rnn"
+ ],
+ "budget_s": 300.0,
+ "seed": 0,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 2.243170188155903,
+ "metrics": {
+  "val_loss": 1.554847091436386,
+  "val_bpc": 2.243170188155903,
+  "sample": "ROMEO:\nThou must know so? I would never be in the strength\nAs with the bear again of our hell!\nTherefore that's your wars and c"
+ },
+ "params": 873984,
+ "model_size_mb": 7.33404541015625,
+ "train_time_s": 300.0459893500001,
+ "steps": 2336,
+ "samples_per_s": 249.13514145594084,
+ "train_logs": {
+  "train_time_s": 300.0459893500001,
+  "steps": 2336,
+  "samples": 74752,
+  "samples_per_s": 249.13514145594084,
+  "final_train_loss": 1.2373243622985477,
+  "train_peak_rss_mb": 797.8203125
+ },
+ "history": [
+  {
+   "t": 10.1,
+   "step": 74,
+   "loss": 2.48713
+  },
+  {
+   "t": 20.16,
+   "step": 156,
+   "loss": 2.03226
+  },
+  {
+   "t": 30.18,
+   "step": 242,
+   "loss": 1.84235
+  },
+  {
+   "t": 40.21,
+   "step": 325,
+   "loss": 1.73101
+  },
+  {
+   "t": 50.29,
+   "step": 407,
+   "loss": 1.68457
+  },
+  {
+   "t": 60.33,
+   "step": 485,
+   "loss": 1.62898
+  },
+  {
+   "t": 70.37,
+   "step": 559,
+   "loss": 1.59603
+  },
+  {
+   "t": 80.4,
+   "step": 635,
+   "loss": 1.56328
+  },
+  {
+   "t": 90.41,
+   "step": 714,
+   "loss": 1.54114
+  },
+  {
+   "t": 100.49,
+   "step": 793,
+   "loss": 1.49386
+  },
+  {
+   "t": 110.49,
+   "step": 872,
+   "loss": 1.48243
+  },
+  {
+   "t": 120.53,
+   "step": 953,
+   "loss": 1.45661
+  },
+  {
+   "t": 130.59,
+   "step": 1028,
+   "loss": 1.43721
+  },
+  {
+   "t": 140.61,
+   "step": 1107,
+   "loss": 1.41809
+  },
+  {
+   "t": 150.63,
+   "step": 1190,
+   "loss": 1.40744
+  },
+  {
+   "t": 160.75,
+   "step": 1272,
+   "loss": 1.38539
+  },
+  {
+   "t": 170.83,
+   "step": 1353,
+   "loss": 1.36943
+  },
+  {
+   "t": 180.86,
+   "step": 1434,
+   "loss": 1.34146
+  },
+  {
+   "t": 190.98,
+   "step": 1516,
+   "loss": 1.33194
+  },
+  {
+   "t": 201.08,
+   "step": 1596,
+   "loss": 1.32092
+  },
+  {
+   "t": 211.12,
+   "step": 1676,
+   "loss": 1.2998
+  },
+  {
+   "t": 221.14,
+   "step": 1752,
+   "loss": 1.28481
+  },
+  {
+   "t": 231.15,
+   "step": 1823,
+   "loss": 1.28425
+  },
+  {
+   "t": 241.26,
+   "step": 1895,
+   "loss": 1.264
+  },
+  {
+   "t": 251.29,
+   "step": 1968,
+   "loss": 1.24825
+  },
+  {
+   "t": 261.39,
+   "step": 2040,
+   "loss": 1.24827
+  },
+  {
+   "t": 271.4,
+   "step": 2120,
+   "loss": 1.24823
+  },
+  {
+   "t": 281.53,
+   "step": 2199,
+   "loss": 1.23405
+  },
+  {
+   "t": 291.63,
+   "step": 2275,
+   "loss": 1.2292
+  }
+ ],
+ "eval_time_s": 0.4118199470003674,
+ "train_mem_mb": 560.7734375,
+ "data_rss_mb": 237.046875,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 0
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "d760755",
+ "timestamp": "2026-12-13T05:57:25+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 254836736,
+ "latency_bs1_1t_ms": 5.425092000677978,
+ "latency_bs1_ms": 3.995946499344427,
+ "throughput_bs64": 803.1473336115104,
+ "infer_mem_mb": 0.0,
+ "gen_ms_per_token": 0.8845343906358494
+}

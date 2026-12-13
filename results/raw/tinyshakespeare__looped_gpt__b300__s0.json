@@ -10,175 +10,175 @@
  "threads": 4,
  "metric": "val_bpc",
  "higher_is_better": false,
- "score": 2.20536590774782,
+ "score": 2.208174642410386,
  "metrics": {
-  "val_loss": 1.528643161058426,
-  "val_bpc": 2.20536590774782,
-  "sample": "ROMEO:\nThou must know so? I would never by the gelse:\nAre of thy heart be receive this being some service\nAnd on the way we are"
+  "val_loss": 1.5305900275707245,
+  "val_bpc": 2.208174642410386,
+  "sample": "ROMEO:\nThou must know the field a merry proceeded,\nAnd Menenius, his travell his head showels!\nThese death at of the way of all"
  },
  "params": 214656,
  "model_size_mb": 0.83447265625,
- "train_time_s": 300.115970887,
+ "train_time_s": 300.107626,
  "steps": 2922,
- "samples_per_s": 311.5595605380369,
+ "samples_per_s": 311.56822386112907,
  "train_logs": {
-  "train_time_s": 300.115970887,
+  "train_time_s": 300.107626,
   "steps": 2922,
   "samples": 93504,
-  "samples_per_s": 311.5595605380369,
-  "final_train_loss": 1.2742623866269167,
-  "train_peak_rss_mb": 654.0546875
+  "samples_per_s": 311.56822386112907,
+  "final_train_loss": 1.276450667262849,
+  "train_peak_rss_mb": 662.78125
  },
  "history": [
   {
-   "t": 10.04,
-   "step": 91,
-   "loss": 2.45541
+   "t": 10.02,
+   "step": 94,
+   "loss": 2.44598
   },
   {
-   "t": 20.14,
-   "step": 182,
-   "loss": 1.98974
+   "t": 20.07,
+   "step": 195,
+   "loss": 1.95867
   },
   {
-   "t": 30.25,
-   "step": 284,
-   "loss": 1.74575
+   "t": 30.12,
+   "step": 309,
+   "loss": 1.72338
   },
   {
-   "t": 40.3,
-   "step": 381,
-   "loss": 1.65263
+   "t": 40.12,
+   "step": 403,
+   "loss": 1.65383
   },
   {
-   "t": 50.33,
-   "step": 471,
-   "loss": 1.60088
+   "t": 50.2,
+   "step": 497,
+   "loss": 1.58652
   },
   {
-   "t": 60.42,
-   "step": 571,
-   "loss": 1.56257
+   "t": 60.21,
+   "step": 590,
+   "loss": 1.55183
   },
   {
-   "t": 70.47,
-   "step": 669,
-   "loss": 1.52581
+   "t": 70.22,
+   "step": 684,
+   "loss": 1.52478
   },
   {
-   "t": 80.5,
-   "step": 770,
-   "loss": 1.50169
+   "t": 80.28,
+   "step": 776,
+   "loss": 1.50323
   },
   {
-   "t": 90.54,
-   "step": 870,
-   "loss": 1.48185
+   "t": 90.35,
+   "step": 867,
+   "loss": 1.48173
   },
   {
-   "t": 100.61,
+   "t": 100.37,
    "step": 962,
-   "loss": 1.46226
+   "loss": 1.46721
   },
   {
-   "t": 110.64,
-   "step": 1064,
-   "loss": 1.44645
+   "t": 110.44,
+   "step": 1052,
+   "loss": 1.45302
   },
   {
-   "t": 120.72,
-   "step": 1166,
-   "loss": 1.42698
+   "t": 120.56,
+   "step": 1145,
+   "loss": 1.43698
   },
   {
-   "t": 130.75,
-   "step": 1270,
-   "loss": 1.41814
+   "t": 130.61,
+   "step": 1237,
+   "loss": 1.43074
   },
   {
-   "t": 140.77,
-   "step": 1378,
-   "loss": 1.40661
+   "t": 140.71,
+   "step": 1332,
+   "loss": 1.41879
   },
   {
-   "t": 150.79,
-   "step": 1486,
-   "loss": 1.38359
+   "t": 150.78,
+   "step": 1425,
+   "loss": 1.39219
   },
   {
-   "t": 160.9,
-   "step": 1581,
-   "loss": 1.38623
+   "t": 160.86,
+   "step": 1527,
+   "loss": 1.38887
   },
   {
-   "t": 170.96,
-   "step": 1673,
-   "loss": 1.36116
+   "t": 170.91,
+   "step": 1627,
+   "loss": 1.3631
   },
   {
-   "t": 181.06,
-   "step": 1768,
-   "loss": 1.34872
+   "t": 181.0,
+   "step": 1730,
+   "loss": 1.35509
   },
   {
-   "t": 191.13,
-   "step": 1865,
-   "loss": 1.34154
+   "t": 191.05,
+   "step": 1838,
+   "loss": 1.34731
   },
   {
-   "t": 201.14,
-   "step": 1962,
-   "loss": 1.32201
+   "t": 201.12,
+   "step": 1941,
+   "loss": 1.33414
   },
   {
-   "t": 211.24,
-   "step": 2058,
-   "loss": 1.31209
+   "t": 211.2,
+   "step": 2048,
+   "loss": 1.31603
   },
   {
-   "t": 221.29,
-   "step": 2159,
-   "loss": 1.30301
+   "t": 221.22,
+   "step": 2155,
+   "loss": 1.30831
   },
   {
-   "t": 231.38,
-   "step": 2255,
-   "loss": 1.29583
+   "t": 231.27,
+   "step": 2259,
+   "loss": 1.30422
   },
   {
-   "t": 241.47,
-   "step": 2363,
-   "loss": 1.28373
+   "t": 241.31,
+   "step": 2355,
+   "loss": 1.29338
   },
   {
-   "t": 251.53,
-   "step": 2456,
-   "loss": 1.28169
+   "t": 251.36,
+   "step": 2449,
+   "loss": 1.28437
   },
   {
-   "t": 261.54,
-   "step": 2546,
-   "loss": 1.27867
+   "t": 261.44,
+   "step": 2555,
+   "loss": 1.28145
   },
   {
-   "t": 271.54,
-   "step": 2638,
-   "loss": 1.27453
+   "t": 271.49,
+   "step": 2656,
+   "loss": 1.27839
   },
   {
-   "t": 281.59,
-   "step": 2739,
-   "loss": 1.27421
+   "t": 281.54,
+   "step": 2747,
+   "loss": 1.27686
   },
   {
-   "t": 291.68,
-   "step": 2835,
-   "loss": 1.26343
+   "t": 291.61,
+   "step": 2844,
+   "loss": 1.26645
   }
  ],
- "eval_time_s": 0.3414186239999708,
- "train_mem_mb": 419.49609375,
- "data_rss_mb": 234.55859375,
+ "eval_time_s": 0.333993651000128,
+ "train_mem_mb": 425.73828125,
+ "data_rss_mb": 237.04296875,
  "recipe": {
   "optimizer": "adamw",
   "lr": 0.003,
@@ -191,8 +191,8 @@
  "hparams": {},
  "task_kwargs": {},
  "version": "0.1.0",
- "git": "23cb4fd",
- "timestamp": "2026-12-13T04:56:19+00:00",
+ "git": "d760755",
+ "timestamp": "2026-12-13T06:07:38+00:00",
  "hardware": {
   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
   "logical_cores": 4,
@@ -203,36 +203,36 @@
   "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
  },
  "flops_per_sample": 238059520,
- "latency_bs1_1t_ms": 3.867414000012559,
- "latency_bs1_ms": 2.35177400008979,
- "throughput_bs64": 927.5780535553679,
+ "latency_bs1_1t_ms": 4.094593999980134,
+ "latency_bs1_ms": 2.6449749993844307,
+ "throughput_bs64": 1032.8938106548362,
  "infer_mem_mb": 0.0,
- "gen_ms_per_token": 0.6598341250008133,
+ "gen_ms_per_token": 0.7497374843552507,
  "anytime": [
   {
    "value": 1,
-   "score": 4.1980176535157385,
-   "latency_bs1_1t_ms": 0.9679814999685732
+   "score": 4.196933044928072,
+   "latency_bs1_1t_ms": 1.075944499916659
   },
   {
    "value": 2,
-   "score": 2.6589796944356006,
-   "latency_bs1_1t_ms": 1.8572884999912276
+   "score": 2.679242389390618,
+   "latency_bs1_1t_ms": 2.0585004999702505
   },
   {
    "value": 4,
-   "score": 2.20536590774782,
-   "latency_bs1_1t_ms": 3.612781000015275
+   "score": 2.208174642410386,
+   "latency_bs1_1t_ms": 4.027608000797045
   },
   {
    "value": 6,
-   "score": 2.284637226075074,
-   "latency_bs1_1t_ms": 5.432245500060162
+   "score": 2.284533004588651,
+   "latency_bs1_1t_ms": 6.083498999487347
   },
   {
    "value": 8,
-   "score": 2.43669891151013,
-   "latency_bs1_1t_ms": 7.163094500015177
+   "score": 2.430244617601562,
+   "latency_bs1_1t_ms": 7.992513000317558
   }
  ]
 }

@@ -8,175 +8,175 @@
  "threads": 4,
  "metric": "val_bpc",
  "higher_is_better": false,
- "score": 2.174533932992704,
+ "score": 2.1600721698556264,
  "metrics": {
-  "val_loss": 1.5072720646858215,
-  "val_bpc": 2.174533932992704,
-  "sample": "ROMEO:\nThou must know the field forerunt and wilt strange\npours, and therefore the house of Clarence is\nsometime to his person."
+  "val_loss": 1.4972479343414307,
+  "val_bpc": 2.1600721698556264,
+  "sample": "ROMEO:\nThou must keep the filded and hand, in the strange\ncourteous names receive the secret stigment, the\nperson or was welcom"
  },
  "params": 808320,
  "model_size_mb": 3.14599609375,
- "train_time_s": 300.01073833,
- "steps": 2796,
- "samples_per_s": 298.22932505030644,
+ "train_time_s": 300.01834647099986,
+ "steps": 2819,
+ "samples_per_s": 300.6749455861014,
  "train_logs": {
-  "train_time_s": 300.01073833,
-  "steps": 2796,
-  "samples": 89472,
-  "samples_per_s": 298.22932505030644,
-  "final_train_loss": 1.1713449210050855,
-  "train_peak_rss_mb": 662.31640625
+  "train_time_s": 300.01834647099986,
+  "steps": 2819,
+  "samples": 90208,
+  "samples_per_s": 300.6749455861014,
+  "final_train_loss": 1.1782009946845966,
+  "train_peak_rss_mb": 670.33984375
  },
  "history": [
   {
-   "t": 10.01,
-   "step": 104,
-   "loss": 2.30185
+   "t": 10.07,
+   "step": 85,
+   "loss": 2.41961
   },
   {
-   "t": 20.11,
-   "step": 211,
-   "loss": 1.87328
+   "t": 20.15,
+   "step": 182,
+   "loss": 1.93954
   },
   {
-   "t": 30.2,
-   "step": 305,
-   "loss": 1.71817
+   "t": 30.23,
+   "step": 287,
+   "loss": 1.71798
   },
   {
-   "t": 40.25,
-   "step": 399,
-   "loss": 1.63164
+   "t": 40.31,
+   "step": 378,
+   "loss": 1.63768
   },
   {
-   "t": 50.29,
-   "step": 488,
-   "loss": 1.55768
+   "t": 50.35,
+   "step": 475,
+   "loss": 1.56969
   },
   {
-   "t": 60.36,
-   "step": 575,
-   "loss": 1.52013
+   "t": 60.39,
+   "step": 573,
+   "loss": 1.52874
   },
   {
-   "t": 70.38,
-   "step": 660,
-   "loss": 1.47888
+   "t": 70.43,
+   "step": 666,
+   "loss": 1.48255
   },
   {
-   "t": 80.39,
-   "step": 746,
-   "loss": 1.46737
+   "t": 80.5,
+   "step": 757,
+   "loss": 1.46129
   },
   {
-   "t": 90.47,
-   "step": 834,
-   "loss": 1.43399
+   "t": 90.58,
+   "step": 848,
+   "loss": 1.42869
   },
   {
-   "t": 100.58,
-   "step": 927,
-   "loss": 1.41587
+   "t": 100.64,
+   "step": 941,
+   "loss": 1.4157
   },
   {
-   "t": 110.66,
-   "step": 1014,
-   "loss": 1.39806
+   "t": 110.77,
+   "step": 1032,
+   "loss": 1.39577
   },
   {
-   "t": 120.76,
-   "step": 1102,
-   "loss": 1.3766
+   "t": 120.87,
+   "step": 1124,
+   "loss": 1.3802
   },
   {
-   "t": 130.81,
-   "step": 1193,
-   "loss": 1.36512
+   "t": 130.98,
+   "step": 1213,
+   "loss": 1.36604
   },
   {
-   "t": 140.84,
-   "step": 1292,
-   "loss": 1.35016
+   "t": 141.04,
+   "step": 1301,
+   "loss": 1.34846
   },
   {
-   "t": 150.86,
-   "step": 1389,
-   "loss": 1.32542
+   "t": 151.11,
+   "step": 1390,
+   "loss": 1.3279
   },
   {
-   "t": 160.95,
-   "step": 1487,
-   "loss": 1.30985
+   "t": 161.22,
+   "step": 1483,
+   "loss": 1.31094
   },
   {
-   "t": 171.03,
-   "step": 1585,
-   "loss": 1.30459
+   "t": 171.34,
+   "step": 1570,
+   "loss": 1.30429
   },
   {
-   "t": 181.11,
-   "step": 1687,
-   "loss": 1.2824
+   "t": 181.44,
+   "step": 1662,
+   "loss": 1.28684
   },
   {
-   "t": 191.14,
-   "step": 1786,
-   "loss": 1.26032
+   "t": 191.49,
+   "step": 1757,
+   "loss": 1.26604
   },
   {
-   "t": 201.24,
-   "step": 1884,
-   "loss": 1.25896
+   "t": 201.58,
+   "step": 1848,
+   "loss": 1.26138
   },
   {
-   "t": 211.26,
-   "step": 1981,
-   "loss": 1.23649
+   "t": 211.67,
+   "step": 1938,
+   "loss": 1.24496
   },
   {
-   "t": 221.29,
-   "step": 2073,
-   "loss": 1.22679
+   "t": 221.75,
+   "step": 2038,
+   "loss": 1.23754
   },
   {
-   "t": 231.34,
-   "step": 2166,
-   "loss": 1.21512
+   "t": 231.75,
+   "step": 2134,
+   "loss": 1.22695
   },
   {
-   "t": 241.34,
-   "step": 2263,
-   "loss": 1.20461
+   "t": 241.8,
+   "step": 2234,
+   "loss": 1.21469
   },
   {
-   "t": 251.4,
-   "step": 2359,
-   "loss": 1.19189
+   "t": 251.84,
+   "step": 2322,
+   "loss": 1.20528
   },
   {
-   "t": 261.48,
-   "step": 2451,
-   "loss": 1.18527
+   "t": 261.92,
+   "step": 2423,
+   "loss": 1.19646
   },
   {
-   "t": 271.49,
-   "step": 2541,
-   "loss": 1.18859
+   "t": 271.98,
+   "step": 2527,
+   "loss": 1.19176
   },
   {
-   "t": 281.54,
-   "step": 2633,
-   "loss": 1.18237
+   "t": 282.07,
+   "step": 2627,
+   "loss": 1.19543
   },
   {
-   "t": 291.58,
-   "step": 2721,
-   "loss": 1.18243
+   "t": 292.15,
+   "step": 2733,
+   "loss": 1.18579
   }
  ],
- "eval_time_s": 0.32963634699990507,
- "train_mem_mb": 427.8984375,
- "data_rss_mb": 234.41796875,
+ "eval_time_s": 0.2700801609998962,
+ "train_mem_mb": 433.25,
+ "data_rss_mb": 237.08984375,
  "recipe": {
   "optimizer": "adamw",
   "lr": 0.003,
@@ -189,8 +189,8 @@
  "hparams": {},
  "task_kwargs": {},
  "version": "0.1.0",
- "git": "23cb4fd",
- "timestamp": "2026-12-13T04:51:13+00:00",
+ "git": "d760755",
+ "timestamp": "2026-12-13T06:02:32+00:00",
  "hardware": {
   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
   "logical_cores": 4,
@@ -201,9 +201,9 @@
   "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
  },
  "flops_per_sample": 238059520,
- "latency_bs1_1t_ms": 3.9776630000005753,
- "latency_bs1_ms": 2.531836999992265,
- "throughput_bs64": 1066.99699115102,
+ "latency_bs1_1t_ms": 3.448398500040639,
+ "latency_bs1_ms": 1.9888369997715927,
+ "throughput_bs64": 1082.870845264332,
  "infer_mem_mb": 0.0,
- "gen_ms_per_token": 0.9897135468754925
+ "gen_ms_per_token": 0.6150146562475811
 }
