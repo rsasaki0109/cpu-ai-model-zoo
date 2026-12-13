@@ -1,0 +1,119 @@
+{
+ "task": "fashion_mnist",
+ "model": "looped_convmixer",
+ "family": "looped",
+ "tags": [
+  "novel"
+ ],
+ "budget_s": 60.0,
+ "seed": 0,
+ "threads": 4,
+ "metric": "accuracy",
+ "higher_is_better": true,
+ "score": 0.8218,
+ "metrics": {
+  "accuracy": 0.8218,
+  "test_loss": 0.4850900207519531
+ },
+ "params": 25098,
+ "model_size_mb": 0.1085357666015625,
+ "train_time_s": 60.178832536999835,
+ "steps": 309,
+ "samples_per_s": 657.2410652147861,
+ "train_logs": {
+  "train_time_s": 60.178832536999835,
+  "steps": 309,
+  "samples": 39552,
+  "samples_per_s": 657.2410652147861,
+  "final_train_loss": 0.4663222714286454,
+  "train_peak_rss_mb": 1380.09765625
+ },
+ "history": [
+  {
+   "t": 10.08,
+   "step": 53,
+   "loss": 1.14711
+  },
+  {
+   "t": 20.12,
+   "step": 105,
+   "loss": 0.7116
+  },
+  {
+   "t": 30.3,
+   "step": 158,
+   "loss": 0.59227
+  },
+  {
+   "t": 40.36,
+   "step": 208,
+   "loss": 0.51707
+  },
+  {
+   "t": 50.43,
+   "step": 258,
+   "loss": 0.49465
+  }
+ ],
+ "eval_time_s": 5.579652057999738,
+ "train_mem_mb": 862.09375,
+ "data_rss_mb": 518.00390625,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.0005,
+  "batch_size": 128,
+  "warmup": 0.05,
+  "label_smoothing": 0.0,
+  "augment": false,
+  "tta": false,
+  "channels_last": true,
+  "seed": 0
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "744fff1",
+ "timestamp": "2026-12-13T02:44:55+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 46264832,
+ "latency_bs1_1t_ms": 1.267241500045202,
+ "latency_bs1_ms": 1.2313324998558528,
+ "throughput_bs64": 3879.6606849068094,
+ "infer_mem_mb": 0.015625,
+ "anytime": [
+  {
+   "value": 1,
+   "score": 0.5173,
+   "latency_bs1_1t_ms": 0.2613510000628594
+  },
+  {
+   "value": 2,
+   "score": 0.6937,
+   "latency_bs1_1t_ms": 0.4843870001423056
+  },
+  {
+   "value": 4,
+   "score": 0.8185,
+   "latency_bs1_1t_ms": 0.883681500226885
+  },
+  {
+   "value": 6,
+   "score": 0.8218,
+   "latency_bs1_1t_ms": 1.1619565000273724
+  },
+  {
+   "value": 8,
+   "score": 0.8161,
+   "latency_bs1_1t_ms": 1.719729500109679
+  }
+ ]
+}

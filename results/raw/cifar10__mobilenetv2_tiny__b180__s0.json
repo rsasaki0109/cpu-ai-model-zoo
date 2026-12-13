@@ -1,0 +1,150 @@
+{
+ "task": "cifar10",
+ "model": "mobilenetv2_tiny",
+ "family": "cnn",
+ "tags": [],
+ "budget_s": 180.0,
+ "seed": 0,
+ "threads": 4,
+ "metric": "accuracy",
+ "higher_is_better": true,
+ "score": 0.8069,
+ "metrics": {
+  "accuracy": 0.8069,
+  "test_loss": 0.6340685607910156
+ },
+ "params": 100090,
+ "model_size_mb": 0.3978271484375,
+ "train_time_s": 180.0439068250007,
+ "steps": 1401,
+ "samples_per_s": 996.0237097848774,
+ "train_logs": {
+  "train_time_s": 180.0439068250007,
+  "steps": 1401,
+  "samples": 179328,
+  "samples_per_s": 996.0237097848774,
+  "final_train_loss": 0.9934563375435435,
+  "train_peak_rss_mb": 1708.5625
+ },
+ "history": [
+  {
+   "t": 10.04,
+   "step": 79,
+   "loss": 1.78206
+  },
+  {
+   "t": 20.15,
+   "step": 159,
+   "loss": 1.5575
+  },
+  {
+   "t": 30.25,
+   "step": 235,
+   "loss": 1.4467
+  },
+  {
+   "t": 40.36,
+   "step": 311,
+   "loss": 1.36417
+  },
+  {
+   "t": 50.38,
+   "step": 386,
+   "loss": 1.29095
+  },
+  {
+   "t": 60.45,
+   "step": 463,
+   "loss": 1.25078
+  },
+  {
+   "t": 70.5,
+   "step": 541,
+   "loss": 1.20489
+  },
+  {
+   "t": 80.59,
+   "step": 620,
+   "loss": 1.15819
+  },
+  {
+   "t": 90.61,
+   "step": 701,
+   "loss": 1.10798
+  },
+  {
+   "t": 100.65,
+   "step": 780,
+   "loss": 1.09582
+  },
+  {
+   "t": 110.76,
+   "step": 862,
+   "loss": 1.06004
+  },
+  {
+   "t": 120.87,
+   "step": 936,
+   "loss": 1.03386
+  },
+  {
+   "t": 130.96,
+   "step": 1013,
+   "loss": 1.02102
+  },
+  {
+   "t": 141.0,
+   "step": 1096,
+   "loss": 1.01447
+  },
+  {
+   "t": 151.11,
+   "step": 1176,
+   "loss": 0.99576
+  },
+  {
+   "t": 161.23,
+   "step": 1256,
+   "loss": 1.00193
+  },
+  {
+   "t": 171.25,
+   "step": 1334,
+   "loss": 0.99132
+  }
+ ],
+ "eval_time_s": 10.56880484300018,
+ "train_mem_mb": 602.6796875,
+ "data_rss_mb": 1105.8828125,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.0005,
+  "batch_size": 128,
+  "warmup": 0.05,
+  "label_smoothing": 0.1,
+  "augment": true,
+  "tta": true,
+  "channels_last": true,
+  "seed": 0
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "744fff1",
+ "timestamp": "2026-12-13T03:02:15+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 18789632,
+ "latency_bs1_1t_ms": 1.0751485001492256,
+ "latency_bs1_ms": 1.1010405000888568,
+ "throughput_bs64": 3233.807680674871,
+ "infer_mem_mb": 36.37890625
+}

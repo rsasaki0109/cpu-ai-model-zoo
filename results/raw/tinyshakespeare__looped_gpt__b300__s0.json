@@ -1,0 +1,237 @@
+{
+ "task": "tinyshakespeare",
+ "model": "looped_gpt",
+ "family": "looped",
+ "tags": [
+  "novel"
+ ],
+ "budget_s": 300.0,
+ "seed": 0,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 2.175845429692521,
+ "metrics": {
+  "val_loss": 1.5081811249256134,
+  "val_bpc": 2.175845429692521,
+  "sample": "ROMEO:\nThou must know the field a merry by this to thee\nThoughts his transpects him to be else of the\ncontrary, your way, and c"
+ },
+ "params": 214656,
+ "model_size_mb": 0.83447265625,
+ "train_time_s": 300.08156987299935,
+ "steps": 3476,
+ "samples_per_s": 370.6725476245531,
+ "train_logs": {
+  "train_time_s": 300.08156987299935,
+  "steps": 3476,
+  "samples": 111232,
+  "samples_per_s": 370.6725476245531,
+  "final_train_loss": 1.2553655228459377,
+  "train_peak_rss_mb": 657.203125
+ },
+ "history": [
+  {
+   "t": 10.04,
+   "step": 117,
+   "loss": 2.31969
+  },
+  {
+   "t": 20.12,
+   "step": 235,
+   "loss": 1.86919
+  },
+  {
+   "t": 30.15,
+   "step": 350,
+   "loss": 1.69649
+  },
+  {
+   "t": 40.18,
+   "step": 463,
+   "loss": 1.61694
+  },
+  {
+   "t": 50.22,
+   "step": 583,
+   "loss": 1.55671
+  },
+  {
+   "t": 60.26,
+   "step": 704,
+   "loss": 1.53476
+  },
+  {
+   "t": 70.28,
+   "step": 827,
+   "loss": 1.48966
+  },
+  {
+   "t": 80.33,
+   "step": 953,
+   "loss": 1.47235
+  },
+  {
+   "t": 90.35,
+   "step": 1077,
+   "loss": 1.44626
+  },
+  {
+   "t": 100.41,
+   "step": 1197,
+   "loss": 1.43785
+  },
+  {
+   "t": 110.42,
+   "step": 1311,
+   "loss": 1.43038
+  },
+  {
+   "t": 120.46,
+   "step": 1430,
+   "loss": 1.40445
+  },
+  {
+   "t": 130.5,
+   "step": 1546,
+   "loss": 1.39128
+  },
+  {
+   "t": 140.53,
+   "step": 1659,
+   "loss": 1.37525
+  },
+  {
+   "t": 150.56,
+   "step": 1772,
+   "loss": 1.36632
+  },
+  {
+   "t": 160.57,
+   "step": 1879,
+   "loss": 1.36386
+  },
+  {
+   "t": 170.66,
+   "step": 1984,
+   "loss": 1.34103
+  },
+  {
+   "t": 180.68,
+   "step": 2098,
+   "loss": 1.34073
+  },
+  {
+   "t": 190.75,
+   "step": 2215,
+   "loss": 1.31931
+  },
+  {
+   "t": 200.81,
+   "step": 2330,
+   "loss": 1.30976
+  },
+  {
+   "t": 210.81,
+   "step": 2444,
+   "loss": 1.29409
+  },
+  {
+   "t": 220.83,
+   "step": 2559,
+   "loss": 1.29081
+  },
+  {
+   "t": 230.89,
+   "step": 2677,
+   "loss": 1.28399
+  },
+  {
+   "t": 240.91,
+   "step": 2797,
+   "loss": 1.26185
+  },
+  {
+   "t": 250.95,
+   "step": 2916,
+   "loss": 1.27159
+  },
+  {
+   "t": 260.98,
+   "step": 3030,
+   "loss": 1.26194
+  },
+  {
+   "t": 271.02,
+   "step": 3144,
+   "loss": 1.25773
+  },
+  {
+   "t": 281.07,
+   "step": 3257,
+   "loss": 1.2505
+  },
+  {
+   "t": 291.07,
+   "step": 3373,
+   "loss": 1.25495
+  }
+ ],
+ "eval_time_s": 0.37677445900044404,
+ "train_mem_mb": 421.94921875,
+ "data_rss_mb": 235.25390625,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 0
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "744fff1",
+ "timestamp": "2026-12-13T03:41:29+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 238059520,
+ "latency_bs1_1t_ms": 3.3063215005313396,
+ "latency_bs1_ms": 2.177911499984475,
+ "throughput_bs64": 1298.8225625482194,
+ "infer_mem_mb": 0.0,
+ "anytime": [
+  {
+   "value": 1,
+   "score": 4.1357237315553945,
+   "latency_bs1_1t_ms": 0.8831404998090875
+  },
+  {
+   "value": 2,
+   "score": 2.633967870559658,
+   "latency_bs1_1t_ms": 1.705708999907074
+  },
+  {
+   "value": 4,
+   "score": 2.175845429692521,
+   "latency_bs1_1t_ms": 3.356803000315267
+  },
+  {
+   "value": 6,
+   "score": 2.2640707667629703,
+   "latency_bs1_1t_ms": 4.968588999872736
+  },
+  {
+   "value": 8,
+   "score": 2.4324521009167115,
+   "latency_bs1_1t_ms": 5.731361000016477
+  }
+ ]
+}

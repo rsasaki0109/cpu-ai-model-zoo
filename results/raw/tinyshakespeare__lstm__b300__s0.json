@@ -1,0 +1,208 @@
+{
+ "task": "tinyshakespeare",
+ "model": "lstm",
+ "family": "rnn",
+ "tags": [],
+ "budget_s": 300.0,
+ "seed": 0,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 2.163331671046104,
+ "metrics": {
+  "val_loss": 1.4995072484016418,
+  "val_bpc": 2.163331671046104,
+  "sample": "ROMEO:\nThou must know the fires and good words of strength\nAs we have were many judgment in Coriolanus.\nWelcome your way, and c"
+ },
+ "params": 876929,
+ "model_size_mb": 3.3452186584472656,
+ "train_time_s": 300.0486256889999,
+ "steps": 4370,
+ "samples_per_s": 466.05779206249065,
+ "train_logs": {
+  "train_time_s": 300.0486256889999,
+  "steps": 4370,
+  "samples": 139840,
+  "samples_per_s": 466.05779206249065,
+  "final_train_loss": 1.1327770807998834,
+  "train_peak_rss_mb": 454.29296875
+ },
+ "history": [
+  {
+   "t": 10.05,
+   "step": 147,
+   "loss": 2.37763
+  },
+  {
+   "t": 20.09,
+   "step": 290,
+   "loss": 1.80229
+  },
+  {
+   "t": 30.15,
+   "step": 435,
+   "loss": 1.59943
+  },
+  {
+   "t": 40.18,
+   "step": 578,
+   "loss": 1.49472
+  },
+  {
+   "t": 50.21,
+   "step": 722,
+   "loss": 1.44617
+  },
+  {
+   "t": 60.23,
+   "step": 858,
+   "loss": 1.38968
+  },
+  {
+   "t": 70.3,
+   "step": 997,
+   "loss": 1.36804
+  },
+  {
+   "t": 80.36,
+   "step": 1141,
+   "loss": 1.34143
+  },
+  {
+   "t": 90.4,
+   "step": 1285,
+   "loss": 1.32365
+  },
+  {
+   "t": 100.42,
+   "step": 1433,
+   "loss": 1.29426
+  },
+  {
+   "t": 110.48,
+   "step": 1583,
+   "loss": 1.29095
+  },
+  {
+   "t": 120.54,
+   "step": 1729,
+   "loss": 1.26275
+  },
+  {
+   "t": 130.56,
+   "step": 1881,
+   "loss": 1.2576
+  },
+  {
+   "t": 140.61,
+   "step": 2030,
+   "loss": 1.23299
+  },
+  {
+   "t": 150.66,
+   "step": 2177,
+   "loss": 1.22551
+  },
+  {
+   "t": 160.71,
+   "step": 2321,
+   "loss": 1.21019
+  },
+  {
+   "t": 170.73,
+   "step": 2467,
+   "loss": 1.19535
+  },
+  {
+   "t": 180.75,
+   "step": 2619,
+   "loss": 1.18912
+  },
+  {
+   "t": 190.78,
+   "step": 2769,
+   "loss": 1.17452
+  },
+  {
+   "t": 200.85,
+   "step": 2921,
+   "loss": 1.17176
+  },
+  {
+   "t": 210.88,
+   "step": 3069,
+   "loss": 1.15966
+  },
+  {
+   "t": 220.94,
+   "step": 3217,
+   "loss": 1.15402
+  },
+  {
+   "t": 231.0,
+   "step": 3368,
+   "loss": 1.14708
+  },
+  {
+   "t": 241.05,
+   "step": 3514,
+   "loss": 1.1449
+  },
+  {
+   "t": 251.09,
+   "step": 3657,
+   "loss": 1.13598
+  },
+  {
+   "t": 261.13,
+   "step": 3800,
+   "loss": 1.13145
+  },
+  {
+   "t": 271.14,
+   "step": 3942,
+   "loss": 1.12898
+  },
+  {
+   "t": 281.18,
+   "step": 4092,
+   "loss": 1.13119
+  },
+  {
+   "t": 291.19,
+   "step": 4235,
+   "loss": 1.13034
+  }
+ ],
+ "eval_time_s": 0.43175639899982343,
+ "train_mem_mb": 218.94140625,
+ "data_rss_mb": 235.3515625,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.0,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 0
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "744fff1",
+ "timestamp": "2026-12-13T03:26:13+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 4259840,
+ "latency_bs1_1t_ms": 3.7287609998202242,
+ "latency_bs1_ms": 2.098941999975068,
+ "throughput_bs64": 2202.191076860663,
+ "infer_mem_mb": 33.22265625
+}

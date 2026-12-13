@@ -1,0 +1,144 @@
+# Benchmarks
+
+**Hardware:** Intel(R) Xeon(R) Processor @ 2.30GHz - 4 logical cores, 15.7 GB RAM  
+**Software:** Python 3.13.18, PyTorch 2.15.0+cpu  
+**Threads used:** 4  
+
+Each model is trained from scratch for the *same wall-clock budget* on the task, then evaluated. Latency is the median of repeated forward passes at batch size 1 (single thread / all threads); throughput is samples/s at batch 64. `train mem` / `infer mem` are peak-RSS increases over the process baseline (dataset already loaded). FLOPs are forward FLOPs per sample (matmul/conv only).
+
+## MNIST (image classification, 28x28 gray) - budget 60 s
+
+| # | model | family | **accuracy** ↑ | test loss | params | FLOPs | steps | train samples/s | train mem MB | lat bs1 1T ms | lat bs1 ms | thrpt bs64 /s | infer mem MB |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | `airnet` | cnn | **0.9961** | 0.218 | 560K | 68.0M | 521 | 2,220 | 409 | 0.92 | 0.61 | 7,659 | 0 |
+| 2 | `resnet8` | cnn | **0.9941** | 0.017 | 78K | 18.7M | 1,474 | 3,143 | 239 | 0.48 | 0.39 | 14,900 | 0 |
+| 3 | `lenet5` | cnn | **0.9934** | 0.050 | 62K | 833K | 12,572 | 26,820 | 78 | 0.12 | 0.13 | 94,255 | 0 |
+| 4 | `mobilenetv2_tiny` | cnn | **0.9926** | 0.023 | 100K | 13.9M | 636 | 1,357 | 511 | 0.93 | 0.88 | 8,006 | 0 |
+| 5 | `convmixer_tiny` | cnn | **0.9903** | 0.033 | 124K | 46.3M | 267 | 569 | 842 | 1.17 | 1.22 | 4,064 | 0 |
+| 6 | `kmeans_ridge` | closed-form | **0.9871** | 0.971 | 59K | 23.1M | 1 | - | 3,813 | 0.88 | 0.34 | 4,111 | 0 |
+| 7 | `mlp` | mlp | **0.9868** | 0.143 | 670K | 1.3M | 15,854 | 33,819 | 75 | 0.12 | 0.05 | 224,123 | 0 |
+| 8 | `looped_convmixer` | looped | **0.9775** | 0.079 | 25K | 46.3M | 317 | 675 | 850 | 1.25 | 1.17 | 3,889 | 0 |
+| 9 | `vit_tiny` | transformer | **0.9356** | 0.206 | 666K | 69.3M | 565 | 1,204 | 444 | 1.26 | 0.89 | 5,176 | 0 |
+| 10 | `vit_tiny_bitnet` | transformer | **0.8283** | 0.535 | 669K | 69.3M | 370 | 789 | 676 | 2.81 | 2.64 | 3,520 | 0 |
+
+**Test-time compute sweep** (looped / recursive models re-evaluated with more or fewer iterations than trained; cell = score / batch-1 single-thread latency):
+
+| `looped_convmixer` (loops) | 1 | 2 | 4 | 6 | 8 |
+|---|---|---|---|---|---|
+| accuracy / ms | 0.4569 / 0.25 | 0.8143 / 0.48 | 0.9758 / 0.89 | 0.9775 / 1.27 | 0.9640 / 1.64 |
+
+## Fashion-MNIST (image classification, 28x28 gray) - budget 60 s
+
+| # | model | family | **accuracy** ↑ | test loss | params | FLOPs | steps | train samples/s | train mem MB | lat bs1 1T ms | lat bs1 ms | thrpt bs64 /s | infer mem MB |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | `airnet` | cnn | **0.9300** | 0.376 | 560K | 68.0M | 526 | 2,243 | 424 | 0.90 | 0.58 | 7,836 | 0 |
+| 2 | `lenet5` | cnn | **0.9100** | 0.453 | 62K | 833K | 13,078 | 27,898 | 78 | 0.11 | 0.12 | 92,227 | 0 |
+| 3 | `resnet8` | cnn | **0.9070** | 0.251 | 78K | 18.7M | 1,493 | 3,184 | 216 | 0.48 | 0.36 | 16,713 | 0 |
+| 4 | `mlp` | mlp | **0.9038** | 0.784 | 670K | 1.3M | 15,778 | 33,657 | 74 | 0.13 | 0.05 | 223,923 | 0 |
+| 5 | `mobilenetv2_tiny` | cnn | **0.9035** | 0.261 | 100K | 13.9M | 638 | 1,361 | 523 | 1.08 | 1.00 | 6,841 | 0 |
+| 6 | `kmeans_ridge` | closed-form | **0.8955** | 1.166 | 59K | 23.1M | 1 | - | 3,775 | 0.97 | 0.36 | 3,854 | 0 |
+| 7 | `convmixer_tiny` | cnn | **0.8792** | 0.327 | 124K | 46.3M | 276 | 588 | 838 | 1.11 | 1.16 | 4,235 | 0 |
+| 8 | `vit_tiny` | transformer | **0.8290** | 0.464 | 666K | 69.3M | 594 | 1,267 | 445 | 1.11 | 0.79 | 5,461 | 0 |
+| 9 | `looped_convmixer` | looped | **0.8218** | 0.485 | 25K | 46.3M | 309 | 657 | 862 | 1.27 | 1.23 | 3,880 | 0 |
+| 10 | `vit_tiny_bitnet` | transformer | **0.7965** | 0.550 | 669K | 69.3M | 370 | 789 | 650 | 2.99 | 2.48 | 3,423 | 0 |
+
+**Test-time compute sweep** (looped / recursive models re-evaluated with more or fewer iterations than trained; cell = score / batch-1 single-thread latency):
+
+| `looped_convmixer` (loops) | 1 | 2 | 4 | 6 | 8 |
+|---|---|---|---|---|---|
+| accuracy / ms | 0.5173 / 0.26 | 0.6937 / 0.48 | 0.8185 / 0.88 | 0.8218 / 1.16 | 0.8161 / 1.72 |
+
+## CIFAR-10 (image classification, 32x32 RGB) - budget 180 s
+
+| # | model | family | **accuracy** ↑ | test loss | params | FLOPs | steps | train samples/s | train mem MB | lat bs1 1T ms | lat bs1 ms | thrpt bs64 /s | infer mem MB |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | `airnet` | cnn | **0.8975** | 0.503 | 570K | 108.4M | 1,047 | 1,488 | 885 | 1.27 | 0.77 | 4,845 | 0 |
+| 2 | `mobilenetv2_tiny` | cnn | **0.8069** | 0.634 | 100K | 18.8M | 1,401 | 996 | 603 | 1.08 | 1.10 | 3,234 | 36 |
+| 3 | `resnet8` | cnn | **0.7967** | 0.676 | 78K | 25.0M | 2,806 | 1,995 | 270 | 0.58 | 0.45 | 10,936 | 0 |
+| 4 | `kmeans_ridge` | closed-form | **0.7384** | 1.594 | 126K | 126.0M | 1 | - | 5,824 | 1.40 | 0.53 | 2,455 | 0 |
+| 5 | `convmixer_tiny` | cnn | **0.7371** | 0.805 | 125K | 61.0M | 630 | 448 | 1,076 | 1.44 | 1.21 | 3,414 | 0 |
+| 6 | `vit_tiny` | transformer | **0.6639** | 0.988 | 672K | 93.1M | 1,351 | 960 | 571 | 1.23 | 0.89 | 4,440 | 0 |
+| 7 | `lenet5` | cnn | **0.6274** | 5.700 | 83K | 1.8M | 22,933 | 16,308 | 118 | 0.14 | 0.13 | 58,788 | 0 |
+| 8 | `looped_convmixer` | looped | **0.6212** | 1.104 | 26K | 61.0M | 696 | 495 | 1,063 | 1.44 | 1.30 | 3,124 | 0 |
+| 9 | `vit_tiny_bitnet` | transformer | **0.5744** | 1.214 | 675K | 93.1M | 860 | 611 | 878 | 2.97 | 2.75 | 2,451 | 0 |
+| 10 | `mlp` | mlp | **0.5533** | 6.301 | 1.84M | 3.7M | 25,186 | 17,910 | 140 | 0.36 | 0.09 | 81,968 | 0 |
+
+**Test-time compute sweep** (looped / recursive models re-evaluated with more or fewer iterations than trained; cell = score / batch-1 single-thread latency):
+
+| `looped_convmixer` (loops) | 1 | 2 | 4 | 6 | 8 |
+|---|---|---|---|---|---|
+| accuracy / ms | 0.3418 / 0.28 | 0.4724 / 0.54 | 0.6148 / 0.99 | 0.6212 / 1.43 | 0.5962 / 1.74 |
+
+## TinyShakespeare (character language modelling) - budget 300 s
+
+| # | model | family | **val_bpc** ↓ | val nats | params | FLOPs | steps | train samples/s | train mem MB | lat bs1 1T ms | lat bs1 ms | thrpt bs64 /s | infer mem MB |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | `gpt_nano` | transformer | **2.1591** | 1.497 | 808K | 238.1M | 3,399 | 362 | 433 | 3.25 | 2.19 | 1,343 | 0 |
+| 2 | `mingru` | rnn | **2.1606** | 1.498 | 939K | 238.1M | 2,398 | 256 | 622 | 4.38 | 3.51 | 969 | 0 |
+| 3 | `lstm` | rnn | **2.1633** | 1.500 | 877K | 4.3M | 4,370 | 466 | 219 | 3.73 | 2.10 | 2,202 | 33 |
+| 4 | `looped_gpt` | looped | **2.1758** | 1.508 | 215K | 238.1M | 3,476 | 371 | 422 | 3.31 | 2.18 | 1,299 | 0 |
+| 5 | `gpt_nano_bitnet` | transformer | **2.1910** | 1.519 | 811K | 238.1M | 2,317 | 247 | 610 | 5.78 | 4.69 | 786 | 0 |
+| 6 | `ngram` | count-based | **2.2881** | 1.586 | 1.31M | - | 1 | - | 44 | 1.89 | 1.87 | 417 | 51 |
+
+**Test-time compute sweep** (looped / recursive models re-evaluated with more or fewer iterations than trained; cell = score / batch-1 single-thread latency):
+
+| `looped_gpt` (loops) | 1 | 2 | 4 | 6 | 8 |
+|---|---|---|---|---|---|
+| val_bpc / ms | 4.1357 / 0.88 | 2.6340 / 1.71 | 2.1758 / 3.36 | 2.2641 / 4.97 | 2.4325 / 5.73 |
+
+<details><summary>Sample from <code>gpt_nano</code></summary>
+
+> ROMEO:
+> Thou must know the field to expect, in Ireland.
+> My prayers did weeping for this being some sea,
+> And at our wretched many
+
+</details>
+
+## Multi-digit addition (length generalisation: train <= 8 digits, test 9-16) - budget 180 s
+
+| # | model | family | **acc_ood** ↑ | ID acc | acc@16 | params | FLOPs | steps | train samples/s | train mem MB | lat bs1 1T ms | lat bs1 ms | thrpt bs64 /s | infer mem MB |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | `gru_algo` | rnn | **1.0000** | 1.000 | 1.000 | 113K | 1.8M | 59,482 | 21,149 | 92 | 0.12 | 0.15 | 76,960 | 0 |
+| 2 | `transformer_algo` | transformer | **0.8906** | 0.997 | 0.570 | 806K | 14.4M | 11,569 | 4,113 | 146 | 0.72 | 0.59 | 11,588 | 0 |
+| 3 | `looped_transformer_algo` | looped | **0.8452** | 0.997 | 0.531 | 212K | 36.0M | 7,121 | 2,532 | 198 | 1.66 | 1.49 | 4,826 | 0 |
+| 4 | `trm_algo` | looped | **0.0205** | 0.458 | 0.000 | 212K | 64.8M | 4,216 | 1,499 | 192 | 3.12 | 2.78 | 2,530 | 0 |
+
+**Test-time compute sweep** (looped / recursive models re-evaluated with more or fewer iterations than trained; cell = score / batch-1 single-thread latency):
+
+| `looped_transformer_algo` (extra loops) | -2 | 0 | 2 | 4 | 8 |
+|---|---|---|---|---|---|
+| acc_ood / ms | 0.8428 / 1.40 | 0.8452 / 1.59 | 0.8447 / 1.89 | 0.8442 / 2.18 | 0.8467 / 2.78 |
+
+| `trm_algo` (x supervision steps) | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|
+| acc_ood / ms | 0.0205 / 3.11 | 0.0205 / 6.15 | 0.0200 / 9.19 | 0.0000 / 12.56 |
+
+## Running parity (length generalisation: train <= 8 bits, test 9-16) - budget 60 s
+
+| # | model | family | **acc_ood** ↑ | ID acc | acc@16 | params | FLOPs | steps | train samples/s | train mem MB | lat bs1 1T ms | lat bs1 ms | thrpt bs64 /s | infer mem MB |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | `gru_algo` | rnn | **1.0000** | 1.000 | 1.000 | 100K | 1.6M | 25,524 | 27,225 | 94 | 0.11 | 0.13 | 96,329 | 0 |
+| 2 | `looped_transformer_algo` | looped | **0.3994** | 0.773 | 0.117 | 199K | 32.0M | 2,730 | 2,911 | 193 | 1.46 | 1.34 | 5,020 | 0 |
+| 3 | `transformer_algo` | transformer | **0.2773** | 0.773 | 0.016 | 792K | 12.8M | 4,325 | 4,613 | 147 | 0.68 | 0.56 | 12,582 | 0 |
+| 4 | `trm_algo` | looped | **0.0078** | 0.388 | 0.000 | 199K | 57.5M | 1,552 | 1,655 | 187 | 3.10 | 2.64 | 2,374 | 0 |
+
+**Test-time compute sweep** (looped / recursive models re-evaluated with more or fewer iterations than trained; cell = score / batch-1 single-thread latency):
+
+| `looped_transformer_algo` (extra loops) | -2 | 0 | 2 | 4 | 8 |
+|---|---|---|---|---|---|
+| acc_ood / ms | 0.3921 / 1.18 | 0.3994 / 1.47 | 0.3994 / 1.78 | 0.3994 / 2.11 | 0.4004 / 2.98 |
+
+| `trm_algo` (x supervision steps) | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|
+| acc_ood / ms | 0.0078 / 2.88 | 0.0078 / 5.77 | 0.0078 / 8.59 | 0.0010 / 11.40 |
+
+## BallRoom (action-conditioned world model with a flickering ball, 12-step open-loop imagination) - budget 180 s
+
+| # | model | family | **pos_acc** ↑ | agent acc | ball acc | MSE | params | FLOPs | steps | train samples/s | train mem MB | lat bs1 1T ms | lat bs1 ms | thrpt bs64 /s | infer mem MB |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | `transformer_wm` | world-model | **0.9243** | 0.993 | 0.855 | 0.0029 | 809K | 10.0M | 5,449 | 969 | 168 | 1.37 | 1.17 | 12,494 | 0 |
+| 2 | `rssm_wm` | world-model | **0.8963** | 0.997 | 0.796 | 0.0031 | 519K | 6.4M | 4,636 | 824 | 166 | 0.85 | 0.78 | 23,604 | 0 |
+| 3 | `conv_wm` | world-model | **0.7435** | 1.000 | 0.487 | 0.0053 | 273K | 26.6M | 2,104 | 374 | 337 | 0.85 | 0.74 | 12,310 | 0 |
+| 4 | `jepa_wm` | world-model | **0.5015** | 1.000 | 0.003 | 0.0062 | 826K | 9.2M | 5,499 | 977 | 185 | 1.22 | 1.07 | 13,538 | 0 |
+
