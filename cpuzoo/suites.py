@@ -9,7 +9,7 @@ VISION = ["mlp", "lenet5", "resnet8", "mobilenetv2_tiny", "convmixer_tiny", "loo
           "vit_tiny", "vit_tiny_bitnet", "kmeans_ridge"]
 LMS = ["ngram", "lstm", "mingru", "retnet", "gated_retnet", "gpt_nano", "looped_gpt", "gpt_nano_bitnet"]
 ALGO = ["gru_algo", "transformer_algo", "looped_transformer_algo", "trm_algo"]
-WORLD = ["conv_wm", "rssm_wm", "transformer_wm", "jepa_wm"]
+WORLD = ["conv_wm", "rssm_wm", "transformer_wm", "jepa_wm", "tdmpc_wm"]
 
 
 def _runs(task, models, budget, **kw):

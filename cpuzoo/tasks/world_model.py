@@ -2,7 +2,13 @@
 
 Models must implement::
 
-    loss(batch, recipe) -> (loss, logs)       batch = (obs (B,T,2,S,S) float, act (B,T) long)
+    loss(batch, recipe) -> (loss, logs)       batch = (obs (B,T,2,S,S) float, act (B,T) long,
+                                                       rel (B,T,2) long)
+
+``rel`` is the task signal of the downstream "catch the ball" task: the ball's displacement
+from the agent (dy, dx), from the true state, so it is defined even when the ball is
+invisible; the reward is its Chebyshev norm. Pixel models ignore it; task-centric models
+(``tdmpc_wm``) learn from it.
     rollout(obs_ctx, actions, horizon) -> predicted frames (B,horizon,2,S,S) in [0,1]
 
 ``rollout`` sees ``ctx`` real frames and the actions ``a_0..a_{ctx+horizon-2}`` and must
@@ -35,7 +41,9 @@ class BallRoom(Task):
         n_test = self.kwargs.get("n_test", 256)
         flicker = self.kwargs.get("flicker", 0.3)
         ep_len = self.ctx + self.horizon
-        self.obs_tr, self.act_tr = generate_episodes(n_train, max(ep_len, self.train_len), seed=self.seed, flicker=flicker)
+        self.obs_tr, self.act_tr, st = generate_episodes(n_train, max(ep_len, self.train_len), seed=self.seed,
+                                                         flicker=flicker, return_state=True)
+        self.rel_tr = st[:, :, 1] - st[:, :, 0]  # (n, T, 2) ball - agent
         self.obs_te, self.act_te, self.state_te = generate_episodes(n_test, ep_len, seed=10_000 + self.seed,
                                                                     flicker=flicker, return_state=True)
         return self
@@ -51,7 +59,9 @@ class BallRoom(Task):
         t_idx = st[:, None] + torch.arange(self.train_len)[None]
         o = obs[ep[:, None], t_idx].float()
         a = act[ep[:, None], t_idx]
-        return o, a
+        if not train:
+            return o, a
+        return o, a, self.rel_tr[ep[:, None], t_idx]
 
     @torch.inference_mode()
     def evaluate(self, model, recipe, bs: int = 64):

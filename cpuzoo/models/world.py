@@ -4,6 +4,7 @@
 * ``rssm_wm``        : PlaNet/Dreamer-style recurrent state-space model (GRU + Gaussian latents)
 * ``transformer_wm`` : per-frame tokens + causal transformer (IRIS / TWM-flavoured, continuous tokens)
 * ``jepa_wm``        : decoder-free latent prediction (JEPA / LeWorldModel-flavoured) + detached decoder probe
+* ``tdmpc_wm``       : task-centric latent model (TD-MPC2-flavoured): reward + latent consistency, no decoder loss
 
 Shared interface: ``loss(batch, recipe)`` and ``rollout(obs_ctx, actions, horizon)``.
 """
@@ -87,7 +88,7 @@ class ConvWM(nn.Module):
         return obs[:, idx]
 
     def loss(self, batch, recipe):
-        obs, act = batch
+        obs, act = batch[:2]
         B, T = obs.shape[:2]
         # all transitions t -> t+1 for t in [k-1, T-2], flattened into one big batch
         ts = list(range(self.k - 1, T - 1))
@@ -156,7 +157,7 @@ class RSSM(nn.Module):
         return (torch.log(s2 / s1) + (s1 ** 2 + (mu1 - mu2) ** 2) / (2 * s2 ** 2) - 0.5).sum(-1)
 
     def loss(self, batch, recipe):
-        obs, act = batch
+        obs, act = batch[:2]
         B, T = obs.shape[:2]
         emb = self.enc(obs)
         h = torch.zeros(B, self.deter)
@@ -220,7 +221,7 @@ class TransformerWM(nn.Module):
         return self.norm(h)
 
     def loss(self, batch, recipe):
-        obs, act = batch
+        obs, act = batch[:2]
         h = self.core(self.enc(obs[:, :-1]), act[:, :-1])
         return bce(self.dec(h), obs[:, 1:]), {}
 
@@ -280,7 +281,7 @@ class JEPAWM(nn.Module):
         return s + self.out(self.norm(h))  # residual: predict the change of state
 
     def loss(self, batch, recipe):
-        obs, act = batch
+        obs, act = batch[:2]
         s = self.enc(obs)  # (B,T,D)
         pred = self.predict(s[:, :-1], act[:, :-1])
         l_pred = F.mse_loss(pred, s[:, 1:].detach()) * s.shape[-1]
@@ -319,3 +320,122 @@ class JEPAWM(nn.Module):
                 tags=("novel",))
 def jepa_wm(spec, dim=128, depth=3, heads=4):
     return JEPAWM(spec, dim, depth, heads)
+
+
+# ----------------------------------------------------------------------------- task-centric latent model (TD-MPC2-style)
+
+
+class TDMPCWM(nn.Module):
+    """Decoder-free, task-centric latent world model in the spirit of TD-MPC2 (Hansen et al.).
+
+    The latent is trained only by what planning needs:
+
+    * a recurrent *filter* ``h_t = GRU(h_{t-1}, [enc(o_t), a_{t-1}])`` (memory for the flickering
+      ball),
+    * a latent *dynamics* model ``h'_{k+1} = h'_k + f(h'_k, a_k)`` (imagination, no observations),
+    * a *task* head predicting the ball's displacement from the agent (dy, dx; two 29-way
+      classifications, TD-MPC2's discrete regression) from filtered and imagined latents;
+      the reward (catch) is its Chebyshev norm. A scalar distance alone was too weak a
+      signal: the latent never learned positions/velocity within the budget,
+    * *latent consistency*: imagined latents regress onto the (stop-gradient) filtered latents
+      of the real future, with TD-MPC2's temporal weighting rho^k.
+
+    No pixel reconstruction reaches the encoder. A decoder *probe* on stop-gradient latents
+    produces frames only so that the open-loop position metric can be computed; planning
+    uses ``plan_dist`` (predicted distances) directly. Unlike the pixel models, this model
+    sees the task signal (agent-ball displacement) during training: that is the
+    task-centric trade-off it embodies.
+    """
+
+    N_REL = 29  # displacements -14..14 per axis on a 16x16 board with 2x2 objects
+
+    def __init__(self, spec, dim=128, embed=128, rho=0.5, consistency=2.0):
+        super().__init__()
+        c, A = spec["channels"], spec["n_actions"]
+        self.A, self.dim, self.ctx = A, dim, spec.get("ctx", 4)
+        self.rho, self.cons_w = rho, consistency
+        self.enc = Encoder(c, embed)
+        self.filt = nn.GRUCell(embed + A, dim)
+        self.dyn = nn.Sequential(nn.Linear(dim + A, 2 * dim), nn.LayerNorm(2 * dim), nn.GELU(), nn.Linear(2 * dim, dim))
+        self.norm = nn.LayerNorm(dim)
+        self.reward = nn.Sequential(nn.Linear(dim, dim), nn.GELU(), nn.Linear(dim, 2 * self.N_REL))
+        self.probe = Decoder(c, dim)
+
+    def _a(self, a):
+        return F.one_hot(a, self.A).float()
+
+    def filter(self, obs, act):
+        """obs (B,T,...), act (B,T): filtered latents (B,T,D); h_t has seen o_0..o_t and a_0..a_{t-1}."""
+        emb = self.enc(obs)
+        B, T = obs.shape[:2]
+        h = torch.zeros(B, self.dim)
+        hs = []
+        for t in range(T):
+            a_prev = self._a(act[:, t - 1]) if t > 0 else torch.zeros(B, self.A)
+            h = self.filt(torch.cat([emb[:, t], a_prev], -1), h)
+            hs.append(h)
+        return torch.stack(hs, 1)
+
+    def step(self, h, a):
+        return h + self.dyn(torch.cat([self.norm(h), self._a(a)], -1))
+
+    def _task_loss(self, h, rel):
+        """h (..., D) normalised latents, rel (..., 2) displacements -> CE summed over both axes."""
+        logits = self.reward(h).unflatten(-1, (2, self.N_REL))
+        return F.cross_entropy(logits.reshape(-1, self.N_REL), (rel + self.N_REL // 2).reshape(-1)) * 2
+
+    def loss(self, batch, recipe):
+        obs, act, rel = batch
+        B, T = obs.shape[:2]
+        hs = self.filter(obs, act)
+        l_rew = self._task_loss(self.norm(hs), rel)
+        # imagine from the end of a ctx-long warm-up to the end of the window
+        # Two imagined paths share the dynamics: the reward path back-propagates into the filter
+        # (forcing the latent to carry position/velocity, which future distances need); the
+        # consistency path starts from a detached state, so it trains the dynamics only and
+        # cannot collapse the filter onto a constant (it did, within seconds, without this).
+        s = self.ctx - 1
+        h, hc = hs[:, s], hs[:, s].detach()
+        l_cons, l_irew, wsum = 0.0, 0.0, 0.0
+        target = self.norm(hs).detach()
+        imagined = []
+        for k in range(1, T - s):
+            h = self.step(h, act[:, s + k - 1])
+            hc = self.step(hc, act[:, s + k - 1])
+            imagined.append(self.norm(hc).detach())
+            w = self.rho ** (k - 1)
+            l_cons = l_cons + w * F.mse_loss(self.norm(hc), target[:, s + k])
+            l_irew = l_irew + w * self._task_loss(self.norm(h), rel[:, s + k])
+            wsum += w
+        l_cons, l_irew = l_cons / wsum, l_irew / wsum
+        # probe: pixels from stop-gradient filtered *and* imagined latents (metric only, never
+        # trains the latent; imagined latents drift off the filtered manifold, so the probe sees both)
+        l_probe = bce(self.probe(self.norm(hs).detach()), obs) + bce(self.probe(torch.stack(imagined, 1)), obs[:, s + 1:])
+        loss = l_rew + l_irew + self.cons_w * l_cons + l_probe
+        return loss, {"rew": float(l_irew.detach()), "cons": float(l_cons.detach())}
+
+    def _imagine(self, obs_ctx, actions, horizon):
+        C = obs_ctx.shape[1]
+        h = self.filter(obs_ctx, actions[:, :C])[:, -1]
+        out = []
+        for i in range(horizon):
+            h = self.step(h, actions[:, C - 1 + i])
+            out.append(self.norm(h))
+        return torch.stack(out, 1)  # (B, H, D)
+
+    def rollout(self, obs_ctx, actions, horizon):
+        return torch.sigmoid(self.probe(self._imagine(obs_ctx, actions, horizon)))
+
+    def plan_dist(self, obs_ctx, actions, horizon):
+        """Predicted agent-ball Chebyshev distance at each imagined step, (B, H)."""
+        logits = self.reward(self._imagine(obs_ctx, actions, horizon)).unflatten(-1, (2, self.N_REL))
+        rel = logits.argmax(-1) - self.N_REL // 2  # (B, H, 2) most likely displacement
+        return rel.abs().amax(-1).float()
+
+
+@register_model("tdmpc_wm", family="world-model", kinds=WORLD,
+                description="Task-centric latent model (TD-MPC2-style): GRU filter + latent dynamics trained by task-signal "
+                            "(agent-ball displacement) prediction and latent consistency, no decoder in the loss (pixel probe for metrics)",
+                reference="Hansen et al. 2022/2024 (TD-MPC, TD-MPC2)", tags=("novel",))
+def tdmpc_wm(spec, dim=128):
+    return TDMPCWM(spec, dim)

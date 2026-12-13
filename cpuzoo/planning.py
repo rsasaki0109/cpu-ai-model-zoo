@@ -86,7 +86,11 @@ def candidates(n_cand, horizon, rng, switch=0.3):
 
 def score(agent_pos, ball_pos):
     """agent_pos, ball_pos (..., H, 2) -> cost (...): earliest catch time, else H + closest distance."""
-    d = (agent_pos - ball_pos).abs().amax(-1).float()  # (..., H) Chebyshev distance
+    return score_dist((agent_pos - ball_pos).abs().amax(-1).float())
+
+
+def score_dist(d):
+    """d (..., H) predicted Chebyshev distances -> cost (...)."""
     H = d.shape[-1]
     hit = d <= OBJ - 1
     first = torch.where(hit.any(-1), hit.float().argmax(-1).float(), torch.full(d.shape[:-1], float(H)))
@@ -127,9 +131,11 @@ def model_policy(model, n_cand=64, horizon=8, seed=0):
         obs = frames.repeat_interleave(n_cand, 0)
         cand = seqs.repeat(E, 1)
         act = torch.cat([torch.from_numpy(hist_acts).repeat_interleave(n_cand, 0), cand], 1)
-        pred = model.rollout(obs, act, horizon)  # (E*N, H, 2, S, S)
-        pos = object_positions(pred)  # (E*N, H, 2, 2)
-        cost = score(pos[:, :, 0], pos[:, :, 1]).view(E, n_cand)
+        if hasattr(model, "plan_dist"):  # task-centric model: predicts the distance (reward) directly
+            cost = score_dist(model.plan_dist(obs, act, horizon)).view(E, n_cand)
+        else:  # pixel / probe models: read positions off the imagined frames
+            pos = object_positions(model.rollout(obs, act, horizon))  # (E*N, H, 2, 2)
+            cost = score(pos[:, :, 0], pos[:, :, 1]).view(E, n_cand)
         best = cost.argmin(1)
         return seqs[best, 0].numpy()
 
