@@ -79,27 +79,27 @@ Each model is trained from scratch for the *same wall-clock budget* on the task,
 
 ![tinyshakespeare quality vs latency](results/plots/tinyshakespeare_b300.svg)
 
-| # | model | family | **val_bpc** ↓ | val nats | params | FLOPs | steps | train samples/s | train mem MB | lat bs1 1T ms | lat bs1 ms | thrpt bs64 /s | infer mem MB |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | `gpt_nano` | transformer | **2.1591** | 1.497 | 808K | 238.1M | 3,399 | 362 | 433 | 3.25 | 2.19 | 1,343 | 0 |
-| 2 | `mingru` | rnn | **2.1606** | 1.498 | 939K | 238.1M | 2,398 | 256 | 622 | 4.38 | 3.51 | 969 | 0 |
-| 3 | `lstm` | rnn | **2.1633** | 1.500 | 877K | 4.3M | 4,370 | 466 | 219 | 3.73 | 2.10 | 2,202 | 33 |
-| 4 | `looped_gpt` | looped | **2.1758** | 1.508 | 215K | 238.1M | 3,476 | 371 | 422 | 3.31 | 2.18 | 1,299 | 0 |
-| 5 | `gpt_nano_bitnet` | transformer | **2.1910** | 1.519 | 811K | 238.1M | 2,317 | 247 | 610 | 5.78 | 4.69 | 786 | 0 |
-| 6 | `ngram` | count-based | **2.2881** | 1.586 | 1.31M | - | 1 | - | 44 | 1.89 | 1.87 | 417 | 51 |
+| # | model | family | **val_bpc** ↓ | val nats | gen ms/token (1T) | params | FLOPs | steps | train samples/s | train mem MB | lat bs1 1T ms | lat bs1 ms | thrpt bs64 /s | infer mem MB |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | `lstm` | rnn | **2.1682** | 1.503 | 0.63 | 877K | 4.3M | 3,697 | 394 | 220 | 4.37 | 2.60 | 1,746 | 8 |
+| 2 | `gpt_nano` | transformer | **2.1745** | 1.507 | 0.99 | 808K | 238.1M | 2,796 | 298 | 428 | 3.98 | 2.53 | 1,067 | 0 |
+| 3 | `mingru` | rnn | **2.1853** | 1.515 | 0.44 | 939K | 238.1M | 2,010 | 214 | 636 | 4.16 | 3.14 | 952 | 0 |
+| 4 | `looped_gpt` | looped | **2.2054** | 1.529 | 0.66 | 215K | 238.1M | 2,922 | 312 | 419 | 3.87 | 2.35 | 928 | 0 |
+| 5 | `gpt_nano_bitnet` | transformer | **2.2210** | 1.540 | 2.99 | 811K | 238.1M | 1,890 | 202 | 620 | 7.37 | 6.32 | 534 | 0 |
+| 6 | `ngram` | count-based | **2.2881** | 1.586 | 0.24 | 1.31M | - | 1 | - | 42 | 2.35 | 2.08 | 265 | 54 |
 
 **Test-time compute sweep** (looped / recursive models re-evaluated with more or fewer iterations than trained; cell = score / batch-1 single-thread latency):
 
 | `looped_gpt` (loops) | 1 | 2 | 4 | 6 | 8 |
 |---|---|---|---|---|---|
-| val_bpc / ms | 4.1357 / 0.88 | 2.6340 / 1.71 | 2.1758 / 3.36 | 2.2641 / 4.97 | 2.4325 / 5.73 |
+| val_bpc / ms | 4.1980 / 0.97 | 2.6590 / 1.86 | 2.2054 / 3.61 | 2.2846 / 5.43 | 2.4367 / 7.16 |
 
-<details><summary>Sample from <code>gpt_nano</code></summary>
+<details><summary>Sample from <code>lstm</code></summary>
 
 > ROMEO:
-> Thou must know the field to expect, in Ireland.
-> My prayers did weeping for this being some sea,
-> And at our wretched many
+> Thou must know the fire, and that you will strike
+> For thy heart bear again to be convident,
+> Should watch your way were c
 
 </details>
 

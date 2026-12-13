@@ -10,175 +10,175 @@
  "threads": 4,
  "metric": "val_bpc",
  "higher_is_better": false,
- "score": 2.175845429692521,
+ "score": 2.20536590774782,
  "metrics": {
-  "val_loss": 1.5081811249256134,
-  "val_bpc": 2.175845429692521,
-  "sample": "ROMEO:\nThou must know the field a merry by this to thee\nThoughts his transpects him to be else of the\ncontrary, your way, and c"
+  "val_loss": 1.528643161058426,
+  "val_bpc": 2.20536590774782,
+  "sample": "ROMEO:\nThou must know so? I would never by the gelse:\nAre of thy heart be receive this being some service\nAnd on the way we are"
  },
  "params": 214656,
  "model_size_mb": 0.83447265625,
- "train_time_s": 300.08156987299935,
- "steps": 3476,
- "samples_per_s": 370.6725476245531,
+ "train_time_s": 300.115970887,
+ "steps": 2922,
+ "samples_per_s": 311.5595605380369,
  "train_logs": {
-  "train_time_s": 300.08156987299935,
-  "steps": 3476,
-  "samples": 111232,
-  "samples_per_s": 370.6725476245531,
-  "final_train_loss": 1.2553655228459377,
-  "train_peak_rss_mb": 657.203125
+  "train_time_s": 300.115970887,
+  "steps": 2922,
+  "samples": 93504,
+  "samples_per_s": 311.5595605380369,
+  "final_train_loss": 1.2742623866269167,
+  "train_peak_rss_mb": 654.0546875
  },
  "history": [
   {
    "t": 10.04,
-   "step": 117,
-   "loss": 2.31969
+   "step": 91,
+   "loss": 2.45541
   },
   {
-   "t": 20.12,
-   "step": 235,
-   "loss": 1.86919
+   "t": 20.14,
+   "step": 182,
+   "loss": 1.98974
   },
   {
-   "t": 30.15,
-   "step": 350,
-   "loss": 1.69649
+   "t": 30.25,
+   "step": 284,
+   "loss": 1.74575
   },
   {
-   "t": 40.18,
-   "step": 463,
-   "loss": 1.61694
+   "t": 40.3,
+   "step": 381,
+   "loss": 1.65263
   },
   {
-   "t": 50.22,
-   "step": 583,
-   "loss": 1.55671
+   "t": 50.33,
+   "step": 471,
+   "loss": 1.60088
   },
   {
-   "t": 60.26,
-   "step": 704,
-   "loss": 1.53476
+   "t": 60.42,
+   "step": 571,
+   "loss": 1.56257
   },
   {
-   "t": 70.28,
-   "step": 827,
-   "loss": 1.48966
+   "t": 70.47,
+   "step": 669,
+   "loss": 1.52581
   },
   {
-   "t": 80.33,
-   "step": 953,
-   "loss": 1.47235
+   "t": 80.5,
+   "step": 770,
+   "loss": 1.50169
   },
   {
-   "t": 90.35,
-   "step": 1077,
-   "loss": 1.44626
+   "t": 90.54,
+   "step": 870,
+   "loss": 1.48185
   },
   {
-   "t": 100.41,
-   "step": 1197,
-   "loss": 1.43785
+   "t": 100.61,
+   "step": 962,
+   "loss": 1.46226
   },
   {
-   "t": 110.42,
-   "step": 1311,
-   "loss": 1.43038
+   "t": 110.64,
+   "step": 1064,
+   "loss": 1.44645
   },
   {
-   "t": 120.46,
-   "step": 1430,
-   "loss": 1.40445
+   "t": 120.72,
+   "step": 1166,
+   "loss": 1.42698
   },
   {
-   "t": 130.5,
-   "step": 1546,
-   "loss": 1.39128
+   "t": 130.75,
+   "step": 1270,
+   "loss": 1.41814
   },
   {
-   "t": 140.53,
-   "step": 1659,
-   "loss": 1.37525
+   "t": 140.77,
+   "step": 1378,
+   "loss": 1.40661
   },
   {
-   "t": 150.56,
-   "step": 1772,
-   "loss": 1.36632
+   "t": 150.79,
+   "step": 1486,
+   "loss": 1.38359
   },
   {
-   "t": 160.57,
-   "step": 1879,
-   "loss": 1.36386
+   "t": 160.9,
+   "step": 1581,
+   "loss": 1.38623
   },
   {
-   "t": 170.66,
-   "step": 1984,
-   "loss": 1.34103
+   "t": 170.96,
+   "step": 1673,
+   "loss": 1.36116
   },
   {
-   "t": 180.68,
-   "step": 2098,
-   "loss": 1.34073
+   "t": 181.06,
+   "step": 1768,
+   "loss": 1.34872
   },
   {
-   "t": 190.75,
-   "step": 2215,
-   "loss": 1.31931
+   "t": 191.13,
+   "step": 1865,
+   "loss": 1.34154
   },
   {
-   "t": 200.81,
-   "step": 2330,
-   "loss": 1.30976
+   "t": 201.14,
+   "step": 1962,
+   "loss": 1.32201
   },
   {
-   "t": 210.81,
-   "step": 2444,
-   "loss": 1.29409
+   "t": 211.24,
+   "step": 2058,
+   "loss": 1.31209
   },
   {
-   "t": 220.83,
-   "step": 2559,
-   "loss": 1.29081
+   "t": 221.29,
+   "step": 2159,
+   "loss": 1.30301
   },
   {
-   "t": 230.89,
-   "step": 2677,
-   "loss": 1.28399
+   "t": 231.38,
+   "step": 2255,
+   "loss": 1.29583
   },
   {
-   "t": 240.91,
-   "step": 2797,
-   "loss": 1.26185
+   "t": 241.47,
+   "step": 2363,
+   "loss": 1.28373
   },
   {
-   "t": 250.95,
-   "step": 2916,
-   "loss": 1.27159
+   "t": 251.53,
+   "step": 2456,
+   "loss": 1.28169
   },
   {
-   "t": 260.98,
-   "step": 3030,
-   "loss": 1.26194
+   "t": 261.54,
+   "step": 2546,
+   "loss": 1.27867
   },
   {
-   "t": 271.02,
-   "step": 3144,
-   "loss": 1.25773
+   "t": 271.54,
+   "step": 2638,
+   "loss": 1.27453
   },
   {
-   "t": 281.07,
-   "step": 3257,
-   "loss": 1.2505
+   "t": 281.59,
+   "step": 2739,
+   "loss": 1.27421
   },
   {
-   "t": 291.07,
-   "step": 3373,
-   "loss": 1.25495
+   "t": 291.68,
+   "step": 2835,
+   "loss": 1.26343
   }
  ],
- "eval_time_s": 0.37677445900044404,
- "train_mem_mb": 421.94921875,
- "data_rss_mb": 235.25390625,
+ "eval_time_s": 0.3414186239999708,
+ "train_mem_mb": 419.49609375,
+ "data_rss_mb": 234.55859375,
  "recipe": {
   "optimizer": "adamw",
   "lr": 0.003,
@@ -191,8 +191,8 @@
  "hparams": {},
  "task_kwargs": {},
  "version": "0.1.0",
- "git": "744fff1",
- "timestamp": "2026-12-13T03:41:29+00:00",
+ "git": "23cb4fd",
+ "timestamp": "2026-12-13T04:56:19+00:00",
  "hardware": {
   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
   "logical_cores": 4,
@@ -203,35 +203,36 @@
   "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
  },
  "flops_per_sample": 238059520,
- "latency_bs1_1t_ms": 3.3063215005313396,
- "latency_bs1_ms": 2.177911499984475,
- "throughput_bs64": 1298.8225625482194,
+ "latency_bs1_1t_ms": 3.867414000012559,
+ "latency_bs1_ms": 2.35177400008979,
+ "throughput_bs64": 927.5780535553679,
  "infer_mem_mb": 0.0,
+ "gen_ms_per_token": 0.6598341250008133,
  "anytime": [
   {
    "value": 1,
-   "score": 4.1357237315553945,
-   "latency_bs1_1t_ms": 0.8831404998090875
+   "score": 4.1980176535157385,
+   "latency_bs1_1t_ms": 0.9679814999685732
   },
   {
    "value": 2,
-   "score": 2.633967870559658,
-   "latency_bs1_1t_ms": 1.705708999907074
+   "score": 2.6589796944356006,
+   "latency_bs1_1t_ms": 1.8572884999912276
   },
   {
    "value": 4,
-   "score": 2.175845429692521,
-   "latency_bs1_1t_ms": 3.356803000315267
+   "score": 2.20536590774782,
+   "latency_bs1_1t_ms": 3.612781000015275
   },
   {
    "value": 6,
-   "score": 2.2640707667629703,
-   "latency_bs1_1t_ms": 4.968588999872736
+   "score": 2.284637226075074,
+   "latency_bs1_1t_ms": 5.432245500060162
   },
   {
    "value": 8,
-   "score": 2.4324521009167115,
-   "latency_bs1_1t_ms": 5.731361000016477
+   "score": 2.43669891151013,
+   "latency_bs1_1t_ms": 7.163094500015177
   }
  ]
 }
