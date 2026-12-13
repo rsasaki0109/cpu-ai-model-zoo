@@ -189,3 +189,12 @@ def test_packed_ternary_kernel_isa_variants(flags):
     if "Skipped" in r.stderr:  # flags not accepted by this compiler/architecture (e.g. ARM)
         pytest.skip(f"cannot build with {flags}")
     assert r.returncode == 0, r.stderr[-2000:]
+
+
+def test_byte_corpus_roundtrip():
+    from cpuzoo.data.text import ByteCorpus
+
+    c = ByteCorpus("Once upon a time, “Lily” smiled.\n".encode() * 3, "Once upon a tim€".encode())
+    s = "upon a “time”"
+    assert c.decode(c.encode(s).tolist()) == s
+    assert c.val.max() < c.vocab_size and len(c.val) == len("Once upon a tim€".encode())

@@ -28,6 +28,9 @@ SUITES = {
     "fashion_mnist": _runs("fashion_mnist", VISION, 60),
     "cifar10": _runs("cifar10", VISION, 180),
     "tinyshakespeare": _runs("tinyshakespeare", LMS, 300),
+    # larger tasks in the same CPU-minutes class: does what holds on small data still hold?
+    "tinystories": _runs("tinystories", LMS, 300),
+    "tiny_imagenet": _runs("tiny_imagenet", VISION, 300),
     "addition": _runs("addition", ALGO, 180),
     "parity": _runs("parity", ALGO, 60),
     "ballroom": _runs("ballroom", WORLD, 180),
@@ -39,4 +42,5 @@ SUITES = {
                         for b in (60, 120, 600)],
 }
 SUITES["all"] = (SUITES["mnist"] + SUITES["fashion_mnist"] + SUITES["cifar10"] + SUITES["tinyshakespeare"]
+                 + SUITES["tinystories"] + SUITES["tiny_imagenet"]
                  + SUITES["addition"] + SUITES["parity"] + SUITES["ballroom"])

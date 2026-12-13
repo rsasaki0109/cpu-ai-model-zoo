@@ -61,6 +61,51 @@ def load_cifar10():
     }
 
 
+TINY_IMAGENET_URL = "http://cs231n.stanford.edu/tiny-imagenet-200.zip"
+
+
+def load_tiny_imagenet(size: int = 32):
+    """Tiny ImageNet (200 classes, 500 train / 50 val images each), box-downsampled 64 -> ``size`` px.
+
+    The labelled validation split serves as the test set (the official test labels are not
+    public). Decoding needs Pillow; the result is cached as uint8 npz (~370 MB at 32 px)."""
+    root = data_root() / "tiny_imagenet"
+    cache = root / f"tiny_imagenet_{size}px_uint8.npz"
+    if not cache.exists():
+        import io
+        import zipfile
+
+        try:
+            from PIL import Image
+        except ImportError as e:  # pragma: no cover
+            raise ImportError("tiny_imagenet needs Pillow: pip install pillow") from e
+        zpath = download(TINY_IMAGENET_URL, root / "tiny-imagenet-200.zip")
+
+        def decode(zf, name):
+            img = Image.open(io.BytesIO(zf.read(name))).convert("RGB")
+            if size != img.size[0]:
+                img = img.resize((size, size), Image.BOX)
+            return np.asarray(img, dtype=np.uint8).transpose(2, 0, 1)
+
+        with zipfile.ZipFile(zpath) as zf:
+            wnids = zf.read("tiny-imagenet-200/wnids.txt").decode().split()
+            cls = {w: i for i, w in enumerate(sorted(wnids))}
+            names = zf.namelist()
+            tr = sorted(n for n in names if "/train/" in n and n.endswith(".JPEG"))
+            xtr = np.stack([decode(zf, n) for n in tr])
+            ytr = np.array([cls[n.split("/")[2]] for n in tr], np.int64)
+            ann = zf.read("tiny-imagenet-200/val/val_annotations.txt").decode().strip().splitlines()
+            val = [(f"tiny-imagenet-200/val/images/{line.split()[0]}", cls[line.split()[1]]) for line in ann]
+            xte = np.stack([decode(zf, n) for n, _ in val])
+            yte = np.array([c for _, c in val], np.int64)
+        np.savez(cache, xtr=xtr, ytr=ytr, xte=xte, yte=yte)
+    d = np.load(cache)
+    return {
+        "train": (torch.from_numpy(d["xtr"]), torch.from_numpy(d["ytr"])),
+        "test": (torch.from_numpy(d["xte"]), torch.from_numpy(d["yte"])),
+    }
+
+
 def make_shapes(n_train=4000, n_test=1000, size=16, seed=0):
     """Procedural 10-class dataset: 5 shapes x 2 sizes, random position & noise."""
     rng = np.random.default_rng(seed)

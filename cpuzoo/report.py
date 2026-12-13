@@ -12,6 +12,8 @@ TASK_TITLES = {
     "fashion_mnist": "Fashion-MNIST (image classification, 28x28 gray)",
     "cifar10": "CIFAR-10 (image classification, 32x32 RGB)",
     "tinyshakespeare": "TinyShakespeare (character language modelling)",
+    "tinystories": "TinyStories (byte-level language modelling, 64 MB train slice)",
+    "tiny_imagenet": "Tiny ImageNet (200-class image classification, 100K images at 32x32 RGB)",
     "addition": "Multi-digit addition (length generalisation: train <= 8 digits, test 9-16)",
     "parity": "Running parity (length generalisation: train <= 8 bits, test 9-16)",
     "ballroom": "BallRoom (action-conditioned world model with a flickering ball, 12-step open-loop imagination)",
@@ -26,7 +28,7 @@ SECONDARY = {
     "world": [("agent_acc", "agent acc", 3), ("ball_acc", "ball acc", 3), ("rollout_mse", "MSE", 4),
               ("@plan_success", "MPC catch rate", 3), ("@plan_ms_per_step", "plan ms/step", 2)],
 }
-KIND = {"mnist": "image", "fashion_mnist": "image", "cifar10": "image", "shapes": "image",
+KIND = {"mnist": "image", "fashion_mnist": "image", "cifar10": "image", "shapes": "image", "tiny_imagenet": "image", "tinystories": "lm",
         "tinyshakespeare": "lm", "synthetic_text": "lm", "addition": "algo", "parity": "algo", "ballroom": "world"}
 
 

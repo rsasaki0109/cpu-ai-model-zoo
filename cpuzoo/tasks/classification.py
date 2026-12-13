@@ -13,6 +13,7 @@ _STATS = {
     "fashion_mnist": ((0.2860,), (0.3530,)),
     "cifar10": ((0.4914, 0.4822, 0.4465), (0.2470, 0.2435, 0.2616)),
     "shapes": ((0.2,), (0.3,)),
+    "tiny_imagenet": ((0.482, 0.450, 0.399), (0.262, 0.254, 0.268)),
 }
 
 
@@ -30,6 +31,8 @@ class ImageClassification(Task):
             d = vision.load_idx_dataset(name)
         elif name == "cifar10":
             d = vision.load_cifar10()
+        elif name == "tiny_imagenet":
+            d = vision.load_tiny_imagenet(self.kwargs.get("size", 32))
         elif name == "shapes":
             d = vision.make_shapes(seed=self.seed)
         else:
@@ -98,3 +101,5 @@ class ImageClassification(Task):
 
 for _n in ("mnist", "fashion_mnist", "cifar10", "shapes"):
     register_task(_n)(type(f"Task_{_n}", (ImageClassification,), {}))
+# 200-class, 100K-image natural images at CIFAR resolution: same models/recipes as CIFAR-10
+register_task("tiny_imagenet")(type("Task_tiny_imagenet", (ImageClassification,), {"recipe_alias": "cifar10"}))

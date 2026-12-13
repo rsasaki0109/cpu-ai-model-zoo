@@ -110,7 +110,8 @@ def resolve_recipe(entry: ModelEntry, task, overrides: Optional[Dict[str, Any]] 
     recipe: Dict[str, Any] = {}
     recipe.update(getattr(task, "default_recipe", {}))
     recipe.update(entry.recipe)
-    recipe.update(entry.task_recipes.get(task.name, {}))
+    # tasks may borrow another task's per-model recipes (e.g. tiny_imagenet uses cifar10's)
+    recipe.update(entry.task_recipes.get(task.name, entry.task_recipes.get(getattr(task, "recipe_alias", None), {})))
     recipe.update(overrides or {})
     return recipe
 

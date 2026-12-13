@@ -6,7 +6,7 @@ import math
 import torch
 import torch.nn.functional as F
 
-from ..data.text import CharCorpus, load_tinyshakespeare, make_synthetic_text
+from ..data.text import ByteCorpus, CharCorpus, load_tinyshakespeare, load_tinystories, make_synthetic_text
 from ..registry import register_task
 from .base import Task
 
@@ -19,8 +19,11 @@ class CharLM(Task):
                       "warmup": 0.05, "grad_clip": 1.0}
 
     def setup(self):
-        text = load_tinyshakespeare() if self.name == "tinyshakespeare" else make_synthetic_text(seed=self.seed)
-        self.corpus = CharCorpus(text)
+        if self.name == "tinystories":
+            self.corpus = ByteCorpus(*load_tinystories())
+        else:
+            text = load_tinyshakespeare() if self.name == "tinyshakespeare" else make_synthetic_text(seed=self.seed)
+            self.corpus = CharCorpus(text)
         self.seq_len = self.kwargs.get("seq_len", 128)
         # fixed, deterministic evaluation windows (shared by every model, including n-grams)
         n_eval = self.kwargs.get("n_eval_windows", 256)
@@ -63,7 +66,7 @@ class CharLM(Task):
             nll = tot / n
         out = {"val_loss": nll, "val_bpc": nll / math.log(2)}
         if hasattr(model, "generate"):
-            prompt = self.corpus.encode("ROMEO:\n" if self.name == "tinyshakespeare" else "the cat")
+            prompt = self.corpus.encode({"tinyshakespeare": "ROMEO:\n", "tinystories": "Once upon a time"}.get(self.name, "the cat"))
             ids = model.generate(prompt[None], 120, generator=torch.Generator().manual_seed(0))
             out["sample"] = self.corpus.decode(ids[0].tolist())
         return out
@@ -100,3 +103,4 @@ class CharLM(Task):
 
 register_task("tinyshakespeare")(type("Task_tinyshakespeare", (CharLM,), {}))
 register_task("synthetic_text")(type("Task_synthetic_text", (CharLM,), {}))
+register_task("tinystories")(type("Task_tinystories", (CharLM,), {}))
