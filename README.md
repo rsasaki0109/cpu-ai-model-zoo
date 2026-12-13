@@ -127,8 +127,10 @@ model trained from scratch within the stated wall-clock budget. Latency = batch 
    planner (99%) and far above a model-free greedy chaser (66%). RSSM plans 4x cheaper
    (13 vs 57 ms per step) because its imagination is a small recurrent update, and it plans
    far better than its open-loop position accuracy suggests (0.61 ± 0.05, below the 2-frame
-   `conv_wm` at 0.76, which only catches 75%): its errors are blurry or misplaced frames
-   late in the 12-step horizon, which matter little for an 8-step receding-horizon planner.
+   `conv_wm` at 0.76, which only catches 75%). Per imagined step, RSSM is the more accurate
+   model at the start (0.85 vs 0.79 at step 1, seed 0) but decays to 0.54 by step 12, while
+   `conv_wm` stays flat near 0.74; a receding-horizon planner re-plans every step and leans
+   mostly on the near future, which a 12-step average under-weights.
    `jepa_wm` (35%) is *worse* than the greedy chaser: a latent that has dropped the ball
    cannot be planned with. Open-loop accuracy is a proxy; planning is the test.
 8. **ViTs and ternary weights cost accuracy at this scale.** ViT-tiny trails small CNNs on
