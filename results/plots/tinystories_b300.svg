@@ -24,69 +24,69 @@
 <rect class="bg" width="760" height="440" rx="8"/>
 <text class="title" x="64" y="24">TinyStories (byte-level language modelling, 64 MB train slice) - 300 s training budget</text>
 <text class="sub" x="64" y="42">val_bpc (lower is better) vs. inference latency - y-axis inverted, up = better - dashed line = Pareto frontier</text>
-<line class="grid" x1="64" x2="736" y1="120.8" y2="120.8"/>
-<text class="tick" x="56" y="124.8" text-anchor="end">1.35</text>
-<line class="grid" x1="64" x2="736" y1="217.6" y2="217.6"/>
-<text class="tick" x="56" y="221.6" text-anchor="end">1.4</text>
-<line class="grid" x1="64" x2="736" y1="314.3" y2="314.3"/>
-<text class="tick" x="56" y="318.3" text-anchor="end">1.45</text>
-<line class="grid" x1="215.3" x2="215.3" y1="80" y2="388"/>
-<text class="tick" x="215.3" y="404" text-anchor="middle">3</text>
-<line class="grid" x1="497.3" x2="497.3" y1="80" y2="388"/>
-<text class="tick" x="497.3" y="404" text-anchor="middle">5</text>
-<line class="grid" x1="683.0" x2="683.0" y1="80" y2="388"/>
-<text class="tick" x="683.0" y="404" text-anchor="middle">7</text>
+<line class="grid" x1="64" x2="736" y1="148.6" y2="148.6"/>
+<text class="tick" x="56" y="152.6" text-anchor="end">1.35</text>
+<line class="grid" x1="64" x2="736" y1="230.3" y2="230.3"/>
+<text class="tick" x="56" y="234.3" text-anchor="end">1.4</text>
+<line class="grid" x1="64" x2="736" y1="311.9" y2="311.9"/>
+<text class="tick" x="56" y="315.9" text-anchor="end">1.45</text>
+<line class="grid" x1="201.9" x2="201.9" y1="80" y2="388"/>
+<text class="tick" x="201.9" y="404" text-anchor="middle">3</text>
+<line class="grid" x1="467.8" x2="467.8" y1="80" y2="388"/>
+<text class="tick" x="467.8" y="404" text-anchor="middle">5</text>
+<line class="grid" x1="642.9" x2="642.9" y1="80" y2="388"/>
+<text class="tick" x="642.9" y="404" text-anchor="middle">7</text>
 <line class="axis" x1="64" x2="736" y1="388" y2="388"/>
 <text class="axt" x="400.0" y="430" text-anchor="middle">batch-1 latency, 1 thread (ms, log scale)</text>
 <text class="axt" transform="translate(16 234.0) rotate(-90)" text-anchor="middle">val_bpc</text>
 <g><title>gpt_nano (transformer)
-val_bpc: 1.3399
-latency bs1 1T: 3.22 ms
+val_bpc: 1.3210
+latency bs1 1T: 3.25 ms
 params: 819,840
-train steps in budget: 2861</title><circle class="d1" cx="254.7" cy="101.2" r="5"/><circle class="hit" cx="254.7" cy="101.2" r="12"/></g>
-<text class="lab" x="263.7" y="105.2" text-anchor="start">gpt_nano</text>
+train steps in budget: 2880</title><circle class="d1" cx="243.7" cy="101.2" r="5"/><circle class="hit" cx="243.7" cy="101.2" r="12"/></g>
+<text class="lab" x="252.7" y="105.2" text-anchor="start">gpt_nano</text>
+<g><title>looped_gpt (looped)
+val_bpc: 1.3724
+latency bs1 1T: 3.36 ms
+params: 226,176
+train steps in budget: 2976.3333333333335</title><circle class="d2" cx="260.6" cy="185.2" r="5"/><circle class="hit" cx="260.6" cy="185.2" r="12"/></g>
+<text class="lab" x="269.6" y="189.2" text-anchor="start">looped_gpt</text>
 <g><title>ngram (count-based)
 val_bpc: 1.4577
-latency bs1 1T: 3.23 ms
+latency bs1 1T: 3.42 ms
 params: 2,931,688
-train steps in budget: 1</title><circle class="d2" cx="256.4" cy="329.1" r="5"/><circle class="hit" cx="256.4" cy="329.1" r="12"/></g>
-<text class="lab" x="265.4" y="333.1" text-anchor="start">ngram</text>
-<g><title>looped_gpt (looped)
-val_bpc: 1.3755
-latency bs1 1T: 3.60 ms
-params: 226,176
-train steps in budget: 2863</title><circle class="d2" cx="316.6" cy="170.2" r="5"/><circle class="hit" cx="316.6" cy="170.2" r="12"/></g>
-<text class="lab" x="325.6" y="174.2" text-anchor="start">looped_gpt</text>
+train steps in budget: 1</title><circle class="d2" cx="270.8" cy="324.4" r="5"/><circle class="hit" cx="270.8" cy="324.4" r="12"/></g>
+<text class="lab" x="279.8" y="328.4" text-anchor="start">ngram</text>
 <g><title>lstm (rnn)
-val_bpc: 1.4771
-latency bs1 1T: 4.70 ms
+val_bpc: 1.4836
+latency bs1 1T: 4.60 ms
 params: 891,374
-train steps in budget: 3331</title><circle class="d1" cx="463.2" cy="366.8" r="5"/><circle class="hit" cx="463.2" cy="366.8" r="12"/></g>
-<text class="lab" x="472.2" y="370.8" text-anchor="start">lstm</text>
-<g><title>gated_retnet (rnn)
-val_bpc: 1.3446
-latency bs1 1T: 4.70 ms
-params: 887,584
-train steps in budget: 1858</title><circle class="d2" cx="463.6" cy="110.4" r="5"/><circle class="hit" cx="463.6" cy="110.4" r="12"/></g>
-<text class="lab" x="472.6" y="114.4" text-anchor="start">gated_retnet</text>
-<g><title>retnet (rnn)
-val_bpc: 1.3705
-latency bs1 1T: 5.31 ms
-params: 885,504
-train steps in budget: 2068</title><circle class="d2" cx="530.9" cy="160.4" r="5"/><circle class="hit" cx="530.9" cy="160.4" r="12"/></g>
-<text class="lab" x="539.9" y="164.4" text-anchor="start">retnet</text>
-<g><title>gpt_nano_bitnet (transformer)
-val_bpc: 1.4434
-latency bs1 1T: 5.33 ms
-params: 822,752
-train steps in budget: 1803</title><circle class="d2" cx="532.1" cy="301.5" r="5"/><circle class="hit" cx="532.1" cy="301.5" r="12"/></g>
-<text class="lab" x="541.1" y="305.5" text-anchor="start">gpt_nano_bitnet</text>
+train steps in budget: 3405.6666666666665</title><circle class="d1" cx="424.8" cy="366.8" r="5"/><circle class="hit" cx="424.8" cy="366.8" r="12"/></g>
+<text class="lab" x="433.8" y="370.8" text-anchor="start">lstm</text>
 <g><title>mingru (rnn)
-val_bpc: 1.4109
-latency bs1 1T: 5.45 ms
+val_bpc: 1.3928
+latency bs1 1T: 4.91 ms
 params: 950,912
-train steps in budget: 1842</title><circle class="d2" cx="545.3" cy="238.6" r="5"/><circle class="hit" cx="545.3" cy="238.6" r="12"/></g>
-<text class="lab" x="554.3" y="242.6" text-anchor="start">mingru</text>
+train steps in budget: 1947.6666666666667</title><circle class="d2" cx="458.5" cy="218.5" r="5"/><circle class="hit" cx="458.5" cy="218.5" r="12"/></g>
+<text class="lab" x="467.5" y="222.5" text-anchor="start">mingru</text>
+<g><title>retnet (rnn)
+val_bpc: 1.3503
+latency bs1 1T: 5.03 ms
+params: 885,504
+train steps in budget: 2183.6666666666665</title><circle class="d2" cx="471.0" cy="149.2" r="5"/><circle class="hit" cx="471.0" cy="149.2" r="12"/></g>
+<text class="lab" x="480.0" y="153.2" text-anchor="start">retnet</text>
+<g><title>gated_retnet (rnn)
+val_bpc: 1.3266
+latency bs1 1T: 5.38 ms
+params: 887,584
+train steps in budget: 2014</title><circle class="d2" cx="505.5" cy="110.4" r="5"/><circle class="hit" cx="505.5" cy="110.4" r="12"/></g>
+<text class="lab" x="514.5" y="114.4" text-anchor="start">gated_retnet</text>
+<g><title>gpt_nano_bitnet (transformer)
+val_bpc: 1.4369
+latency bs1 1T: 5.93 ms
+params: 822,752
+train steps in budget: 1885</title><circle class="d2" cx="556.3" cy="290.5" r="5"/><circle class="hit" cx="556.3" cy="290.5" r="12"/></g>
+<text class="lab" x="565.3" y="294.5" text-anchor="start">gpt_nano_bitnet</text>
 <circle class="d1" cx="69" cy="58" r="5"/><text class="leg" x="79" y="62">established baseline</text>
 <circle class="d2" cx="219" cy="58" r="5"/><text class="leg" x="229" y="62">CPU-oriented / novel</text>
 </g></svg>

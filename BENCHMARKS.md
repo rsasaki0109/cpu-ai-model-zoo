@@ -111,24 +111,25 @@ Each model is trained from scratch for the *same wall-clock budget* on the task,
 
 | # | model | family | **val_bpc** ↓ | val nats | gen ms/token (1T) | params | FLOPs | steps | train samples/s | train mem MB | lat bs1 1T ms | lat bs1 ms | thrpt bs64 /s | infer mem MB |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | `gpt_nano` | transformer | **1.3399** | 0.929 | 0.64 | 820K | 239.5M | 2,861 | 305 | 434 | 3.22 | 2.26 | 1,011 | 0 |
-| 2 | `gated_retnet` | rnn | **1.3446** | 0.932 | 0.72 | 888K | 256.8M | 1,858 | 198 | 664 | 4.70 | 3.04 | 745 | 0 |
-| 3 | `retnet` | rnn | **1.3705** | 0.950 | 0.72 | 886K | 256.3M | 2,068 | 221 | 598 | 5.31 | 3.58 | 629 | 0 |
-| 4 | `looped_gpt` | looped | **1.3755** | 0.953 | 0.60 | 226K | 239.5M | 2,863 | 305 | 428 | 3.60 | 2.23 | 1,032 | 0 |
-| 5 | `mingru` | rnn | **1.4109** | 0.978 | 0.44 | 951K | 239.5M | 1,842 | 196 | 646 | 5.45 | 3.25 | 686 | 0 |
-| 6 | `gpt_nano_bitnet` | transformer | **1.4434** | 1.000 | 1.11 | 823K | 239.5M | 1,803 | 192 | 615 | 5.33 | 3.80 | 636 | 0 |
-| 7 | `ngram` | count-based | **1.4577** | 1.010 | 0.33 | 2.93M | - | 1 | - | 2,056 | 3.23 | 3.25 | 163 | 109 |
-| 8 | `lstm` | rnn | **1.4771** | 1.024 | 0.66 | 891K | 7.2M | 3,331 | 355 | 220 | 4.70 | 3.03 | 1,485 | 8 |
+| 1 | `gpt_nano` | transformer | **1.3210** ± 0.0172 | 0.905 | 0.72 | 820K | 239.5M | 2,880 | 307 | 433 | 3.25 | 2.19 | 1,046 | 0 |
+| 2 | `gated_retnet` | rnn | **1.3266** ± 0.0197 | 0.905 | 0.74 | 888K | 256.8M | 2,014 | 215 | 654 | 5.38 | 3.44 | 772 | 0 |
+| 3 | `retnet` | rnn | **1.3503** ± 0.0178 | 0.926 | 0.90 | 886K | 256.3M | 2,184 | 233 | 600 | 5.03 | 3.79 | 670 | 0 |
+| 4 | `looped_gpt` | looped | **1.3724** ± 0.0029 | 0.951 | 0.56 | 226K | 239.5M | 2,976 | 317 | 425 | 3.36 | 2.19 | 1,005 | 0 |
+| 5 | `mingru` | rnn | **1.3928** ± 0.0159 | 0.957 | 0.59 | 951K | 239.5M | 1,948 | 208 | 646 | 4.91 | 3.56 | 722 | 0 |
+| 6 | `gpt_nano_bitnet` | transformer | **1.4369** ± 0.0057 | 0.993 | 1.37 | 823K | 239.5M | 1,885 | 201 | 613 | 5.93 | 4.42 | 608 | 0 |
+| 7 | `ngram` | count-based | **1.4577** ± 0.0000 | 1.010 | 0.29 | 2.93M | - | 1 | - | 2,056 | 3.42 | 3.44 | 162 | 109 |
+| 8 | `lstm` | rnn | **1.4836** ± 0.0408 | 1.059 | 0.63 | 891K | 7.2M | 3,406 | 363 | 219 | 4.60 | 2.94 | 1,594 | 8 |
 
 **Test-time compute sweep** (looped / recursive models re-evaluated with more or fewer iterations than trained; cell = score / batch-1 single-thread latency):
 
 | `looped_gpt` (loops) | 1 | 2 | 4 | 6 | 8 |
 |---|---|---|---|---|---|
-| val_bpc / ms | 3.1495 / 0.87 | 1.8234 / 1.68 | 1.3755 / 3.23 | 1.4394 / 4.85 | 1.5784 / 6.48 |
+| val_bpc / ms | 3.2842 / 0.82 | 1.8461 / 1.55 | 1.3720 / 3.27 | 1.4471 / 4.90 | 1.6039 / 5.97 |
 
 <details><summary>Sample from <code>gpt_nano</code></summary>
 
-> Once upon a time, there was a boy named Her friends. One day, she was very worried. She wanted to go home, so she stopped the display. S
+> Once upon a time, there was a bear who was strong to complete the sand. He wondered what he had won.
+> After a while, Mommy thought she wo
 
 </details>
 
