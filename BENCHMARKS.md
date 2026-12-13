@@ -133,28 +133,42 @@ Each model is trained from scratch for the *same wall-clock budget* on the task,
 
 </details>
 
+## TinyStories (byte-level language modelling, 64 MB train slice) - budget 1800 s
+
+![tinystories quality vs latency](results/plots/tinystories_b1800.svg)
+
+| # | model | family | **val_bpc** ↓ | val nats | gen ms/token (1T) | params | FLOPs | steps | train samples/s | train mem MB | lat bs1 1T ms | lat bs1 ms | thrpt bs64 /s | infer mem MB |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | `gpt_nano` | transformer | **1.1180** | 0.775 | 0.84 | 820K | 239.5M | 15,337 | 273 | 444 | 3.53 | 2.16 | 947 | 0 |
+
+<details><summary>Sample from <code>gpt_nano</code></summary>
+
+> Once upon a time, there was a boy named Spark. He was very dizzy and was a wonderful day in the woods. One day, he went for a walk with 
+
+</details>
+
 ## Tiny ImageNet (200-class image classification, 100K images at 32x32 RGB) - budget 300 s
 
 ![tiny_imagenet quality vs latency](results/plots/tiny_imagenet_b300.svg)
 
 | # | model | family | **accuracy** ↑ | test loss | params | FLOPs | steps | train samples/s | train mem MB | lat bs1 1T ms | lat bs1 ms | thrpt bs64 /s | infer mem MB |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | `airnet` | cnn | **0.2999** | 3.198 | 594K | 108.5M | 1,566 | 1,336 | 885 | 1.29 | 0.92 | 4,649 | 0 |
-| 2 | `mobilenetv2_tiny` | cnn | **0.2714** | 3.244 | 112K | 18.8M | 1,930 | 823 | 608 | 1.10 | 1.05 | 5,764 | 0 |
-| 3 | `resnet8` | cnn | **0.2657** | 3.290 | 90K | 25.0M | 3,969 | 1,693 | 261 | 0.64 | 0.47 | 9,559 | 0 |
-| 4 | `kmeans_ridge` | closed-form | **0.2475** | 5.195 | 734K | 127.3M | 1 | - | 4,029 | 1.66 | 0.61 | 1,594 | 0 |
-| 5 | `convmixer_tiny` | cnn | **0.2206** | 3.524 | 150K | 61.0M | 886 | 378 | 1,058 | 1.87 | 1.56 | 2,367 | 0 |
-| 6 | `vit_tiny` | transformer | **0.2026** | 3.623 | 697K | 93.1M | 1,888 | 805 | 570 | 1.76 | 1.06 | 3,637 | 0 |
-| 7 | `lenet5` | cnn | **0.1720** | 4.138 | 99K | 1.8M | 30,956 | 13,207 | 118 | 0.15 | 0.17 | 43,748 | 0 |
-| 8 | `looped_convmixer` | looped | **0.1481** | 3.972 | 51K | 61.0M | 959 | 409 | 1,090 | 1.77 | 1.68 | 2,532 | 0 |
-| 9 | `vit_tiny_bitnet` | transformer | **0.1468** | 4.002 | 699K | 93.1M | 1,165 | 497 | 826 | 2.66 | 2.25 | 2,045 | 0 |
-| 10 | `mlp` | mlp | **0.0766** | 13.276 | 1.94M | 3.9M | 33,473 | 14,282 | 142 | 0.26 | 0.09 | 76,636 | 0 |
+| 1 | `airnet` | cnn | **0.2804** ± 0.0175 | 3.323 | 594K | 108.5M | 1,416 | 1,208 | 885 | 1.30 | 0.88 | 4,233 | 0 |
+| 2 | `mobilenetv2_tiny` | cnn | **0.2757** ± 0.0040 | 3.182 | 112K | 18.8M | 2,030 | 866 | 611 | 1.16 | 1.11 | 4,607 | 5 |
+| 3 | `resnet8` | cnn | **0.2657** ± 0.0019 | 3.247 | 90K | 25.0M | 4,226 | 1,803 | 264 | 0.67 | 0.49 | 9,952 | 0 |
+| 4 | `kmeans_ridge` | closed-form | **0.2453** ± 0.0024 | 5.211 | 734K | 127.3M | 1 | - | 4,029 | 1.85 | 0.62 | 1,797 | 0 |
+| 5 | `convmixer_tiny` | cnn | **0.2156** ± 0.0050 | 3.529 | 150K | 61.0M | 877 | 374 | 1,055 | 1.76 | 1.58 | 2,562 | 0 |
+| 6 | `vit_tiny` | transformer | **0.2006** ± 0.0092 | 3.590 | 697K | 93.1M | 1,843 | 786 | 569 | 1.63 | 1.08 | 3,745 | 0 |
+| 7 | `lenet5` | cnn | **0.1720** ± 0.0018 | 4.146 | 99K | 1.8M | 33,341 | 14,225 | 117 | 0.15 | 0.15 | 53,017 | 0 |
+| 8 | `vit_tiny_bitnet` | transformer | **0.1463** ± 0.0068 | 3.924 | 699K | 93.1M | 1,203 | 513 | 819 | 2.56 | 2.08 | 2,297 | 0 |
+| 9 | `looped_convmixer` | looped | **0.1410** ± 0.0103 | 4.027 | 51K | 61.0M | 876 | 374 | 1,091 | 2.01 | 1.78 | 2,495 | 0 |
+| 10 | `mlp` | mlp | **0.0774** ± 0.0012 | 13.787 | 1.94M | 3.9M | 34,545 | 14,739 | 141 | 0.40 | 0.10 | 72,540 | 0 |
 
 **Test-time compute sweep** (looped / recursive models re-evaluated with more or fewer iterations than trained; cell = score / batch-1 single-thread latency):
 
 | `looped_convmixer` (loops) | 1 | 2 | 4 | 6 | 8 |
 |---|---|---|---|---|---|
-| accuracy / ms | 0.0671 / 0.35 | 0.1128 / 0.71 | 0.1509 / 1.05 | 0.1481 / 1.51 | 0.1420 / 2.09 |
+| accuracy / ms | 0.0720 / 0.35 | 0.1116 / 0.63 | 0.1466 / 1.03 | 0.1457 / 1.49 | 0.1428 / 2.02 |
 
 ## Multi-digit addition (length generalisation: train <= 8 digits, test 9-16) - budget 180 s
 
