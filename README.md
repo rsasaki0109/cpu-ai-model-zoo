@@ -32,8 +32,8 @@ cpuzoo bench --suite smoke                               # 2-minute sanity check
 
 | Task (kind) | Models | Metric |
 |---|---|---|
-| **Image classification** — MNIST, Fashion-MNIST, CIFAR-10 | `mlp`, `lenet5`, `resnet8`, `mobilenetv2_tiny`, `convmixer_tiny`, **`looped_convmixer`**, **`airnet`**, `vit_tiny`, **`vit_tiny_bitnet`**, **`kmeans_ridge`** | test accuracy |
-| **Character language modelling** — TinyShakespeare | **`ngram`** (Kneser-Ney), `lstm`, **`mingru`**, **`retnet`**, **`gated_retnet`**, `gpt_nano`, **`looped_gpt`**, **`gpt_nano_bitnet`** | validation bits/char |
+| **Image classification** — MNIST, Fashion-MNIST, CIFAR-10, Tiny ImageNet (200 classes, 32 px) | `mlp`, `lenet5`, `resnet8`, `mobilenetv2_tiny`, `convmixer_tiny`, **`looped_convmixer`**, **`airnet`**, `vit_tiny`, **`vit_tiny_bitnet`**, **`kmeans_ridge`** | test accuracy |
+| **Character language modelling** — TinyShakespeare, TinyStories (byte level, 64 MB slice) | **`ngram`** (Kneser-Ney), `lstm`, **`mingru`**, **`retnet`**, **`gated_retnet`**, `gpt_nano`, **`looped_gpt`**, **`gpt_nano_bitnet`** | validation bits/char |
 | **Algorithmic reasoning / length generalisation** — addition, parity (train ≤ 8, test 9–16) | `gru_algo`, `transformer_algo`, **`looped_transformer_algo`**, **`trm_algo`** | OOD exact-match accuracy |
 | **World models** — BallRoom (procedural, action-conditioned, 12-step open-loop imagination) | `conv_wm`, `rssm_wm`, `transformer_wm`, **`jepa_wm`**, **`tdmpc_wm`** | object-position accuracy + MPC catch rate |
 
@@ -69,7 +69,9 @@ model trained from scratch within the stated wall-clock budget. Latency = batch 
 | MNIST (60 s) | `airnet` **99.61%** | `resnet8` 99.41% | `lenet5` 99.34% at 0.12 ms latency |
 | Fashion-MNIST (60 s) | `airnet` **93.00%** | `lenet5` 91.00% | `kmeans_ridge` 89.55% without backprop |
 | CIFAR-10 (180 s) | `airnet` **89.75%** | `mobilenetv2_tiny` 80.69% | `kmeans_ridge` 73.84%, no backprop, beats ViT (66.4%) |
+| Tiny ImageNet 32 px (300 s, 1 seed) | `airnet` **30.0%** | `mobilenetv2_tiny` 27.1% | `kmeans_ridge` 24.8% in 145 s, above ConvMixer (22.1%) and ViT (20.3%) |
 | TinyShakespeare (300 s, 3 seeds) | `gpt_nano` **2.160 ± 0.006** | `lstm` 2.161 ± 0.009 | `mingru` 2.171, `gated_retnet` 2.173 (O(1) state); `looped_gpt` 2.203 with 1/4 of the params; `ngram` 2.288 in 0.1 s |
+| TinyStories (300 s, 1 seed) | `gpt_nano` **1.340** | `gated_retnet` 1.345 | `lstm` drops to last (1.477), behind `ngram` 1.458 fitted on all 67M bytes in 9 s |
 | Addition, OOD lengths 9-16 (180 s) | `gru_algo` **1.000** | `transformer_algo` 0.891 | `trm_algo` 0.645 |
 | Parity, OOD lengths 9-16 (60 s) | `gru_algo` **1.000** | `looped_transformer_algo` 0.399 | fixed transformer 0.277 |
 | BallRoom world model (180 s, 3 seeds) | MPC catch rate: `tdmpc_wm` **0.94 ± 0.01** at 3 ms/step | `transformer_wm` 0.93 ± 0.01 at 57 ms/step (best pos. acc 0.88) | `tdmpc_wm` has the *worst* pixel score (0.30) yet plans best; `jepa_wm` 0.35 < model-free chaser 0.66 |
@@ -178,6 +180,17 @@ model trained from scratch within the stated wall-clock budget. Latency = batch 
    steps; a chunked cumsum scan made minGRU's recurrence ~15x faster than `logcumsumexp`;
    chunked feature extraction cut `kmeans_ridge` peak memory from 5.8 GB to 1.8 GB.
 
+11. **Scale check: the vision ranking holds, the LM ranking does not.** On Tiny ImageNet
+   (100K images, 200 classes) the CIFAR-10 order is nearly unchanged (`airnet` > `mobilenetv2_tiny`
+   ≈ `resnet8` > `kmeans_ridge` > `convmixer_tiny` > `vit_tiny`), but `airnet`'s lead shrinks from
+   9 to 3 points: its recipe is tuned for CIFAR-10. On TinyStories, where 300 s covers well
+   under one pass over 67M bytes, the TinyShakespeare tie between the LSTM and attention
+   breaks: `gpt_nano` 1.340 ≈ `gated_retnet` 1.345 < `retnet` 1.370 ≈ `looped_gpt` 1.375 (1/4 of
+   the parameters) < `mingru` 1.411 < `ngram` 1.458 < `lstm` 1.477. The LSTM's parity on
+   TinyShakespeare was therefore a small-data effect (many epochs over 1 MB), and a count-based
+   model with enough data beats it. The gap between fixed and data-dependent decay narrows
+   from 0.074 to 0.026 bpc. Single seed per model; differences under ~0.02 bpc / 1 pt are within noise.
+
 ## How the benchmark works
 
 * **Equal wall-clock budget.** Every model trains for the same number of seconds on a
@@ -236,7 +249,7 @@ automatically covered by the test-suite. `pytest -q` runs in about a minute.
   kernels (bitnet.cpp TL1/TL2) for CPUs without int8 dot-product instructions.
 * More CPU-native sequence models: RWKV-7, Mamba-style selective SSMs (RetNet and minGRU are in).
 * TD-MPC2-style latent world models trained for planning (the MPC benchmark is in).
-* Larger tasks within the CPU budget class: Tiny ImageNet at 32 px, TinyStories (byte level).
+* Multiple seeds and longer budgets (30-60 min) for TinyStories / Tiny ImageNet; a subword tokenizer.
 * Multi-machine leaderboards (results contributed from different CPUs: x86 AVX-512/AMX, Apple M-series, ARM servers).
 
 ## License

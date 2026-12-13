@@ -1,0 +1,211 @@
+{
+ "task": "tinystories",
+ "model": "gated_retnet",
+ "family": "rnn",
+ "tags": [
+  "modern-rnn"
+ ],
+ "budget_s": 300.0,
+ "seed": 0,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 1.3445988025679059,
+ "metrics": {
+  "val_loss": 0.9320048689842224,
+  "val_bpc": 1.3445988025679059,
+  "sample": "Once upon a time, there was a boy named Her friend who was very excited. She listened and she wanted the dog after the hill. She says to"
+ },
+ "params": 887584,
+ "model_size_mb": 7.38592529296875,
+ "train_time_s": 300.10414641600005,
+ "steps": 1858,
+ "samples_per_s": 198.11788910634692,
+ "train_logs": {
+  "train_time_s": 300.10414641600005,
+  "steps": 1858,
+  "samples": 59456,
+  "samples_per_s": 198.11788910634692,
+  "final_train_loss": 0.9247663026540086,
+  "train_peak_rss_mb": 1551.44921875
+ },
+ "history": [
+  {
+   "t": 10.06,
+   "step": 68,
+   "loss": 2.35321
+  },
+  {
+   "t": 20.07,
+   "step": 138,
+   "loss": 1.59598
+  },
+  {
+   "t": 30.24,
+   "step": 189,
+   "loss": 1.41637
+  },
+  {
+   "t": 40.34,
+   "step": 247,
+   "loss": 1.33498
+  },
+  {
+   "t": 50.4,
+   "step": 304,
+   "loss": 1.29165
+  },
+  {
+   "t": 60.48,
+   "step": 365,
+   "loss": 1.25987
+  },
+  {
+   "t": 70.61,
+   "step": 429,
+   "loss": 1.21245
+  },
+  {
+   "t": 80.73,
+   "step": 489,
+   "loss": 1.17976
+  },
+  {
+   "t": 90.75,
+   "step": 546,
+   "loss": 1.14896
+  },
+  {
+   "t": 100.78,
+   "step": 606,
+   "loss": 1.13502
+  },
+  {
+   "t": 110.8,
+   "step": 666,
+   "loss": 1.12073
+  },
+  {
+   "t": 120.85,
+   "step": 725,
+   "loss": 1.11047
+  },
+  {
+   "t": 130.94,
+   "step": 785,
+   "loss": 1.07615
+  },
+  {
+   "t": 140.99,
+   "step": 838,
+   "loss": 1.06924
+  },
+  {
+   "t": 151.08,
+   "step": 899,
+   "loss": 1.042
+  },
+  {
+   "t": 161.09,
+   "step": 963,
+   "loss": 1.05176
+  },
+  {
+   "t": 171.2,
+   "step": 1024,
+   "loss": 1.02113
+  },
+  {
+   "t": 181.3,
+   "step": 1090,
+   "loss": 1.00336
+  },
+  {
+   "t": 191.47,
+   "step": 1156,
+   "loss": 0.98901
+  },
+  {
+   "t": 201.52,
+   "step": 1225,
+   "loss": 0.98487
+  },
+  {
+   "t": 211.68,
+   "step": 1289,
+   "loss": 0.97329
+  },
+  {
+   "t": 221.81,
+   "step": 1343,
+   "loss": 0.97144
+  },
+  {
+   "t": 231.9,
+   "step": 1410,
+   "loss": 0.95305
+  },
+  {
+   "t": 242.03,
+   "step": 1473,
+   "loss": 0.9487
+  },
+  {
+   "t": 252.04,
+   "step": 1541,
+   "loss": 0.94041
+  },
+  {
+   "t": 262.05,
+   "step": 1608,
+   "loss": 0.92967
+  },
+  {
+   "t": 272.17,
+   "step": 1674,
+   "loss": 0.932
+  },
+  {
+   "t": 282.26,
+   "step": 1740,
+   "loss": 0.93283
+  },
+  {
+   "t": 292.3,
+   "step": 1804,
+   "loss": 0.93228
+  }
+ ],
+ "eval_time_s": 0.44745689899991703,
+ "train_mem_mb": 664.3125,
+ "data_rss_mb": 887.13671875,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 0
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "59007dc",
+ "timestamp": "2026-12-13T13:01:29+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 256835584,
+ "latency_bs1_1t_ms": 4.703925499939032,
+ "latency_bs1_ms": 3.035928500139562,
+ "throughput_bs64": 745.1342298200616,
+ "infer_mem_mb": 0.0,
+ "gen_ms_per_token": 0.7216834375007863
+}

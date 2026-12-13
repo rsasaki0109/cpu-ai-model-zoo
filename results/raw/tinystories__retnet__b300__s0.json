@@ -1,0 +1,211 @@
+{
+ "task": "tinystories",
+ "model": "retnet",
+ "family": "rnn",
+ "tags": [
+  "modern-rnn"
+ ],
+ "budget_s": 300.0,
+ "seed": 0,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 1.37047176507455,
+ "metrics": {
+  "val_loss": 0.949938639998436,
+  "val_bpc": 1.37047176507455,
+  "sample": "Once upon a time, there was a bear who was very cold and smart. He wanted to give it any more much. Then he did not want to make a cooko"
+ },
+ "params": 885504,
+ "model_size_mb": 7.37799072265625,
+ "train_time_s": 300.00827704899996,
+ "steps": 2068,
+ "samples_per_s": 220.58058081241393,
+ "train_logs": {
+  "train_time_s": 300.00827704899996,
+  "steps": 2068,
+  "samples": 66176,
+  "samples_per_s": 220.58058081241393,
+  "final_train_loss": 0.9358205952449233,
+  "train_peak_rss_mb": 1485.2578125
+ },
+ "history": [
+  {
+   "t": 10.01,
+   "step": 68,
+   "loss": 2.37772
+  },
+  {
+   "t": 20.07,
+   "step": 143,
+   "loss": 1.7215
+  },
+  {
+   "t": 30.14,
+   "step": 204,
+   "loss": 1.52859
+  },
+  {
+   "t": 40.26,
+   "step": 273,
+   "loss": 1.42255
+  },
+  {
+   "t": 50.38,
+   "step": 346,
+   "loss": 1.3529
+  },
+  {
+   "t": 60.52,
+   "step": 409,
+   "loss": 1.29486
+  },
+  {
+   "t": 70.64,
+   "step": 473,
+   "loss": 1.25165
+  },
+  {
+   "t": 80.66,
+   "step": 542,
+   "loss": 1.23529
+  },
+  {
+   "t": 90.7,
+   "step": 606,
+   "loss": 1.20502
+  },
+  {
+   "t": 100.72,
+   "step": 675,
+   "loss": 1.18683
+  },
+  {
+   "t": 110.85,
+   "step": 743,
+   "loss": 1.1614
+  },
+  {
+   "t": 120.96,
+   "step": 796,
+   "loss": 1.14223
+  },
+  {
+   "t": 131.0,
+   "step": 853,
+   "loss": 1.12302
+  },
+  {
+   "t": 141.09,
+   "step": 912,
+   "loss": 1.10196
+  },
+  {
+   "t": 151.12,
+   "step": 980,
+   "loss": 1.09515
+  },
+  {
+   "t": 161.14,
+   "step": 1050,
+   "loss": 1.07022
+  },
+  {
+   "t": 171.15,
+   "step": 1124,
+   "loss": 1.0423
+  },
+  {
+   "t": 181.19,
+   "step": 1205,
+   "loss": 1.0315
+  },
+  {
+   "t": 191.31,
+   "step": 1265,
+   "loss": 1.02292
+  },
+  {
+   "t": 201.4,
+   "step": 1336,
+   "loss": 1.01168
+  },
+  {
+   "t": 211.53,
+   "step": 1406,
+   "loss": 0.99286
+  },
+  {
+   "t": 221.6,
+   "step": 1478,
+   "loss": 0.98569
+  },
+  {
+   "t": 231.65,
+   "step": 1558,
+   "loss": 0.96452
+  },
+  {
+   "t": 241.66,
+   "step": 1638,
+   "loss": 0.95707
+  },
+  {
+   "t": 251.72,
+   "step": 1717,
+   "loss": 0.96194
+  },
+  {
+   "t": 261.77,
+   "step": 1791,
+   "loss": 0.95875
+  },
+  {
+   "t": 271.88,
+   "step": 1864,
+   "loss": 0.94564
+  },
+  {
+   "t": 281.92,
+   "step": 1938,
+   "loss": 0.9397
+  },
+  {
+   "t": 292.03,
+   "step": 2013,
+   "loss": 0.94519
+  }
+ ],
+ "eval_time_s": 0.4915676309999526,
+ "train_mem_mb": 598.18359375,
+ "data_rss_mb": 887.07421875,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 0
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "59007dc",
+ "timestamp": "2026-12-13T12:56:22+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 256311296,
+ "latency_bs1_1t_ms": 5.313902500006407,
+ "latency_bs1_ms": 3.580025500014017,
+ "throughput_bs64": 628.9774717164647,
+ "infer_mem_mb": 0.0,
+ "gen_ms_per_token": 0.7198173906246552
+}

@@ -1,0 +1,209 @@
+{
+ "task": "tinystories",
+ "model": "gpt_nano",
+ "family": "transformer",
+ "tags": [],
+ "budget_s": 300.0,
+ "seed": 0,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 1.3398676458339953,
+ "metrics": {
+  "val_loss": 0.9287254810333252,
+  "val_bpc": 1.3398676458339953,
+  "sample": "Once upon a time, there was a boy named Her friends. One day, she was very worried. She wanted to go home, so she stopped the display. S"
+ },
+ "params": 819840,
+ "model_size_mb": 3.18994140625,
+ "train_time_s": 300.07246446599993,
+ "steps": 2861,
+ "samples_per_s": 305.09963705907916,
+ "train_logs": {
+  "train_time_s": 300.07246446599993,
+  "steps": 2861,
+  "samples": 91552,
+  "samples_per_s": 305.09963705907916,
+  "final_train_loss": 0.9185486629255584,
+  "train_peak_rss_mb": 1321.2578125
+ },
+ "history": [
+  {
+   "t": 10.03,
+   "step": 91,
+   "loss": 2.18306
+  },
+  {
+   "t": 20.09,
+   "step": 185,
+   "loss": 1.55327
+  },
+  {
+   "t": 30.1,
+   "step": 276,
+   "loss": 1.38354
+  },
+  {
+   "t": 40.19,
+   "step": 370,
+   "loss": 1.32203
+  },
+  {
+   "t": 50.24,
+   "step": 465,
+   "loss": 1.23297
+  },
+  {
+   "t": 60.32,
+   "step": 560,
+   "loss": 1.21057
+  },
+  {
+   "t": 70.37,
+   "step": 659,
+   "loss": 1.18615
+  },
+  {
+   "t": 80.39,
+   "step": 762,
+   "loss": 1.1489
+  },
+  {
+   "t": 90.39,
+   "step": 865,
+   "loss": 1.1262
+  },
+  {
+   "t": 100.4,
+   "step": 953,
+   "loss": 1.10947
+  },
+  {
+   "t": 110.47,
+   "step": 1057,
+   "loss": 1.08456
+  },
+  {
+   "t": 120.56,
+   "step": 1162,
+   "loss": 1.06547
+  },
+  {
+   "t": 130.64,
+   "step": 1254,
+   "loss": 1.05748
+  },
+  {
+   "t": 140.71,
+   "step": 1353,
+   "loss": 1.05288
+  },
+  {
+   "t": 150.73,
+   "step": 1447,
+   "loss": 1.02671
+  },
+  {
+   "t": 160.78,
+   "step": 1539,
+   "loss": 1.01543
+  },
+  {
+   "t": 170.82,
+   "step": 1630,
+   "loss": 1.00033
+  },
+  {
+   "t": 180.87,
+   "step": 1723,
+   "loss": 1.00101
+  },
+  {
+   "t": 190.88,
+   "step": 1818,
+   "loss": 0.9829
+  },
+  {
+   "t": 200.88,
+   "step": 1917,
+   "loss": 0.96908
+  },
+  {
+   "t": 210.93,
+   "step": 2011,
+   "loss": 0.96628
+  },
+  {
+   "t": 220.94,
+   "step": 2104,
+   "loss": 0.94292
+  },
+  {
+   "t": 230.99,
+   "step": 2200,
+   "loss": 0.9518
+  },
+  {
+   "t": 241.08,
+   "step": 2294,
+   "loss": 0.94352
+  },
+  {
+   "t": 251.1,
+   "step": 2389,
+   "loss": 0.93391
+  },
+  {
+   "t": 261.2,
+   "step": 2484,
+   "loss": 0.9372
+  },
+  {
+   "t": 271.24,
+   "step": 2577,
+   "loss": 0.93012
+  },
+  {
+   "t": 281.27,
+   "step": 2689,
+   "loss": 0.91912
+  },
+  {
+   "t": 291.34,
+   "step": 2789,
+   "loss": 0.91975
+  }
+ ],
+ "eval_time_s": 0.3575272500002029,
+ "train_mem_mb": 434.25,
+ "data_rss_mb": 887.0078125,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 0
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "59007dc",
+ "timestamp": "2026-12-13T13:06:36+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 239534080,
+ "latency_bs1_1t_ms": 3.221966999944925,
+ "latency_bs1_ms": 2.261223000004975,
+ "throughput_bs64": 1011.0916836694271,
+ "infer_mem_mb": 0.0,
+ "gen_ms_per_token": 0.6416628437513339
+}

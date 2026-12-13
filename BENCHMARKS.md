@@ -105,6 +105,56 @@ Each model is trained from scratch for the *same wall-clock budget* on the task,
 
 </details>
 
+## TinyStories (byte-level language modelling, 64 MB train slice) - budget 300 s
+
+![tinystories quality vs latency](results/plots/tinystories_b300.svg)
+
+| # | model | family | **val_bpc** ↓ | val nats | gen ms/token (1T) | params | FLOPs | steps | train samples/s | train mem MB | lat bs1 1T ms | lat bs1 ms | thrpt bs64 /s | infer mem MB |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | `gpt_nano` | transformer | **1.3399** | 0.929 | 0.64 | 820K | 239.5M | 2,861 | 305 | 434 | 3.22 | 2.26 | 1,011 | 0 |
+| 2 | `gated_retnet` | rnn | **1.3446** | 0.932 | 0.72 | 888K | 256.8M | 1,858 | 198 | 664 | 4.70 | 3.04 | 745 | 0 |
+| 3 | `retnet` | rnn | **1.3705** | 0.950 | 0.72 | 886K | 256.3M | 2,068 | 221 | 598 | 5.31 | 3.58 | 629 | 0 |
+| 4 | `looped_gpt` | looped | **1.3755** | 0.953 | 0.60 | 226K | 239.5M | 2,863 | 305 | 428 | 3.60 | 2.23 | 1,032 | 0 |
+| 5 | `mingru` | rnn | **1.4109** | 0.978 | 0.44 | 951K | 239.5M | 1,842 | 196 | 646 | 5.45 | 3.25 | 686 | 0 |
+| 6 | `gpt_nano_bitnet` | transformer | **1.4434** | 1.000 | 1.11 | 823K | 239.5M | 1,803 | 192 | 615 | 5.33 | 3.80 | 636 | 0 |
+| 7 | `ngram` | count-based | **1.4577** | 1.010 | 0.33 | 2.93M | - | 1 | - | 2,056 | 3.23 | 3.25 | 163 | 109 |
+| 8 | `lstm` | rnn | **1.4771** | 1.024 | 0.66 | 891K | 7.2M | 3,331 | 355 | 220 | 4.70 | 3.03 | 1,485 | 8 |
+
+**Test-time compute sweep** (looped / recursive models re-evaluated with more or fewer iterations than trained; cell = score / batch-1 single-thread latency):
+
+| `looped_gpt` (loops) | 1 | 2 | 4 | 6 | 8 |
+|---|---|---|---|---|---|
+| val_bpc / ms | 3.1495 / 0.87 | 1.8234 / 1.68 | 1.3755 / 3.23 | 1.4394 / 4.85 | 1.5784 / 6.48 |
+
+<details><summary>Sample from <code>gpt_nano</code></summary>
+
+> Once upon a time, there was a boy named Her friends. One day, she was very worried. She wanted to go home, so she stopped the display. S
+
+</details>
+
+## Tiny ImageNet (200-class image classification, 100K images at 32x32 RGB) - budget 300 s
+
+![tiny_imagenet quality vs latency](results/plots/tiny_imagenet_b300.svg)
+
+| # | model | family | **accuracy** ↑ | test loss | params | FLOPs | steps | train samples/s | train mem MB | lat bs1 1T ms | lat bs1 ms | thrpt bs64 /s | infer mem MB |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | `airnet` | cnn | **0.2999** | 3.198 | 594K | 108.5M | 1,566 | 1,336 | 885 | 1.29 | 0.92 | 4,649 | 0 |
+| 2 | `mobilenetv2_tiny` | cnn | **0.2714** | 3.244 | 112K | 18.8M | 1,930 | 823 | 608 | 1.10 | 1.05 | 5,764 | 0 |
+| 3 | `resnet8` | cnn | **0.2657** | 3.290 | 90K | 25.0M | 3,969 | 1,693 | 261 | 0.64 | 0.47 | 9,559 | 0 |
+| 4 | `kmeans_ridge` | closed-form | **0.2475** | 5.195 | 734K | 127.3M | 1 | - | 4,029 | 1.66 | 0.61 | 1,594 | 0 |
+| 5 | `convmixer_tiny` | cnn | **0.2206** | 3.524 | 150K | 61.0M | 886 | 378 | 1,058 | 1.87 | 1.56 | 2,367 | 0 |
+| 6 | `vit_tiny` | transformer | **0.2026** | 3.623 | 697K | 93.1M | 1,888 | 805 | 570 | 1.76 | 1.06 | 3,637 | 0 |
+| 7 | `lenet5` | cnn | **0.1720** | 4.138 | 99K | 1.8M | 30,956 | 13,207 | 118 | 0.15 | 0.17 | 43,748 | 0 |
+| 8 | `looped_convmixer` | looped | **0.1481** | 3.972 | 51K | 61.0M | 959 | 409 | 1,090 | 1.77 | 1.68 | 2,532 | 0 |
+| 9 | `vit_tiny_bitnet` | transformer | **0.1468** | 4.002 | 699K | 93.1M | 1,165 | 497 | 826 | 2.66 | 2.25 | 2,045 | 0 |
+| 10 | `mlp` | mlp | **0.0766** | 13.276 | 1.94M | 3.9M | 33,473 | 14,282 | 142 | 0.26 | 0.09 | 76,636 | 0 |
+
+**Test-time compute sweep** (looped / recursive models re-evaluated with more or fewer iterations than trained; cell = score / batch-1 single-thread latency):
+
+| `looped_convmixer` (loops) | 1 | 2 | 4 | 6 | 8 |
+|---|---|---|---|---|---|
+| accuracy / ms | 0.0671 / 0.35 | 0.1128 / 0.71 | 0.1509 / 1.05 | 0.1481 / 1.51 | 0.1420 / 2.09 |
+
 ## Multi-digit addition (length generalisation: train <= 8 digits, test 9-16) - budget 180 s
 
 ![addition quality vs latency](results/plots/addition_b180.svg)

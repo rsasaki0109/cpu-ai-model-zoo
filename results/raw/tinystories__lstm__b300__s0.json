@@ -1,0 +1,209 @@
+{
+ "task": "tinystories",
+ "model": "lstm",
+ "family": "rnn",
+ "tags": [],
+ "budget_s": 300.0,
+ "seed": 0,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 1.47713835034256,
+ "metrics": {
+  "val_loss": 1.023874282836914,
+  "val_bpc": 1.47713835034256,
+  "sample": "Once upon a time, there was a bear who was sfrible and play with the floor with. One day he hopped and crying, but they see much fun. Ho"
+ },
+ "params": 891374,
+ "model_size_mb": 3.4003219604492188,
+ "train_time_s": 300.056974827,
+ "steps": 3331,
+ "samples_per_s": 355.239201026593,
+ "train_logs": {
+  "train_time_s": 300.056974827,
+  "steps": 3331,
+  "samples": 106592,
+  "samples_per_s": 355.239201026593,
+  "final_train_loss": 1.0177965326466076,
+  "train_peak_rss_mb": 1107.1171875
+ },
+ "history": [
+  {
+   "t": 10.07,
+   "step": 88,
+   "loss": 2.97731
+  },
+  {
+   "t": 20.15,
+   "step": 188,
+   "loss": 2.0079
+  },
+  {
+   "t": 30.21,
+   "step": 288,
+   "loss": 1.65422
+  },
+  {
+   "t": 40.29,
+   "step": 396,
+   "loss": 1.4892
+  },
+  {
+   "t": 50.31,
+   "step": 511,
+   "loss": 1.37946
+  },
+  {
+   "t": 60.33,
+   "step": 616,
+   "loss": 1.32091
+  },
+  {
+   "t": 70.36,
+   "step": 723,
+   "loss": 1.27423
+  },
+  {
+   "t": 80.38,
+   "step": 842,
+   "loss": 1.22875
+  },
+  {
+   "t": 90.46,
+   "step": 960,
+   "loss": 1.21198
+  },
+  {
+   "t": 100.53,
+   "step": 1071,
+   "loss": 1.17305
+  },
+  {
+   "t": 110.56,
+   "step": 1182,
+   "loss": 1.15052
+  },
+  {
+   "t": 120.63,
+   "step": 1301,
+   "loss": 1.14762
+  },
+  {
+   "t": 130.64,
+   "step": 1412,
+   "loss": 1.11253
+  },
+  {
+   "t": 140.65,
+   "step": 1524,
+   "loss": 1.10144
+  },
+  {
+   "t": 150.67,
+   "step": 1638,
+   "loss": 1.08709
+  },
+  {
+   "t": 160.68,
+   "step": 1750,
+   "loss": 1.09016
+  },
+  {
+   "t": 170.73,
+   "step": 1860,
+   "loss": 1.07718
+  },
+  {
+   "t": 180.75,
+   "step": 1981,
+   "loss": 1.0641
+  },
+  {
+   "t": 190.83,
+   "step": 2099,
+   "loss": 1.04596
+  },
+  {
+   "t": 200.84,
+   "step": 2227,
+   "loss": 1.04113
+  },
+  {
+   "t": 210.85,
+   "step": 2339,
+   "loss": 1.03918
+  },
+  {
+   "t": 220.88,
+   "step": 2451,
+   "loss": 1.03998
+  },
+  {
+   "t": 230.96,
+   "step": 2565,
+   "loss": 1.02951
+  },
+  {
+   "t": 241.04,
+   "step": 2678,
+   "loss": 1.03049
+  },
+  {
+   "t": 251.04,
+   "step": 2792,
+   "loss": 1.02335
+  },
+  {
+   "t": 261.09,
+   "step": 2904,
+   "loss": 1.01946
+  },
+  {
+   "t": 271.13,
+   "step": 3019,
+   "loss": 1.00718
+  },
+  {
+   "t": 281.2,
+   "step": 3138,
+   "loss": 1.02036
+  },
+  {
+   "t": 291.24,
+   "step": 3239,
+   "loss": 1.01086
+  }
+ ],
+ "eval_time_s": 0.2350009560000217,
+ "train_mem_mb": 220.16015625,
+ "data_rss_mb": 886.95703125,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.0,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 0
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "59007dc",
+ "timestamp": "2026-12-13T12:46:08+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 7208960,
+ "latency_bs1_1t_ms": 4.700528499995471,
+ "latency_bs1_ms": 3.0302520000304867,
+ "throughput_bs64": 1484.882567193996,
+ "infer_mem_mb": 7.98828125,
+ "gen_ms_per_token": 0.6641589843745521
+}

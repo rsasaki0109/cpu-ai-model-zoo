@@ -64,6 +64,7 @@ cpuzoo bench --suite smoke                               # 約 2 分の動作確
 * **学習した価値関数は計画の深さの代わりになる**: `tdmpc_wm` の潜在表現の上でオフライン Q 学習（捕獲で報酬 1）を行い、終端価値として使うと、計画区間 **2** でも捕獲率 **0.92 ± 0.01**（距離による手作り評価では 0.84 ± 0.04）。計画なしで Q に従うだけでも 0.91 ± 0.02 で、RSSM で計画する場合（0.87）を上回る。
 * **推論バックエンドの効果は大きい**: ONNX Runtime で CNN のバッチ 1 レイテンシが 2.2〜5.3 倍改善。ORT の動的 int8 で MLP 8.6 倍、ViT 2.6 倍、LSTM 2.9 倍、RetNet 2.8 倍（精度変化はごくわずか）。BitNet は専用カーネルなしでは速くならない。
 * **3 値重みの専用カーネル**（`cpuzoo/kernels/ternary.c`、2 ビット重み × int8、AVX-VNNI / AVX2 / スカラー、初回実行時に自動コンパイル）: 1 トークンを LLM 規模の層（2048×5632）に通すと fp32 の **7〜9 倍速**、重みメモリは 1/16。zoo 規模の小さな層では fp32 と同等で、多数トークンの行列積では oneDNN の fp32 GEMM に負ける。`gpt_nano_bitnet` の生成は 1.23 → 0.66 ms/token（1.9 倍）。`cpuzoo kernels` で手元の CPU を計測できる。
+* **大きいタスクで検証（各 1 シード）**: Tiny ImageNet（200 クラス、10 万枚、32 px）では CIFAR-10 とほぼ同じ順位（`airnet` 30.0% > `mobilenetv2_tiny` 27.1% ≈ `resnet8` 26.6% > `kmeans_ridge` 24.8%）。ただし `airnet` の差は 9 ポイントから 3 ポイントに縮む。TinyStories（67M バイト）では順位が変わる。`gpt_nano` 1.340 ≈ `gated_retnet` 1.345 < `retnet` 1.370 ≈ `looped_gpt` 1.375 < `mingru` 1.411 < `ngram` 1.458 < `lstm` 1.477。TinyShakespeare で LSTM が首位タイだったのは、1 MB のデータを何周もする小規模データ特有の現象で、データが十分あれば 9 秒で数え上げる n-gram にも負ける。
 
 ## モデルの追加
 
