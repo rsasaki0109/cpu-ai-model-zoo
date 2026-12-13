@@ -101,7 +101,7 @@ position accuracy (and pixel MSE), which is what matters for planning.
 | RSSM (PlaNet / DreamerV2-V3: GRU + categorical latents, KL balancing, free nats, unimix) | ✅ `rssm_wm` |
 | Transformer world model (IRIS, TWM, STORM flavour; continuous per-frame tokens) | ✅ `transformer_wm` |
 | **JEPA-style latent world model** (I-JEPA / V-JEPA; LeWorldModel, 2026, ~15M params, single-GPU) - predicts *embeddings* not pixels, anti-collapse regulariser instead of reconstruction | ✅ `jepa_wm` (VICReg regulariser; pixel decoder trained as a detached probe only for scoring) |
-| TD-MPC2 (latent, reward-centric, no decoder) | 🔜 the planning loop exists (`cpuzoo/planning.py`, MPC catch-the-ball); a reward/value-trained latent model is next |
+| TD-MPC2 (latent, reward-centric, no decoder) | ✅ `tdmpc_wm` (task-signal prediction + latent consistency; no value/policy learning yet) |
 | Diffusion world models (DIAMOND, GameNGen) | ❌ too expensive for the CPU budget class |
 
 ## 3. Training-method ideas for CPUs (implemented and planned)
@@ -142,6 +142,7 @@ position accuracy (and pixel MSE), which is what matters for planning.
 | 4 | ViTs lose to CNNs at small compute | **Held** | ViT-tiny last among non-MLP models on all three image tasks |
 | 5 | Latent (JEPA) world models are cheaper but fragile | **Held (fragile)** | encoder drops the passive, partially observed ball under every variance regulariser tried; InfoNCE keeps it but destabilises rollouts; MPC catch rate 0.36, below a model-free greedy chaser (0.66) |
 | 6 | Open-loop prediction accuracy predicts usefulness for planning | **Did not hold** | 3 seeds, MPC catch rate (pos. acc): transformer_wm 0.93 (0.88), rssm_wm 0.87 (0.61), conv_wm 0.75 (0.76), jepa_wm 0.35 (0.50); RSSM ranks last-but-one on open-loop accuracy but second on planning; true-simulator planner 0.99 |
+| 6b | A task-centric latent model (no pixel loss) can plan as well as pixel models, cheaper | **Held** | `tdmpc_wm` MPC catch rate 0.94 ± 0.01 vs `transformer_wm` 0.93 ± 0.01, 3.2 vs 57 ms/step; pixel-probe accuracy only 0.30. Needed: stop-gradient start for the consistency path (else collapse) and a 2-D displacement target (scalar distance failed) |
 | 7 | Fixed-decay linear attention (RetNet) is a free lunch vs. gated RNNs on CPU | **Did not hold** | `retnet` 2.243-2.251 bpc vs `mingru` 2.179-2.186 and `lstm` 2.156 at 300 s; it speeds up most under ORT int8 (2.8x) |
 | 7b | ...and data-dependent decay closes the gap | **Held (3 seeds)** | `gated_retnet` 2.173 ± 0.008 vs `retnet` 2.247 ± 0.008 vs `mingru` 2.171 ± 0.012 (300 s); +2K params |
 | 8 | Exporting to an inference runtime beats architecture tweaks for latency | **Held** | ORT fp32 2.2-5.3x on every CNN; ORT int8 2.6-8.6x on MLP/ViT/LSTM/RetNet; PyTorch dynamic int8 mostly ≤1.2x |
@@ -158,6 +159,7 @@ Additional lessons:
 * **Discrete latents are slow learners**: straight-through categorical latents (DreamerV2/V3)
   could not learn within a few CPU minutes at any group size we tried; Gaussian latents could.
 * **Streaming generation**: minGRU was the cheapest neural generator in both measured sessions (0.44 / 0.59 ms/token, 1 thread); LSTM vs KV-cached GPT swapped order between sessions (0.63/0.99, then 1.13/0.62 ms), so small per-token differences are within session noise. The LSTM was the best LM at 300 s in both.
+* **Task-centric latents**: `tdmpc_wm` shows the clearest dissociation between prediction and control in the zoo: worst pixel metric, best planner. Two failure modes on the way: latent collapse from the consistency loss (fixed by a detached start state for that path) and an under-informative scalar reward.
 * **Planning cost**: RSSM imagination is a small recurrent update, so planning with it is ~4x cheaper than with the transformer world model (13 vs 57 ms per environment step for 64 candidates x 8 steps) at a similar catch rate.
 
 ## References

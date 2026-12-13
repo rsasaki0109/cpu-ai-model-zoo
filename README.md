@@ -35,7 +35,7 @@ cpuzoo bench --suite smoke                               # 2-minute sanity check
 | **Image classification** — MNIST, Fashion-MNIST, CIFAR-10 | `mlp`, `lenet5`, `resnet8`, `mobilenetv2_tiny`, `convmixer_tiny`, **`looped_convmixer`**, **`airnet`**, `vit_tiny`, **`vit_tiny_bitnet`**, **`kmeans_ridge`** | test accuracy |
 | **Character language modelling** — TinyShakespeare | **`ngram`** (Kneser-Ney), `lstm`, **`mingru`**, **`retnet`**, **`gated_retnet`**, `gpt_nano`, **`looped_gpt`**, **`gpt_nano_bitnet`** | validation bits/char |
 | **Algorithmic reasoning / length generalisation** — addition, parity (train ≤ 8, test 9–16) | `gru_algo`, `transformer_algo`, **`looped_transformer_algo`**, **`trm_algo`** | OOD exact-match accuracy |
-| **World models** — BallRoom (procedural, action-conditioned, 12-step open-loop imagination) | `conv_wm`, `rssm_wm`, `transformer_wm`, **`jepa_wm`** | object-position accuracy + MPC catch rate |
+| **World models** — BallRoom (procedural, action-conditioned, 12-step open-loop imagination) | `conv_wm`, `rssm_wm`, `transformer_wm`, **`jepa_wm`**, **`tdmpc_wm`** | object-position accuracy + MPC catch rate |
 
 Bold = CPU-oriented or recent architectures/methods that are the zoo's focus:
 
@@ -51,6 +51,7 @@ Bold = CPU-oriented or recent architectures/methods that are the zoo's focus:
 | `retnet` | Multi-scale retention (Sun et al., 2023): attention with per-head exponential decay, no softmax | Trains in parallel like attention; generates recurrently with a fixed (d×d) matrix state per head |
 | `gated_retnet` | Retention with Mamba-2/SSD-style *input-dependent* per-head decay | Same parallel training / O(1) recurrent generation as `retnet`; the decay gate lets it choose what to forget |
 | `*_bitnet` | BitNet b1.58 ternary weights, 8-bit activations (QAT) | Matmuls become additions with packed kernels (bitnet.cpp) |
+| `tdmpc_wm` | Task-centric latent model (TD-MPC2-style): trained only by predicting the task signal (agent→ball displacement) and latent consistency; no pixels in the loss | Planning is a GRU/MLP update per step, no decoding: ~18x cheaper MPC than the transformer world model |
 | `jepa_wm` | Predicts next-state *embeddings* (JEPA / LeWorldModel-style) with VICReg anti-collapse | No pixel decoder in the training loop; imagination runs in latent space |
 
 ## Benchmarks
@@ -71,7 +72,7 @@ model trained from scratch within the stated wall-clock budget. Latency = batch 
 | TinyShakespeare (300 s, 3 seeds) | `gpt_nano` **2.160 ± 0.006** | `lstm` 2.161 ± 0.009 | `mingru` 2.171, `gated_retnet` 2.173 (O(1) state); `looped_gpt` 2.203 with 1/4 of the params; `ngram` 2.288 in 0.1 s |
 | Addition, OOD lengths 9-16 (180 s) | `gru_algo` **1.000** | `transformer_algo` 0.891 | `trm_algo` 0.645 |
 | Parity, OOD lengths 9-16 (60 s) | `gru_algo` **1.000** | `looped_transformer_algo` 0.399 | fixed transformer 0.277 |
-| BallRoom world model (180 s, 3 seeds) | `transformer_wm` **0.883 ± 0.026** pos. acc, **0.93 ± 0.01** MPC catch rate | `rssm_wm` 0.87 ± 0.03 catch rate at 1/4 of the planning cost | `jepa_wm` plans worse than a model-free chaser (0.35 vs 0.66) |
+| BallRoom world model (180 s, 3 seeds) | MPC catch rate: `tdmpc_wm` **0.94 ± 0.01** at 3 ms/step | `transformer_wm` 0.93 ± 0.01 at 57 ms/step (best pos. acc 0.88) | `tdmpc_wm` has the *worst* pixel score (0.30) yet plans best; `jepa_wm` 0.35 < model-free chaser 0.66 |
 
 ![CIFAR-10 quality vs latency](results/plots/cifar10_b180.svg)
 
@@ -133,6 +134,17 @@ model trained from scratch within the stated wall-clock budget. Latency = batch 
    mostly on the near future, which a 12-step average under-weights.
    `jepa_wm` (35%) is *worse* than the greedy chaser: a latent that has dropped the ball
    cannot be planned with. Open-loop accuracy is a proxy; planning is the test.
+   **A task-centric latent model plans best at a fraction of the cost.** `tdmpc_wm`
+   (TD-MPC2-style: GRU filter + latent dynamics trained only to predict the agent→ball
+   displacement and to be consistent with future filtered latents, no pixel loss) catches the
+   ball in **94 ± 1%** of episodes — on par with the transformer world model — while planning
+   costs **3.2 ms per step instead of 57 ms** (no frames are decoded). Its pixel-probe position
+   accuracy is the lowest of all models (0.30): it keeps only what the task needs. Two lessons
+   from building it: the consistency loss collapsed the latent to a constant within seconds
+   until its imagined path was started from a stop-gradient state, and a scalar distance
+   reward was too weak a signal (planning at random level) while the 2-D displacement worked.
+   The comparison is not information-equal: `tdmpc_wm` sees the task signal during training,
+   pixel models do not — that is precisely the task-centric trade-off.
 8. **ViTs and ternary weights cost accuracy at this scale.** ViT-tiny trails small CNNs on
    every image task; BitNet b1.58 QAT costs 3-11 accuracy points (images) and 0.05 bpc
    (text), and is slower until packed ternary kernels are added (roadmap).
