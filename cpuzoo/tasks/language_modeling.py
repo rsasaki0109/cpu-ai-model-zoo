@@ -68,6 +68,32 @@ class CharLM(Task):
             out["sample"] = self.corpus.decode(ids[0].tolist())
         return out
 
+    @torch.inference_mode()
+    def extra_measure(self, model, n_new: int = 64, prompt_len: int = 64, repeats: int = 3):
+        """Streaming generation cost: ms per generated token at batch 1 on one thread (prefill excluded)."""
+        if not hasattr(model, "generate"):
+            return {}
+        import time
+
+        prev = torch.get_num_threads()
+        torch.set_num_threads(1)
+        try:
+            prompt = self.eval_windows[:1, :prompt_len]
+            g = torch.Generator().manual_seed(0)
+
+            def t(n):
+                best = float("inf")
+                for _ in range(repeats):
+                    t0 = time.perf_counter()
+                    model.generate(prompt, n, generator=g)
+                    best = min(best, time.perf_counter() - t0)
+                return best
+
+            t(4)  # warm-up
+            return {"gen_ms_per_token": max(0.0, (t(n_new) - t(0)) / n_new * 1000)}
+        finally:
+            torch.set_num_threads(prev)
+
     def example_input(self, batch_size):
         return (self.eval_windows[:batch_size, :-1].clone(),)
 

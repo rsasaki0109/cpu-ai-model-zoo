@@ -55,10 +55,10 @@ def rope_cache(seq_len: int, head_dim: int, base: float = 10000.0):
     return torch.cos(freqs), torch.sin(freqs)
 
 
-def apply_rope(x, cos, sin):
-    # x: (B, H, T, D)
+def apply_rope(x, cos, sin, start=0):
+    # x: (B, H, T, D); positions start .. start+T-1
     T = x.size(-2)
-    cos, sin = cos[:T].to(x.dtype), sin[:T].to(x.dtype)
+    cos, sin = cos[start:start + T].to(x.dtype), sin[start:start + T].to(x.dtype)
     x1, x2 = x[..., 0::2], x[..., 1::2]
     out = torch.stack([x1 * cos - x2 * sin, x1 * sin + x2 * cos], -1)
     return out.flatten(-2)
@@ -79,12 +79,25 @@ class Attention(nn.Module):
             self.register_buffer("cos", cos, persistent=False)
             self.register_buffer("sin", sin, persistent=False)
 
-    def forward(self, x):
+    def forward(self, x, cache=None):
+        """``cache``: optional dict holding past keys/values for incremental decoding (KV cache)."""
         B, T, C = x.shape
         q, k, v = self.qkv(x).view(B, T, 3, self.n_heads, C // self.n_heads).permute(2, 0, 3, 1, 4)
+        start = 0 if cache is None or "k" not in cache else cache["k"].shape[2]
         if self.rope:
-            q, k = apply_rope(q, self.cos, self.sin), apply_rope(k, self.cos, self.sin)
-        y = F.scaled_dot_product_attention(q, k, v, is_causal=self.causal)
+            q, k = apply_rope(q, self.cos, self.sin, start), apply_rope(k, self.cos, self.sin, start)
+        if cache is not None:
+            if "k" in cache:
+                k = torch.cat([cache["k"], k], 2)
+                v = torch.cat([cache["v"], v], 2)
+            cache["k"], cache["v"] = k, v
+        # with a cache, a single new query attends to every cached position: no mask needed
+        causal = self.causal and (start == 0 or T > 1)
+        if causal and start > 0:
+            mask = torch.ones(T, k.shape[2], dtype=torch.bool).tril(diagonal=start)
+            y = F.scaled_dot_product_attention(q, k, v, attn_mask=mask)
+        else:
+            y = F.scaled_dot_product_attention(q, k, v, is_causal=causal)
         return self.proj(y.transpose(1, 2).reshape(B, T, C))
 
 
@@ -112,8 +125,8 @@ class Block(nn.Module):
         hidden = (hidden + 7) // 8 * 8
         self.mlp = SwiGLU(dim, hidden, bit=bit)
 
-    def forward(self, x):
-        x = x + self.attn(self.n1(x))
+    def forward(self, x, cache=None):
+        x = x + self.attn(self.n1(x), cache)
         return x + self.mlp(self.n2(x))
 
 

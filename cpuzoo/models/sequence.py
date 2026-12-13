@@ -38,11 +38,27 @@ class GPT(nn.Module, GenerateMixin):
         init_weights(self)
         scale_residual_init(self.blocks, depth)
 
-    def forward(self, x):
+    def forward(self, x, caches=None):
         h = self.emb(x)
-        for b in self.blocks:
-            h = b(h)
+        for i, b in enumerate(self.blocks):
+            h = b(h, None if caches is None else caches[i])
         return self.head(self.norm(h))
+
+    @torch.inference_mode()
+    def generate(self, idx, n_new, temperature=0.8, generator=None, window=None):
+        """Incremental decoding with a KV cache (O(t) per token instead of re-running the prefix)."""
+        caches = [dict() for _ in self.blocks]
+        logits = self(idx[:, -self.max_len:], caches)[:, -1]
+        out = [idx]
+        for i in range(n_new):
+            nxt = torch.multinomial(F.softmax(logits / temperature, -1), 1, generator=generator)
+            out.append(nxt)
+            if caches[0]["k"].shape[2] >= self.max_len:  # context full: restart from the recent window
+                caches = [dict() for _ in self.blocks]
+                logits = self(torch.cat(out, 1)[:, -self.max_len:], caches)[:, -1]
+            else:
+                logits = self(nxt, caches)[:, -1]
+        return torch.cat(out, 1)
 
 
 @register_model("gpt_nano", family="transformer", kinds=LM,
@@ -84,13 +100,30 @@ class LoopedGPT(nn.Module, GenerateMixin):
     def set_anytime(self, v):
         self.loops = v
 
-    def forward(self, x, loops=None):
+    def forward(self, x, loops=None, caches=None):
         e = self.emb(x)
         h = e
-        for _ in range(loops or self.loops):
-            for b in self.blocks:
-                h = b(h + e)
+        for l in range(loops or self.loops):
+            for j, b in enumerate(self.blocks):
+                h = b(h + e, None if caches is None else caches[l * len(self.blocks) + j])
         return self.head(self.norm(h))
+
+    @torch.inference_mode()
+    def generate(self, idx, n_new, temperature=0.8, generator=None, window=None):
+        """KV-cached decoding; each loop iteration keeps its own cache (same weights, different inputs)."""
+        n = self.loops * len(self.blocks)
+        caches = [dict() for _ in range(n)]
+        logits = self(idx[:, -self.max_len:], caches=caches)[:, -1]
+        out = [idx]
+        for _ in range(n_new):
+            nxt = torch.multinomial(F.softmax(logits / temperature, -1), 1, generator=generator)
+            out.append(nxt)
+            if caches[0]["k"].shape[2] >= self.max_len:
+                caches = [dict() for _ in range(n)]
+                logits = self(torch.cat(out, 1)[:, -self.max_len:], caches=caches)[:, -1]
+            else:
+                logits = self(nxt, caches=caches)[:, -1]
+        return torch.cat(out, 1)
 
 
 @register_model("looped_gpt", family="looped", kinds=LM,
@@ -113,6 +146,19 @@ class CharLSTM(nn.Module, GenerateMixin):
 
     def forward(self, x):
         return self.head(self.rnn(self.emb(x))[0])
+
+    @torch.inference_mode()
+    def generate(self, idx, n_new, temperature=0.8, generator=None, window=None):
+        """Stateful O(1)-per-token generation."""
+        y, state = self.rnn(self.emb(idx))
+        logits = self.head(y[:, -1])
+        out = [idx]
+        for _ in range(n_new):
+            nxt = torch.multinomial(F.softmax(logits / temperature, -1), 1, generator=generator)
+            out.append(nxt)
+            y, state = self.rnn(self.emb(nxt), state)
+            logits = self.head(y[:, -1])
+        return torch.cat(out, 1)
 
 
 @register_model("lstm", family="rnn", kinds=LM, description="2-layer LSTM, hidden 256 (cuDNN-free, uses MKL/oneDNN on CPU)",

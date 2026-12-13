@@ -93,3 +93,27 @@ def test_ngram_probabilities_normalise():
     total = logp.exp().sum(-1)
     assert torch.allclose(total, torch.ones_like(total), atol=1e-4)
     assert np.isfinite(m.eval_nll(T.corpus.val[:33][None]))
+
+
+def test_kv_cache_matches_full_forward():
+    from cpuzoo.models.sequence import GPT, LoopedGPT
+
+    spec = {"vocab_size": 11, "seq_len": 32}
+    x = torch.randint(0, 11, (2, 20))
+    for m in (GPT(spec, dim=32, depth=2, heads=2), LoopedGPT(spec, dim=32, loops=3, heads=2)):
+        m.eval()
+        with torch.no_grad():
+            full = m(x)
+            caches = [dict() for _ in range(len(m.blocks) * getattr(m, "loops", 1))]
+            parts = [m(x[:, :7], caches=caches)] + [m(x[:, i:i + 1], caches=caches) for i in range(7, 20)]
+        assert torch.allclose(full, torch.cat(parts, 1), atol=1e-5)
+
+
+def test_generation_lengths():
+    from cpuzoo.models.sequence import GPT, CharLSTM, MinGRULM
+
+    spec = {"vocab_size": 11, "seq_len": 16}
+    for m in (GPT(spec, dim=32, depth=1, heads=2), CharLSTM(spec, emb=8, hidden=16, layers=1),
+              MinGRULM(spec, dim=16, depth=1)):
+        out = m.eval().generate(torch.randint(0, 11, (1, 5)), 30)  # crosses the 16-token context window
+        assert out.shape == (1, 35)

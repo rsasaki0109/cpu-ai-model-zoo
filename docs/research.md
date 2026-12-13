@@ -130,7 +130,29 @@ position accuracy (and pixel MSE), which is what matters for planning.
 5. **Latent (JEPA) world models** are cheaper to train than pixel-reconstruction models
    but need a careful anti-collapse regulariser to produce rollouts that a probe can decode.
 
-See the "Findings" section in the README for which hypotheses held on our hardware.
+## 5. Findings (4-core x86 CPU, see BENCHMARKS.md)
+
+| # | Hypothesis | Verdict | Evidence |
+|---|---|---|---|
+| 1 | Backprop-free models are competitive at minute-scale budgets | **Partly held** | `kmeans_ridge` 73.8% CIFAR-10 (ties ConvMixer, beats ViT/LeNet) with zero gradient steps; KN `ngram` fits in <1 s but trails neural LMs by ~0.13 bpc after 5 min |
+| 2 | FLOPs mislead on CPU | **Held** | `mobilenetv2_tiny`: 25% fewer FLOPs than `resnet8`, 1.9-2.3x higher batch-1 latency |
+| 3a | Looped models match unshared ones at equal compute with fewer params | **Held for LM** | `looped_gpt` within ~0.02 bpc of `gpt_nano` with 1/4 of the parameters |
+| 3b | Only looped/recursive models (and RNNs) extrapolate on algorithmic tasks | **Did not hold at this scale** | GRU perfect; fixed RoPE transformer (0.89 OOD on addition) beat the looped transformer (0.85) and TRM (0.64) |
+| 4 | ViTs lose to CNNs at small compute | **Held** | ViT-tiny last among non-MLP models on all three image tasks |
+| 5 | Latent (JEPA) world models are cheaper but fragile | **Held (fragile)** | encoder drops the passive, partially observed ball under every variance regulariser tried; InfoNCE keeps it but destabilises rollouts |
+
+Additional lessons:
+
+* **Recipe > architecture**: the airbench-style recipe (`airnet`) gave +9 points on CIFAR-10 over every other model at the same budget.
+* **Normalisation in recursion**: our first TRM adaptation used pre-norm blocks only and
+  re-injected `x + y` each step, so activations grew with recursion depth (ID accuracy 0.46).
+  Post-norm after each latent/answer update (as in TRM/HRM) fixed it (OOD 0.02 → 0.64). The
+  same trick did *not* help the looped transformer.
+* **Test-time compute is not free lunch**: looped models degrade when run past their trained
+  depth, and TRM degraded with more supervision steps than trained ("overthinking").
+* **Discrete latents are slow learners**: straight-through categorical latents (DreamerV2/V3)
+  could not learn within a few CPU minutes at any group size we tried; Gaussian latents could.
+* **Streaming generation**: minGRU is the cheapest neural LM per generated token on one thread.
 
 ## References
 

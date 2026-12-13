@@ -44,8 +44,9 @@ class LoopedTransformer(nn.Module):
     scales with the input -- and run longer on longer inputs it never saw in training.
     """
 
-    def __init__(self, spec, dim=128, heads=4, n_shared=1, offset=2, fixed_loops=None):
+    def __init__(self, spec, dim=128, heads=4, n_shared=1, offset=2, fixed_loops=None, post_norm=False):
         super().__init__()
+        self.pnorm = RMSNorm(dim) if post_norm else None
         self.emb = nn.Embedding(spec["vocab_in"], dim)
         self.blocks = nn.ModuleList([Block(dim, heads, max_len=spec["max_len"]) for _ in range(n_shared)])
         self.norm = RMSNorm(dim)
@@ -73,14 +74,16 @@ class LoopedTransformer(nn.Module):
         for _ in range(loops or self.n_loops(n if n is not None else x.shape[1] - 1)):
             for b in self.blocks:
                 h = b(h + e)
+            if self.pnorm is not None:
+                h = self.pnorm(h)
         return self.head(self.norm(h))
 
 
 @register_model("looped_transformer_algo", family="looped", kinds=ALGO,
                 description="1 shared block looped n+2 times (adaptive depth, input injection)",
                 reference="Fan et al. 2024 'Looped Transformers for Length Generalization'", tags=("novel",))
-def looped_transformer_algo(spec, dim=128, heads=4, offset=2):
-    return LoopedTransformer(spec, dim, heads, offset=offset)
+def looped_transformer_algo(spec, dim=128, heads=4, offset=2, post_norm=False):
+    return LoopedTransformer(spec, dim, heads, offset=offset, post_norm=post_norm)
 
 
 class TinyRecursiveModel(nn.Module):
@@ -100,6 +103,8 @@ class TinyRecursiveModel(nn.Module):
         self.net = Block(dim, heads, max_len=spec["max_len"])
         self.norm = RMSNorm(dim)
         self.head = nn.Linear(dim, spec["vocab_out"])
+        self.pnorm_z = RMSNorm(dim)
+        self.pnorm_y = RMSNorm(dim)
         self.y0 = nn.Parameter(torch.zeros(dim))
         self.z0 = nn.Parameter(torch.zeros(dim))
         self.n_latent, self.T, self.n_sup = n_latent, T, n_sup
@@ -115,9 +120,11 @@ class TinyRecursiveModel(nn.Module):
         self.n_sup_mult = v
 
     def cycle(self, x, y, z):
+        # post-norm after every update (as in TRM/HRM): with a pre-norm residual block alone,
+        # re-injecting x + y into z each step makes activations grow with the recursion depth
         for _ in range(self.n_latent):
-            z = self.net(x + y + z)
-        y = self.net(y + z)
+            z = self.pnorm_z(self.net(x + y + z))
+        y = self.pnorm_y(self.net(y + z))
         return y, z
 
     def sup_step(self, x, y, z, grad=True):

@@ -83,11 +83,18 @@ class KMeansRidge(nn.Module):
         oy = torch.randint(0, H, (self.n_patches,), generator=g)
         ox = torch.randint(0, H, (self.n_patches,), generator=g)
         ar = torch.arange(self.p)
-        imgs = torch.cat([self.lcn(X[i:i + 2000]) for i in range(0, n_img, 2000)])[idx]  # (N, C, S, S)
         rows = (oy[:, None] + ar[None])  # (N,p)
         cols = (ox[:, None] + ar[None])
-        P = imgs[torch.arange(self.n_patches)[:, None, None, None], torch.arange(self.c)[None, :, None, None],
-                 rows[:, None, :, None], cols[:, None, None, :]].reshape(self.n_patches, -1)
+        # gather patches chunk by chunk so that only one chunk of normalised images is in memory
+        P = torch.empty(self.n_patches, self.c * self.p * self.p)
+        cidx = torch.arange(self.c)[None, :, None, None]
+        for i in range(0, n_img, 2000):
+            sel = ((idx >= i) & (idx < i + 2000)).nonzero().squeeze(1)
+            if len(sel) == 0:
+                continue
+            chunk = self.lcn(X[i:i + 2000])
+            P[sel] = chunk[(idx[sel] - i)[:, None, None, None], cidx, rows[sel][:, None, :, None],
+                           cols[sel][:, None, None, :]].reshape(len(sel), -1)
         # 2) ZCA whitening (patches come from contrast-normalised images)
         mu = P.mean(0)
         Pc = (P - mu).double()
@@ -123,11 +130,11 @@ class KMeansRidge(nn.Module):
         remaining = budget_s - (time.perf_counter() - t0) - ridge_est
         n_use = int(min(n_img, max(self.min_images, remaining * 0.9 / per_img)))
         sel = torch.randperm(n_img, generator=g)[:n_use]
-        Xs, Ys = X[sel], Y[sel]
-        feats = torch.cat([self.features(Xs[i:i + 256]) for i in range(0, n_use, 256)])
+        Ys = Y[sel]
+        feats = torch.cat([self.features(X[sel[i:i + 64]]) for i in range(0, n_use, 64)])
         self.fmean.copy_(feats.mean(0))
         self.fstd.copy_(feats.std(0) + 1e-3)
-        feats = (feats - self.fmean) / self.fstd
+        feats.sub_(self.fmean).div_(self.fstd)  # in place: the feature matrix is the largest object
         t_ridge = time.perf_counter()
         # 5) ridge regression; the whole regularisation path from ONE eigendecomposition,
         #    lambda chosen on a 10% holdout
@@ -135,9 +142,14 @@ class KMeansRidge(nn.Module):
         n_hold = max(1, n_use // 10)
         hold, tr = slice(0, n_hold), slice(n_hold, n_use)
         tm = T[tr].mean(0)
-        Fd = feats[tr].double()
-        ev, Q = torch.linalg.eigh(Fd.T @ Fd)
-        Qb = Q.T @ (Fd.T @ (T[tr] - tm).double())
+        A = torch.zeros(nfeat, nfeat, dtype=torch.float64)
+        bt = torch.zeros(nfeat, self.n_classes, dtype=torch.float64)
+        for i in range(n_hold, n_use, 4096):  # chunked: never materialise a float64 copy of all features
+            Fc = feats[i:min(i + 4096, n_use)].double()
+            A += Fc.T @ Fc
+            bt += Fc.T @ (T[i:min(i + 4096, n_use)] - tm).double()
+        ev, Q = torch.linalg.eigh(A)
+        Qb = Q.T @ bt
         n_tr = n_use - n_hold
         best = (-1.0, None, None)
         for rel in (1e-5, 1e-4, 3e-4, 1e-3, 3e-3, 1e-2, 3e-2, 1e-1, 1.0):

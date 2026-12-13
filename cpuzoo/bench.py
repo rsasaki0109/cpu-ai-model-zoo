@@ -158,6 +158,8 @@ def run_one(task_name, model_name, budget_s, seed=0, threads=None, recipe_overri
         lat64 = measure_latency(task, model, bs, threads)
         rec["throughput_bs64"] = bs / (lat64 / 1000.0)
         rec["infer_mem_mb"] = max(0.0, peak_rss_mb() - before)
+        if hasattr(task, "extra_measure"):
+            rec.update(task.extra_measure(model))
         if hasattr(model, "anytime_values"):
             rec["anytime"] = anytime_sweep(task, model, recipe)
     if verbose:

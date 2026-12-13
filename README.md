@@ -56,7 +56,65 @@ Bold = CPU-oriented or recent architectures/methods that are the zoo's focus:
 Full, auto-generated results: **[BENCHMARKS.md](BENCHMARKS.md)** (raw JSON per run in
 `results/raw/`, CSV in `results/leaderboard.csv`).
 
-RESULTS_PLACEHOLDER
+All numbers below: one 4-core x86 CPU (no GPU), PyTorch 2.15 CPU build, 4 threads, every
+model trained from scratch within the stated wall-clock budget. Latency = batch 1, 1 thread.
+
+### Leaderboard snapshot
+
+| Task (budget) | Best | Runner-up | Notable |
+|---|---|---|---|
+| MNIST (60 s) | `airnet` **99.61%** | `resnet8` 99.41% | `lenet5` 99.34% at 0.12 ms latency |
+| Fashion-MNIST (60 s) | `airnet` **93.00%** | `lenet5` 91.00% | `kmeans_ridge` 89.55% without backprop |
+| CIFAR-10 (180 s) | `airnet` **89.75%** | `mobilenetv2_tiny` 80.69% | `kmeans_ridge` 73.84%, no backprop, beats ViT (66.4%) |
+| TinyShakespeare (300 s) | LM_BEST | LM_SECOND | LM_NOTE |
+| Addition, OOD lengths 9-16 (180 s) | `gru_algo` **1.000** | `transformer_algo` 0.891 | `trm_algo` 0.645 |
+| Parity, OOD lengths 9-16 (60 s) | `gru_algo` **1.000** | `looped_transformer_algo` 0.399 | fixed transformer 0.277 |
+| BallRoom world model (180 s) | `transformer_wm` **0.924** | `rssm_wm` 0.896 | 2-frame `conv_wm` 0.744: memory matters |
+
+![CIFAR-10 quality vs latency](results/plots/cifar10_b180.svg)
+
+### Key findings
+
+1. **The right training recipe beats the right architecture.** `airnet` (frozen
+   patch-whitening stem + Nesterov SGD + label smoothing + flip-TTA, airbench ideas)
+   reaches **89.8% on CIFAR-10 in 3 minutes on 4 CPU cores**, 9 points above every other
+   model given the same budget. It is not the fastest network per step — it needs fewer steps.
+2. **Backprop-free learners are serious contenders at small budgets.** `kmeans_ridge`
+   (k-means patch features + closed-form ridge, one eigendecomposition) gets 73.8% on
+   CIFAR-10 / 98.7% on MNIST, beating ViT-tiny, LeNet and tying ConvMixer, and it adapts its
+   data usage to the budget. The Kneser-Ney `ngram` fits TinyShakespeare in under a second
+   at NGRAM_BPC bpc, NGRAM_GAP bpc behind the best neural LM after 5 minutes.
+3. **FLOPs are not CPU cost.** `mobilenetv2_tiny` needs 25% fewer FLOPs than `resnet8` but
+   is 1.9-2.3x slower at batch 1 (depthwise convolutions are memory-bound). It still wins on
+   CIFAR-10 accuracy within the budget — the benchmark shows both sides of the trade-off.
+4. **Looping trades parameters for nothing — in language modelling.** `looped_gpt`
+   (one block applied 4 times) comes within LOOP_GAP bpc of `gpt_nano` at the same compute with
+   **1/4 of the parameters**. In vision, `looped_convmixer` (1/5 of the parameters) is an
+   *anytime* model: 4 of its 6 loops keep 99% of its accuracy at ~70% of the latency;
+   running more loops than trained hurts.
+5. **On algorithmic length generalisation, recurrence still wins on CPU.** A 113K-param
+   GRU solves addition and running parity perfectly at every tested length, trains 5-15x
+   more steps per second than any transformer, and has 0.1 ms latency. Looped transformers
+   with adaptive depth (Fan et al.) and our TRM adaptation (after a post-norm fix: OOD
+   0.02 → 0.64 on addition) did *not* beat a fixed-depth RoPE transformer at this scale;
+   TRM also got *worse* with more test-time recursion. Reproducing the reported advantages
+   of looped/recursive models needs more training than a few CPU minutes.
+6. **Streaming generation favours modern RNNs.** Per generated token (batch 1, 1 thread)
+   `mingru` costs MINGRU_GEN ms vs GPT_GEN ms for a KV-cached `gpt_nano`, at equal quality; minGRU's
+   state is O(1), the transformer's cache grows with context.
+7. **World models need memory, and decoder-free latents can lose what matters.** With a
+   flickering ball, the 2-frame pixel predictor falls to 0.74 position accuracy while the
+   recurrent RSSM (0.90) and transformer (0.92) world models track the hidden state. The
+   JEPA-style model learns the controllable agent perfectly but its encoder drops the
+   passive ball entirely (a known failure mode of latent-prediction objectives; documented
+   in `cpuzoo/models/world.py`). RSSM needed Gaussian instead of categorical latents to
+   learn within budget.
+8. **ViTs and ternary weights cost accuracy at this scale.** ViT-tiny trails small CNNs on
+   every image task; BitNet b1.58 QAT costs 3-11 accuracy points (images) and BITNET_GAP bpc
+   (text), and is slower until packed ternary kernels are added (roadmap).
+9. **Engineering matters on CPU:** NHWC (`channels_last`) gave 15-35% faster CNN training
+   steps; a chunked cumsum scan made minGRU's recurrence ~15x faster than `logcumsumexp`;
+   chunked feature extraction cut `kmeans_ridge` peak memory from 5.8 GB to 1.8 GB.
 
 ## How the benchmark works
 

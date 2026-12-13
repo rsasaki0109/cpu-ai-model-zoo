@@ -8,175 +8,175 @@
  "threads": 4,
  "metric": "val_bpc",
  "higher_is_better": false,
- "score": 2.163331671046104,
+ "score": 2.167927477433785,
  "metrics": {
-  "val_loss": 1.4995072484016418,
-  "val_bpc": 2.163331671046104,
-  "sample": "ROMEO:\nThou must know the fires and good words of strength\nAs we have were many judgment in Coriolanus.\nWelcome your way, and c"
+  "val_loss": 1.5026928186416626,
+  "val_bpc": 2.167927477433785,
+  "sample": "ROMEO:\nThou must know the first a meritable.\n\nISABELLA:\nHe hath got now here hath not seen like a plain\nseek again to the earth"
  },
  "params": 876929,
  "model_size_mb": 3.3452186584472656,
- "train_time_s": 300.0486256889999,
- "steps": 4370,
- "samples_per_s": 466.05779206249065,
+ "train_time_s": 300.0124769239992,
+ "steps": 4814,
+ "samples_per_s": 513.4719781638424,
  "train_logs": {
-  "train_time_s": 300.0486256889999,
-  "steps": 4370,
-  "samples": 139840,
-  "samples_per_s": 466.05779206249065,
-  "final_train_loss": 1.1327770807998834,
-  "train_peak_rss_mb": 454.29296875
+  "train_time_s": 300.0124769239992,
+  "steps": 4814,
+  "samples": 154048,
+  "samples_per_s": 513.4719781638424,
+  "final_train_loss": 1.1017716658451695,
+  "train_peak_rss_mb": 452.96875
  },
  "history": [
   {
-   "t": 10.05,
-   "step": 147,
-   "loss": 2.37763
+   "t": 10.02,
+   "step": 156,
+   "loss": 2.33649
   },
   {
-   "t": 20.09,
-   "step": 290,
-   "loss": 1.80229
+   "t": 20.06,
+   "step": 318,
+   "loss": 1.75732
   },
   {
-   "t": 30.15,
-   "step": 435,
-   "loss": 1.59943
+   "t": 30.08,
+   "step": 474,
+   "loss": 1.56795
   },
   {
-   "t": 40.18,
-   "step": 578,
-   "loss": 1.49472
+   "t": 40.11,
+   "step": 633,
+   "loss": 1.47333
   },
   {
-   "t": 50.21,
-   "step": 722,
-   "loss": 1.44617
+   "t": 50.11,
+   "step": 788,
+   "loss": 1.41213
   },
   {
-   "t": 60.23,
-   "step": 858,
-   "loss": 1.38968
+   "t": 60.12,
+   "step": 944,
+   "loss": 1.37666
   },
   {
-   "t": 70.3,
-   "step": 997,
-   "loss": 1.36804
+   "t": 70.14,
+   "step": 1094,
+   "loss": 1.34788
   },
   {
-   "t": 80.36,
-   "step": 1141,
-   "loss": 1.34143
+   "t": 80.16,
+   "step": 1261,
+   "loss": 1.32271
   },
   {
-   "t": 90.4,
-   "step": 1285,
-   "loss": 1.32365
+   "t": 90.2,
+   "step": 1421,
+   "loss": 1.29947
   },
   {
-   "t": 100.42,
-   "step": 1433,
-   "loss": 1.29426
+   "t": 100.22,
+   "step": 1582,
+   "loss": 1.29238
   },
   {
-   "t": 110.48,
-   "step": 1583,
-   "loss": 1.29095
+   "t": 110.23,
+   "step": 1745,
+   "loss": 1.2662
   },
   {
-   "t": 120.54,
-   "step": 1729,
-   "loss": 1.26275
+   "t": 120.26,
+   "step": 1908,
+   "loss": 1.25061
   },
   {
-   "t": 130.56,
-   "step": 1881,
-   "loss": 1.2576
+   "t": 130.31,
+   "step": 2071,
+   "loss": 1.23143
   },
   {
-   "t": 140.61,
-   "step": 2030,
-   "loss": 1.23299
+   "t": 140.34,
+   "step": 2231,
+   "loss": 1.21791
   },
   {
-   "t": 150.66,
-   "step": 2177,
-   "loss": 1.22551
+   "t": 150.38,
+   "step": 2390,
+   "loss": 1.20504
   },
   {
-   "t": 160.71,
-   "step": 2321,
-   "loss": 1.21019
+   "t": 160.41,
+   "step": 2549,
+   "loss": 1.19232
   },
   {
-   "t": 170.73,
-   "step": 2467,
-   "loss": 1.19535
+   "t": 170.46,
+   "step": 2707,
+   "loss": 1.18493
   },
   {
-   "t": 180.75,
-   "step": 2619,
-   "loss": 1.18912
+   "t": 180.5,
+   "step": 2865,
+   "loss": 1.16382
   },
   {
-   "t": 190.78,
-   "step": 2769,
-   "loss": 1.17452
+   "t": 190.54,
+   "step": 3023,
+   "loss": 1.15884
   },
   {
-   "t": 200.85,
-   "step": 2921,
-   "loss": 1.17176
+   "t": 200.59,
+   "step": 3185,
+   "loss": 1.15337
   },
   {
-   "t": 210.88,
-   "step": 3069,
-   "loss": 1.15966
+   "t": 210.6,
+   "step": 3346,
+   "loss": 1.13236
   },
   {
-   "t": 220.94,
-   "step": 3217,
-   "loss": 1.15402
+   "t": 220.63,
+   "step": 3511,
+   "loss": 1.13603
   },
   {
-   "t": 231.0,
-   "step": 3368,
-   "loss": 1.14708
+   "t": 230.64,
+   "step": 3676,
+   "loss": 1.12786
   },
   {
-   "t": 241.05,
-   "step": 3514,
-   "loss": 1.1449
+   "t": 240.68,
+   "step": 3843,
+   "loss": 1.11781
   },
   {
-   "t": 251.09,
-   "step": 3657,
-   "loss": 1.13598
+   "t": 250.72,
+   "step": 4011,
+   "loss": 1.10994
   },
   {
-   "t": 261.13,
-   "step": 3800,
-   "loss": 1.13145
+   "t": 260.72,
+   "step": 4175,
+   "loss": 1.11374
   },
   {
-   "t": 271.14,
-   "step": 3942,
-   "loss": 1.12898
+   "t": 270.75,
+   "step": 4338,
+   "loss": 1.1111
   },
   {
-   "t": 281.18,
-   "step": 4092,
-   "loss": 1.13119
+   "t": 280.78,
+   "step": 4500,
+   "loss": 1.10637
   },
   {
-   "t": 291.19,
-   "step": 4235,
-   "loss": 1.13034
+   "t": 290.83,
+   "step": 4664,
+   "loss": 1.0976
   }
  ],
- "eval_time_s": 0.43175639899982343,
- "train_mem_mb": 218.94140625,
- "data_rss_mb": 235.3515625,
+ "eval_time_s": 0.1714848859992344,
+ "train_mem_mb": 217.75390625,
+ "data_rss_mb": 235.21484375,
  "recipe": {
   "optimizer": "adamw",
   "lr": 0.003,
@@ -189,8 +189,8 @@
  "hparams": {},
  "task_kwargs": {},
  "version": "0.1.0",
- "git": "744fff1",
- "timestamp": "2026-12-13T03:26:13+00:00",
+ "git": "fad683e",
+ "timestamp": "2026-12-13T04:40:29+00:00",
  "hardware": {
   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
   "logical_cores": 4,
@@ -201,8 +201,9 @@
   "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
  },
  "flops_per_sample": 4259840,
- "latency_bs1_1t_ms": 3.7287609998202242,
- "latency_bs1_ms": 2.098941999975068,
- "throughput_bs64": 2202.191076860663,
- "infer_mem_mb": 33.22265625
+ "latency_bs1_1t_ms": 3.938975000892242,
+ "latency_bs1_ms": 2.2583834997931262,
+ "throughput_bs64": 2213.8004794613776,
+ "infer_mem_mb": 7.92578125,
+ "gen_ms_per_token": 0.8189266406191109
 }

@@ -21,7 +21,7 @@ TASK_TITLES = {
 
 SECONDARY = {
     "image": [("test_loss", "test loss", 3)],
-    "lm": [("val_loss", "val nats", 3)],
+    "lm": [("val_loss", "val nats", 3), ("@gen_ms_per_token", "gen ms/token (1T)", 2)],
     "algo": [("acc_id", "ID acc", 3), ("acc_max_len", "acc@16", 3)],
     "world": [("agent_acc", "agent acc", 3), ("ball_acc", "ball acc", 3), ("rollout_mse", "MSE", 4)],
 }
@@ -98,7 +98,9 @@ def render_markdown(rows, title="Benchmarks", plots=None):
             "Each model is trained from scratch for the *same wall-clock budget* on the task, then evaluated. "
             "Latency is the median of repeated forward passes at batch size 1 (single thread / all threads); "
             "throughput is samples/s at batch 64. `train mem` / `infer mem` are peak-RSS increases over the "
-            "process baseline (dataset already loaded). FLOPs are forward FLOPs per sample (matmul/conv only).",
+            "process baseline (dataset already loaded); inference usually fits in memory the allocator already holds, "
+            "so `infer mem` is often 0. FLOPs are forward FLOPs per sample counted by `torch.utils.flop_counter` "
+            "(matmul/conv/attention only: fused RNN kernels such as `nn.LSTM`/`nn.GRU` are under-counted).",
             "",
         ]
     by_task = defaultdict(list)
@@ -129,7 +131,7 @@ def render_markdown(rows, title="Benchmarks", plots=None):
                     sc += f" ± {r['score_std']:.4f}"
                 cells = [str(i), f"`{r['model']}`", r["family"], sc]
                 for key, _, nd in sec:
-                    v = r["metrics"].get(key)
+                    v = r.get(key[1:]) if key.startswith("@") else r["metrics"].get(key)
                     cells.append("-" if v is None else f"{v:.{nd}f}")
                 cells += [
                     _fmt_params(r.get("params")), _fmt_flops(r.get("flops_per_sample")), _fmt_num(r.get("steps"), 0),

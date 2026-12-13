@@ -73,15 +73,16 @@ def scatter_svg(rows, title, metric, higher_is_better, width=760, height=440):
     def X(v):
         return ml + (math.log10(v) - xs_lo) / (xs_hi - xs_lo) * pw
 
-    def Y(v):
-        return mt + (1 - (v - y_lo) / (y_hi - y_lo)) * ph
+    def Y(v):  # "up = better" in every chart: invert the axis for lower-is-better metrics
+        f = (v - y_lo) / (y_hi - y_lo)
+        return mt + ((1 - f) if higher_is_better else f) * ph
 
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" '
          f'role="img" aria-label="{escape(title)}">', STYLE, '<g class="viz">',
          f'<rect class="bg" width="{width}" height="{height}" rx="8"/>',
          f'<text class="title" x="{ml}" y="24">{escape(title)}</text>',
          f'<text class="sub" x="{ml}" y="42">{escape(metric)} ({"higher" if higher_is_better else "lower"} is better) '
-         f'vs. inference latency - dashed line = Pareto frontier</text>']
+         f'vs. inference latency{"" if higher_is_better else " - y-axis inverted, up = better"} - dashed line = Pareto frontier</text>']
     # grid + ticks
     for t in _nice_ticks(y_lo, y_hi):
         y = Y(t)

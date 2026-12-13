@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" role="img" aria-label="Multi-digit addition (length generalisation: train &lt;= 8 digits, test 9-16) - 180 s training budget">
+
+<style>
+  .viz { --surface:#ffffff; --ink:#191919; --ink2:#666666; --grid:#e7e7e7; --axis:#c2c2c2;
+         --s1:#257de0; --s2:#f47230; font-family: system-ui,-apple-system,"Segoe UI",sans-serif; }
+  @media (prefers-color-scheme: dark) {
+    .viz { --surface:#191919; --ink:#efefef; --ink2:#9c9c9c; --grid:#303030; --axis:#474747;
+           --s1:#338ced; --s2:#e76624; }
+  }
+  .bg { fill: var(--surface); }
+  .title { fill: var(--ink); font-size: 15px; font-weight: 600; }
+  .sub, .tick, .axt, .leg { fill: var(--ink2); font-size: 11px; }
+  .axt { font-size: 12px; }
+  .lab { fill: var(--ink); font-size: 11px; }
+  .grid { stroke: var(--grid); stroke-width: 1; }
+  .axis { stroke: var(--axis); stroke-width: 1; }
+  .front { stroke: var(--ink2); stroke-width: 2; fill: none; stroke-dasharray: 4 4; opacity: .6; }
+  .d1 { fill: var(--s1); stroke: var(--surface); stroke-width: 2; }
+  .d2 { fill: var(--s2); stroke: var(--surface); stroke-width: 2; }
+  .hit { fill: transparent; }
+</style>
+
+<g class="viz">
+<rect class="bg" width="760" height="440" rx="8"/>
+<text class="title" x="64" y="24">Multi-digit addition (length generalisation: train &lt;= 8 digits, test 9-16) - 180 s training budget</text>
+<text class="sub" x="64" y="42">acc_ood (higher is better) vs. inference latency - dashed line = Pareto frontier</text>
+<line class="grid" x1="64" x2="736" y1="325.3" y2="325.3"/>
+<text class="tick" x="56" y="329.3" text-anchor="end">0.7</text>
+<line class="grid" x1="64" x2="736" y1="250.6" y2="250.6"/>
+<text class="tick" x="56" y="254.6" text-anchor="end">0.8</text>
+<line class="grid" x1="64" x2="736" y1="175.9" y2="175.9"/>
+<text class="tick" x="56" y="179.9" text-anchor="end">0.9</text>
+<line class="grid" x1="64" x2="736" y1="101.2" y2="101.2"/>
+<text class="tick" x="56" y="105.2" text-anchor="end">1</text>
+<line class="grid" x1="89.5" x2="89.5" y1="80" y2="388"/>
+<text class="tick" x="89.5" y="404" text-anchor="middle">0.1</text>
+<line class="grid" x1="208.5" x2="208.5" y1="80" y2="388"/>
+<text class="tick" x="208.5" y="404" text-anchor="middle">0.2</text>
+<line class="grid" x1="365.9" x2="365.9" y1="80" y2="388"/>
+<text class="tick" x="365.9" y="404" text-anchor="middle">0.5</text>
+<line class="grid" x1="484.9" x2="484.9" y1="80" y2="388"/>
+<text class="tick" x="484.9" y="404" text-anchor="middle">1</text>
+<line class="grid" x1="603.9" x2="603.9" y1="80" y2="388"/>
+<text class="tick" x="603.9" y="404" text-anchor="middle">2</text>
+<line class="axis" x1="64" x2="736" y1="388" y2="388"/>
+<text class="axt" x="400.0" y="430" text-anchor="middle">batch-1 latency, 1 thread (ms, log scale)</text>
+<text class="axt" transform="translate(16 234.0) rotate(-90)" text-anchor="middle">acc_ood</text>
+<g><title>gru_algo (rnn)
+acc_ood: 1.0000
+latency bs1 1T: 0.12 ms
+params: 113,162
+train steps in budget: 59482</title><circle class="d1" cx="123.3" cy="101.2" r="5"/><circle class="hit" cx="123.3" cy="101.2" r="12"/></g>
+<text class="lab" x="132.3" y="105.2" text-anchor="start">gru_algo</text>
+<g><title>transformer_algo (transformer)
+acc_ood: 0.8906
+latency bs1 1T: 0.72 ms
+params: 805,770
+train steps in budget: 11569</title><circle class="d1" cx="429.6" cy="182.9" r="5"/><circle class="hit" cx="429.6" cy="182.9" r="12"/></g>
+<text class="lab" x="438.6" y="186.9" text-anchor="start">transformer_algo</text>
+<g><title>looped_transformer_algo (looped)
+acc_ood: 0.8452
+latency bs1 1T: 1.66 ms
+params: 212,106
+train steps in budget: 7121</title><circle class="d2" cx="571.7" cy="216.9" r="5"/><circle class="hit" cx="571.7" cy="216.9" r="12"/></g>
+<text class="lab" x="580.7" y="220.9" text-anchor="start">looped_transformer_algo</text>
+<g><title>trm_algo (looped)
+acc_ood: 0.6445
+latency bs1 1T: 3.06 ms
+params: 212,618
+train steps in budget: 4018</title><circle class="d2" cx="676.7" cy="366.8" r="5"/><circle class="hit" cx="676.7" cy="366.8" r="12"/></g>
+<text class="lab" x="667.7" y="370.8" text-anchor="end">trm_algo</text>
+<circle class="d1" cx="69" cy="58" r="5"/><text class="leg" x="79" y="62">established baseline</text>
+<circle class="d2" cx="219" cy="58" r="5"/><text class="leg" x="229" y="62">CPU-oriented / novel</text>
+</g></svg>
