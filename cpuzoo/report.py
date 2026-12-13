@@ -86,7 +86,7 @@ def aggregate(recs):
     return rows
 
 
-def render_markdown(rows, title="Benchmarks"):
+def render_markdown(rows, title="Benchmarks", plots=None):
     out = [f"# {title}", ""]
     hw = rows[0]["hardware"] if rows else {}
     if hw:
@@ -115,6 +115,8 @@ def render_markdown(rows, title="Benchmarks"):
             sec = SECONDARY.get(KIND.get(task, ""), [])
             out.append(f"## {TASK_TITLES.get(task, task)} - budget {int(budget)} s")
             out.append("")
+            if plots and (task, budget) in plots:
+                out += [f"![{task} quality vs latency]({plots[(task, budget)]})", ""]
             arrow = "↑" if hib else "↓"
             hdr = ["#", "model", "family", f"**{metric}** {arrow}"] + [s[1] for s in sec] + [
                 "params", "FLOPs", "steps", "train samples/s", "train mem MB", "lat bs1 1T ms", "lat bs1 ms",
@@ -173,7 +175,15 @@ def build_report(raw_dir="results/raw", md_out="BENCHMARKS.md", csv_out="results
     if not rows:
         print(f"no results in {raw_dir}")
         return None
-    Path(md_out).write_text(render_markdown(rows))
+    import os
+
+    from .plots import write_plots
+
+    plot_dir = Path(csv_out).parent / "plots"
+    written = write_plots(rows, plot_dir, TASK_TITLES)
+    rel = {k: os.path.relpath(v, Path(md_out).resolve().parent if Path(md_out).is_absolute() else Path(md_out).parent)
+           for k, v in written.items()}
+    Path(md_out).write_text(render_markdown(rows, plots=rel))
     Path(csv_out).parent.mkdir(parents=True, exist_ok=True)
     write_csv(rows, csv_out)
     print(f"wrote {md_out} and {csv_out} ({len(rows)} rows)")
