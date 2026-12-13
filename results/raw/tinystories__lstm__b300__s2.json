@@ -1,0 +1,209 @@
+{
+ "task": "tinystories",
+ "model": "lstm",
+ "family": "rnn",
+ "tags": [],
+ "budget_s": 300.0,
+ "seed": 2,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 1.5272505691596396,
+ "metrics": {
+  "val_loss": 1.058609426021576,
+  "val_bpc": 1.5272505691596396,
+  "sample": "Once upon a time, there was a birrow. It was so happy and make a tranger and listens and made me to the park. Lily would be much pust bo"
+ },
+ "params": 891374,
+ "model_size_mb": 3.4003219604492188,
+ "train_time_s": 300.08905152199986,
+ "steps": 3410,
+ "samples_per_s": 363.62539535035415,
+ "train_logs": {
+  "train_time_s": 300.08905152199986,
+  "steps": 3410,
+  "samples": 109120,
+  "samples_per_s": 363.62539535035415,
+  "final_train_loss": 1.0562462546094595,
+  "train_peak_rss_mb": 1103.79296875
+ },
+ "history": [
+  {
+   "t": 10.06,
+   "step": 114,
+   "loss": 2.79512
+  },
+  {
+   "t": 20.07,
+   "step": 228,
+   "loss": 1.95094
+  },
+  {
+   "t": 30.13,
+   "step": 344,
+   "loss": 1.66153
+  },
+  {
+   "t": 40.2,
+   "step": 454,
+   "loss": 1.51421
+  },
+  {
+   "t": 50.26,
+   "step": 564,
+   "loss": 1.41885
+  },
+  {
+   "t": 60.3,
+   "step": 671,
+   "loss": 1.36255
+  },
+  {
+   "t": 70.35,
+   "step": 783,
+   "loss": 1.31228
+  },
+  {
+   "t": 80.37,
+   "step": 895,
+   "loss": 1.27397
+  },
+  {
+   "t": 90.4,
+   "step": 1003,
+   "loss": 1.24204
+  },
+  {
+   "t": 100.45,
+   "step": 1116,
+   "loss": 1.21522
+  },
+  {
+   "t": 110.47,
+   "step": 1232,
+   "loss": 1.18681
+  },
+  {
+   "t": 120.55,
+   "step": 1343,
+   "loss": 1.17408
+  },
+  {
+   "t": 130.56,
+   "step": 1463,
+   "loss": 1.14406
+  },
+  {
+   "t": 140.61,
+   "step": 1585,
+   "loss": 1.13339
+  },
+  {
+   "t": 150.67,
+   "step": 1704,
+   "loss": 1.1254
+  },
+  {
+   "t": 160.7,
+   "step": 1815,
+   "loss": 1.12288
+  },
+  {
+   "t": 170.7,
+   "step": 1927,
+   "loss": 1.0978
+  },
+  {
+   "t": 180.79,
+   "step": 2042,
+   "loss": 1.09077
+  },
+  {
+   "t": 190.85,
+   "step": 2153,
+   "loss": 1.0898
+  },
+  {
+   "t": 200.88,
+   "step": 2266,
+   "loss": 1.07591
+  },
+  {
+   "t": 210.94,
+   "step": 2390,
+   "loss": 1.07254
+  },
+  {
+   "t": 221.0,
+   "step": 2511,
+   "loss": 1.06863
+  },
+  {
+   "t": 231.06,
+   "step": 2629,
+   "loss": 1.06896
+  },
+  {
+   "t": 241.13,
+   "step": 2740,
+   "loss": 1.06423
+  },
+  {
+   "t": 251.2,
+   "step": 2855,
+   "loss": 1.05106
+  },
+  {
+   "t": 261.21,
+   "step": 2969,
+   "loss": 1.06074
+  },
+  {
+   "t": 271.27,
+   "step": 3083,
+   "loss": 1.057
+  },
+  {
+   "t": 281.34,
+   "step": 3195,
+   "loss": 1.04805
+  },
+  {
+   "t": 291.43,
+   "step": 3308,
+   "loss": 1.05447
+  }
+ ],
+ "eval_time_s": 0.23932262799917225,
+ "train_mem_mb": 217.953125,
+ "data_rss_mb": 885.83984375,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.0,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 2
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "dc56754",
+ "timestamp": "2026-12-13T14:23:47+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 7208960,
+ "latency_bs1_1t_ms": 4.330693000156316,
+ "latency_bs1_ms": 2.7075049997620226,
+ "throughput_bs64": 1617.06135154693,
+ "infer_mem_mb": 7.80859375,
+ "gen_ms_per_token": 0.6279513437590367
+}

@@ -1,0 +1,211 @@
+{
+ "task": "tinystories",
+ "model": "retnet",
+ "family": "rnn",
+ "tags": [
+  "modern-rnn"
+ ],
+ "budget_s": 300.0,
+ "seed": 1,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 1.343950728943792,
+ "metrics": {
+  "val_loss": 0.9315556585788727,
+  "val_bpc": 1.343950728943792,
+  "sample": "Once upon a time, there was a bench named Max. The sun was very much. The bear saw a ball mouse wings for him, but the house was very co"
+ },
+ "params": 885504,
+ "model_size_mb": 7.37799072265625,
+ "train_time_s": 300.0007366480004,
+ "steps": 2178,
+ "samples_per_s": 232.31942954118927,
+ "train_logs": {
+  "train_time_s": 300.0007366480004,
+  "steps": 2178,
+  "samples": 69696,
+  "samples_per_s": 232.31942954118927,
+  "final_train_loss": 0.923218828052346,
+  "train_peak_rss_mb": 1492.79296875
+ },
+ "history": [
+  {
+   "t": 10.08,
+   "step": 69,
+   "loss": 2.36605
+  },
+  {
+   "t": 20.2,
+   "step": 140,
+   "loss": 1.74683
+  },
+  {
+   "t": 30.32,
+   "step": 211,
+   "loss": 1.52295
+  },
+  {
+   "t": 40.38,
+   "step": 285,
+   "loss": 1.43099
+  },
+  {
+   "t": 50.45,
+   "step": 357,
+   "loss": 1.34385
+  },
+  {
+   "t": 60.58,
+   "step": 432,
+   "loss": 1.29054
+  },
+  {
+   "t": 70.62,
+   "step": 503,
+   "loss": 1.25439
+  },
+  {
+   "t": 80.65,
+   "step": 574,
+   "loss": 1.2122
+  },
+  {
+   "t": 90.77,
+   "step": 647,
+   "loss": 1.1883
+  },
+  {
+   "t": 100.87,
+   "step": 715,
+   "loss": 1.17105
+  },
+  {
+   "t": 110.88,
+   "step": 786,
+   "loss": 1.14143
+  },
+  {
+   "t": 120.94,
+   "step": 858,
+   "loss": 1.11868
+  },
+  {
+   "t": 131.05,
+   "step": 935,
+   "loss": 1.10225
+  },
+  {
+   "t": 141.11,
+   "step": 1013,
+   "loss": 1.06974
+  },
+  {
+   "t": 151.23,
+   "step": 1091,
+   "loss": 1.06542
+  },
+  {
+   "t": 161.29,
+   "step": 1169,
+   "loss": 1.05323
+  },
+  {
+   "t": 171.42,
+   "step": 1242,
+   "loss": 1.03251
+  },
+  {
+   "t": 181.55,
+   "step": 1311,
+   "loss": 1.02213
+  },
+  {
+   "t": 191.61,
+   "step": 1381,
+   "loss": 1.00425
+  },
+  {
+   "t": 201.65,
+   "step": 1451,
+   "loss": 0.9872
+  },
+  {
+   "t": 211.69,
+   "step": 1521,
+   "loss": 0.98387
+  },
+  {
+   "t": 221.75,
+   "step": 1598,
+   "loss": 0.96151
+  },
+  {
+   "t": 231.86,
+   "step": 1670,
+   "loss": 0.95594
+  },
+  {
+   "t": 241.94,
+   "step": 1744,
+   "loss": 0.94396
+  },
+  {
+   "t": 251.99,
+   "step": 1815,
+   "loss": 0.9369
+  },
+  {
+   "t": 262.06,
+   "step": 1886,
+   "loss": 0.9252
+  },
+  {
+   "t": 272.11,
+   "step": 1958,
+   "loss": 0.93288
+  },
+  {
+   "t": 282.2,
+   "step": 2035,
+   "loss": 0.92683
+  },
+  {
+   "t": 292.22,
+   "step": 2118,
+   "loss": 0.93001
+  }
+ ],
+ "eval_time_s": 0.4676932649999799,
+ "train_mem_mb": 606.7265625,
+ "data_rss_mb": 886.06640625,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 1
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "dc56754",
+ "timestamp": "2026-12-13T14:39:08+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 256311296,
+ "latency_bs1_1t_ms": 4.585186999975122,
+ "latency_bs1_ms": 3.6874600000373903,
+ "throughput_bs64": 719.1799990563313,
+ "infer_mem_mb": 0.0,
+ "gen_ms_per_token": 0.9667474062524661
+}

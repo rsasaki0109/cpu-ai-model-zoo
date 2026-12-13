@@ -1,0 +1,209 @@
+{
+ "task": "tinystories",
+ "model": "gpt_nano",
+ "family": "transformer",
+ "tags": [],
+ "budget_s": 300.0,
+ "seed": 1,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 1.3167459972823603,
+ "metrics": {
+  "val_loss": 0.9126987755298615,
+  "val_bpc": 1.3167459972823603,
+  "sample": "Once upon a time, there was a bird who was very curious. He was a small bear nice. He asked him where he didn't know what to do. He took"
+ },
+ "params": 819840,
+ "model_size_mb": 3.18994140625,
+ "train_time_s": 300.08308696600034,
+ "steps": 2872,
+ "samples_per_s": 306.26184544153534,
+ "train_logs": {
+  "train_time_s": 300.08308696600034,
+  "steps": 2872,
+  "samples": 91904,
+  "samples_per_s": 306.26184544153534,
+  "final_train_loss": 0.8996583592396342,
+  "train_peak_rss_mb": 1320.16796875
+ },
+ "history": [
+  {
+   "t": 10.01,
+   "step": 98,
+   "loss": 2.11184
+  },
+  {
+   "t": 20.03,
+   "step": 200,
+   "loss": 1.52457
+  },
+  {
+   "t": 30.09,
+   "step": 299,
+   "loss": 1.37255
+  },
+  {
+   "t": 40.14,
+   "step": 398,
+   "loss": 1.28017
+  },
+  {
+   "t": 50.2,
+   "step": 494,
+   "loss": 1.23598
+  },
+  {
+   "t": 60.29,
+   "step": 596,
+   "loss": 1.16335
+  },
+  {
+   "t": 70.31,
+   "step": 698,
+   "loss": 1.16272
+  },
+  {
+   "t": 80.33,
+   "step": 798,
+   "loss": 1.12472
+  },
+  {
+   "t": 90.37,
+   "step": 902,
+   "loss": 1.10088
+  },
+  {
+   "t": 100.44,
+   "step": 994,
+   "loss": 1.08613
+  },
+  {
+   "t": 110.46,
+   "step": 1084,
+   "loss": 1.0716
+  },
+  {
+   "t": 120.51,
+   "step": 1174,
+   "loss": 1.05626
+  },
+  {
+   "t": 130.53,
+   "step": 1269,
+   "loss": 1.03285
+  },
+  {
+   "t": 140.56,
+   "step": 1366,
+   "loss": 1.03788
+  },
+  {
+   "t": 150.63,
+   "step": 1464,
+   "loss": 1.014
+  },
+  {
+   "t": 160.71,
+   "step": 1561,
+   "loss": 1.00058
+  },
+  {
+   "t": 170.77,
+   "step": 1658,
+   "loss": 0.98937
+  },
+  {
+   "t": 180.79,
+   "step": 1751,
+   "loss": 0.9776
+  },
+  {
+   "t": 190.89,
+   "step": 1839,
+   "loss": 0.96218
+  },
+  {
+   "t": 200.92,
+   "step": 1927,
+   "loss": 0.95458
+  },
+  {
+   "t": 210.95,
+   "step": 2018,
+   "loss": 0.94917
+  },
+  {
+   "t": 220.98,
+   "step": 2108,
+   "loss": 0.93385
+  },
+  {
+   "t": 231.06,
+   "step": 2208,
+   "loss": 0.93295
+  },
+  {
+   "t": 241.08,
+   "step": 2306,
+   "loss": 0.91915
+  },
+  {
+   "t": 251.12,
+   "step": 2406,
+   "loss": 0.91679
+  },
+  {
+   "t": 261.14,
+   "step": 2505,
+   "loss": 0.91226
+  },
+  {
+   "t": 271.25,
+   "step": 2597,
+   "loss": 0.89675
+  },
+  {
+   "t": 281.29,
+   "step": 2698,
+   "loss": 0.9112
+  },
+  {
+   "t": 291.34,
+   "step": 2789,
+   "loss": 0.90526
+  }
+ ],
+ "eval_time_s": 0.32232285600002797,
+ "train_mem_mb": 434.06640625,
+ "data_rss_mb": 886.1015625,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 1
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "dc56754",
+ "timestamp": "2026-12-13T14:59:36+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 239534080,
+ "latency_bs1_1t_ms": 3.2628709996060934,
+ "latency_bs1_ms": 2.088084000206436,
+ "throughput_bs64": 1067.479801600033,
+ "infer_mem_mb": 0.0,
+ "gen_ms_per_token": 0.6341640000186999
+}

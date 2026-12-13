@@ -1,0 +1,211 @@
+{
+ "task": "tinystories",
+ "model": "gpt_nano_bitnet",
+ "family": "transformer",
+ "tags": [
+  "quantized"
+ ],
+ "budget_s": 300.0,
+ "seed": 2,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 1.4326456646424224,
+ "metrics": {
+  "val_loss": 0.993034303188324,
+  "val_bpc": 1.4326456646424224,
+  "sample": "Once upon a time, there was a bird who was starting and loved to play with who saw. He found a pink things were very she beam. One day, "
+ },
+ "params": 822752,
+ "model_size_mb": 3.2010498046875,
+ "train_time_s": 300.1515503619994,
+ "steps": 1915,
+ "samples_per_s": 204.16352981050048,
+ "train_logs": {
+  "train_time_s": 300.1515503619994,
+  "steps": 1915,
+  "samples": 61280,
+  "samples_per_s": 204.16352981050048,
+  "final_train_loss": 0.972349823357675,
+  "train_peak_rss_mb": 1494.3515625
+ },
+ "history": [
+  {
+   "t": 10.1,
+   "step": 64,
+   "loss": 2.79578
+  },
+  {
+   "t": 20.16,
+   "step": 128,
+   "loss": 2.15118
+  },
+  {
+   "t": 30.19,
+   "step": 193,
+   "loss": 1.86239
+  },
+  {
+   "t": 40.28,
+   "step": 261,
+   "loss": 1.65407
+  },
+  {
+   "t": 50.4,
+   "step": 324,
+   "loss": 1.53536
+  },
+  {
+   "t": 60.52,
+   "step": 385,
+   "loss": 1.45247
+  },
+  {
+   "t": 70.56,
+   "step": 453,
+   "loss": 1.37063
+  },
+  {
+   "t": 80.68,
+   "step": 523,
+   "loss": 1.31765
+  },
+  {
+   "t": 90.72,
+   "step": 589,
+   "loss": 1.2739
+  },
+  {
+   "t": 100.84,
+   "step": 650,
+   "loss": 1.25601
+  },
+  {
+   "t": 110.89,
+   "step": 713,
+   "loss": 1.22026
+  },
+  {
+   "t": 120.93,
+   "step": 777,
+   "loss": 1.20419
+  },
+  {
+   "t": 130.97,
+   "step": 841,
+   "loss": 1.17855
+  },
+  {
+   "t": 141.01,
+   "step": 909,
+   "loss": 1.16887
+  },
+  {
+   "t": 151.17,
+   "step": 969,
+   "loss": 1.14301
+  },
+  {
+   "t": 161.2,
+   "step": 1033,
+   "loss": 1.12953
+  },
+  {
+   "t": 171.23,
+   "step": 1100,
+   "loss": 1.11187
+  },
+  {
+   "t": 181.3,
+   "step": 1163,
+   "loss": 1.10137
+  },
+  {
+   "t": 191.37,
+   "step": 1222,
+   "loss": 1.08355
+  },
+  {
+   "t": 201.51,
+   "step": 1287,
+   "loss": 1.08036
+  },
+  {
+   "t": 211.61,
+   "step": 1351,
+   "loss": 1.05653
+  },
+  {
+   "t": 221.68,
+   "step": 1417,
+   "loss": 1.03734
+  },
+  {
+   "t": 231.69,
+   "step": 1481,
+   "loss": 1.03725
+  },
+  {
+   "t": 241.73,
+   "step": 1542,
+   "loss": 1.01879
+  },
+  {
+   "t": 251.86,
+   "step": 1607,
+   "loss": 1.01464
+  },
+  {
+   "t": 261.94,
+   "step": 1669,
+   "loss": 1.00876
+  },
+  {
+   "t": 272.01,
+   "step": 1735,
+   "loss": 0.99387
+  },
+  {
+   "t": 282.08,
+   "step": 1798,
+   "loss": 1.0048
+  },
+  {
+   "t": 292.15,
+   "step": 1865,
+   "loss": 0.99014
+  }
+ ],
+ "eval_time_s": 0.627525746000174,
+ "train_mem_mb": 608.3046875,
+ "data_rss_mb": 886.046875,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 2
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "dc56754",
+ "timestamp": "2026-12-13T15:25:19+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 239534080,
+ "latency_bs1_1t_ms": 6.213140000909334,
+ "latency_bs1_ms": 4.677916000218829,
+ "throughput_bs64": 579.7090658548202,
+ "infer_mem_mb": 0.0,
+ "gen_ms_per_token": 1.3708839374828585
+}

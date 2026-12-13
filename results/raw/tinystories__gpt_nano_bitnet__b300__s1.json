@@ -1,0 +1,211 @@
+{
+ "task": "tinystories",
+ "model": "gpt_nano_bitnet",
+ "family": "transformer",
+ "tags": [
+  "quantized"
+ ],
+ "budget_s": 300.0,
+ "seed": 1,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 1.4345839951089716,
+ "metrics": {
+  "val_loss": 0.994377851486206,
+  "val_bpc": 1.4345839951089716,
+  "sample": "Once upon a time, there was a benry friendly sitting and smiled. One day, Jennie was sad and you work for him, but they all mud and take"
+ },
+ "params": 822752,
+ "model_size_mb": 3.2010498046875,
+ "train_time_s": 300.1034178450009,
+ "steps": 1937,
+ "samples_per_s": 206.54213285905945,
+ "train_logs": {
+  "train_time_s": 300.1034178450009,
+  "steps": 1937,
+  "samples": 61984,
+  "samples_per_s": 206.54213285905945,
+  "final_train_loss": 0.9836500593535387,
+  "train_peak_rss_mb": 1500.19921875
+ },
+ "history": [
+  {
+   "t": 10.01,
+   "step": 62,
+   "loss": 2.77081
+  },
+  {
+   "t": 20.06,
+   "step": 123,
+   "loss": 2.14064
+  },
+  {
+   "t": 30.19,
+   "step": 183,
+   "loss": 1.86035
+  },
+  {
+   "t": 40.29,
+   "step": 246,
+   "loss": 1.64773
+  },
+  {
+   "t": 50.42,
+   "step": 309,
+   "loss": 1.53018
+  },
+  {
+   "t": 60.48,
+   "step": 375,
+   "loss": 1.42515
+  },
+  {
+   "t": 70.57,
+   "step": 449,
+   "loss": 1.36182
+  },
+  {
+   "t": 80.58,
+   "step": 517,
+   "loss": 1.30054
+  },
+  {
+   "t": 90.65,
+   "step": 582,
+   "loss": 1.26214
+  },
+  {
+   "t": 100.79,
+   "step": 645,
+   "loss": 1.24088
+  },
+  {
+   "t": 110.88,
+   "step": 711,
+   "loss": 1.23135
+  },
+  {
+   "t": 120.9,
+   "step": 781,
+   "loss": 1.18932
+  },
+  {
+   "t": 130.91,
+   "step": 853,
+   "loss": 1.16546
+  },
+  {
+   "t": 141.0,
+   "step": 921,
+   "loss": 1.15517
+  },
+  {
+   "t": 151.05,
+   "step": 989,
+   "loss": 1.13907
+  },
+  {
+   "t": 161.09,
+   "step": 1053,
+   "loss": 1.12268
+  },
+  {
+   "t": 171.21,
+   "step": 1113,
+   "loss": 1.10787
+  },
+  {
+   "t": 181.29,
+   "step": 1169,
+   "loss": 1.10258
+  },
+  {
+   "t": 191.32,
+   "step": 1236,
+   "loss": 1.08495
+  },
+  {
+   "t": 201.36,
+   "step": 1301,
+   "loss": 1.06609
+  },
+  {
+   "t": 211.41,
+   "step": 1364,
+   "loss": 1.06801
+  },
+  {
+   "t": 221.47,
+   "step": 1423,
+   "loss": 1.04791
+  },
+  {
+   "t": 231.52,
+   "step": 1483,
+   "loss": 1.03794
+  },
+  {
+   "t": 241.66,
+   "step": 1546,
+   "loss": 1.02465
+  },
+  {
+   "t": 251.76,
+   "step": 1615,
+   "loss": 1.01852
+  },
+  {
+   "t": 261.91,
+   "step": 1680,
+   "loss": 0.99724
+  },
+  {
+   "t": 272.02,
+   "step": 1746,
+   "loss": 0.99857
+  },
+  {
+   "t": 282.04,
+   "step": 1811,
+   "loss": 0.99132
+  },
+  {
+   "t": 292.04,
+   "step": 1881,
+   "loss": 0.98086
+  }
+ ],
+ "eval_time_s": 0.6356105909999314,
+ "train_mem_mb": 614.09765625,
+ "data_rss_mb": 886.1015625,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 1
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "dc56754",
+ "timestamp": "2026-12-13T15:20:11+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 239534080,
+ "latency_bs1_1t_ms": 6.2424155012195115,
+ "latency_bs1_ms": 4.7906249992593075,
+ "throughput_bs64": 608.5713981833927,
+ "infer_mem_mb": 0.0,
+ "gen_ms_per_token": 1.4900002031197346
+}

@@ -1,0 +1,209 @@
+{
+ "task": "tinystories",
+ "model": "lstm",
+ "family": "rnn",
+ "tags": [],
+ "budget_s": 300.0,
+ "seed": 1,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 1.4464524748493515,
+ "metrics": {
+  "val_loss": 1.002604454755783,
+  "val_bpc": 1.4464524748493515,
+  "sample": "Once upon a time, there was a bird who was string to the small, and the fairy is big dark. He wanted the door, he stopped the dragon and"
+ },
+ "params": 891374,
+ "model_size_mb": 3.4003219604492188,
+ "train_time_s": 300.0584453900001,
+ "steps": 3476,
+ "samples_per_s": 370.70111409604397,
+ "train_logs": {
+  "train_time_s": 300.0584453900001,
+  "steps": 3476,
+  "samples": 111232,
+  "samples_per_s": 370.70111409604397,
+  "final_train_loss": 1.0066321594873207,
+  "train_peak_rss_mb": 1103.296875
+ },
+ "history": [
+  {
+   "t": 10.06,
+   "step": 118,
+   "loss": 2.61411
+  },
+  {
+   "t": 20.11,
+   "step": 233,
+   "loss": 1.84261
+  },
+  {
+   "t": 30.19,
+   "step": 348,
+   "loss": 1.56502
+  },
+  {
+   "t": 40.25,
+   "step": 461,
+   "loss": 1.4248
+  },
+  {
+   "t": 50.33,
+   "step": 575,
+   "loss": 1.32976
+  },
+  {
+   "t": 60.38,
+   "step": 685,
+   "loss": 1.27423
+  },
+  {
+   "t": 70.38,
+   "step": 793,
+   "loss": 1.23161
+  },
+  {
+   "t": 80.46,
+   "step": 906,
+   "loss": 1.20107
+  },
+  {
+   "t": 90.5,
+   "step": 1024,
+   "loss": 1.1601
+  },
+  {
+   "t": 100.56,
+   "step": 1133,
+   "loss": 1.14496
+  },
+  {
+   "t": 110.63,
+   "step": 1248,
+   "loss": 1.12471
+  },
+  {
+   "t": 120.69,
+   "step": 1369,
+   "loss": 1.11778
+  },
+  {
+   "t": 130.74,
+   "step": 1481,
+   "loss": 1.09802
+  },
+  {
+   "t": 140.76,
+   "step": 1590,
+   "loss": 1.07087
+  },
+  {
+   "t": 150.81,
+   "step": 1704,
+   "loss": 1.06891
+  },
+  {
+   "t": 160.85,
+   "step": 1823,
+   "loss": 1.0507
+  },
+  {
+   "t": 170.91,
+   "step": 1944,
+   "loss": 1.04275
+  },
+  {
+   "t": 180.96,
+   "step": 2064,
+   "loss": 1.05443
+  },
+  {
+   "t": 191.01,
+   "step": 2189,
+   "loss": 1.03241
+  },
+  {
+   "t": 201.04,
+   "step": 2309,
+   "loss": 1.0206
+  },
+  {
+   "t": 211.06,
+   "step": 2434,
+   "loss": 1.01994
+  },
+  {
+   "t": 221.09,
+   "step": 2550,
+   "loss": 1.01218
+  },
+  {
+   "t": 231.16,
+   "step": 2670,
+   "loss": 1.01082
+  },
+  {
+   "t": 241.16,
+   "step": 2785,
+   "loss": 1.01294
+  },
+  {
+   "t": 251.18,
+   "step": 2902,
+   "loss": 0.99964
+  },
+  {
+   "t": 261.18,
+   "step": 3023,
+   "loss": 1.00333
+  },
+  {
+   "t": 271.23,
+   "step": 3142,
+   "loss": 0.98921
+  },
+  {
+   "t": 281.24,
+   "step": 3258,
+   "loss": 0.9999
+  },
+  {
+   "t": 291.27,
+   "step": 3373,
+   "loss": 0.99788
+  }
+ ],
+ "eval_time_s": 0.23593253899980482,
+ "train_mem_mb": 218.53515625,
+ "data_rss_mb": 884.76171875,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.0,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 1
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "dc56754",
+ "timestamp": "2026-12-13T14:18:40+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 7208960,
+ "latency_bs1_1t_ms": 4.780305000167573,
+ "latency_bs1_ms": 3.082526000071084,
+ "throughput_bs64": 1681.5549085923853,
+ "infer_mem_mb": 7.83984375,
+ "gen_ms_per_token": 1.1681489374808507
+}

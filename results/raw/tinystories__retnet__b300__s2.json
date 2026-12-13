@@ -1,0 +1,211 @@
+{
+ "task": "tinystories",
+ "model": "retnet",
+ "family": "rnn",
+ "tags": [
+  "modern-rnn"
+ ],
+ "budget_s": 300.0,
+ "seed": 2,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 1.3366053714232728,
+ "metrics": {
+  "val_loss": 0.92646424472332,
+  "val_bpc": 1.3366053714232728,
+  "sample": "Once upon a time, there was a bear who was strong to go to hidden with a big nice. His friends, who liked his friend, he butted he was o"
+ },
+ "params": 885504,
+ "model_size_mb": 7.37799072265625,
+ "train_time_s": 300.0777157319999,
+ "steps": 2305,
+ "samples_per_s": 245.80299080214016,
+ "train_logs": {
+  "train_time_s": 300.0777157319999,
+  "steps": 2305,
+  "samples": 73760,
+  "samples_per_s": 245.80299080214016,
+  "final_train_loss": 0.9191331028823494,
+  "train_peak_rss_mb": 1482.06640625
+ },
+ "history": [
+  {
+   "t": 10.07,
+   "step": 80,
+   "loss": 2.21431
+  },
+  {
+   "t": 20.14,
+   "step": 162,
+   "loss": 1.65873
+  },
+  {
+   "t": 30.24,
+   "step": 246,
+   "loss": 1.46567
+  },
+  {
+   "t": 40.35,
+   "step": 328,
+   "loss": 1.36925
+  },
+  {
+   "t": 50.52,
+   "step": 403,
+   "loss": 1.31987
+  },
+  {
+   "t": 60.54,
+   "step": 476,
+   "loss": 1.27265
+  },
+  {
+   "t": 70.57,
+   "step": 553,
+   "loss": 1.22907
+  },
+  {
+   "t": 80.65,
+   "step": 636,
+   "loss": 1.19356
+  },
+  {
+   "t": 90.65,
+   "step": 716,
+   "loss": 1.16177
+  },
+  {
+   "t": 100.75,
+   "step": 801,
+   "loss": 1.13621
+  },
+  {
+   "t": 110.77,
+   "step": 876,
+   "loss": 1.12144
+  },
+  {
+   "t": 120.79,
+   "step": 950,
+   "loss": 1.10604
+  },
+  {
+   "t": 130.81,
+   "step": 1024,
+   "loss": 1.08086
+  },
+  {
+   "t": 140.83,
+   "step": 1097,
+   "loss": 1.06724
+  },
+  {
+   "t": 150.85,
+   "step": 1172,
+   "loss": 1.05229
+  },
+  {
+   "t": 160.98,
+   "step": 1244,
+   "loss": 1.03103
+  },
+  {
+   "t": 171.05,
+   "step": 1322,
+   "loss": 1.01957
+  },
+  {
+   "t": 181.07,
+   "step": 1399,
+   "loss": 1.00092
+  },
+  {
+   "t": 191.17,
+   "step": 1478,
+   "loss": 0.99293
+  },
+  {
+   "t": 201.2,
+   "step": 1555,
+   "loss": 0.97592
+  },
+  {
+   "t": 211.31,
+   "step": 1632,
+   "loss": 0.96468
+  },
+  {
+   "t": 221.41,
+   "step": 1712,
+   "loss": 0.96152
+  },
+  {
+   "t": 231.47,
+   "step": 1791,
+   "loss": 0.95746
+  },
+  {
+   "t": 241.55,
+   "step": 1866,
+   "loss": 0.93832
+  },
+  {
+   "t": 251.67,
+   "step": 1944,
+   "loss": 0.92719
+  },
+  {
+   "t": 261.69,
+   "step": 2022,
+   "loss": 0.92715
+  },
+  {
+   "t": 271.77,
+   "step": 2101,
+   "loss": 0.9189
+  },
+  {
+   "t": 281.86,
+   "step": 2180,
+   "loss": 0.91736
+  },
+  {
+   "t": 291.91,
+   "step": 2246,
+   "loss": 0.91769
+  }
+ ],
+ "eval_time_s": 0.5366566900001999,
+ "train_mem_mb": 595.99609375,
+ "data_rss_mb": 886.0703125,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 2
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "dc56754",
+ "timestamp": "2026-12-13T14:44:15+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 256311296,
+ "latency_bs1_1t_ms": 5.193902999963029,
+ "latency_bs1_ms": 4.089802499947837,
+ "throughput_bs64": 660.5076188874773,
+ "infer_mem_mb": 0.0,
+ "gen_ms_per_token": 0.9040394375006144
+}

@@ -1,0 +1,209 @@
+{
+ "task": "tinystories",
+ "model": "gpt_nano",
+ "family": "transformer",
+ "tags": [],
+ "budget_s": 300.0,
+ "seed": 2,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 1.3062607310072074,
+ "metrics": {
+  "val_loss": 0.905430942773819,
+  "val_bpc": 1.3062607310072074,
+  "sample": "Once upon a time, there was a bear who was strong to complete the sand. He wondered what he had won.\nAfter a while, Mommy thought she wo"
+ },
+ "params": 819840,
+ "model_size_mb": 3.18994140625,
+ "train_time_s": 300.0954373349996,
+ "steps": 2907,
+ "samples_per_s": 309.9813873416421,
+ "train_logs": {
+  "train_time_s": 300.0954373349996,
+  "steps": 2907,
+  "samples": 93024,
+  "samples_per_s": 309.9813873416421,
+  "final_train_loss": 0.8880058057488536,
+  "train_peak_rss_mb": 1317.53515625
+ },
+ "history": [
+  {
+   "t": 10.02,
+   "step": 90,
+   "loss": 2.19926
+  },
+  {
+   "t": 20.07,
+   "step": 185,
+   "loss": 1.56316
+  },
+  {
+   "t": 30.09,
+   "step": 278,
+   "loss": 1.37568
+  },
+  {
+   "t": 40.15,
+   "step": 370,
+   "loss": 1.28108
+  },
+  {
+   "t": 50.2,
+   "step": 466,
+   "loss": 1.2267
+  },
+  {
+   "t": 60.2,
+   "step": 557,
+   "loss": 1.18811
+  },
+  {
+   "t": 70.3,
+   "step": 649,
+   "loss": 1.15743
+  },
+  {
+   "t": 80.39,
+   "step": 741,
+   "loss": 1.128
+  },
+  {
+   "t": 90.41,
+   "step": 843,
+   "loss": 1.09794
+  },
+  {
+   "t": 100.45,
+   "step": 956,
+   "loss": 1.0835
+  },
+  {
+   "t": 110.52,
+   "step": 1060,
+   "loss": 1.06267
+  },
+  {
+   "t": 120.53,
+   "step": 1160,
+   "loss": 1.05459
+  },
+  {
+   "t": 130.56,
+   "step": 1251,
+   "loss": 1.0255
+  },
+  {
+   "t": 140.61,
+   "step": 1342,
+   "loss": 1.02065
+  },
+  {
+   "t": 150.64,
+   "step": 1437,
+   "loss": 0.99518
+  },
+  {
+   "t": 160.73,
+   "step": 1532,
+   "loss": 0.99186
+  },
+  {
+   "t": 170.76,
+   "step": 1627,
+   "loss": 0.98071
+  },
+  {
+   "t": 180.84,
+   "step": 1722,
+   "loss": 0.97029
+  },
+  {
+   "t": 190.88,
+   "step": 1818,
+   "loss": 0.96845
+  },
+  {
+   "t": 200.97,
+   "step": 1912,
+   "loss": 0.93714
+  },
+  {
+   "t": 210.99,
+   "step": 2007,
+   "loss": 0.94063
+  },
+  {
+   "t": 221.07,
+   "step": 2106,
+   "loss": 0.92434
+  },
+  {
+   "t": 231.09,
+   "step": 2202,
+   "loss": 0.93025
+  },
+  {
+   "t": 241.1,
+   "step": 2292,
+   "loss": 0.91372
+  },
+  {
+   "t": 251.19,
+   "step": 2404,
+   "loss": 0.90466
+  },
+  {
+   "t": 261.19,
+   "step": 2506,
+   "loss": 0.9032
+  },
+  {
+   "t": 271.24,
+   "step": 2612,
+   "loss": 0.89233
+  },
+  {
+   "t": 281.27,
+   "step": 2714,
+   "loss": 0.90106
+  },
+  {
+   "t": 291.3,
+   "step": 2810,
+   "loss": 0.88589
+  }
+ ],
+ "eval_time_s": 0.3162206960005278,
+ "train_mem_mb": 431.4765625,
+ "data_rss_mb": 886.05859375,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 2
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "dc56754",
+ "timestamp": "2026-12-13T15:04:43+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 239534080,
+ "latency_bs1_1t_ms": 3.268089998528012,
+ "latency_bs1_ms": 2.213629999459954,
+ "throughput_bs64": 1059.7201305597994,
+ "infer_mem_mb": 0.0,
+ "gen_ms_per_token": 0.720695343773059
+}

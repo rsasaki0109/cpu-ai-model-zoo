@@ -1,0 +1,238 @@
+{
+ "task": "tinystories",
+ "model": "looped_gpt",
+ "family": "looped",
+ "tags": [
+  "novel"
+ ],
+ "budget_s": 300.0,
+ "seed": 1,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 1.3696666282945358,
+ "metrics": {
+  "val_loss": 0.949380561709404,
+  "val_bpc": 1.3696666282945358,
+  "sample": "Once upon a time, there was a bear who was still standing magical sand. He wondered what he had won. He put on her poster, and the cat o"
+ },
+ "params": 226176,
+ "model_size_mb": 0.87841796875,
+ "train_time_s": 300.06900771800065,
+ "steps": 3126,
+ "samples_per_s": 333.3633178605644,
+ "train_logs": {
+  "train_time_s": 300.06900771800065,
+  "steps": 3126,
+  "samples": 100032,
+  "samples_per_s": 333.3633178605644,
+  "final_train_loss": 0.9341746537954239,
+  "train_peak_rss_mb": 1313.1640625
+ },
+ "history": [
+  {
+   "t": 10.07,
+   "step": 94,
+   "loss": 2.25251
+  },
+  {
+   "t": 20.12,
+   "step": 196,
+   "loss": 1.56705
+  },
+  {
+   "t": 30.13,
+   "step": 313,
+   "loss": 1.3668
+  },
+  {
+   "t": 40.14,
+   "step": 434,
+   "loss": 1.2763
+  },
+  {
+   "t": 50.22,
+   "step": 551,
+   "loss": 1.23608
+  },
+  {
+   "t": 60.3,
+   "step": 672,
+   "loss": 1.19481
+  },
+  {
+   "t": 70.34,
+   "step": 777,
+   "loss": 1.17006
+  },
+  {
+   "t": 80.39,
+   "step": 875,
+   "loss": 1.14497
+  },
+  {
+   "t": 90.4,
+   "step": 980,
+   "loss": 1.12463
+  },
+  {
+   "t": 100.46,
+   "step": 1081,
+   "loss": 1.11467
+  },
+  {
+   "t": 110.51,
+   "step": 1185,
+   "loss": 1.09174
+  },
+  {
+   "t": 120.54,
+   "step": 1289,
+   "loss": 1.07573
+  },
+  {
+   "t": 130.58,
+   "step": 1387,
+   "loss": 1.06966
+  },
+  {
+   "t": 140.58,
+   "step": 1481,
+   "loss": 1.06083
+  },
+  {
+   "t": 150.63,
+   "step": 1578,
+   "loss": 1.04959
+  },
+  {
+   "t": 160.7,
+   "step": 1692,
+   "loss": 1.03247
+  },
+  {
+   "t": 170.71,
+   "step": 1803,
+   "loss": 1.02543
+  },
+  {
+   "t": 180.77,
+   "step": 1907,
+   "loss": 1.01762
+  },
+  {
+   "t": 190.85,
+   "step": 2004,
+   "loss": 1.01292
+  },
+  {
+   "t": 200.89,
+   "step": 2104,
+   "loss": 0.98877
+  },
+  {
+   "t": 210.9,
+   "step": 2208,
+   "loss": 0.98826
+  },
+  {
+   "t": 220.9,
+   "step": 2309,
+   "loss": 0.9687
+  },
+  {
+   "t": 230.96,
+   "step": 2414,
+   "loss": 0.96661
+  },
+  {
+   "t": 240.99,
+   "step": 2517,
+   "loss": 0.95685
+  },
+  {
+   "t": 250.99,
+   "step": 2617,
+   "loss": 0.94354
+  },
+  {
+   "t": 261.0,
+   "step": 2729,
+   "loss": 0.95086
+  },
+  {
+   "t": 271.04,
+   "step": 2835,
+   "loss": 0.93923
+  },
+  {
+   "t": 281.12,
+   "step": 2940,
+   "loss": 0.93954
+  },
+  {
+   "t": 291.12,
+   "step": 3039,
+   "loss": 0.94179
+  }
+ ],
+ "eval_time_s": 0.3348172429996339,
+ "train_mem_mb": 426.984375,
+ "data_rss_mb": 886.1796875,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 1
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "dc56754",
+ "timestamp": "2026-12-13T15:09:49+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 239534080,
+ "latency_bs1_1t_ms": 3.234120499655546,
+ "latency_bs1_ms": 2.1633830001519527,
+ "throughput_bs64": 1057.7131949894772,
+ "infer_mem_mb": 0.0,
+ "gen_ms_per_token": 0.584994484370327,
+ "anytime": [
+  {
+   "value": 1,
+   "score": 3.3452519981715536,
+   "latency_bs1_1t_ms": 0.8242120002250886
+  },
+  {
+   "value": 2,
+   "score": 1.8096410083881709,
+   "latency_bs1_1t_ms": 1.6053140006988542
+  },
+  {
+   "value": 4,
+   "score": 1.3696666282945358,
+   "latency_bs1_1t_ms": 3.1479900007980177
+  },
+  {
+   "value": 6,
+   "score": 1.4299753115203069,
+   "latency_bs1_1t_ms": 5.962088998785475
+  },
+  {
+   "value": 8,
+   "score": 1.552846661096226,
+   "latency_bs1_1t_ms": 8.000378000360797
+  }
+ ]
+}

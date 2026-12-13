@@ -1,0 +1,238 @@
+{
+ "task": "tinystories",
+ "model": "looped_gpt",
+ "family": "looped",
+ "tags": [
+  "novel"
+ ],
+ "budget_s": 300.0,
+ "seed": 2,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 1.371993768539023,
+ "metrics": {
+  "val_loss": 0.950993612408638,
+  "val_bpc": 1.371993768539023,
+  "sample": "Once upon a time, there was a bird who was still night. One day, they saw a little girl and some soft for her friend. He bugs to pretend"
+ },
+ "params": 226176,
+ "model_size_mb": 0.87841796875,
+ "train_time_s": 300.0122783449988,
+ "steps": 2940,
+ "samples_per_s": 313.58716556198016,
+ "train_logs": {
+  "train_time_s": 300.0122783449988,
+  "steps": 2940,
+  "samples": 94080,
+  "samples_per_s": 313.58716556198016,
+  "final_train_loss": 0.9487159736698839,
+  "train_peak_rss_mb": 1307.25390625
+ },
+ "history": [
+  {
+   "t": 10.08,
+   "step": 89,
+   "loss": 2.30212
+  },
+  {
+   "t": 20.1,
+   "step": 177,
+   "loss": 1.62755
+  },
+  {
+   "t": 30.18,
+   "step": 266,
+   "loss": 1.41378
+  },
+  {
+   "t": 40.21,
+   "step": 362,
+   "loss": 1.32707
+  },
+  {
+   "t": 50.26,
+   "step": 458,
+   "loss": 1.25337
+  },
+  {
+   "t": 60.29,
+   "step": 549,
+   "loss": 1.23751
+  },
+  {
+   "t": 70.36,
+   "step": 645,
+   "loss": 1.20013
+  },
+  {
+   "t": 80.45,
+   "step": 745,
+   "loss": 1.17394
+  },
+  {
+   "t": 90.49,
+   "step": 846,
+   "loss": 1.15268
+  },
+  {
+   "t": 100.52,
+   "step": 949,
+   "loss": 1.13532
+  },
+  {
+   "t": 110.59,
+   "step": 1056,
+   "loss": 1.10561
+  },
+  {
+   "t": 120.63,
+   "step": 1150,
+   "loss": 1.10017
+  },
+  {
+   "t": 130.72,
+   "step": 1243,
+   "loss": 1.08393
+  },
+  {
+   "t": 140.8,
+   "step": 1346,
+   "loss": 1.07328
+  },
+  {
+   "t": 150.83,
+   "step": 1456,
+   "loss": 1.04782
+  },
+  {
+   "t": 160.92,
+   "step": 1558,
+   "loss": 1.04387
+  },
+  {
+   "t": 170.94,
+   "step": 1663,
+   "loss": 1.03535
+  },
+  {
+   "t": 181.05,
+   "step": 1769,
+   "loss": 1.01794
+  },
+  {
+   "t": 191.05,
+   "step": 1860,
+   "loss": 1.01304
+  },
+  {
+   "t": 201.06,
+   "step": 1955,
+   "loss": 1.00621
+  },
+  {
+   "t": 211.16,
+   "step": 2050,
+   "loss": 0.98459
+  },
+  {
+   "t": 221.21,
+   "step": 2147,
+   "loss": 0.9737
+  },
+  {
+   "t": 231.29,
+   "step": 2253,
+   "loss": 0.96783
+  },
+  {
+   "t": 241.37,
+   "step": 2356,
+   "loss": 0.96729
+  },
+  {
+   "t": 251.39,
+   "step": 2456,
+   "loss": 0.96307
+  },
+  {
+   "t": 261.49,
+   "step": 2552,
+   "loss": 0.95659
+  },
+  {
+   "t": 271.55,
+   "step": 2654,
+   "loss": 0.95017
+  },
+  {
+   "t": 281.61,
+   "step": 2759,
+   "loss": 0.94569
+  },
+  {
+   "t": 291.62,
+   "step": 2859,
+   "loss": 0.93962
+  }
+ ],
+ "eval_time_s": 0.36328470499938703,
+ "train_mem_mb": 421.1171875,
+ "data_rss_mb": 886.13671875,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 2
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "dc56754",
+ "timestamp": "2026-12-13T15:15:00+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 239534080,
+ "latency_bs1_1t_ms": 3.2354190007026773,
+ "latency_bs1_ms": 2.1632734997183434,
+ "throughput_bs64": 925.3288799501065,
+ "infer_mem_mb": 0.0,
+ "gen_ms_per_token": 0.5577830781362536,
+ "anytime": [
+  {
+   "value": 1,
+   "score": 3.2841905898786186,
+   "latency_bs1_1t_ms": 0.8210389996747836
+  },
+  {
+   "value": 2,
+   "score": 1.8461099295036296,
+   "latency_bs1_1t_ms": 1.5545489986834582
+  },
+  {
+   "value": 4,
+   "score": 1.371993768539023,
+   "latency_bs1_1t_ms": 3.272682999522658
+  },
+  {
+   "value": 6,
+   "score": 1.4470559404733976,
+   "latency_bs1_1t_ms": 4.903978000584175
+  },
+  {
+   "value": 8,
+   "score": 1.603916135348008,
+   "latency_bs1_1t_ms": 5.972329001451726
+  }
+ ]
+}
