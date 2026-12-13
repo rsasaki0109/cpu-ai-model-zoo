@@ -25,7 +25,7 @@ def cmd_tasks(a):
 
 def cmd_train(a):
     rec = run_one(a.task, a.model, a.budget, a.seed, a.threads, parse_kv(a.set), parse_kv(a.hp), parse_kv(a.task_arg),
-                  save=a.save, measure=not a.no_measure)
+                  save=a.save, measure=not a.no_measure, deploy=a.deploy)
     show = {k: v for k, v in rec.items() if k not in ("history", "hardware", "recipe", "train_logs")}
     print(json.dumps(show, indent=1, default=str))
     if a.json_out:
@@ -52,7 +52,7 @@ def cmd_bench(a):
         for s in seeds:
             run_in_subprocess(r["task"], r["model"], r["budget"], a.out, seed=s, threads=a.threads,
                               recipe=r.get("recipe"), hparams=r.get("hparams"), task_kwargs=r.get("task_kwargs"),
-                              tag=r.get("tag"))
+                              tag=r.get("tag"), deploy=a.deploy or r.get("deploy", False))
     if not a.no_report:
         build_report(a.out, a.md, a.csv)
 
@@ -84,6 +84,7 @@ def main(argv=None):
     s.add_argument("--save", help="path to save a checkpoint")
     s.add_argument("--json-out")
     s.add_argument("--no-measure", action="store_true", help="skip latency/FLOP measurement")
+    s.add_argument("--deploy", action="store_true", help="also benchmark deployment backends (int8, ONNX Runtime)")
     s.set_defaults(fn=cmd_train)
 
     s = sub.add_parser("bench", help="run a benchmark suite (each run in its own subprocess)")
@@ -99,6 +100,7 @@ def main(argv=None):
     s.add_argument("--md", default="BENCHMARKS.md")
     s.add_argument("--csv", default="results/leaderboard.csv")
     s.add_argument("--no-report", action="store_true")
+    s.add_argument("--deploy", action="store_true", help="also benchmark deployment backends (int8, ONNX Runtime)")
     s.set_defaults(fn=cmd_bench)
 
     s = sub.add_parser("report", help="aggregate raw results into BENCHMARKS.md")

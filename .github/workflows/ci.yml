@@ -16,7 +16,7 @@ jobs:
       - name: Install (CPU-only PyTorch)
         run: |
           pip install torch --index-url https://download.pytorch.org/whl/cpu
-          pip install -e ".[dev]"
+          pip install -e ".[dev,deploy]"
       - name: Unit tests
         run: pytest -q
       - name: Smoke benchmark (procedural data, no downloads)

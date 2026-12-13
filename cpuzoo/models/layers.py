@@ -34,13 +34,24 @@ class BitLinear(nn.Linear):
         super().__init__(in_features, out_features, bias=bias)
         self.norm = RMSNorm(in_features)
 
+    def ternary_weight(self):
+        w = self.weight
+        ws = w.abs().mean().clamp_min(1e-5)
+        return w + ((w / ws).round().clamp(-1, 1) * ws - w).detach()
+
     def forward(self, x):
         x = self.norm(x)
         s = 127.0 / x.abs().amax(-1, keepdim=True).clamp_min(1e-5)
         xq = x + ((x * s).round().clamp(-128, 127) / s - x).detach()
-        w = self.weight
-        ws = w.abs().mean().clamp_min(1e-5)
-        wq = w + ((w / ws).round().clamp(-1, 1) * ws - w).detach()
+        if self.training or torch.is_grad_enabled():
+            wq = self.ternary_weight()
+        else:  # inference: quantise the weights once and cache them (re-done if the weights change)
+            key = (self.weight._version, self.weight.data_ptr())
+            if getattr(self, "_wq_key", None) != key:
+                with torch.no_grad():
+                    self._wq = self.ternary_weight().detach().clone()
+                self._wq_key = key
+            wq = self._wq
         return F.linear(xq, wq, self.bias)
 
 

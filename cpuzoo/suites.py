@@ -31,6 +31,9 @@ SUITES = {
     "addition": _runs("addition", ALGO, 180),
     "parity": _runs("parity", ALGO, 60),
     "ballroom": _runs("ballroom", WORLD, 180),
+    # deployment backends: eager vs dynamic int8 vs ONNX Runtime (fp32 / int8) on trained models
+    "deploy": (_runs("mnist", VISION, 60, deploy=True, tag="deploy")
+               + _runs("tinyshakespeare", [m for m in LMS if m != "ngram"], 120, deploy=True, tag="deploy")),
     # accuracy-vs-time curves for a few representative models
     "cifar10_scaling": [dict(task="cifar10", model=m, budget=b) for m in ("resnet8", "airnet", "convmixer_tiny")
                         for b in (60, 120, 600)],

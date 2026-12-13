@@ -70,6 +70,8 @@ def _fmt_flops(f):
 def aggregate(recs):
     groups = defaultdict(list)
     for r in recs:
+        if "deploy" in r:  # deployment runs are reported in their own section
+            continue
         groups[(r["task"], r["model"], r["budget_s"])].append(r)
     rows = []
     for (task, model, budget), rs in groups.items():
@@ -88,6 +90,8 @@ def aggregate(recs):
 
 def render_markdown(rows, title="Benchmarks", plots=None):
     out = [f"# {title}", ""]
+    if not rows:
+        return "\n".join(out)
     hw = rows[0]["hardware"] if rows else {}
     if hw:
         out += [
@@ -161,6 +165,58 @@ def render_markdown(rows, title="Benchmarks", plots=None):
     return "\n".join(out) + "\n"
 
 
+BACKENDS = [("eager", "PyTorch eager"), ("torch_int8", "PyTorch int8"), ("ort", "ONNX Runtime"),
+            ("ort_int8", "ORT int8")]
+
+
+def render_deploy(recs):
+    recs = [r for r in recs if r.get("deploy")]
+    if not recs:
+        return ""
+    out = ["# Deployment backends", "",
+           "The same trained model run four ways: PyTorch eager fp32, PyTorch dynamic int8 (Linear/LSTM/GRU), "
+           "ONNX Runtime fp32, and ONNX Runtime dynamic int8 (MatMul/Gemm/LSTM/GRU; convolutions stay fp32 because "
+           "dynamic `ConvInteger` is ~10x slower than fp32 conv on CPU). Cells: batch-1 single-thread latency in ms "
+           "(speed-up vs eager). `Δ metric` is the largest change of the task metric across backends; size is the "
+           "serialised model file.", ""]
+    for task in sorted({r["task"] for r in recs}):
+        rs = sorted([r for r in recs if r["task"] == task], key=lambda r: r["deploy"].get("eager", {}).get("latency_bs1_1t_ms", 1e9))
+        metric = rs[0]["metric"]
+        out += [f"## {TASK_TITLES.get(task, task)} - trained {int(rs[0]['budget_s'])} s", ""]
+        hdr = ["model", f"{metric} (eager)"] + [b[1] for b in BACKENDS] + ["fastest", "size fp32 → int8 MB", "Δ metric"]
+        out.append("| " + " | ".join(hdr) + " |")
+        out.append("|" + "|".join(["---"] * len(hdr)) + "|")
+        for r in rs:
+            d = r["deploy"]
+            base = d.get("eager", {}).get("latency_bs1_1t_ms")
+            cells = [f"`{r['model']}`", f"{d.get('eager', {}).get('score', float('nan')):.4f}"]
+            best, scores = None, []
+            for key, _ in BACKENDS:
+                b = d.get(key, {})
+                if "latency_bs1_1t_ms" in b:
+                    lat = b["latency_bs1_1t_ms"]
+                    cells.append(f"{lat:.2f} ({base / lat:.1f}x)" if base else f"{lat:.2f}")
+                    scores.append(b["score"])
+                    if best is None or lat < best[1]:
+                        best = (key, lat)
+                else:
+                    cells.append("n/a")
+            cells.append(dict(BACKENDS)[best[0]] if best else "-")
+            sizes = [d.get(k, {}).get("size_mb") for k in ("eager", "ort_int8", "torch_int8")]
+            q = [x for x in sizes[1:] if x]
+            size = f"{sizes[0]:.2f} → {min(q):.2f}" if sizes[0] and q else "-"
+            if d.get("ternary_packed_size_mb"):
+                size += f" (ternary 2-bit: {d['ternary_packed_size_mb']:.2f})"
+            cells.append(size)
+            cells.append(f"{max(scores) - min(scores):.4f}" if scores else "-")
+            out.append("| " + " | ".join(cells) + " |")
+        errs = [(r["model"], k, v["error"]) for r in rs for k, v in r["deploy"].items() if isinstance(v, dict) and "error" in v]
+        if errs:
+            out += ["", "Backends that failed: " + "; ".join(f"`{m}`/{k}: {e[:90]}" for m, k, e in errs)]
+        out.append("")
+    return "\n".join(out) + "\n"
+
+
 def write_csv(rows, path):
     keys = ["task", "model", "family", "budget_s", "n_seeds", "metric", "score_mean", "score_std", "params",
             "flops_per_sample", "steps", "samples_per_s", "train_time_s", "train_mem_mb", "latency_bs1_1t_ms",
@@ -173,8 +229,9 @@ def write_csv(rows, path):
 
 
 def build_report(raw_dir="results/raw", md_out="BENCHMARKS.md", csv_out="results/leaderboard.csv"):
-    rows = aggregate(load(raw_dir))
-    if not rows:
+    recs = load(raw_dir)
+    rows = aggregate(recs)
+    if not rows and not any(r.get("deploy") for r in recs):
         print(f"no results in {raw_dir}")
         return None
     import os
@@ -185,7 +242,7 @@ def build_report(raw_dir="results/raw", md_out="BENCHMARKS.md", csv_out="results
     written = write_plots(rows, plot_dir, TASK_TITLES)
     rel = {k: os.path.relpath(v, Path(md_out).resolve().parent if Path(md_out).is_absolute() else Path(md_out).parent)
            for k, v in written.items()}
-    Path(md_out).write_text(render_markdown(rows, plots=rel))
+    Path(md_out).write_text(render_markdown(rows, plots=rel) + "\n" + render_deploy(recs))
     Path(csv_out).parent.mkdir(parents=True, exist_ok=True)
     write_csv(rows, csv_out)
     print(f"wrote {md_out} and {csv_out} ({len(rows)} rows)")

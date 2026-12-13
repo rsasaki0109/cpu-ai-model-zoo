@@ -13,7 +13,7 @@ dependencies = ["torch>=2.2", "numpy>=1.24"]
 
 [project.optional-dependencies]
 dev = ["pytest>=7"]
-onnx = ["onnx", "onnxruntime"]
+deploy = ["onnx", "onnxruntime", "onnxscript"]
 
 [project.scripts]
 cpuzoo = "cpuzoo.cli:main"

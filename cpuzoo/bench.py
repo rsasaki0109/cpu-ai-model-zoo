@@ -96,7 +96,7 @@ def anytime_sweep(task, model, recipe):
 
 
 def run_one(task_name, model_name, budget_s, seed=0, threads=None, recipe_overrides=None, hparams=None,
-            task_kwargs=None, verbose=True, save=None, measure=True):
+            task_kwargs=None, verbose=True, save=None, measure=True, deploy=False):
     threads = set_threads(threads)
     gen = seed_everything(seed)
     task = get_task(task_name, seed=seed, **(task_kwargs or {})).setup()
@@ -160,6 +160,10 @@ def run_one(task_name, model_name, budget_s, seed=0, threads=None, recipe_overri
         rec["infer_mem_mb"] = max(0.0, peak_rss_mb() - before)
         if hasattr(task, "extra_measure"):
             rec.update(task.extra_measure(model))
+        if deploy:
+            from .deploy import evaluate_backends
+
+            rec["deploy"] = evaluate_backends(task, model, recipe, threads)
         if hasattr(model, "anytime_values"):
             rec["anytime"] = anytime_sweep(task, model, recipe)
     if verbose:
@@ -169,7 +173,7 @@ def run_one(task_name, model_name, budget_s, seed=0, threads=None, recipe_overri
 
 
 def run_in_subprocess(task, model, budget, out_dir, seed=0, threads=None, recipe=None, hparams=None,
-                      task_kwargs=None, tag=None, timeout=None):
+                      task_kwargs=None, tag=None, timeout=None, deploy=False):
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     name = f"{task}__{model}__b{int(budget)}__s{seed}" + (f"__{tag}" if tag else "")
@@ -178,6 +182,8 @@ def run_in_subprocess(task, model, budget, out_dir, seed=0, threads=None, recipe
            "--seed", str(seed), "--json-out", str(out)]
     if threads:
         cmd += ["--threads", str(threads)]
+    if deploy:
+        cmd += ["--deploy"]
     for k, v in (recipe or {}).items():
         cmd += ["--set", f"{k}={v!r}"]
     for k, v in (hparams or {}).items():
@@ -204,8 +210,10 @@ def main(argv=None):
     p.add_argument("--hp", action="append", help="model hyper-parameter key=value")
     p.add_argument("--task-arg", action="append", help="task constructor kwarg key=value")
     p.add_argument("--json-out", required=True)
+    p.add_argument("--deploy", action="store_true", help="also benchmark deployment backends (int8, ONNX Runtime)")
     a = p.parse_args(argv)
-    rec = run_one(a.task, a.model, a.budget, a.seed, a.threads, parse_kv(a.set), parse_kv(a.hp), parse_kv(a.task_arg))
+    rec = run_one(a.task, a.model, a.budget, a.seed, a.threads, parse_kv(a.set), parse_kv(a.hp), parse_kv(a.task_arg),
+                  deploy=a.deploy)
     os.makedirs(os.path.dirname(os.path.abspath(a.json_out)), exist_ok=True)
     with open(a.json_out, "w") as f:
         json.dump(rec, f, indent=1)
