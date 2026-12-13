@@ -310,9 +310,14 @@ class Retention(nn.Module):
     RMSNorm on the output cancels any per-row scale, so both forms are exactly equivalent.
     The recurrent state is a (d_k x d_v) matrix per head: O(1) memory per generated token,
     but richer than minGRU's per-channel vector state.
+
+    ``gated=True`` makes the decay input dependent (Mamba-2 / SSD style, one scalar per head
+    and step): a_t = exp(-softplus(w.x_t + b) * exp(A_log)). The parallel form then uses
+    D[t, s] = exp(sum_{s<r<=t} log a_r), computed from a cumulative sum (every entry <= 1,
+    so it is numerically safe in fp32 without chunking).
     """
 
-    def __init__(self, dim, heads=4, max_len=8192):
+    def __init__(self, dim, heads=4, max_len=8192, gated=False):
         super().__init__()
         self.h, self.dk = heads, dim // heads
         self.qkvg = nn.Linear(dim, 4 * dim, bias=False)
@@ -320,9 +325,21 @@ class Retention(nn.Module):
         self.hnorm = RMSNorm(self.dk)
         gam = 1 - 2.0 ** (-5 - torch.arange(heads, dtype=torch.float32))
         self.register_buffer("log_gamma", gam.log(), persistent=False)
+        self.gated = gated
+        if gated:
+            # Mamba-2 / SSD-style data-dependent decay: log a_t = -softplus(w.x_t + b) * exp(A_log),
+            # initialised so that a_t starts at RetNet's multi-scale gamma_h.
+            self.dt = nn.Linear(dim, heads)
+            self.A_log = nn.Parameter((-gam.log()).log())
+            self.reset_gate()
         cos, sin = rope_cache(max_len, self.dk)
         self.register_buffer("cos", cos, persistent=False)
         self.register_buffer("sin", sin, persistent=False)
+
+    def reset_gate(self):
+        if self.gated:
+            nn.init.zeros_(self.dt.weight)
+            nn.init.constant_(self.dt.bias, math.log(math.e - 1))  # softplus(b) = 1 -> a_t = gamma_h
 
     def _proj(self, x, start=0):
         B, T, C = x.shape
@@ -335,36 +352,45 @@ class Retention(nn.Module):
         o = self.hnorm(o) * F.silu(g)
         return self.out(o.transpose(1, 2).reshape(B, T, H * D))
 
+    def log_decay(self, x):
+        """(B, T, C) -> per-head log decay (B, H, T), always <= 0."""
+        if not self.gated:
+            return self.log_gamma[None, :, None].expand(x.shape[0], -1, x.shape[1])
+        return -(F.softplus(self.dt(x)) * self.A_log.exp()).transpose(1, 2)
+
     def forward(self, x):
         T = x.shape[1]
         q, k, v, g = self._proj(x)
-        n = torch.arange(T)
-        diff = (n[:, None] - n[None, :]).float()
-        decay = torch.where(diff >= 0, (diff[None] * self.log_gamma[:, None, None]).exp(), torch.zeros(()))
+        cum = self.log_decay(x).cumsum(-1)  # (B, H, T)
+        diff = cum[..., :, None] - cum[..., None, :]  # sum of log a over (s, t]  (<= 0 for t >= s)
+        causal = torch.ones(T, T, dtype=torch.bool).tril()
+        decay = torch.where(causal, diff, torch.full((), float("-inf"))).exp()
         return self._finish(((q @ k.transpose(-1, -2)) * decay) @ v, g)
 
     def step(self, x_t, state, pos):
         """x_t (B, 1, C); state (B, H, dk, dk); pos = absolute position of x_t."""
         q, k, v, g = self._proj(x_t, pos)
-        state = self.log_gamma.exp()[None, :, None, None] * state + k.transpose(-1, -2) @ v
+        a = self.log_decay(x_t).exp()[..., None]  # (B, H, 1, 1)
+        state = a * state + k.transpose(-1, -2) @ v
         return self._finish(q @ state, g), state
 
 
 class RetNetLM(nn.Module):
-    def __init__(self, spec, dim=128, depth=4, heads=4):
+    def __init__(self, spec, dim=128, depth=4, heads=4, gated=False):
         super().__init__()
         self.max_len = spec["seq_len"]
         self.emb = nn.Embedding(spec["vocab_size"], dim)
         self.layers = nn.ModuleList()
         for _ in range(depth):
             self.layers.append(nn.ModuleDict({
-                "n1": RMSNorm(dim), "ret": Retention(dim, heads),
+                "n1": RMSNorm(dim), "ret": Retention(dim, heads, gated=gated),
                 "n2": RMSNorm(dim), "mlp": SwiGLU(dim, (int(dim * 8 / 3) + 7) // 8 * 8),
             }))
         self.norm = RMSNorm(dim)
         self.head = nn.Linear(dim, spec["vocab_size"], bias=False)
         init_weights(self)
         for l in self.layers:
+            l["ret"].reset_gate()
             l["ret"].out.weight.data.mul_(1 / math.sqrt(2 * depth))
             l["mlp"].w3.weight.data.mul_(1 / math.sqrt(2 * depth))
 
@@ -409,3 +435,10 @@ class RetNetLM(nn.Module):
                 reference="Sun et al. 2023 'Retentive Network'", tags=("modern-rnn",))
 def retnet(spec, dim=128, depth=4, heads=4):
     return RetNetLM(spec, dim, depth, heads)
+
+
+@register_model("gated_retnet", family="rnn", kinds=LM,
+                description="Retention with Mamba-2/SSD-style data-dependent per-head decay (dim 128, 4 layers)",
+                reference="Dao & Gu 2024 'Transformers are SSMs' (Mamba-2); Sun et al. 2023", tags=("modern-rnn",))
+def gated_retnet(spec, dim=128, depth=4, heads=4):
+    return RetNetLM(spec, dim, depth, heads, gated=True)

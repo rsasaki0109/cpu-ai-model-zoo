@@ -38,11 +38,17 @@ def test_mingru_parallel_equals_recurrent():
     assert torch.allclose(par, torch.stack(outs, 1), atol=1e-5)
 
 
-def test_retention_parallel_equals_recurrent():
+import pytest
+
+
+@pytest.mark.parametrize("gated", [False, True])
+def test_retention_parallel_equals_recurrent(gated):
     from cpuzoo.models.sequence import Retention
 
     torch.manual_seed(0)
-    r = Retention(32, 4)
+    r = Retention(32, 4, gated=gated)
+    if gated:
+        torch.nn.init.normal_(r.dt.weight, std=0.5)  # make the decay genuinely input dependent
     x = torch.randn(2, 15, 32)
     state = torch.zeros(2, 4, 8, 8)
     outs = []
