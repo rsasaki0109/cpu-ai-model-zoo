@@ -38,7 +38,7 @@ cpuzoo bench --suite smoke                               # 約 2 分の動作確
 | タスク | モデル | 指標 |
 |---|---|---|
 | 画像分類（MNIST / Fashion-MNIST / CIFAR-10） | `mlp`, `lenet5`, `resnet8`, `mobilenetv2_tiny`, `convmixer_tiny`, `looped_convmixer`, `airnet`, `vit_tiny`, `vit_tiny_bitnet`, `kmeans_ridge` | テスト精度 |
-| 文字単位言語モデル（TinyShakespeare） | `ngram`, `lstm`, `mingru`, `retnet`, `gpt_nano`, `looped_gpt`, `gpt_nano_bitnet` | 検証 bits/char |
+| 文字単位言語モデル（TinyShakespeare） | `ngram`, `lstm`, `mingru`, `retnet`, `gated_retnet`, `gpt_nano`, `looped_gpt`, `gpt_nano_bitnet` | 検証 bits/char |
 | アルゴリズム推論・長さ汎化（加算 / パリティ、長さ ≤8 で学習し 9〜16 でテスト） | `gru_algo`, `transformer_algo`, `looped_transformer_algo`, `trm_algo` | 分布外の完全一致率 |
 | World Model（BallRoom: 行動条件付き、点滅するボール、12 ステップの開ループ想像） | `conv_wm`, `rssm_wm`, `transformer_wm`, `jepa_wm` | 物体位置の正解率 + MPC でのボール捕獲率 |
 
@@ -58,7 +58,7 @@ cpuzoo bench --suite smoke                               # 約 2 分の動作確
 * **誤差逆伝播なしでも戦える**: `kmeans_ridge` は CIFAR-10 73.8%、Kneser-Ney `ngram` は 1 秒未満で 2.29 bpc。
 * **FLOPs ≠ CPU コスト**: `mobilenetv2_tiny` は `resnet8` より FLOPs が 25% 少ないのに、バッチ 1 では 1.9〜2.3 倍遅い。
 * **ループ化はパラメータ削減に有効**: `looped_gpt` は 1/4 のパラメータで `gpt_nano` に 0.05 bpc 差。
-* **RetNet 型の固定減衰 retention（`retnet`）** は 2.243 bpc で、minGRU（2.186）や LSTM（2.156）に及ばず。入力依存の減衰（GLA / Mamba / RWKV-7）が次の課題。
+* **線形 Attention では「入力依存の減衰」が鍵**: 減衰が固定の RetNet 型（`retnet`）は 2.25 bpc 止まりだったが、減衰を入力依存にした `gated_retnet`（Mamba-2/SSD 型、パラメータ +2K）は同条件で **2.171 bpc** となり、`retnet` より 0.08 良く `mingru`（2.179）も上回った。
 * **World Model は計画に使えてこそ**: MPC によるボール捕獲率は `transformer_wm` 93%、`rssm_wm` 90%（計画コストは 1/4）。真のシミュレータ 99%、モデルなしの追跡 66%。`jepa_wm` は 36% で、ボールを潜在表現から落としているため追跡方策にも負ける。
 * **推論バックエンドの効果は大きい**: ONNX Runtime で CNN のバッチ 1 レイテンシが 2.2〜5.3 倍改善。ORT の動的 int8 で MLP 8.6 倍、ViT 2.6 倍、LSTM 2.9 倍、RetNet 2.8 倍（精度変化はごくわずか）。BitNet は専用カーネルなしでは速くならない。
 

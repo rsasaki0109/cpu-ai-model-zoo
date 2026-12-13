@@ -33,7 +33,7 @@ cpuzoo bench --suite smoke                               # 2-minute sanity check
 | Task (kind) | Models | Metric |
 |---|---|---|
 | **Image classification** — MNIST, Fashion-MNIST, CIFAR-10 | `mlp`, `lenet5`, `resnet8`, `mobilenetv2_tiny`, `convmixer_tiny`, **`looped_convmixer`**, **`airnet`**, `vit_tiny`, **`vit_tiny_bitnet`**, **`kmeans_ridge`** | test accuracy |
-| **Character language modelling** — TinyShakespeare | **`ngram`** (Kneser-Ney), `lstm`, **`mingru`**, **`retnet`**, `gpt_nano`, **`looped_gpt`**, **`gpt_nano_bitnet`** | validation bits/char |
+| **Character language modelling** — TinyShakespeare | **`ngram`** (Kneser-Ney), `lstm`, **`mingru`**, **`retnet`**, **`gated_retnet`**, `gpt_nano`, **`looped_gpt`**, **`gpt_nano_bitnet`** | validation bits/char |
 | **Algorithmic reasoning / length generalisation** — addition, parity (train ≤ 8, test 9–16) | `gru_algo`, `transformer_algo`, **`looped_transformer_algo`**, **`trm_algo`** | OOD exact-match accuracy |
 | **World models** — BallRoom (procedural, action-conditioned, 12-step open-loop imagination) | `conv_wm`, `rssm_wm`, `transformer_wm`, **`jepa_wm`** | object-position accuracy + MPC catch rate |
 
@@ -49,6 +49,7 @@ Bold = CPU-oriented or recent architectures/methods that are the zoo's focus:
 | `ngram` | Interpolated Kneser-Ney, vectorised numpy | "Trains" in under a second |
 | `mingru` | minGRU (Feng et al., 2024) with a CPU-fast chunked scan | Parallel training, O(1)-state streaming inference |
 | `retnet` | Multi-scale retention (Sun et al., 2023): attention with per-head exponential decay, no softmax | Trains in parallel like attention; generates recurrently with a fixed (d×d) matrix state per head |
+| `gated_retnet` | Retention with Mamba-2/SSD-style *input-dependent* per-head decay | Same parallel training / O(1) recurrent generation as `retnet`; the decay gate lets it choose what to forget |
 | `*_bitnet` | BitNet b1.58 ternary weights, 8-bit activations (QAT) | Matmuls become additions with packed kernels (bitnet.cpp) |
 | `jepa_wm` | Predicts next-state *embeddings* (JEPA / LeWorldModel-style) with VICReg anti-collapse | No pixel decoder in the training loop; imagination runs in latent space |
 
@@ -106,10 +107,11 @@ model trained from scratch within the stated wall-clock budget. Latency = batch 
    The order of `lstm` / `gpt_nano` swapped between sessions (0.63 vs 0.99 ms, then 1.13 vs
    0.62 ms), so differences under ~2x should not be over-read at 128-token contexts. The
    classic LSTM, with fused oneDNN kernels, remained the best LM overall (2.156 bpc).
-   **RetNet-style retention** (`retnet`, matrix state per head, exactly equivalent parallel
-   and recurrent forms) reached only 2.243 bpc: the fixed exponential decay without
-   data-dependent gating learns more slowly than minGRU (2.186) at this budget — consistent
-   with why later linear-attention models (GLA, Mamba, RWKV-6/7) added input-dependent decay.
+   **Data-dependent decay is the ingredient that matters for linear attention.** RetNet-style
+   retention (`retnet`, fixed per-head decay) reached only 2.25 bpc. Making the decay
+   input-dependent (`gated_retnet`, Mamba-2/SSD-style scalar gate per head, +2K params,
+   same session and budget) gives **2.171 bpc — 0.08 better than `retnet` and ahead of
+   `mingru` (2.179)**, at 0.81 ms/token streaming generation with a constant-size state.
 7. **World models need memory, and decoder-free latents can lose what matters.** With a
    flickering ball, the 2-frame pixel predictor falls to 0.74 position accuracy while the
    recurrent RSSM (0.90) and transformer (0.92) world models track the hidden state. The

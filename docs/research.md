@@ -61,7 +61,7 @@ From this we derive the design principles used throughout the zoo:
 | GPT-style transformer (RoPE, SwiGLU, RMSNorm) | Reference architecture | ✅ `gpt_nano` |
 | **minGRU** (Feng et al., 2024) | Input-only gates → parallel scan for training, O(1)-state recurrence for inference | ✅ `mingru`. We replaced the log-space `logcumsumexp` scan with a **chunked cumsum scan** that is ~15x faster on CPU (see `chunked_scan`) |
 | Looped / Universal Transformer (Dehghani et al., 2019; Saunshi et al., 2025) | Same compute, fraction of the parameters, cache-resident | ✅ `looped_gpt` |
-| Mamba / S4 / S5 | Need custom scan kernels to be fast; minGRU / linear attention capture the core idea with plain PyTorch ops | ✅ `retnet` (multi-scale retention, fixed decay); 🔜 data-dependent decay (GLA / Mamba / RWKV-7) |
+| Mamba / S4 / S5 | Need custom scan kernels to be fast; minGRU / linear attention capture the core idea with plain PyTorch ops | ✅ `retnet` (fixed decay), ✅ `gated_retnet` (Mamba-2/SSD-style data-dependent scalar decay); 🔜 per-channel decay (GLA / RWKV-7, needs chunked kernels) |
 | RWKV | Same idea as minGRU with richer token shift; good CPU inference story | 🔜 roadmap |
 
 ### 2.3 Reasoning with iterative computation (Looped Transformers & recursion)
@@ -142,7 +142,8 @@ position accuracy (and pixel MSE), which is what matters for planning.
 | 4 | ViTs lose to CNNs at small compute | **Held** | ViT-tiny last among non-MLP models on all three image tasks |
 | 5 | Latent (JEPA) world models are cheaper but fragile | **Held (fragile)** | encoder drops the passive, partially observed ball under every variance regulariser tried; InfoNCE keeps it but destabilises rollouts; MPC catch rate 0.36, below a model-free greedy chaser (0.66) |
 | 6 | Open-loop prediction accuracy predicts usefulness for planning | **Roughly, not exactly** | MPC catch rate: transformer_wm 0.93 (pos. acc 0.88), rssm_wm 0.90 (pos. acc 0.67 in the same run), conv_wm 0.75 (0.74), jepa_wm 0.36 (0.50); true-simulator planner 0.99 |
-| 7 | Fixed-decay linear attention (RetNet) is a free lunch vs. gated RNNs on CPU | **Did not hold** | `retnet` 2.243 bpc vs `mingru` 2.186 and `lstm` 2.156 at 300 s; it speeds up most under ORT int8 (2.8x) |
+| 7 | Fixed-decay linear attention (RetNet) is a free lunch vs. gated RNNs on CPU | **Did not hold** | `retnet` 2.243-2.251 bpc vs `mingru` 2.179-2.186 and `lstm` 2.156 at 300 s; it speeds up most under ORT int8 (2.8x) |
+| 7b | ...and data-dependent decay closes the gap | **Held** | `gated_retnet` 2.171 vs `retnet` 2.251 vs `mingru` 2.179 (same session, 300 s); +2K params |
 | 8 | Exporting to an inference runtime beats architecture tweaks for latency | **Held** | ORT fp32 2.2-5.3x on every CNN; ORT int8 2.6-8.6x on MLP/ViT/LSTM/RetNet; PyTorch dynamic int8 mostly ≤1.2x |
 
 Additional lessons:

@@ -60,24 +60,30 @@ latency bs1 1T: 4.09 ms
 params: 214,656
 train steps in budget: 2922</title><circle class="d2" cx="450.4" cy="206.6" r="5"/><circle class="hit" cx="450.4" cy="206.6" r="12"/></g>
 <text class="lab" x="459.4" y="210.6" text-anchor="start">looped_gpt</text>
+<g><title>gated_retnet (rnn)
+val_bpc: 2.1710
+latency bs1 1T: 4.18 ms
+params: 876,064
+train steps in budget: 2271</title><circle class="d2" cx="459.0" cy="131.9" r="5"/><circle class="hit" cx="459.0" cy="131.9" r="12"/></g>
+<text class="lab" x="468.0" y="135.9" text-anchor="start">gated_retnet</text>
+<g><title>mingru (rnn)
+val_bpc: 2.1785
+latency bs1 1T: 4.59 ms
+params: 939,392
+train steps in budget: 2264</title><circle class="d2" cx="499.1" cy="147.1" r="5"/><circle class="hit" cx="499.1" cy="147.1" r="12"/></g>
+<text class="lab" x="508.1" y="151.1" text-anchor="start">mingru</text>
 <g><title>lstm (rnn)
 val_bpc: 2.1557
 latency bs1 1T: 4.91 ms
 params: 876,929
 train steps in budget: 3487</title><circle class="d1" cx="528.1" cy="101.2" r="5"/><circle class="hit" cx="528.1" cy="101.2" r="12"/></g>
 <text class="lab" x="537.1" y="105.2" text-anchor="start">lstm</text>
-<g><title>mingru (rnn)
-val_bpc: 2.1855
-latency bs1 1T: 5.17 ms
-params: 939,392
-train steps in budget: 2019</title><circle class="d2" cx="550.6" cy="161.1" r="5"/><circle class="hit" cx="550.6" cy="161.1" r="12"/></g>
-<text class="lab" x="559.6" y="165.1" text-anchor="start">mingru</text>
 <g><title>retnet (rnn)
-val_bpc: 2.2432
-latency bs1 1T: 5.43 ms
+val_bpc: 2.2509
+latency bs1 1T: 5.04 ms
 params: 873,984
-train steps in budget: 2336</title><circle class="d2" cx="571.1" cy="276.7" r="5"/><circle class="hit" cx="571.1" cy="276.7" r="12"/></g>
-<text class="lab" x="580.1" y="280.7" text-anchor="start">retnet</text>
+train steps in budget: 2554</title><circle class="d2" cx="539.9" cy="292.3" r="5"/><circle class="hit" cx="539.9" cy="292.3" r="12"/></g>
+<text class="lab" x="548.9" y="296.3" text-anchor="start">retnet</text>
 <g><title>gpt_nano_bitnet (transformer)
 val_bpc: 2.2242
 latency bs1 1T: 5.64 ms
