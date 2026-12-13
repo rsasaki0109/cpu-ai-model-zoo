@@ -166,31 +166,33 @@ Each model is trained from scratch for the *same wall-clock budget* on the task,
 
 # Deployment backends
 
-The same trained model run four ways: PyTorch eager fp32, PyTorch dynamic int8 (Linear/LSTM/GRU), ONNX Runtime fp32, and ONNX Runtime dynamic int8 (MatMul/Gemm/LSTM/GRU; convolutions stay fp32 because dynamic `ConvInteger` is ~10x slower than fp32 conv on CPU). Cells: batch-1 single-thread latency in ms (speed-up vs eager). `Δ metric` is the largest change of the task metric across backends; size is the serialised model file.
+The same trained model run four ways: PyTorch eager fp32, PyTorch dynamic int8 (Linear/LSTM/GRU), ONNX Runtime fp32, and ONNX Runtime dynamic int8 (MatMul/Gemm/LSTM/GRU; convolutions stay fp32 because dynamic `ConvInteger` is ~10x slower than fp32 conv on CPU). Cells: batch-1 single-thread latency in ms (speed-up vs eager). `Δ metric` is the largest change of the task metric across backends; size is the serialised model file. *Packed ternary* (BitNet models only) is the zoo's native 2-bit kernel (`cpuzoo/kernels/ternary.c`: int8 activations x 2-bit weights with AVX2 `maddubs` / AVX-VNNI `dpbusd`, single-threaded, RMSNorm fused); its size counts 2 bits per ternary weight.
 
 ## MNIST (image classification, 28x28 gray) - trained 60 s
 
-| model | accuracy (eager) | PyTorch eager | PyTorch int8 | ONNX Runtime | ORT int8 | fastest | size fp32 → int8 MB | Δ metric |
-|---|---|---|---|---|---|---|---|---|
-| `lenet5` | 0.9922 | 0.12 (1.0x) | 0.16 (0.8x) | 0.02 (5.3x) | 0.02 (5.0x) | ONNX Runtime | 0.24 → 0.07 | 0.0000 |
-| `mlp` | 0.9866 | 0.15 (1.0x) | 0.07 (2.0x) | 0.14 (1.1x) | 0.02 (8.6x) | ORT int8 | 2.56 → 0.65 | 0.0002 |
-| `resnet8` | 0.9947 | 0.63 (1.0x) | 0.70 (0.9x) | 0.16 (3.8x) | 0.16 (3.9x) | ORT int8 | 0.32 → 0.32 | 0.0001 |
-| `kmeans_ridge` | 0.9871 | 0.75 (1.0x) | 0.78 (1.0x) | 0.26 (2.9x) | 0.26 (2.9x) | ONNX Runtime | 0.23 → 0.15 | 0.0002 |
-| `mobilenetv2_tiny` | 0.9916 | 1.08 (1.0x) | 1.21 (0.9x) | 0.27 (4.0x) | 0.27 (4.1x) | ORT int8 | 0.43 → 0.43 | 0.0001 |
-| `looped_convmixer` | 0.9769 | 1.35 (1.0x) | 1.42 (0.9x) | 0.59 (2.3x) | 0.59 (2.3x) | ONNX Runtime | 0.13 → 0.13 | 0.0002 |
-| `convmixer_tiny` | 0.9891 | 1.35 (1.0x) | 1.58 (0.9x) | 0.61 (2.2x) | 0.61 (2.2x) | ONNX Runtime | 0.51 → 0.51 | 0.0000 |
-| `airnet` | 0.9956 | 1.37 (1.0x) | 1.56 (0.9x) | 0.58 (2.4x) | 0.62 (2.2x) | ONNX Runtime | 2.15 → 2.15 | 0.0000 |
-| `vit_tiny` | 0.9200 | 1.50 (1.0x) | 1.41 (1.1x) | 0.95 (1.6x) | 0.57 (2.6x) | ORT int8 | 2.55 → 0.68 | 0.0011 |
-| `vit_tiny_bitnet` | 0.7771 | 2.47 (1.0x) | 2.44 (1.0x) | 1.20 (2.1x) | 1.37 (1.8x) | ONNX Runtime | 2.57 → 2.56 (ternary 2-bit: 0.21) | 0.0003 |
+| model | accuracy (eager) | PyTorch eager | PyTorch int8 | ONNX Runtime | ORT int8 | packed ternary | fastest | size fp32 → int8 MB | Δ metric |
+|---|---|---|---|---|---|---|---|---|---|
+| `lenet5` | 0.9922 | 0.12 (1.0x) | 0.16 (0.8x) | 0.02 (5.3x) | 0.02 (5.0x) | n/a | ONNX Runtime | 0.24 → 0.07 | 0.0000 |
+| `mlp` | 0.9866 | 0.15 (1.0x) | 0.07 (2.0x) | 0.14 (1.1x) | 0.02 (8.6x) | n/a | ORT int8 | 2.56 → 0.65 | 0.0002 |
+| `resnet8` | 0.9947 | 0.63 (1.0x) | 0.70 (0.9x) | 0.16 (3.8x) | 0.16 (3.9x) | n/a | ORT int8 | 0.32 → 0.32 | 0.0001 |
+| `kmeans_ridge` | 0.9871 | 0.75 (1.0x) | 0.78 (1.0x) | 0.26 (2.9x) | 0.26 (2.9x) | n/a | ONNX Runtime | 0.23 → 0.15 | 0.0002 |
+| `mobilenetv2_tiny` | 0.9916 | 1.08 (1.0x) | 1.21 (0.9x) | 0.27 (4.0x) | 0.27 (4.1x) | n/a | ORT int8 | 0.43 → 0.43 | 0.0001 |
+| `looped_convmixer` | 0.9769 | 1.35 (1.0x) | 1.42 (0.9x) | 0.59 (2.3x) | 0.59 (2.3x) | n/a | ONNX Runtime | 0.13 → 0.13 | 0.0002 |
+| `convmixer_tiny` | 0.9891 | 1.35 (1.0x) | 1.58 (0.9x) | 0.61 (2.2x) | 0.61 (2.2x) | n/a | ONNX Runtime | 0.51 → 0.51 | 0.0000 |
+| `airnet` | 0.9956 | 1.37 (1.0x) | 1.56 (0.9x) | 0.58 (2.4x) | 0.62 (2.2x) | n/a | ONNX Runtime | 2.15 → 2.15 | 0.0000 |
+| `vit_tiny` | 0.9200 | 1.50 (1.0x) | 1.41 (1.1x) | 0.95 (1.6x) | 0.57 (2.6x) | n/a | ORT int8 | 2.55 → 0.68 | 0.0011 |
+| `vit_tiny_bitnet` | 0.7756 | 2.26 (1.0x) | 2.41 (0.9x) | 1.26 (1.8x) | 1.39 (1.6x) | 1.80 (1.3x) | ONNX Runtime | 2.57 → 2.56 (ternary 2-bit: 0.21) | 0.0002 |
 
 ## TinyShakespeare (character language modelling) - trained 120 s
 
-| model | val_bpc (eager) | PyTorch eager | PyTorch int8 | ONNX Runtime | ORT int8 | fastest | size fp32 → int8 MB | Δ metric |
-|---|---|---|---|---|---|---|---|---|
-| `looped_gpt` | 2.2728 | 3.26 (1.0x) | 2.92 (1.1x) | 3.49 (0.9x) | 3.40 (1.0x) | PyTorch int8 | 0.82 → 0.24 | 0.0182 |
-| `gpt_nano` | 2.2804 | 3.67 (1.0x) | 3.09 (1.2x) | 4.06 (0.9x) | 2.88 (1.3x) | ORT int8 | 3.09 → 0.82 | 0.0208 |
-| `lstm` | 2.2327 | 4.79 (1.0x) | 3.37 (1.4x) | 3.83 (1.3x) | 1.63 (2.9x) | ORT int8 | 3.35 → 0.87 | 0.0022 |
-| `gpt_nano_bitnet` | 2.5345 | 5.06 (1.0x) | 6.14 (0.8x) | 5.08 (1.0x) | 4.87 (1.0x) | ORT int8 | 3.11 → 3.09 (ternary 2-bit: 0.27) | 0.0006 |
-| `mingru` | 2.3911 | 5.24 (1.0x) | 4.87 (1.1x) | 4.21 (1.2x) | 3.43 (1.5x) | ORT int8 | 3.59 → 0.94 | 0.0132 |
-| `retnet` | 2.3895 | 5.47 (1.0x) | 5.35 (1.0x) | 3.39 (1.6x) | 1.96 (2.8x) | ORT int8 | 3.34 → 0.88 | 0.0274 |
+| model | val_bpc (eager) | PyTorch eager | PyTorch int8 | ONNX Runtime | ORT int8 | packed ternary | fastest | size fp32 → int8 MB | Δ metric |
+|---|---|---|---|---|---|---|---|---|---|
+| `looped_gpt` | 2.2728 | 3.26 (1.0x) | 2.92 (1.1x) | 3.49 (0.9x) | 3.40 (1.0x) | n/a | PyTorch int8 | 0.82 → 0.24 | 0.0182 |
+| `gpt_nano` | 2.2804 | 3.67 (1.0x) | 3.09 (1.2x) | 4.06 (0.9x) | 2.88 (1.3x) | n/a | ORT int8 | 3.09 → 0.82 | 0.0208 |
+| `gpt_nano_bitnet` | 2.5076 | 4.65 (1.0x) | 4.69 (1.0x) | n/a | n/a | 4.94 (0.9x) | PyTorch eager | 3.11 → 3.09 (ternary 2-bit: 0.27) | 0.0002 |
+| `lstm` | 2.2327 | 4.79 (1.0x) | 3.37 (1.4x) | 3.83 (1.3x) | 1.63 (2.9x) | n/a | ORT int8 | 3.35 → 0.87 | 0.0022 |
+| `mingru` | 2.3911 | 5.24 (1.0x) | 4.87 (1.1x) | 4.21 (1.2x) | 3.43 (1.5x) | n/a | ORT int8 | 3.59 → 0.94 | 0.0132 |
+| `retnet` | 2.3895 | 5.47 (1.0x) | 5.35 (1.0x) | 3.39 (1.6x) | 1.96 (2.8x) | n/a | ORT int8 | 3.34 → 0.88 | 0.0274 |
+
+Backends that failed: `gpt_nano_bitnet`/ort: export failed: RuntimeError: dynamo: RuntimeError: exported graph mismatch: (2, 128, 65) v
 

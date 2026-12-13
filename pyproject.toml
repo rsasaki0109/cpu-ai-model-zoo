@@ -21,5 +21,8 @@ cpuzoo = "cpuzoo.cli:main"
 [tool.setuptools.packages.find]
 include = ["cpuzoo*"]
 
+[tool.setuptools.package-data]
+"cpuzoo.kernels" = ["*.c"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]

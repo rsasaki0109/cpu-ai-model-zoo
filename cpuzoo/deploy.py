@@ -109,7 +109,7 @@ def _torch_size_mb(model):
     return buf.tell() / 2**20
 
 
-def evaluate_backends(task, model, recipe, threads=None, backends=("eager", "torch_int8", "ort", "ort_int8")):
+def evaluate_backends(task, model, recipe, threads=None, backends=("eager", "torch_int8", "ort", "ort_int8", "ternary")):
     if task.kind not in SUPPORTED_KINDS or not isinstance(model, torch.nn.Module):
         return {}
     threads = threads or torch.get_num_threads()
@@ -131,6 +131,8 @@ def evaluate_backends(task, model, recipe, threads=None, backends=("eager", "tor
                 "throughput_bs64": 64 / (_latency(runner_mt, x64, threads) / 1000),
                 "size_mb": size_mb,
             }
+            if task.kind == "lm" and hasattr(evaluator, "generate") and hasattr(task, "extra_measure"):
+                out[name].update(task.extra_measure(evaluator))  # streaming generation, ms/token, 1 thread
         except Exception as e:  # noqa: BLE001
             out[name] = {"error": f"{type(e).__name__}: {str(e)[:200]}"}
 
@@ -192,4 +194,17 @@ def evaluate_backends(task, model, recipe, threads=None, backends=("eager", "tor
         n_tern = sum(m.weight.numel() for m in bit)
         n_rest = sum(p.numel() for p in model.parameters()) - n_tern
         out["ternary_packed_size_mb"] = (n_tern * 2 + n_rest * 32) / 8 / 2**20  # 2-bit packing of {-1,0,1}
+        if "ternary" in backends:
+            from .kernels import kernel_error, simd_level, use_packed_ternary
+
+            try:
+                if use_packed_ternary(model, True) == 0:
+                    out["ternary"] = {"error": f"kernel unavailable: {kernel_error()}"}
+                else:
+                    size = (sum(m._packed.nbytes() for m in bit) + n_rest * 4) / 2**20
+                    measure("ternary", model, model, size, model)
+                    if "score" in out.get("ternary", {}):
+                        out["ternary"]["simd"] = simd_level()
+            finally:
+                use_packed_ternary(model, False)
     return out

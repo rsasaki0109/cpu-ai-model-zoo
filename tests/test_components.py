@@ -147,3 +147,45 @@ def test_planning_runs_and_oracle_beats_random():
     out = evaluate_planning(build_model("conv_wm", task), n_episodes=4, max_steps=3)
     assert 0.0 <= out["plan_success"] <= 1.0 and out["plan_ms_per_step"] > 0
     assert run_episodes(oracle_policy(), n_episodes=64)[0] > run_episodes(random_policy(), n_episodes=64)[0]
+
+
+def test_packed_ternary_kernel_matches_emulation():
+    from cpuzoo.kernels import ternary_lib
+    from cpuzoo.models.layers import BitLinear
+
+    if ternary_lib() is None:
+        pytest.skip("no C compiler")
+    torch.manual_seed(0)
+    for K, N in [(128, 384), (200, 77), (64, 5)]:
+        layer = BitLinear(K, N, bias=True).eval()
+        torch.nn.init.normal_(layer.norm.weight, 1.0, 0.2)
+        x = torch.randn(3, 7, K)
+        with torch.no_grad():
+            ref = layer(x)
+            assert layer.set_packed(True)
+            out = layer(x)
+            layer.set_packed(False)
+        assert out.shape == ref.shape
+        assert (out - ref).abs().max() <= 1e-5 * ref.abs().max()
+
+
+@pytest.mark.parametrize("flags", ["-march=x86-64", "-mavx2 -mfma", "-march=native -DTERNARY_WIDE"])
+def test_packed_ternary_kernel_isa_variants(flags):
+    """Every code path of ternary.c (scalar / AVX2 maddubs / VNNI / 512-bit) gives the same result."""
+    import os
+    import shutil
+    import subprocess
+    import sys
+
+    if shutil.which("cc") is None and shutil.which("gcc") is None:
+        pytest.skip("no C compiler")
+    env = dict(os.environ, CPUZOO_KERNEL_FLAGS=flags)
+    code = ("import tests.test_components as t; t.test_packed_ternary_kernel_matches_emulation(); "
+            "from cpuzoo.kernels import simd_level; print(simd_level())")
+    r = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True,
+                       cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    if r.returncode == -4:  # SIGILL: this CPU lacks the instructions
+        pytest.skip(f"CPU lacks {flags}")
+    if "Skipped" in r.stderr:  # flags not accepted by this compiler/architecture (e.g. ARM)
+        pytest.skip(f"cannot build with {flags}")
+    assert r.returncode == 0, r.stderr[-2000:]

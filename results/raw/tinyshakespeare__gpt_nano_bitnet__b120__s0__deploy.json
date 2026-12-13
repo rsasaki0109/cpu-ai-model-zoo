@@ -10,85 +10,85 @@
  "threads": 4,
  "metric": "val_bpc",
  "higher_is_better": false,
- "score": 2.534533994175852,
+ "score": 2.5075905041610813,
  "metrics": {
-  "val_loss": 1.7568050920963287,
-  "val_bpc": 2.534533994175852,
-  "sample": "ROMEO:\nThou more kill self it of yoes, or a disgels forth\noful you for been charge of seemelly of the content.\n\nHENRY GAMBRY:\nM"
+  "val_loss": 1.7381292879581451,
+  "val_bpc": 2.5075905041610813,
+  "sample": "ROMEO:\nThou make the prelcesson a means your from streed\nFor to giventy here hath think of lies.\nTo him stants, your welp a and"
  },
  "params": 811232,
  "model_size_mb": 3.1571044921875,
- "train_time_s": 120.14304402400012,
- "steps": 737,
- "samples_per_s": 196.2993379399376,
+ "train_time_s": 120.12586677000002,
+ "steps": 762,
+ "samples_per_s": 202.98708892304626,
  "train_logs": {
-  "train_time_s": 120.14304402400012,
-  "steps": 737,
-  "samples": 23584,
-  "samples_per_s": 196.2993379399376,
-  "final_train_loss": 1.5860512291102196,
-  "train_peak_rss_mb": 856.171875
+  "train_time_s": 120.12586677000002,
+  "steps": 762,
+  "samples": 24384,
+  "samples_per_s": 202.98708892304626,
+  "final_train_loss": 1.5690932563705373,
+  "train_peak_rss_mb": 847.859375
  },
  "history": [
   {
-   "t": 10.02,
-   "step": 64,
-   "loss": 2.77587
+   "t": 10.03,
+   "step": 59,
+   "loss": 2.82233
   },
   {
-   "t": 20.02,
-   "step": 122,
-   "loss": 2.34165
+   "t": 20.07,
+   "step": 123,
+   "loss": 2.33792
   },
   {
-   "t": 30.1,
-   "step": 185,
-   "loss": 2.14869
+   "t": 30.08,
+   "step": 187,
+   "loss": 2.16195
   },
   {
-   "t": 40.15,
-   "step": 249,
-   "loss": 2.00206
+   "t": 40.16,
+   "step": 252,
+   "loss": 2.00764
   },
   {
-   "t": 50.31,
-   "step": 309,
-   "loss": 1.89955
+   "t": 50.19,
+   "step": 315,
+   "loss": 1.89556
   },
   {
-   "t": 60.44,
-   "step": 369,
-   "loss": 1.806
+   "t": 60.35,
+   "step": 379,
+   "loss": 1.80529
   },
   {
-   "t": 70.48,
-   "step": 430,
-   "loss": 1.75198
+   "t": 70.47,
+   "step": 444,
+   "loss": 1.73855
   },
   {
-   "t": 80.58,
-   "step": 494,
-   "loss": 1.69052
+   "t": 80.53,
+   "step": 509,
+   "loss": 1.68585
   },
   {
-   "t": 90.64,
-   "step": 556,
-   "loss": 1.65392
+   "t": 90.54,
+   "step": 573,
+   "loss": 1.63724
   },
   {
-   "t": 100.79,
-   "step": 619,
-   "loss": 1.6007
+   "t": 100.67,
+   "step": 635,
+   "loss": 1.60271
   },
   {
-   "t": 110.91,
-   "step": 680,
-   "loss": 1.588
+   "t": 110.77,
+   "step": 701,
+   "loss": 1.58353
   }
  ],
- "eval_time_s": 0.5442692239994358,
- "train_mem_mb": 619.12109375,
- "data_rss_mb": 237.05078125,
+ "eval_time_s": 0.5295691929999862,
+ "train_mem_mb": 611.47265625,
+ "data_rss_mb": 236.38671875,
  "recipe": {
   "optimizer": "adamw",
   "lr": 0.003,
@@ -101,8 +101,8 @@
  "hparams": {},
  "task_kwargs": {},
  "version": "0.1.0",
- "git": "d8c69b6",
- "timestamp": "2026-12-13T06:59:41+00:00",
+ "git": "1816ba4",
+ "timestamp": "2026-12-13T11:26:06+00:00",
  "hardware": {
   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
   "logical_cores": 4,
@@ -113,41 +113,37 @@
   "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
  },
  "flops_per_sample": 238059520,
- "latency_bs1_1t_ms": 5.059510000137379,
- "latency_bs1_ms": 4.029853000247385,
- "throughput_bs64": 579.8389122380603,
+ "latency_bs1_1t_ms": 5.086120000044048,
+ "latency_bs1_ms": 3.935250000012047,
+ "throughput_bs64": 655.8967531603779,
  "infer_mem_mb": 0.0,
- "gen_ms_per_token": 1.1647342968785779,
+ "gen_ms_per_token": 1.2731582500000727,
  "deploy": {
   "eager": {
-   "score": 2.534533994175852,
-   "latency_bs1_1t_ms": 5.058788001406356,
-   "latency_bs1_ms": 3.755190000447328,
-   "throughput_bs64": 705.2571670911423,
+   "score": 2.5075905041610813,
+   "latency_bs1_1t_ms": 4.646679500012851,
+   "latency_bs1_ms": 3.746500999966429,
+   "throughput_bs64": 632.8791976798265,
    "size_mb": 3.108797073364258
   },
   "torch_int8": {
-   "score": 2.534906379610633,
-   "latency_bs1_1t_ms": 6.140727500678622,
-   "latency_bs1_ms": 4.548847000478418,
-   "throughput_bs64": 603.1280160230896,
+   "score": 2.5077525548138566,
+   "latency_bs1_1t_ms": 4.6890129999894725,
+   "latency_bs1_ms": 4.136316999989731,
+   "throughput_bs64": 669.5421619435309,
    "size_mb": 3.0857200622558594
   },
   "ort": {
-   "score": 2.534586620867016,
-   "latency_bs1_1t_ms": 5.079885999293765,
-   "latency_bs1_ms": 3.979747500125086,
-   "throughput_bs64": 419.5078876227981,
-   "size_mb": 4.1813812255859375,
-   "exporter": "dynamo"
+   "error": "export failed: RuntimeError: dynamo: RuntimeError: exported graph mismatch: (2, 128, 65) vs (2, 128, 65) | torchscript: UnsupportedOperatorError: Exporting the operator 'aten::rms_norm' to ONNX opset version 17 is not supported"
   },
-  "ort_int8": {
-   "score": 2.534328689886385,
-   "latency_bs1_1t_ms": 4.867952999120462,
-   "latency_bs1_ms": 3.8499484999192646,
-   "throughput_bs64": 517.6863957579969,
-   "size_mb": 4.145617485046387
-  },
-  "ternary_packed_size_mb": 0.2674560546875
+  "ternary_packed_size_mb": 0.2674560546875,
+  "ternary": {
+   "score": 2.5076458395789962,
+   "latency_bs1_1t_ms": 4.944844499988221,
+   "latency_bs1_ms": 4.547645499997088,
+   "throughput_bs64": 269.0690949255575,
+   "size_mb": 0.28350830078125,
+   "simd": "avx-vnni"
+  }
  }
 }

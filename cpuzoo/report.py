@@ -179,7 +179,7 @@ def render_markdown(rows, title="Benchmarks", plots=None):
 
 
 BACKENDS = [("eager", "PyTorch eager"), ("torch_int8", "PyTorch int8"), ("ort", "ONNX Runtime"),
-            ("ort_int8", "ORT int8")]
+            ("ort_int8", "ORT int8"), ("ternary", "packed ternary")]
 
 
 def render_deploy(recs):
@@ -191,12 +191,18 @@ def render_deploy(recs):
            "ONNX Runtime fp32, and ONNX Runtime dynamic int8 (MatMul/Gemm/LSTM/GRU; convolutions stay fp32 because "
            "dynamic `ConvInteger` is ~10x slower than fp32 conv on CPU). Cells: batch-1 single-thread latency in ms "
            "(speed-up vs eager). `Δ metric` is the largest change of the task metric across backends; size is the "
-           "serialised model file.", ""]
+           "serialised model file. *Packed ternary* (BitNet models only) is the zoo's native 2-bit kernel "
+           "(`cpuzoo/kernels/ternary.c`: int8 activations x 2-bit weights with AVX2 `maddubs` / AVX-VNNI `dpbusd`, "
+           "single-threaded, RMSNorm fused); its size counts 2 bits per ternary weight.", ""]
     for task in sorted({r["task"] for r in recs}):
         rs = sorted([r for r in recs if r["task"] == task], key=lambda r: r["deploy"].get("eager", {}).get("latency_bs1_1t_ms", 1e9))
         metric = rs[0]["metric"]
         out += [f"## {TASK_TITLES.get(task, task)} - trained {int(rs[0]['budget_s'])} s", ""]
-        hdr = ["model", f"{metric} (eager)"] + [b[1] for b in BACKENDS] + ["fastest", "size fp32 → int8 MB", "Δ metric"]
+        backends = [b for b in BACKENDS if b[0] != "ternary" or any("ternary" in r["deploy"] for r in rs)]
+        gen = any("gen_ms_per_token" in v for r in rs for v in r["deploy"].values() if isinstance(v, dict))
+        hdr = ["model", f"{metric} (eager)"] + [b[1] for b in backends] + ["fastest", "size fp32 → int8 MB", "Δ metric"]
+        if gen:
+            hdr.append("gen ms/token: " + " / ".join(b[1] for b in backends if b[0] in ("eager", "torch_int8", "ternary")))
         out.append("| " + " | ".join(hdr) + " |")
         out.append("|" + "|".join(["---"] * len(hdr)) + "|")
         for r in rs:
@@ -204,7 +210,7 @@ def render_deploy(recs):
             base = d.get("eager", {}).get("latency_bs1_1t_ms")
             cells = [f"`{r['model']}`", f"{d.get('eager', {}).get('score', float('nan')):.4f}"]
             best, scores = None, []
-            for key, _ in BACKENDS:
+            for key, _ in backends:
                 b = d.get(key, {})
                 if "latency_bs1_1t_ms" in b:
                     lat = b["latency_bs1_1t_ms"]
@@ -222,6 +228,9 @@ def render_deploy(recs):
                 size += f" (ternary 2-bit: {d['ternary_packed_size_mb']:.2f})"
             cells.append(size)
             cells.append(f"{max(scores) - min(scores):.4f}" if scores else "-")
+            if gen:
+                g = [d.get(k, {}).get("gen_ms_per_token") for k, _ in backends if k in ("eager", "torch_int8", "ternary")]
+                cells.append(" / ".join("-" if v is None else f"{v:.2f}" for v in g))
             out.append("| " + " | ".join(cells) + " |")
         errs = [(r["model"], k, v["error"]) for r in rs for k, v in r["deploy"].items() if isinstance(v, dict) and "error" in v]
         if errs:

@@ -25,14 +25,27 @@ class BitLinear(nn.Linear):
     (per-token absmax) in the forward pass; gradients flow through a straight-through
     estimator to the latent full-precision weights. At export time the ternary
     weights pack into 1.58 bits/weight and matmuls reduce to additions, which is why
-    the format is attractive for CPU inference (cf. bitnet.cpp). Here we *emulate*
-    the arithmetic in float to measure accuracy; latency numbers therefore reflect the
-    emulation, not a packed kernel.
+    the format is attractive for CPU inference (cf. bitnet.cpp). By default the arithmetic
+    is *emulated* in float (training and the "PyTorch eager" numbers); ``set_packed(True)``
+    switches inference to the native 2-bit kernel in ``cpuzoo/kernels`` (same outputs up to
+    float rounding).
     """
 
     def __init__(self, in_features, out_features, bias=False):
         super().__init__(in_features, out_features, bias=bias)
         self.norm = RMSNorm(in_features)
+        self._packed = None
+
+    def set_packed(self, enabled: bool = True) -> bool:
+        """Use the packed ternary kernel for inference. Returns False if it is unavailable."""
+        self._packed = None
+        if enabled:
+            from ..kernels import PackedTernary, ternary_lib
+
+            if ternary_lib() is None:
+                return False
+            self._packed = PackedTernary(self.weight, self.bias, self.norm)
+        return True
 
     def ternary_weight(self):
         w = self.weight
@@ -40,6 +53,8 @@ class BitLinear(nn.Linear):
         return w + ((w / ws).round().clamp(-1, 1) * ws - w).detach()
 
     def forward(self, x):
+        if self._packed is not None and not self.training and not torch.is_grad_enabled():
+            return self._packed(x)
         x = self.norm(x)
         s = 127.0 / x.abs().amax(-1, keepdim=True).clamp_min(1e-5)
         xq = x + ((x * s).round().clamp(-128, 127) / s - x).detach()
