@@ -8,7 +8,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from ..registry import register_model
-from .layers import Block, RMSNorm, SwiGLU, init_weights, scale_residual_init
+from .layers import Block, RMSNorm, SwiGLU, apply_rope, init_weights, rope_cache, scale_residual_init
 
 LM = ("lm",)
 
@@ -296,3 +296,116 @@ class MinGRULM(nn.Module, GenerateMixin):
                 reference="Feng et al. 2024 'Were RNNs All We Needed?'", tags=("modern-rnn",))
 def mingru(spec, dim=128, depth=4, expand=2):
     return MinGRULM(spec, dim, depth, expand)
+
+
+# ----------------------------------------------------------------------------- RetNet (retention)
+
+
+class Retention(nn.Module):
+    """Multi-scale retention (Sun et al., 2023, "Retentive Network").
+
+    Parallel form (training):  O = norm_h( (Q K^T * D) V ),  D[n, m] = gamma_h^(n-m) for n >= m
+    Recurrent form (inference): S_t = gamma_h S_{t-1} + k_t^T v_t,   o_t = norm_h(q_t S_t)
+    Each head has its own decay gamma_h = 1 - 2^(-5-h) (multi-scale memory). The per-head
+    RMSNorm on the output cancels any per-row scale, so both forms are exactly equivalent.
+    The recurrent state is a (d_k x d_v) matrix per head: O(1) memory per generated token,
+    but richer than minGRU's per-channel vector state.
+    """
+
+    def __init__(self, dim, heads=4, max_len=8192):
+        super().__init__()
+        self.h, self.dk = heads, dim // heads
+        self.qkvg = nn.Linear(dim, 4 * dim, bias=False)
+        self.out = nn.Linear(dim, dim, bias=False)
+        self.hnorm = RMSNorm(self.dk)
+        gam = 1 - 2.0 ** (-5 - torch.arange(heads, dtype=torch.float32))
+        self.register_buffer("log_gamma", gam.log(), persistent=False)
+        cos, sin = rope_cache(max_len, self.dk)
+        self.register_buffer("cos", cos, persistent=False)
+        self.register_buffer("sin", sin, persistent=False)
+
+    def _proj(self, x, start=0):
+        B, T, C = x.shape
+        q, k, v, g = self.qkvg(x).view(B, T, 4, self.h, self.dk).permute(2, 0, 3, 1, 4)
+        q, k = apply_rope(q, self.cos, self.sin, start), apply_rope(k, self.cos, self.sin, start)
+        return q * self.dk ** -0.5, k, v, g
+
+    def _finish(self, o, g):  # o, g: (B, H, T, dk)
+        B, H, T, D = o.shape
+        o = self.hnorm(o) * F.silu(g)
+        return self.out(o.transpose(1, 2).reshape(B, T, H * D))
+
+    def forward(self, x):
+        T = x.shape[1]
+        q, k, v, g = self._proj(x)
+        n = torch.arange(T)
+        diff = (n[:, None] - n[None, :]).float()
+        decay = torch.where(diff >= 0, (diff[None] * self.log_gamma[:, None, None]).exp(), torch.zeros(()))
+        return self._finish(((q @ k.transpose(-1, -2)) * decay) @ v, g)
+
+    def step(self, x_t, state, pos):
+        """x_t (B, 1, C); state (B, H, dk, dk); pos = absolute position of x_t."""
+        q, k, v, g = self._proj(x_t, pos)
+        state = self.log_gamma.exp()[None, :, None, None] * state + k.transpose(-1, -2) @ v
+        return self._finish(q @ state, g), state
+
+
+class RetNetLM(nn.Module):
+    def __init__(self, spec, dim=128, depth=4, heads=4):
+        super().__init__()
+        self.max_len = spec["seq_len"]
+        self.emb = nn.Embedding(spec["vocab_size"], dim)
+        self.layers = nn.ModuleList()
+        for _ in range(depth):
+            self.layers.append(nn.ModuleDict({
+                "n1": RMSNorm(dim), "ret": Retention(dim, heads),
+                "n2": RMSNorm(dim), "mlp": SwiGLU(dim, (int(dim * 8 / 3) + 7) // 8 * 8),
+            }))
+        self.norm = RMSNorm(dim)
+        self.head = nn.Linear(dim, spec["vocab_size"], bias=False)
+        init_weights(self)
+        for l in self.layers:
+            l["ret"].out.weight.data.mul_(1 / math.sqrt(2 * depth))
+            l["mlp"].w3.weight.data.mul_(1 / math.sqrt(2 * depth))
+
+    def forward(self, x):
+        h = self.emb(x)
+        for l in self.layers:
+            h = h + l["ret"](l["n1"](h))
+            h = h + l["mlp"](l["n2"](h))
+        return self.head(self.norm(h))
+
+    @torch.inference_mode()
+    def generate(self, idx, n_new, temperature=0.8, generator=None, window=None):
+        """Recurrent O(1)-per-token generation with a matrix state per head."""
+        B = idx.shape[0]
+        states = [torch.zeros(B, l["ret"].h, l["ret"].dk, l["ret"].dk) for l in self.layers]
+        max_pos = self.layers[0]["ret"].cos.shape[0]
+        pos = 0
+
+        def step(tok):
+            nonlocal pos
+            h = self.emb(tok)[:, None]
+            for i, l in enumerate(self.layers):
+                y, states[i] = l["ret"].step(l["n1"](h), states[i], pos % max_pos)
+                h = h + y
+                h = h + l["mlp"](l["n2"](h))
+            pos += 1
+            return self.head(self.norm(h))[:, 0]
+
+        logits = None
+        for t in range(idx.shape[1]):
+            logits = step(idx[:, t])
+        out = [idx]
+        for _ in range(n_new):
+            nxt = torch.multinomial(F.softmax(logits / temperature, -1), 1, generator=generator)
+            out.append(nxt)
+            logits = step(nxt[:, 0])
+        return torch.cat(out, 1)
+
+
+@register_model("retnet", family="rnn", kinds=LM,
+                description="RetNet-style multi-scale retention (dim 128, 4 layers): parallel training, matrix-state O(1) generation",
+                reference="Sun et al. 2023 'Retentive Network'", tags=("modern-rnn",))
+def retnet(spec, dim=128, depth=4, heads=4):
+    return RetNetLM(spec, dim, depth, heads)

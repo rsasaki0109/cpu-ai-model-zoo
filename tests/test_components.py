@@ -38,6 +38,20 @@ def test_mingru_parallel_equals_recurrent():
     assert torch.allclose(par, torch.stack(outs, 1), atol=1e-5)
 
 
+def test_retention_parallel_equals_recurrent():
+    from cpuzoo.models.sequence import Retention
+
+    torch.manual_seed(0)
+    r = Retention(32, 4)
+    x = torch.randn(2, 15, 32)
+    state = torch.zeros(2, 4, 8, 8)
+    outs = []
+    for t in range(15):
+        y, state = r.step(x[:, t : t + 1], state, t)
+        outs.append(y)
+    assert torch.allclose(r(x), torch.cat(outs, 1), atol=1e-5)
+
+
 def test_addition_generator_is_correct():
     x, y = gen_addition(50, 6, torch.Generator().manual_seed(0))
     for i in range(50):
@@ -117,3 +131,13 @@ def test_generation_lengths():
               MinGRULM(spec, dim=16, depth=1)):
         out = m.eval().generate(torch.randint(0, 11, (1, 5)), 30)  # crosses the 16-token context window
         assert out.shape == (1, 35)
+
+
+def test_planning_runs_and_oracle_beats_random():
+    from cpuzoo.planning import evaluate_planning, oracle_policy, random_policy, run_episodes
+    from cpuzoo.registry import MODELS, build_model, get_task
+
+    task = get_task("ballroom", n_train=8, n_test=8).setup()
+    out = evaluate_planning(build_model("conv_wm", task), n_episodes=4, max_steps=3)
+    assert 0.0 <= out["plan_success"] <= 1.0 and out["plan_ms_per_step"] > 0
+    assert run_episodes(oracle_policy(), n_episodes=64)[0] > run_episodes(random_policy(), n_episodes=64)[0]

@@ -23,7 +23,8 @@ SECONDARY = {
     "image": [("test_loss", "test loss", 3)],
     "lm": [("val_loss", "val nats", 3), ("@gen_ms_per_token", "gen ms/token (1T)", 2)],
     "algo": [("acc_id", "ID acc", 3), ("acc_max_len", "acc@16", 3)],
-    "world": [("agent_acc", "agent acc", 3), ("ball_acc", "ball acc", 3), ("rollout_mse", "MSE", 4)],
+    "world": [("agent_acc", "agent acc", 3), ("ball_acc", "ball acc", 3), ("rollout_mse", "MSE", 4),
+              ("@plan_success", "MPC catch rate", 3), ("@plan_ms_per_step", "plan ms/step", 2)],
 }
 KIND = {"mnist": "image", "fashion_mnist": "image", "cifar10": "image", "shapes": "image",
         "tinyshakespeare": "lm", "synthetic_text": "lm", "addition": "algo", "parity": "algo", "ballroom": "world"}
@@ -145,6 +146,12 @@ def render_markdown(rows, title="Benchmarks", plots=None):
                 ]
                 out.append("| " + " | ".join(cells) + " |")
             out.append("")
+            ref = next((r for r in br if r.get("plan_oracle") is not None), None)
+            if ref:
+                out += [f"**MPC catch-the-ball** (random-shooting planner, 64 candidates x 8 steps, 12 env steps, "
+                        f"128 episodes; reference policies without a learned model: oracle simulator "
+                        f"{ref['plan_oracle']:.3f}, greedy chase of the last seen ball {ref['plan_greedy']:.3f}, "
+                        f"random {ref['plan_random']:.3f}).", ""]
             anytime = [r for r in br if r.get("anytime")]
             if anytime:
                 out += ["**Test-time compute sweep** (looped / recursive models re-evaluated with more or fewer "

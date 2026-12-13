@@ -81,6 +81,12 @@ class BallRoom(Task):
             "per_step_acc": [round(float(v), 4) for v in acc.mean(1)],
         }
 
+    def extra_measure(self, model):
+        """Closed-loop use of the model: MPC "catch the ball" success rate (see cpuzoo/planning.py)."""
+        from ..planning import evaluate_planning
+
+        return evaluate_planning(model, ctx=self.ctx, seed=self.seed, flicker=self.kwargs.get("flicker", 0.3))
+
     def example_input(self, batch_size):
         obs = self.obs_te[:batch_size].float()
         act = self.act_te[:batch_size]

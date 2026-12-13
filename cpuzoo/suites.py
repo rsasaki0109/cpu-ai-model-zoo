@@ -7,7 +7,7 @@ from __future__ import annotations
 
 VISION = ["mlp", "lenet5", "resnet8", "mobilenetv2_tiny", "convmixer_tiny", "looped_convmixer", "airnet",
           "vit_tiny", "vit_tiny_bitnet", "kmeans_ridge"]
-LMS = ["ngram", "lstm", "mingru", "gpt_nano", "looped_gpt", "gpt_nano_bitnet"]
+LMS = ["ngram", "lstm", "mingru", "retnet", "gpt_nano", "looped_gpt", "gpt_nano_bitnet"]
 ALGO = ["gru_algo", "transformer_algo", "looped_transformer_algo", "trm_algo"]
 WORLD = ["conv_wm", "rssm_wm", "transformer_wm", "jepa_wm"]
 
