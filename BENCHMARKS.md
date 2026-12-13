@@ -172,27 +172,26 @@ The same trained model run four ways: PyTorch eager fp32, PyTorch dynamic int8 (
 
 | model | accuracy (eager) | PyTorch eager | PyTorch int8 | ONNX Runtime | ORT int8 | packed ternary | fastest | size fp32 → int8 MB | Δ metric |
 |---|---|---|---|---|---|---|---|---|---|
-| `lenet5` | 0.9922 | 0.12 (1.0x) | 0.16 (0.8x) | 0.02 (5.3x) | 0.02 (5.0x) | n/a | ONNX Runtime | 0.24 → 0.07 | 0.0000 |
-| `mlp` | 0.9866 | 0.15 (1.0x) | 0.07 (2.0x) | 0.14 (1.1x) | 0.02 (8.6x) | n/a | ORT int8 | 2.56 → 0.65 | 0.0002 |
-| `resnet8` | 0.9947 | 0.63 (1.0x) | 0.70 (0.9x) | 0.16 (3.8x) | 0.16 (3.9x) | n/a | ORT int8 | 0.32 → 0.32 | 0.0001 |
-| `kmeans_ridge` | 0.9871 | 0.75 (1.0x) | 0.78 (1.0x) | 0.26 (2.9x) | 0.26 (2.9x) | n/a | ONNX Runtime | 0.23 → 0.15 | 0.0002 |
-| `mobilenetv2_tiny` | 0.9916 | 1.08 (1.0x) | 1.21 (0.9x) | 0.27 (4.0x) | 0.27 (4.1x) | n/a | ORT int8 | 0.43 → 0.43 | 0.0001 |
-| `looped_convmixer` | 0.9769 | 1.35 (1.0x) | 1.42 (0.9x) | 0.59 (2.3x) | 0.59 (2.3x) | n/a | ONNX Runtime | 0.13 → 0.13 | 0.0002 |
-| `convmixer_tiny` | 0.9891 | 1.35 (1.0x) | 1.58 (0.9x) | 0.61 (2.2x) | 0.61 (2.2x) | n/a | ONNX Runtime | 0.51 → 0.51 | 0.0000 |
-| `airnet` | 0.9956 | 1.37 (1.0x) | 1.56 (0.9x) | 0.58 (2.4x) | 0.62 (2.2x) | n/a | ONNX Runtime | 2.15 → 2.15 | 0.0000 |
-| `vit_tiny` | 0.9200 | 1.50 (1.0x) | 1.41 (1.1x) | 0.95 (1.6x) | 0.57 (2.6x) | n/a | ORT int8 | 2.55 → 0.68 | 0.0011 |
-| `vit_tiny_bitnet` | 0.7756 | 2.26 (1.0x) | 2.41 (0.9x) | 1.26 (1.8x) | 1.39 (1.6x) | 1.80 (1.3x) | ONNX Runtime | 2.57 → 2.56 (ternary 2-bit: 0.21) | 0.0002 |
+| `mlp` | 0.9868 | 0.10 (1.0x) | 0.08 (1.4x) | 0.10 (1.1x) | 0.02 (5.5x) | n/a | ORT int8 | 2.56 → 0.65 | 0.0002 |
+| `lenet5` | 0.9927 | 0.13 (1.0x) | 0.16 (0.8x) | 0.02 (5.5x) | 0.03 (4.4x) | n/a | ONNX Runtime | 0.24 → 0.07 | 0.0003 |
+| `resnet8` | 0.9947 | 0.67 (1.0x) | 0.85 (0.8x) | 0.18 (3.6x) | 0.18 (3.6x) | n/a | ONNX Runtime | 0.32 → 0.32 | 0.0001 |
+| `kmeans_ridge` | 0.9868 | 0.79 (1.0x) | 0.98 (0.8x) | 0.30 (2.6x) | 0.29 (2.7x) | n/a | ORT int8 | 0.23 → 0.15 | 0.0004 |
+| `mobilenetv2_tiny` | 0.9926 | 1.20 (1.0x) | 1.32 (0.9x) | 0.26 (4.6x) | 0.26 (4.5x) | n/a | ONNX Runtime | 0.43 → 0.43 | 0.0000 |
+| `vit_tiny` | 0.9031 | 1.31 (1.0x) | 1.19 (1.1x) | 1.24 (1.1x) | 0.63 (2.1x) | n/a | ORT int8 | 2.55 → 0.68 | 0.0016 |
+| `convmixer_tiny` | 0.9893 | 1.35 (1.0x) | 1.52 (0.9x) | 0.61 (2.2x) | 0.60 (2.2x) | n/a | ORT int8 | 0.51 → 0.51 | 0.0001 |
+| `looped_convmixer` | 0.9743 | 1.41 (1.0x) | 1.54 (0.9x) | 0.61 (2.3x) | 0.62 (2.3x) | n/a | ONNX Runtime | 0.13 → 0.13 | 0.0002 |
+| `airnet` | 0.9957 | 1.51 (1.0x) | 1.52 (1.0x) | 0.61 (2.5x) | 0.56 (2.7x) | n/a | ORT int8 | 2.15 → 2.15 | 0.0000 |
+| `vit_tiny_bitnet` | 0.7570 | 2.27 (1.0x) | 2.42 (0.9x) | 1.35 (1.7x) | 1.42 (1.6x) | 2.07 (1.1x) | ONNX Runtime | 2.57 → 2.56 (ternary 2-bit: 0.21) | 0.0006 |
 
 ## TinyShakespeare (character language modelling) - trained 120 s
 
-| model | val_bpc (eager) | PyTorch eager | PyTorch int8 | ONNX Runtime | ORT int8 | packed ternary | fastest | size fp32 → int8 MB | Δ metric |
-|---|---|---|---|---|---|---|---|---|---|
-| `looped_gpt` | 2.2728 | 3.26 (1.0x) | 2.92 (1.1x) | 3.49 (0.9x) | 3.40 (1.0x) | n/a | PyTorch int8 | 0.82 → 0.24 | 0.0182 |
-| `gpt_nano` | 2.2804 | 3.67 (1.0x) | 3.09 (1.2x) | 4.06 (0.9x) | 2.88 (1.3x) | n/a | ORT int8 | 3.09 → 0.82 | 0.0208 |
-| `gpt_nano_bitnet` | 2.5076 | 4.65 (1.0x) | 4.69 (1.0x) | n/a | n/a | 4.94 (0.9x) | PyTorch eager | 3.11 → 3.09 (ternary 2-bit: 0.27) | 0.0002 |
-| `lstm` | 2.2327 | 4.79 (1.0x) | 3.37 (1.4x) | 3.83 (1.3x) | 1.63 (2.9x) | n/a | ORT int8 | 3.35 → 0.87 | 0.0022 |
-| `mingru` | 2.3911 | 5.24 (1.0x) | 4.87 (1.1x) | 4.21 (1.2x) | 3.43 (1.5x) | n/a | ORT int8 | 3.59 → 0.94 | 0.0132 |
-| `retnet` | 2.3895 | 5.47 (1.0x) | 5.35 (1.0x) | 3.39 (1.6x) | 1.96 (2.8x) | n/a | ORT int8 | 3.34 → 0.88 | 0.0274 |
-
-Backends that failed: `gpt_nano_bitnet`/ort: export failed: RuntimeError: dynamo: RuntimeError: exported graph mismatch: (2, 128, 65) v
+| model | val_bpc (eager) | PyTorch eager | PyTorch int8 | ONNX Runtime | ORT int8 | packed ternary | fastest | size fp32 → int8 MB | Δ metric | gen ms/token: PyTorch eager / PyTorch int8 / packed ternary |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `looped_gpt` | 2.2771 | 3.64 (1.0x) | 3.23 (1.1x) | 3.73 (1.0x) | 3.59 (1.0x) | n/a | PyTorch int8 | 0.82 → 0.24 | 0.0134 | 0.67 / 0.84 / - |
+| `gpt_nano` | 2.2632 | 3.71 (1.0x) | 2.83 (1.3x) | 3.70 (1.0x) | 2.70 (1.4x) | n/a | ORT int8 | 3.09 → 0.82 | 0.0225 | 0.66 / 0.88 / - |
+| `gated_retnet` | 2.2839 | 4.64 (1.0x) | 4.36 (1.1x) | 4.23 (1.1x) | 3.13 (1.5x) | n/a | ORT int8 | 3.36 → 0.89 | 0.0245 | 0.71 / 0.96 / - |
+| `mingru` | 2.4080 | 4.77 (1.0x) | 3.62 (1.3x) | 4.02 (1.2x) | 3.14 (1.5x) | n/a | ORT int8 | 3.59 → 0.94 | 0.0181 | 0.45 / 0.61 / - |
+| `lstm` | 2.2291 | 4.86 (1.0x) | 3.28 (1.5x) | 3.62 (1.3x) | 1.67 (2.9x) | n/a | ORT int8 | 3.35 → 0.87 | 0.0003 | 0.67 / 0.17 / - |
+| `gpt_nano_bitnet` | 2.5164 | 5.25 (1.0x) | 5.54 (0.9x) | 5.16 (1.0x) | 4.54 (1.2x) | 4.16 (1.3x) | packed ternary | 3.11 → 3.09 (ternary 2-bit: 0.27) | 0.0005 | 1.23 / 1.18 / 0.66 |
+| `retnet` | 2.3740 | 5.48 (1.0x) | 5.07 (1.1x) | 4.21 (1.3x) | 3.13 (1.7x) | n/a | ORT int8 | 3.34 → 0.88 | 0.0260 | 0.75 / 0.95 / - |
 

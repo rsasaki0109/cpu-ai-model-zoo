@@ -132,3 +132,42 @@ def use_packed_ternary(model: torch.nn.Module, enabled: bool = True) -> int:
         if hasattr(m, "set_packed") and m.set_packed(enabled):
             n += 1
     return n
+
+
+def microbench(shapes=((1, 128, 384), (1, 512, 1408), (1, 1024, 2816), (1, 2048, 5632), (64, 128, 384),
+                       (64, 512, 1408)), min_time=0.3):
+    """Single-thread latency of one BitLinear layer: float emulation vs fp32 nn.Linear vs packed kernel.
+
+    Rows: (M tokens, K in, N out, emul_us, fp32_us, packed_us). Shapes go from zoo size to
+    LLM size (2048 x 5632 is a 1-2B-parameter model's MLP projection)."""
+    import time
+
+    from ..models.layers import BitLinear
+
+    prev = torch.get_num_threads()
+    torch.set_num_threads(1)
+
+    def tm(f):
+        f()
+        n, t0 = 0, time.perf_counter()
+        while time.perf_counter() - t0 < min_time:
+            f()
+            n += 1
+        return (time.perf_counter() - t0) / n * 1e6
+
+    rows = []
+    try:
+        torch.manual_seed(0)
+        for M, K, N in shapes:
+            bl = BitLinear(K, N).eval()
+            lin = torch.nn.Linear(K, N, bias=False).eval()
+            x = torch.randn(M, K)
+            with torch.inference_mode():
+                emul, fp32 = tm(lambda: bl(x)), tm(lambda: lin(x))
+                packed = None
+                if bl.set_packed(True):
+                    packed = tm(lambda: bl(x))
+            rows.append((M, K, N, emul, fp32, packed))
+    finally:
+        torch.set_num_threads(prev)
+    return rows

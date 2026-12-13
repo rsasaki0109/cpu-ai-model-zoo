@@ -155,14 +155,25 @@ model trained from scratch within the stated wall-clock budget. Latency = batch 
    dominates the cost of this tiny model.)
 8. **ViTs and ternary weights cost accuracy at this scale.** ViT-tiny trails small CNNs on
    every image task; BitNet b1.58 QAT costs 3-11 accuracy points (images) and 0.05 bpc
-   (text), and is slower until packed ternary kernels are added (roadmap).
+   (text) at these budgets.
+   **With the zoo's native 2-bit kernel the speed side of BitNet becomes real — at scale.**
+   `cpuzoo/kernels/ternary.c` (2-bit weights x int8 activations, AVX-VNNI `dpbusd` / AVX2
+   `maddubs` / scalar, RMSNorm fused; compiled on first use, no dependencies) matches the
+   emulation to float rounding and is **7-9x faster than an fp32 `nn.Linear` for one token
+   through LLM-sized layers** (1x2048x5632: 0.31 vs 2.25 ms, 1 thread) with 16x less weight
+   memory. At zoo size it only reaches parity (1x128x384: 7 vs 6.5 µs), and for many tokens
+   at once (64x128x384) oneDNN's fp32 GEMM still wins: on this CPU 256-bit int8 `dpbusd` and
+   512-bit fp32 FMA have the same peak MACs/cycle. End to end, `gpt_nano_bitnet` generates
+   1.9x faster with the kernel (1.23 → 0.66 ms/token, now equal to fp32 `gpt_nano`) and its
+   full forward is the fastest of all backends for that model. Run `cpuzoo kernels` to measure
+   your CPU.
 9. **Deployment backend matters as much as architecture.** Exporting the same trained
    model to ONNX Runtime gives 2.2-5.3x lower batch-1 latency for every CNN (`lenet5`
    0.12 → 0.02 ms) at identical accuracy; dynamic int8 in ORT speeds up matmul-heavy models
    (`mlp` 8.6x, `vit_tiny` 2.6x, `lstm` 2.9x, `retnet` 2.8x) with a 4x smaller file and
    ≤0.03 bpc / ≤0.1 pt accuracy change, while PyTorch's own dynamic int8 rarely helps.
-   Ternary BitNet models stay the slowest: without packed 2-bit kernels their 8x smaller
-   weights do not translate into speed. See the *Deployment backends* section of BENCHMARKS.md.
+   Ternary BitNet models only speed up with the native packed kernel (finding 8). See the
+   *Deployment backends* section of BENCHMARKS.md.
 10. **Engineering matters on CPU:** NHWC (`channels_last`) gave 15-35% faster CNN training
    steps; a chunked cumsum scan made minGRU's recurrence ~15x faster than `logcumsumexp`;
    chunked feature extraction cut `kmeans_ridge` peak memory from 5.8 GB to 1.8 GB.
@@ -221,8 +232,8 @@ automatically covered by the test-suite. `pytest -q` runs in about a minute.
 
 ## Roadmap
 
-* Packed ternary inference kernels so that the BitNet models show their real CPU speed
-  (ONNX Runtime fp32/int8 export is done: `cpuzoo bench --suite deploy`).
+* Multi-threaded and ARM (NEON `sdot`) variants of the packed ternary kernel; lookup-table
+  kernels (bitnet.cpp TL1/TL2) for CPUs without int8 dot-product instructions.
 * More CPU-native sequence models: RWKV-7, Mamba-style selective SSMs (RetNet and minGRU are in).
 * TD-MPC2-style latent world models trained for planning (the MPC benchmark is in).
 * Larger tasks within the CPU budget class: Tiny ImageNet at 32 px, TinyStories (byte level).

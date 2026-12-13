@@ -8,54 +8,54 @@
  "threads": 4,
  "metric": "accuracy",
  "higher_is_better": true,
- "score": 0.9891,
+ "score": 0.9893,
  "metrics": {
-  "accuracy": 0.9891,
-  "test_loss": 0.036286371421813964
+  "accuracy": 0.9893,
+  "test_loss": 0.03456349182128906
  },
  "params": 124298,
  "model_size_mb": 0.4869537353515625,
- "train_time_s": 60.03881344399997,
- "steps": 236,
- "samples_per_s": 503.14118929375445,
+ "train_time_s": 60.034112005,
+ "steps": 246,
+ "samples_per_s": 524.5018031977802,
  "train_logs": {
-  "train_time_s": 60.03881344399997,
-  "steps": 236,
-  "samples": 30208,
-  "samples_per_s": 503.14118929375445,
-  "final_train_loss": 0.03839200941195253,
-  "train_peak_rss_mb": 1361.015625
+  "train_time_s": 60.034112005,
+  "steps": 246,
+  "samples": 31488,
+  "samples_per_s": 524.5018031977802,
+  "final_train_loss": 0.04130971583567976,
+  "train_peak_rss_mb": 1299.6171875
  },
  "history": [
   {
-   "t": 10.02,
-   "step": 40,
-   "loss": 0.80155
+   "t": 10.23,
+   "step": 42,
+   "loss": 0.73886
   },
   {
    "t": 20.26,
-   "step": 80,
-   "loss": 0.2125
+   "step": 84,
+   "loss": 0.19575
   },
   {
-   "t": 30.26,
-   "step": 119,
-   "loss": 0.11166
+   "t": 30.43,
+   "step": 127,
+   "loss": 0.10441
   },
   {
-   "t": 40.4,
-   "step": 158,
-   "loss": 0.06299
+   "t": 40.6,
+   "step": 169,
+   "loss": 0.06503
   },
   {
-   "t": 50.52,
-   "step": 196,
-   "loss": 0.05634
+   "t": 50.77,
+   "step": 210,
+   "loss": 0.04548
   }
  ],
- "eval_time_s": 7.879299547999835,
- "train_mem_mb": 841.95703125,
- "data_rss_mb": 519.05859375,
+ "eval_time_s": 6.737423510999861,
+ "train_mem_mb": 780.7578125,
+ "data_rss_mb": 518.859375,
  "recipe": {
   "optimizer": "adamw",
   "lr": 0.003,
@@ -71,8 +71,8 @@
  "hparams": {},
  "task_kwargs": {},
  "version": "0.1.0",
- "git": "d8c69b6",
- "timestamp": "2026-12-13T06:36:53+00:00",
+ "git": "68303be",
+ "timestamp": "2026-12-13T11:37:03+00:00",
  "hardware": {
   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
   "logical_cores": 4,
@@ -83,38 +83,38 @@
   "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
  },
  "flops_per_sample": 46264832,
- "latency_bs1_1t_ms": 1.1886464999406599,
- "latency_bs1_ms": 1.2211830003252544,
- "throughput_bs64": 3944.785332674831,
+ "latency_bs1_1t_ms": 1.3030704999437148,
+ "latency_bs1_ms": 1.2406969999574358,
+ "throughput_bs64": 4070.950691325961,
  "infer_mem_mb": 0.015625,
  "deploy": {
   "eager": {
-   "score": 0.9891,
-   "latency_bs1_1t_ms": 1.345799000318948,
-   "latency_bs1_ms": 1.7047350002030726,
-   "throughput_bs64": 2340.80932971974,
+   "score": 0.9893,
+   "latency_bs1_1t_ms": 1.349113499941268,
+   "latency_bs1_ms": 1.4462069999581217,
+   "throughput_bs64": 3563.277474764711,
    "size_mb": 0.5149040222167969
   },
   "torch_int8": {
-   "score": 0.9891,
-   "latency_bs1_1t_ms": 1.5768459998071194,
-   "latency_bs1_ms": 1.8817579993992695,
-   "throughput_bs64": 2817.432033119634,
+   "score": 0.9894,
+   "latency_bs1_1t_ms": 1.5197094999166438,
+   "latency_bs1_ms": 1.720542500152078,
+   "throughput_bs64": 2412.131513936864,
    "size_mb": 0.5120296478271484
   },
   "ort": {
-   "score": 0.9891,
-   "latency_bs1_1t_ms": 0.6051845002730261,
-   "latency_bs1_ms": 0.5007640002077096,
-   "throughput_bs64": 5514.503618706892,
+   "score": 0.9893,
+   "latency_bs1_1t_ms": 0.6092379999245168,
+   "latency_bs1_ms": 0.5498179999676722,
+   "throughput_bs64": 4915.312997096873,
    "size_mb": 0.5866146087646484,
    "exporter": "dynamo"
   },
   "ort_int8": {
-   "score": 0.9891,
-   "latency_bs1_1t_ms": 0.6058989997654862,
-   "latency_bs1_ms": 0.520482500178332,
-   "throughput_bs64": 5589.28680442003,
+   "score": 0.9893,
+   "latency_bs1_1t_ms": 0.6002569999736806,
+   "latency_bs1_ms": 0.5956714999229007,
+   "throughput_bs64": 4942.5337775934,
    "size_mb": 0.5655755996704102
   }
  }

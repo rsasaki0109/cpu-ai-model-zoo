@@ -10,85 +10,85 @@
  "threads": 4,
  "metric": "val_bpc",
  "higher_is_better": false,
- "score": 2.2728107101015045,
+ "score": 2.277064700970596,
  "metrics": {
-  "val_loss": 1.575392335653305,
-  "val_bpc": 2.2728107101015045,
-  "sample": "ROMEO:\nThou must know self it of your any and I to the Mercutio,\nOr name and hear the seements of the contents,\nHe reign we are"
+  "val_loss": 1.5783409774303436,
+  "val_bpc": 2.277064700970596,
+  "sample": "ROMEO:\nThou make the preventleHou heart you disgels,\nBear of thy hours and may the house,\nWhich a peril stands, your wakes many"
  },
  "params": 214656,
  "model_size_mb": 0.83447265625,
- "train_time_s": 120.05624945799991,
- "steps": 1146,
- "samples_per_s": 305.45681849597685,
+ "train_time_s": 120.00242866400004,
+ "steps": 1190,
+ "samples_per_s": 317.3269109962918,
  "train_logs": {
-  "train_time_s": 120.05624945799991,
-  "steps": 1146,
-  "samples": 36672,
-  "samples_per_s": 305.45681849597685,
-  "final_train_loss": 1.37769700828285,
-  "train_peak_rss_mb": 650.984375
+  "train_time_s": 120.00242866400004,
+  "steps": 1190,
+  "samples": 38080,
+  "samples_per_s": 317.3269109962918,
+  "final_train_loss": 1.379655981916285,
+  "train_peak_rss_mb": 661.140625
  },
  "history": [
   {
    "t": 10.09,
-   "step": 98,
-   "loss": 2.27315
+   "step": 99,
+   "loss": 2.26989
   },
   {
-   "t": 20.18,
-   "step": 191,
-   "loss": 1.88031
+   "t": 20.16,
+   "step": 199,
+   "loss": 1.86174
   },
   {
-   "t": 30.26,
-   "step": 285,
-   "loss": 1.70022
+   "t": 30.21,
+   "step": 302,
+   "loss": 1.68827
   },
   {
-   "t": 40.34,
-   "step": 381,
-   "loss": 1.62049
+   "t": 40.28,
+   "step": 399,
+   "loss": 1.6186
   },
   {
-   "t": 50.34,
-   "step": 479,
-   "loss": 1.56412
+   "t": 50.31,
+   "step": 497,
+   "loss": 1.55015
   },
   {
-   "t": 60.43,
-   "step": 573,
-   "loss": 1.51963
+   "t": 60.37,
+   "step": 598,
+   "loss": 1.50077
   },
   {
-   "t": 70.52,
-   "step": 672,
-   "loss": 1.47287
+   "t": 70.41,
+   "step": 697,
+   "loss": 1.47474
   },
   {
-   "t": 80.53,
-   "step": 772,
-   "loss": 1.44388
+   "t": 80.45,
+   "step": 798,
+   "loss": 1.43273
   },
   {
-   "t": 90.63,
-   "step": 870,
-   "loss": 1.41188
+   "t": 90.54,
+   "step": 901,
+   "loss": 1.41571
   },
   {
-   "t": 100.69,
-   "step": 962,
-   "loss": 1.39097
+   "t": 100.61,
+   "step": 1001,
+   "loss": 1.39371
   },
   {
-   "t": 110.77,
-   "step": 1055,
-   "loss": 1.38671
+   "t": 110.65,
+   "step": 1100,
+   "loss": 1.37417
   }
  ],
- "eval_time_s": 0.3212756939992687,
- "train_mem_mb": 413.890625,
- "data_rss_mb": 237.09375,
+ "eval_time_s": 0.30799612900000284,
+ "train_mem_mb": 424.12109375,
+ "data_rss_mb": 237.01953125,
  "recipe": {
   "optimizer": "adamw",
   "lr": 0.003,
@@ -101,8 +101,8 @@
  "hparams": {},
  "task_kwargs": {},
  "version": "0.1.0",
- "git": "d8c69b6",
- "timestamp": "2026-12-13T06:57:18+00:00",
+ "git": "68303be",
+ "timestamp": "2026-12-13T12:00:59+00:00",
  "hardware": {
   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
   "logical_cores": 4,
@@ -113,67 +113,69 @@
   "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
  },
  "flops_per_sample": 238059520,
- "latency_bs1_1t_ms": 3.281143000094744,
- "latency_bs1_ms": 2.200889499818004,
- "throughput_bs64": 1050.8467468591512,
+ "latency_bs1_1t_ms": 3.2446479999634903,
+ "latency_bs1_ms": 2.309683000021323,
+ "throughput_bs64": 1031.2873902092722,
  "infer_mem_mb": 0.0,
- "gen_ms_per_token": 0.5855505937688577,
+ "gen_ms_per_token": 0.6795513124941976,
  "deploy": {
   "eager": {
-   "score": 2.2728107101015045,
-   "latency_bs1_1t_ms": 3.259615000388294,
-   "latency_bs1_ms": 2.255600000353297,
-   "throughput_bs64": 998.358519208625,
-   "size_mb": 0.8222742080688477
+   "score": 2.277064700970596,
+   "latency_bs1_1t_ms": 3.644044000111535,
+   "latency_bs1_ms": 2.287068499981615,
+   "throughput_bs64": 978.3900542771718,
+   "size_mb": 0.8222742080688477,
+   "gen_ms_per_token": 0.6728006562468636
   },
   "torch_int8": {
-   "score": 2.291001444070252,
-   "latency_bs1_1t_ms": 2.9203075009718304,
-   "latency_bs1_ms": 2.530751000449527,
-   "throughput_bs64": 1019.6524060696198,
-   "size_mb": 0.23642921447753906
+   "score": 2.2905048871615485,
+   "latency_bs1_1t_ms": 3.226928999993106,
+   "latency_bs1_ms": 2.6347955001710943,
+   "throughput_bs64": 1005.2568966992643,
+   "size_mb": 0.23642921447753906,
+   "gen_ms_per_token": 0.8442590937463024
   },
   "ort": {
-   "score": 2.272810667105842,
-   "latency_bs1_1t_ms": 3.493982500003767,
-   "latency_bs1_ms": 2.4536864984838758,
-   "throughput_bs64": 592.6335062594598,
-   "size_mb": 1.3202886581420898,
+   "score": 2.2770646579749334,
+   "latency_bs1_1t_ms": 3.7337670000852086,
+   "latency_bs1_ms": 2.5974624998070794,
+   "throughput_bs64": 572.4226190824068,
+   "size_mb": 1.3204154968261719,
    "exporter": "dynamo"
   },
   "ort_int8": {
-   "score": 2.2728451496273396,
-   "latency_bs1_1t_ms": 3.4036240012937924,
-   "latency_bs1_ms": 2.4537614999644575,
-   "throughput_bs64": 689.5017025604316,
-   "size_mb": 1.2917585372924805
+   "score": 2.2772461426672566,
+   "latency_bs1_1t_ms": 3.594562499984022,
+   "latency_bs1_ms": 2.593925999917701,
+   "throughput_bs64": 686.1419739357791,
+   "size_mb": 1.2918853759765625
   }
  },
  "anytime": [
   {
    "value": 1,
-   "score": 3.810679617112402,
-   "latency_bs1_1t_ms": 0.847760500619188
+   "score": 3.624768435321516,
+   "latency_bs1_1t_ms": 0.9900989998641307
   },
   {
    "value": 2,
-   "score": 2.597961367796707,
-   "latency_bs1_1t_ms": 1.683720500295749
+   "score": 2.568449574865276,
+   "latency_bs1_1t_ms": 1.938849999987724
   },
   {
    "value": 4,
-   "score": 2.2728107101015045,
-   "latency_bs1_1t_ms": 3.1644539994886145
+   "score": 2.277064700970596,
+   "latency_bs1_1t_ms": 3.737794000244321
   },
   {
    "value": 6,
-   "score": 2.345114581285679,
-   "latency_bs1_1t_ms": 4.883374500423088
+   "score": 2.337462815174816,
+   "latency_bs1_1t_ms": 5.493802999808395
   },
   {
    "value": 8,
-   "score": 2.4670523445392205,
-   "latency_bs1_1t_ms": 6.628004000958754
+   "score": 2.4453988688823385,
+   "latency_bs1_1t_ms": 7.311058000141202
   }
  ]
 }

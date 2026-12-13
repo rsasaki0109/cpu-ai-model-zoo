@@ -10,85 +10,85 @@
  "threads": 4,
  "metric": "val_bpc",
  "higher_is_better": false,
- "score": 2.3895103117663923,
+ "score": 2.3739786445582975,
  "metrics": {
-  "val_loss": 1.6562823355197906,
-  "val_bpc": 2.3895103117663923,
-  "sample": "ROMEO:\nThy farmed that news, our pueshant, in I the feel come.\n\nPOMPEY:\nThre hath good be even so serve stands, your way,\nFor c"
+  "val_loss": 1.6455166041851044,
+  "val_bpc": 2.3739786445582975,
+  "sample": "ROMEO:\nThou makes her self it of yoe have and Igels the\nnoour with than here hear to blested some serve\nWe at of to him persenc"
  },
  "params": 873984,
  "model_size_mb": 7.33404541015625,
- "train_time_s": 120.07549619200017,
- "steps": 965,
- "samples_per_s": 257.17153773508477,
+ "train_time_s": 120.03888233600014,
+ "steps": 932,
+ "samples_per_s": 248.4528297799359,
  "train_logs": {
-  "train_time_s": 120.07549619200017,
-  "steps": 965,
-  "samples": 30880,
-  "samples_per_s": 257.17153773508477,
-  "final_train_loss": 1.417619318092759,
-  "train_peak_rss_mb": 797.3046875
+  "train_time_s": 120.03888233600014,
+  "steps": 932,
+  "samples": 29824,
+  "samples_per_s": 248.4528297799359,
+  "final_train_loss": 1.4264851377615297,
+  "train_peak_rss_mb": 837.22265625
  },
  "history": [
   {
-   "t": 10.07,
-   "step": 82,
-   "loss": 2.32804
+   "t": 10.0,
+   "step": 76,
+   "loss": 2.37296
   },
   {
-   "t": 20.11,
-   "step": 165,
-   "loss": 1.97742
+   "t": 20.09,
+   "step": 153,
+   "loss": 1.99328
   },
   {
-   "t": 30.17,
-   "step": 244,
-   "loss": 1.83404
+   "t": 30.21,
+   "step": 234,
+   "loss": 1.82939
   },
   {
-   "t": 40.2,
-   "step": 324,
-   "loss": 1.72435
+   "t": 40.25,
+   "step": 313,
+   "loss": 1.73644
   },
   {
-   "t": 50.24,
-   "step": 406,
-   "loss": 1.67317
+   "t": 50.31,
+   "step": 393,
+   "loss": 1.67483
   },
   {
-   "t": 60.26,
-   "step": 489,
-   "loss": 1.60701
+   "t": 60.38,
+   "step": 473,
+   "loss": 1.60503
   },
   {
-   "t": 70.3,
-   "step": 571,
-   "loss": 1.55445
+   "t": 70.47,
+   "step": 552,
+   "loss": 1.56262
   },
   {
-   "t": 80.4,
-   "step": 653,
-   "loss": 1.50531
+   "t": 80.56,
+   "step": 632,
+   "loss": 1.51201
   },
   {
-   "t": 90.41,
-   "step": 734,
-   "loss": 1.47948
+   "t": 90.68,
+   "step": 713,
+   "loss": 1.48343
   },
   {
-   "t": 100.46,
-   "step": 818,
-   "loss": 1.43025
+   "t": 100.81,
+   "step": 789,
+   "loss": 1.43569
   },
   {
-   "t": 110.59,
-   "step": 894,
-   "loss": 1.43276
+   "t": 110.94,
+   "step": 864,
+   "loss": 1.42547
   }
  ],
- "eval_time_s": 0.3898859770006311,
- "train_mem_mb": 560.96875,
- "data_rss_mb": 236.3359375,
+ "eval_time_s": 0.57276915500006,
+ "train_mem_mb": 600.109375,
+ "data_rss_mb": 237.11328125,
  "recipe": {
   "optimizer": "adamw",
   "lr": 0.003,
@@ -101,8 +101,8 @@
  "hparams": {},
  "task_kwargs": {},
  "version": "0.1.0",
- "git": "d8c69b6",
- "timestamp": "2026-12-13T06:52:40+00:00",
+ "git": "68303be",
+ "timestamp": "2026-12-13T11:53:57+00:00",
  "hardware": {
   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
   "logical_cores": 4,
@@ -113,40 +113,42 @@
   "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
  },
  "flops_per_sample": 254836736,
- "latency_bs1_1t_ms": 4.236801999468298,
- "latency_bs1_ms": 3.120515500086185,
- "throughput_bs64": 857.6837856705325,
+ "latency_bs1_1t_ms": 4.541804499922364,
+ "latency_bs1_ms": 3.0416439999498834,
+ "throughput_bs64": 644.6732492780794,
  "infer_mem_mb": 0.0,
- "gen_ms_per_token": 0.9383561718721012,
+ "gen_ms_per_token": 0.7663299062485862,
  "deploy": {
   "eager": {
-   "score": 2.3895103117663923,
-   "latency_bs1_1t_ms": 5.469948000609293,
-   "latency_bs1_ms": 3.745044999959646,
-   "throughput_bs64": 897.4621075702171,
-   "size_mb": 3.3443050384521484
+   "score": 2.3739786445582975,
+   "latency_bs1_1t_ms": 5.482411999764736,
+   "latency_bs1_ms": 3.620509500024127,
+   "throughput_bs64": 677.4444407705798,
+   "size_mb": 3.3443050384521484,
+   "gen_ms_per_token": 0.7501964218832313
   },
   "torch_int8": {
-   "score": 2.416929806763089,
-   "latency_bs1_1t_ms": 5.352073999802087,
-   "latency_bs1_ms": 4.214653999952134,
-   "throughput_bs64": 874.8776025701236,
-   "size_mb": 0.883209228515625
+   "score": 2.399973779240548,
+   "latency_bs1_1t_ms": 5.066297499979555,
+   "latency_bs1_ms": 3.8946290001149464,
+   "throughput_bs64": 650.2878430548689,
+   "size_mb": 0.883209228515625,
+   "gen_ms_per_token": 0.9527280156191864
   },
   "ort": {
-   "score": 2.3895103117663923,
-   "latency_bs1_1t_ms": 3.3894890002557077,
-   "latency_bs1_ms": 2.6347399998485344,
-   "throughput_bs64": 643.4186538119166,
-   "size_mb": 8.126909255981445,
+   "score": 2.373978558566972,
+   "latency_bs1_1t_ms": 4.209203999835154,
+   "latency_bs1_ms": 3.1291870000131894,
+   "throughput_bs64": 434.52478376999494,
+   "size_mb": 7.68418025970459,
    "exporter": "dynamo"
   },
   "ort_int8": {
-   "score": 2.395063244601788,
-   "latency_bs1_1t_ms": 1.9588524996834167,
-   "latency_bs1_ms": 2.7264860000286717,
-   "throughput_bs64": 913.0781423460279,
-   "size_mb": 5.6404218673706055
+   "score": 2.379997994342833,
+   "latency_bs1_1t_ms": 3.1332560001828824,
+   "latency_bs1_ms": 2.797165000174573,
+   "throughput_bs64": 562.5244126810085,
+   "size_mb": 5.19805908203125
   }
  }
 }

@@ -46,7 +46,7 @@ From this we derive the design principles used throughout the zoo:
 | **Looped ConvMixer** (this zoo) | One shared block iterated with input injection: weights fit in L2, depth adjustable at test time | ✅ `looped_convmixer` (novel) |
 | airbench / hlb-CIFAR10 (Jordan, 2024; Balsam, 2023; Page, 2018) | Fastest known CIFAR-10 training recipes: patch-whitening init, BN without scale, Nesterov SGD, label smoothing, TTA. Designed for GPUs but the *ideas* (fewer epochs to accuracy) matter even more on CPU | ✅ `airnet` (our CPU re-implementation of the ideas) |
 | ViT (Dosovitskiy et al., 2021) | Data-hungry; known to lose to CNNs at small data / compute | ✅ `vit_tiny` (reference point) |
-| BitNet b1.58 (Ma et al., 2024) | Ternary weights → matmul becomes add/sub; 1.58 bit/weight. bitnet.cpp shows large CPU speed/energy wins | ✅ `vit_tiny_bitnet`, `gpt_nano_bitnet` (QAT; packed kernels are roadmap) |
+| BitNet b1.58 (Ma et al., 2024) | Ternary weights → matmul becomes add/sub; 1.58 bit/weight. bitnet.cpp shows large CPU speed/energy wins | ✅ `vit_tiny_bitnet`, `gpt_nano_bitnet` (QAT) + native packed 2-bit kernel (`cpuzoo/kernels/ternary.c`) |
 | k-means features + ridge (Coates, Lee & Ng, 2011) | No backprop; k-means and ridge are a few large GEMMs + one eigendecomposition | ✅ `kmeans_ridge` |
 | Random features / ELM / scattering transforms | Same family as above; scattering needs a filter-bank library | 🔜 roadmap |
 | Forward-Forward (Hinton, 2022), local learning | Avoids storing activations; accuracy still behind backprop | 🔬 considered, not prioritised |
@@ -114,7 +114,7 @@ position accuracy (and pixel MSE), which is what matters for planning.
 | Closed-form solvers with holdout-tuned ridge | `kmeans_ridge` | One eigendecomposition gives the whole regularisation path |
 | Chunked linear-recurrence scan | `mingru` | Replaces `logcumsumexp` (~29 ms) with cumsum (~2 ms) for (32,128,256) |
 | Stochastic loop count during training | `looped_convmixer` | Gives an anytime model: any loop count works at test time |
-| Ternary QAT (BitNet b1.58) | `*_bitnet` | Accuracy cost measured now; speed needs packed kernels (roadmap) |
+| Ternary QAT (BitNet b1.58) + packed 2-bit inference kernel | `*_bitnet`, `cpuzoo/kernels` | 7-9x faster than fp32 per token on LLM-sized layers; parity at zoo size; `cpuzoo kernels` |
 | Deep supervision with detached recursion | `trm_algo` | Memory per step is one recursion, not all of them |
 | Inference backends: ONNX Runtime fp32, dynamic int8 (MatMul/Gemm/LSTM/GRU only) | `cpuzoo/deploy.py`, `--suite deploy` | ORT: 2-5x lower CNN latency; ORT int8: 2.6-8.6x for matmul-heavy models, ≤0.03 bpc change |
 | Planned: progressive resizing, low-precision (bf16/AMX) training, packed ternary kernels, sparse/low-rank adapters | roadmap | |
@@ -144,6 +144,7 @@ position accuracy (and pixel MSE), which is what matters for planning.
 | 6 | Open-loop prediction accuracy predicts usefulness for planning | **Did not hold** | 3 seeds, MPC catch rate (pos. acc): transformer_wm 0.93 (0.88), rssm_wm 0.87 (0.61), conv_wm 0.75 (0.76), jepa_wm 0.35 (0.50); RSSM ranks last-but-one on open-loop accuracy but second on planning; true-simulator planner 0.99 |
 | 6b | A task-centric latent model (no pixel loss) can plan as well as pixel models, cheaper | **Held** | `tdmpc_wm` MPC catch rate 0.94 ± 0.01 vs `transformer_wm` 0.93 ± 0.01, 3.2 vs 57 ms/step; pixel-probe accuracy only 0.30. Needed: stop-gradient start for the consistency path (else collapse) and a 2-D displacement target (scalar distance failed) |
 | 6c | A learned value lets a short-horizon planner match a long one | **Mostly held** | horizon 2 + learned Q 0.92 ± 0.01 vs horizon 2 + distance heuristic 0.84 ± 0.04 vs horizon 8 0.945 ± 0.016; greedy-on-Q without planning 0.91 ± 0.02 |
+| 9 | Ternary weights are faster on commodity CPUs given a packed kernel | **Held for single-token (memory-bound) inference at scale, not for batched GEMM** | 1x2048x5632: 0.31 ms vs 2.25 ms fp32 (7.2x); 1x128x384: parity; 64x128x384: 0.7x vs oneDNN fp32; `gpt_nano_bitnet` generation 1.9x faster than its emulation, equal to fp32 `gpt_nano` |
 | 7 | Fixed-decay linear attention (RetNet) is a free lunch vs. gated RNNs on CPU | **Did not hold** | `retnet` 2.243-2.251 bpc vs `mingru` 2.179-2.186 and `lstm` 2.156 at 300 s; it speeds up most under ORT int8 (2.8x) |
 | 7b | ...and data-dependent decay closes the gap | **Held (3 seeds)** | `gated_retnet` 2.173 ± 0.008 vs `retnet` 2.247 ± 0.008 vs `mingru` 2.171 ± 0.012 (300 s); +2K params |
 | 8 | Exporting to an inference runtime beats architecture tweaks for latency | **Held** | ORT fp32 2.2-5.3x on every CNN; ORT int8 2.6-8.6x on MLP/ViT/LSTM/RetNet; PyTorch dynamic int8 mostly ≤1.2x |

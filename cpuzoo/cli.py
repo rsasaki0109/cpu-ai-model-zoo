@@ -61,6 +61,17 @@ def cmd_report(a):
     build_report(a.raw, a.md, a.csv)
 
 
+def cmd_kernels(a):
+    from .kernels import kernel_error, microbench, simd_level
+
+    print(f"packed ternary kernel: {simd_level()}" + (f" ({kernel_error()})" if kernel_error() else ""))
+    print(f"{'M':>4} {'K':>5} {'N':>5} | {'BitLinear emul':>14} {'fp32 Linear':>12} {'packed':>9} | {'vs fp32':>7}")
+    for M, K, N, emul, fp32, packed in microbench():
+        pk = "-" if packed is None else f"{packed:8.1f}u"
+        sp = "-" if packed is None else f"{fp32 / packed:6.1f}x"
+        print(f"{M:4d} {K:5d} {N:5d} | {emul:13.1f}u {fp32:11.1f}u {pk:>9} | {sp:>7}")
+
+
 def main(argv=None):
     p = argparse.ArgumentParser("cpuzoo", description="CPU Model Zoo")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -71,6 +82,9 @@ def main(argv=None):
 
     s = sub.add_parser("tasks", help="list tasks")
     s.set_defaults(fn=cmd_tasks)
+
+    s = sub.add_parser("kernels", help="build the native kernels and micro-benchmark the packed ternary layer")
+    s.set_defaults(fn=cmd_kernels)
 
     s = sub.add_parser("train", help="train + evaluate one model in-process")
     s.add_argument("--task", required=True)

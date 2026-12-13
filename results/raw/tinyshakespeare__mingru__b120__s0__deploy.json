@@ -10,85 +10,85 @@
  "threads": 4,
  "metric": "val_bpc",
  "higher_is_better": false,
- "score": 2.391100119390968,
+ "score": 2.4080020583698123,
  "metrics": {
-  "val_loss": 1.657384306192398,
-  "val_bpc": 2.391100119390968,
-  "sample": "ROMEO:\nThou make the honour, our murder'd,\nAnd gels farewell, with that here hath think of lies\nHere is stands, your waked man."
+  "val_loss": 1.6690998375415802,
+  "val_bpc": 2.4080020583698123,
+  "sample": "ROMEO:\nThy forms the presenced canneral by in I to the Menenus,\nI did were my strange shore is says him; that's your wake\nFranc"
  },
  "params": 939392,
  "model_size_mb": 3.58349609375,
- "train_time_s": 120.03869398499955,
- "steps": 832,
- "samples_per_s": 221.79514884864565,
+ "train_time_s": 120.02719492300002,
+ "steps": 802,
+ "samples_per_s": 213.81821025196828,
  "train_logs": {
-  "train_time_s": 120.03869398499955,
-  "steps": 832,
-  "samples": 26624,
-  "samples_per_s": 221.79514884864565,
-  "final_train_loss": 1.4588928987441352,
-  "train_peak_rss_mb": 863.55859375
+  "train_time_s": 120.02719492300002,
+  "steps": 802,
+  "samples": 25664,
+  "samples_per_s": 213.81821025196828,
+  "final_train_loss": 1.4793004658700115,
+  "train_peak_rss_mb": 870.71875
  },
  "history": [
   {
    "t": 10.08,
-   "step": 79,
-   "loss": 2.49365
+   "step": 67,
+   "loss": 2.63343
   },
   {
    "t": 20.1,
-   "step": 151,
-   "loss": 2.08569
+   "step": 138,
+   "loss": 2.14322
   },
   {
-   "t": 30.17,
-   "step": 217,
-   "loss": 1.91214
+   "t": 30.11,
+   "step": 212,
+   "loss": 1.93504
   },
   {
-   "t": 40.28,
-   "step": 293,
-   "loss": 1.7779
+   "t": 40.14,
+   "step": 285,
+   "loss": 1.7987
   },
   {
-   "t": 50.43,
-   "step": 366,
-   "loss": 1.68389
+   "t": 50.27,
+   "step": 356,
+   "loss": 1.70517
   },
   {
-   "t": 60.43,
-   "step": 433,
-   "loss": 1.63306
+   "t": 60.32,
+   "step": 423,
+   "loss": 1.64677
   },
   {
-   "t": 70.45,
-   "step": 503,
-   "loss": 1.57642
+   "t": 70.4,
+   "step": 481,
+   "loss": 1.60062
   },
   {
-   "t": 80.56,
-   "step": 574,
-   "loss": 1.54026
+   "t": 80.49,
+   "step": 544,
+   "loss": 1.55869
   },
   {
-   "t": 90.63,
-   "step": 641,
-   "loss": 1.50532
+   "t": 90.55,
+   "step": 608,
+   "loss": 1.51878
   },
   {
-   "t": 100.76,
-   "step": 707,
-   "loss": 1.49073
+   "t": 100.67,
+   "step": 670,
+   "loss": 1.50189
   },
   {
-   "t": 110.82,
-   "step": 772,
-   "loss": 1.46749
+   "t": 110.81,
+   "step": 736,
+   "loss": 1.49437
   }
  ],
- "eval_time_s": 0.40935433300001023,
- "train_mem_mb": 626.46875,
- "data_rss_mb": 237.08984375,
+ "eval_time_s": 0.3392583919999197,
+ "train_mem_mb": 633.796875,
+ "data_rss_mb": 236.921875,
  "recipe": {
   "optimizer": "adamw",
   "lr": 0.003,
@@ -101,8 +101,8 @@
  "hparams": {},
  "task_kwargs": {},
  "version": "0.1.0",
- "git": "d8c69b6",
- "timestamp": "2026-12-13T06:50:20+00:00",
+ "git": "68303be",
+ "timestamp": "2026-12-13T11:51:36+00:00",
  "hardware": {
   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
   "logical_cores": 4,
@@ -113,39 +113,41 @@
   "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
  },
  "flops_per_sample": 238059520,
- "latency_bs1_1t_ms": 5.223314999966533,
- "latency_bs1_ms": 4.157599500558717,
- "throughput_bs64": 693.0890102196872,
+ "latency_bs1_1t_ms": 4.1575230000034935,
+ "latency_bs1_ms": 3.5744660001455486,
+ "throughput_bs64": 845.6110944327626,
  "infer_mem_mb": 0.0,
- "gen_ms_per_token": 0.6173316562438913,
+ "gen_ms_per_token": 0.5374636406259015,
  "deploy": {
   "eager": {
-   "score": 2.391100119390968,
-   "latency_bs1_1t_ms": 5.241218999799457,
-   "latency_bs1_ms": 4.121056500025588,
-   "throughput_bs64": 695.88144037182,
-   "size_mb": 3.5924243927001953
+   "score": 2.4080020583698123,
+   "latency_bs1_1t_ms": 4.766991999986203,
+   "latency_bs1_ms": 3.587912999932996,
+   "throughput_bs64": 846.9220319207869,
+   "size_mb": 3.5924243927001953,
+   "gen_ms_per_token": 0.45201389062654584
   },
   "torch_int8": {
-   "score": 2.4043480289782555,
-   "latency_bs1_1t_ms": 4.8668569997971645,
-   "latency_bs1_ms": 4.028821500014601,
-   "throughput_bs64": 781.6473787657303,
-   "size_mb": 0.9439506530761719
+   "score": 2.4260961810844375,
+   "latency_bs1_1t_ms": 3.6225569999714935,
+   "latency_bs1_ms": 3.2283569998980965,
+   "throughput_bs64": 940.2881610036355,
+   "size_mb": 0.9439506530761719,
+   "gen_ms_per_token": 0.609073078127409
   },
   "ort": {
-   "score": 2.391100119390968,
-   "latency_bs1_1t_ms": 4.210539999803586,
-   "latency_bs1_ms": 2.6022709998869686,
-   "throughput_bs64": 538.716761354591,
+   "score": 2.4080021873568005,
+   "latency_bs1_1t_ms": 4.01739600010842,
+   "latency_bs1_ms": 2.648955000040587,
+   "throughput_bs64": 474.15495085967814,
    "size_mb": 4.019902229309082,
    "exporter": "dynamo"
   },
   "ort_int8": {
-   "score": 2.394256688964904,
-   "latency_bs1_1t_ms": 3.4338225004830747,
-   "latency_bs1_ms": 2.89575149963639,
-   "throughput_bs64": 527.0763224607593,
+   "score": 2.4120083942216612,
+   "latency_bs1_1t_ms": 3.1389709999984916,
+   "latency_bs1_ms": 2.6234730000851414,
+   "throughput_bs64": 578.2707692700727,
    "size_mb": 1.3498954772949219
   }
  }

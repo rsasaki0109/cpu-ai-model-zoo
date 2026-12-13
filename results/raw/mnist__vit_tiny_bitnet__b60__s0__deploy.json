@@ -10,54 +10,54 @@
  "threads": 4,
  "metric": "accuracy",
  "higher_is_better": true,
- "score": 0.7755,
+ "score": 0.757,
  "metrics": {
-  "accuracy": 0.7755,
-  "test_loss": 0.6700672241210938
+  "accuracy": 0.757,
+  "test_loss": 0.6976499084472656
  },
  "params": 668810,
  "model_size_mb": 3.0513076782226562,
- "train_time_s": 60.03833102500002,
- "steps": 305,
- "samples_per_s": 650.2512533825051,
+ "train_time_s": 60.002982771000006,
+ "steps": 267,
+ "samples_per_s": 569.5716849682609,
  "train_logs": {
-  "train_time_s": 60.03833102500002,
-  "steps": 305,
-  "samples": 39040,
-  "samples_per_s": 650.2512533825051,
-  "final_train_loss": 0.713905004122716,
-  "train_peak_rss_mb": 1170.1015625
+  "train_time_s": 60.002982771000006,
+  "steps": 267,
+  "samples": 34176,
+  "samples_per_s": 569.5716849682609,
+  "final_train_loss": 0.7103685767984617,
+  "train_peak_rss_mb": 1173.92578125
  },
  "history": [
   {
-   "t": 10.07,
-   "step": 48,
-   "loss": 2.01485
+   "t": 10.2,
+   "step": 45,
+   "loss": 1.99683
   },
   {
-   "t": 20.23,
-   "step": 100,
-   "loss": 1.59396
+   "t": 20.34,
+   "step": 97,
+   "loss": 1.59867
   },
   {
-   "t": 30.26,
-   "step": 150,
-   "loss": 1.25089
+   "t": 30.44,
+   "step": 141,
+   "loss": 1.24446
   },
   {
-   "t": 40.33,
-   "step": 204,
-   "loss": 0.92173
+   "t": 40.63,
+   "step": 181,
+   "loss": 0.95918
   },
   {
-   "t": 50.34,
-   "step": 254,
-   "loss": 0.78122
+   "t": 50.67,
+   "step": 232,
+   "loss": 0.776
   }
  ],
- "eval_time_s": 6.313624711000017,
- "train_mem_mb": 651.8515625,
- "data_rss_mb": 518.25,
+ "eval_time_s": 7.3990410970000084,
+ "train_mem_mb": 655.08203125,
+ "data_rss_mb": 518.84375,
  "recipe": {
   "optimizer": "adamw",
   "lr": 0.002,
@@ -73,8 +73,8 @@
  "hparams": {},
  "task_kwargs": {},
  "version": "0.1.0",
- "git": "1816ba4",
- "timestamp": "2026-12-13T11:23:04+00:00",
+ "git": "68303be",
+ "timestamp": "2026-12-13T11:44:15+00:00",
  "hardware": {
   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
   "logical_cores": 4,
@@ -85,46 +85,46 @@
   "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
  },
  "flops_per_sample": 69345792,
- "latency_bs1_1t_ms": 2.0077409999998963,
- "latency_bs1_ms": 1.8134615000064969,
- "throughput_bs64": 3427.3101784268088,
+ "latency_bs1_1t_ms": 3.0350890001500375,
+ "latency_bs1_ms": 2.5826170001437276,
+ "throughput_bs64": 2236.009472160826,
  "infer_mem_mb": 0.00390625,
  "deploy": {
   "eager": {
-   "score": 0.7756,
-   "latency_bs1_1t_ms": 2.257425000038893,
-   "latency_bs1_ms": 1.8493700000021818,
-   "throughput_bs64": 3088.273670460677,
+   "score": 0.757,
+   "latency_bs1_1t_ms": 2.2664220000478963,
+   "latency_bs1_ms": 1.9434139999248146,
+   "throughput_bs64": 2577.396861792297,
    "size_mb": 2.56636905670166
   },
   "torch_int8": {
-   "score": 0.7757,
-   "latency_bs1_1t_ms": 2.412136499998496,
-   "latency_bs1_ms": 2.0413770000118348,
-   "throughput_bs64": 2800.541230847724,
+   "score": 0.7575,
+   "latency_bs1_1t_ms": 2.420806500026629,
+   "latency_bs1_ms": 2.011994999975286,
+   "throughput_bs64": 2211.5411694847176,
    "size_mb": 2.5634946823120117
   },
   "ort": {
-   "score": 0.7756,
-   "latency_bs1_1t_ms": 1.2567010000168466,
-   "latency_bs1_ms": 1.190624499997739,
-   "throughput_bs64": 1920.499915729768,
+   "score": 0.7569,
+   "latency_bs1_1t_ms": 1.3518834999786122,
+   "latency_bs1_ms": 1.3064799999256138,
+   "throughput_bs64": 1908.2785895799982,
    "size_mb": 3.345261573791504,
    "exporter": "dynamo"
   },
   "ort_int8": {
-   "score": 0.7755,
-   "latency_bs1_1t_ms": 1.391943500010484,
-   "latency_bs1_ms": 1.2807855000005475,
-   "throughput_bs64": 1998.547524361332,
+   "score": 0.7573,
+   "latency_bs1_1t_ms": 1.421353000068848,
+   "latency_bs1_ms": 1.2536985000224377,
+   "throughput_bs64": 2108.9405536129143,
    "size_mb": 3.3321914672851562
   },
   "ternary_packed_size_mb": 0.20755767822265625,
   "ternary": {
-   "score": 0.7756,
-   "latency_bs1_1t_ms": 1.8030444999794781,
-   "latency_bs1_ms": 1.7762084999901617,
-   "throughput_bs64": 897.1493164575753,
+   "score": 0.757,
+   "latency_bs1_1t_ms": 2.0707454999637775,
+   "latency_bs1_ms": 2.2069280000778235,
+   "throughput_bs64": 617.916259892815,
    "size_mb": 0.21738433837890625,
    "simd": "avx-vnni"
   }

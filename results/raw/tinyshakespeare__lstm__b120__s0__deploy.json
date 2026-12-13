@@ -8,85 +8,85 @@
  "threads": 4,
  "metric": "val_bpc",
  "higher_is_better": false,
- "score": 2.232699497410411,
+ "score": 2.2291329641924804,
  "metrics": {
-  "val_loss": 1.547589361667633,
-  "val_bpc": 2.232699497410411,
-  "sample": "ROMEO:\nThou must know solemitors, means you disgelet,\nAnd course his true records of bloody soul.\n\nShepherd:\nNo your way, a man"
+  "val_loss": 1.5451172292232513,
+  "val_bpc": 2.2291329641924804,
+  "sample": "ROMEO:\nThou makes her self it one of his royal gelser.\nMy pounsed them better strange seemelless.\n\nShepherd:\nNo your way, a man"
  },
  "params": 876929,
  "model_size_mb": 3.3452186584472656,
- "train_time_s": 120.00850193899987,
- "steps": 1439,
- "samples_per_s": 383.70614794780226,
+ "train_time_s": 120.07730923899999,
+ "steps": 1409,
+ "samples_per_s": 375.49142536378423,
  "train_logs": {
-  "train_time_s": 120.00850193899987,
-  "steps": 1439,
-  "samples": 46048,
-  "samples_per_s": 383.70614794780226,
-  "final_train_loss": 1.3440322026592884,
-  "train_peak_rss_mb": 456.140625
+  "train_time_s": 120.07730923899999,
+  "steps": 1409,
+  "samples": 45088,
+  "samples_per_s": 375.49142536378423,
+  "final_train_loss": 1.345497385023241,
+  "train_peak_rss_mb": 454.83203125
  },
  "history": [
   {
-   "t": 10.02,
-   "step": 116,
-   "loss": 2.32118
+   "t": 10.07,
+   "step": 121,
+   "loss": 2.29329
   },
   {
-   "t": 20.08,
-   "step": 233,
-   "loss": 1.82076
+   "t": 20.14,
+   "step": 241,
+   "loss": 1.80544
   },
   {
-   "t": 30.14,
+   "t": 30.16,
    "step": 361,
-   "loss": 1.61825
+   "loss": 1.61729
   },
   {
-   "t": 40.2,
-   "step": 487,
-   "loss": 1.53215
+   "t": 40.17,
+   "step": 482,
+   "loss": 1.53196
   },
   {
-   "t": 50.23,
-   "step": 604,
-   "loss": 1.46776
+   "t": 50.21,
+   "step": 606,
+   "loss": 1.46331
   },
   {
-   "t": 60.24,
-   "step": 716,
-   "loss": 1.44385
+   "t": 60.28,
+   "step": 724,
+   "loss": 1.44252
   },
   {
-   "t": 70.24,
-   "step": 830,
-   "loss": 1.4009
+   "t": 70.32,
+   "step": 842,
+   "loss": 1.39159
   },
   {
-   "t": 80.28,
-   "step": 956,
-   "loss": 1.3784
+   "t": 80.35,
+   "step": 960,
+   "loss": 1.37719
   },
   {
-   "t": 90.33,
-   "step": 1077,
-   "loss": 1.35877
+   "t": 90.42,
+   "step": 1078,
+   "loss": 1.35559
   },
   {
-   "t": 100.38,
-   "step": 1198,
-   "loss": 1.35634
+   "t": 100.42,
+   "step": 1197,
+   "loss": 1.35327
   },
   {
-   "t": 110.43,
+   "t": 110.46,
    "step": 1322,
-   "loss": 1.35393
+   "loss": 1.35191
   }
  ],
- "eval_time_s": 0.20805966400075704,
- "train_mem_mb": 219.046875,
- "data_rss_mb": 237.09375,
+ "eval_time_s": 0.31872414800000115,
+ "train_mem_mb": 217.93359375,
+ "data_rss_mb": 236.8984375,
  "recipe": {
   "optimizer": "adamw",
   "lr": 0.003,
@@ -99,8 +99,8 @@
  "hparams": {},
  "task_kwargs": {},
  "version": "0.1.0",
- "git": "d8c69b6",
- "timestamp": "2026-12-13T06:48:03+00:00",
+ "git": "68303be",
+ "timestamp": "2026-12-13T11:49:18+00:00",
  "hardware": {
   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
   "logical_cores": 4,
@@ -111,39 +111,41 @@
   "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
  },
  "flops_per_sample": 4259840,
- "latency_bs1_1t_ms": 4.419089000293752,
- "latency_bs1_ms": 2.624853500037716,
- "throughput_bs64": 1819.5417705478126,
- "infer_mem_mb": 7.90234375,
- "gen_ms_per_token": 0.8822876250036416,
+ "latency_bs1_1t_ms": 6.0858309999503035,
+ "latency_bs1_ms": 3.316372999961459,
+ "throughput_bs64": 1266.2055139596405,
+ "infer_mem_mb": 7.9921875,
+ "gen_ms_per_token": 0.8698518906271602,
  "deploy": {
   "eager": {
-   "score": 2.232699497410411,
-   "latency_bs1_1t_ms": 4.794012499587552,
-   "latency_bs1_ms": 2.906163499574177,
-   "throughput_bs64": 1786.6122029010637,
-   "size_mb": 3.348817825317383
+   "score": 2.2291329641924804,
+   "latency_bs1_1t_ms": 4.862389999971128,
+   "latency_bs1_ms": 2.9694550000840536,
+   "throughput_bs64": 1310.621518435171,
+   "size_mb": 3.348817825317383,
+   "gen_ms_per_token": 0.669138750001963
   },
   "torch_int8": {
-   "score": 2.234870735381891,
-   "latency_bs1_1t_ms": 3.366301999449206,
-   "latency_bs1_ms": 5.904577000364952,
-   "throughput_bs64": 916.7824008972779,
-   "size_mb": 0.8650474548339844
+   "score": 2.2294178534536346,
+   "latency_bs1_1t_ms": 3.2809824998594195,
+   "latency_bs1_ms": 5.467325999916284,
+   "throughput_bs64": 898.0171836714262,
+   "size_mb": 0.8650474548339844,
+   "gen_ms_per_token": 0.17359907812419806
   },
   "ort": {
-   "score": 2.232699497410411,
-   "latency_bs1_1t_ms": 3.82529299986345,
-   "latency_bs1_ms": 2.5334214997201343,
-   "throughput_bs64": 2268.2908148787387,
+   "score": 2.2291330071881434,
+   "latency_bs1_1t_ms": 3.624073000082717,
+   "latency_bs1_ms": 2.8708049999295326,
+   "throughput_bs64": 1219.925930862338,
    "size_mb": 3.3490800857543945,
    "exporter": "torchscript"
   },
   "ort_int8": {
-   "score": 2.2333701007617877,
-   "latency_bs1_1t_ms": 1.6273289998025575,
-   "latency_bs1_ms": 2.484135000486276,
-   "throughput_bs64": 5396.237726301875,
+   "score": 2.2293167706505903,
+   "latency_bs1_1t_ms": 1.6714130000536898,
+   "latency_bs1_ms": 2.2353459999067127,
+   "throughput_bs64": 5582.11883365091,
    "size_mb": 0.8671493530273438
   }
  }

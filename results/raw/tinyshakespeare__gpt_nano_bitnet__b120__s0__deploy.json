@@ -10,85 +10,85 @@
  "threads": 4,
  "metric": "val_bpc",
  "higher_is_better": false,
- "score": 2.5075905041610813,
+ "score": 2.5163873307613884,
  "metrics": {
-  "val_loss": 1.7381292879581451,
-  "val_bpc": 2.5075905041610813,
-  "sample": "ROMEO:\nThou make the prelcesson a means your from streed\nFor to giventy here hath think of lies.\nTo him stants, your welp a and"
+  "val_loss": 1.7442267835140228,
+  "val_bpc": 2.5163873307613884,
+  "sample": "ROMEO:\nThy farful have your look ane hand, in I to thee\nyou unwill for bear charge of seemels!\nThere is stants, your we permanc"
  },
  "params": 811232,
  "model_size_mb": 3.1571044921875,
- "train_time_s": 120.12586677000002,
- "steps": 762,
- "samples_per_s": 202.98708892304626,
+ "train_time_s": 120.22762251999984,
+ "steps": 749,
+ "samples_per_s": 199.35518558568293,
  "train_logs": {
-  "train_time_s": 120.12586677000002,
-  "steps": 762,
-  "samples": 24384,
-  "samples_per_s": 202.98708892304626,
-  "final_train_loss": 1.5690932563705373,
-  "train_peak_rss_mb": 847.859375
+  "train_time_s": 120.22762251999984,
+  "steps": 749,
+  "samples": 23968,
+  "samples_per_s": 199.35518558568293,
+  "final_train_loss": 1.5778216803314857,
+  "train_peak_rss_mb": 833.1484375
  },
  "history": [
   {
-   "t": 10.03,
-   "step": 59,
-   "loss": 2.82233
+   "t": 10.12,
+   "step": 67,
+   "loss": 2.73445
   },
   {
-   "t": 20.07,
-   "step": 123,
-   "loss": 2.33792
+   "t": 20.24,
+   "step": 128,
+   "loss": 2.32144
   },
   {
-   "t": 30.08,
-   "step": 187,
-   "loss": 2.16195
+   "t": 30.37,
+   "step": 192,
+   "loss": 2.13651
   },
   {
-   "t": 40.16,
-   "step": 252,
-   "loss": 2.00764
+   "t": 40.47,
+   "step": 255,
+   "loss": 1.99268
   },
   {
-   "t": 50.19,
-   "step": 315,
-   "loss": 1.89556
+   "t": 50.55,
+   "step": 321,
+   "loss": 1.87858
   },
   {
-   "t": 60.35,
-   "step": 379,
-   "loss": 1.80529
+   "t": 60.6,
+   "step": 387,
+   "loss": 1.78757
   },
   {
-   "t": 70.47,
-   "step": 444,
-   "loss": 1.73855
+   "t": 70.61,
+   "step": 455,
+   "loss": 1.73141
   },
   {
-   "t": 80.53,
-   "step": 509,
-   "loss": 1.68585
+   "t": 80.67,
+   "step": 517,
+   "loss": 1.68386
   },
   {
-   "t": 90.54,
-   "step": 573,
-   "loss": 1.63724
+   "t": 90.7,
+   "step": 578,
+   "loss": 1.63378
   },
   {
-   "t": 100.67,
+   "t": 100.83,
    "step": 635,
-   "loss": 1.60271
+   "loss": 1.60558
   },
   {
-   "t": 110.77,
-   "step": 701,
-   "loss": 1.58353
+   "t": 110.93,
+   "step": 695,
+   "loss": 1.58689
   }
  ],
- "eval_time_s": 0.5295691929999862,
- "train_mem_mb": 611.47265625,
- "data_rss_mb": 236.38671875,
+ "eval_time_s": 0.9554637830001411,
+ "train_mem_mb": 596.0625,
+ "data_rss_mb": 237.0859375,
  "recipe": {
   "optimizer": "adamw",
   "lr": 0.003,
@@ -101,8 +101,8 @@
  "hparams": {},
  "task_kwargs": {},
  "version": "0.1.0",
- "git": "1816ba4",
- "timestamp": "2026-12-13T11:26:06+00:00",
+ "git": "68303be",
+ "timestamp": "2026-12-13T12:03:23+00:00",
  "hardware": {
   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
   "logical_cores": 4,
@@ -113,36 +113,51 @@
   "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
  },
  "flops_per_sample": 238059520,
- "latency_bs1_1t_ms": 5.086120000044048,
- "latency_bs1_ms": 3.935250000012047,
- "throughput_bs64": 655.8967531603779,
+ "latency_bs1_1t_ms": 9.057587499682995,
+ "latency_bs1_ms": 4.098014500186764,
+ "throughput_bs64": 569.4344019849409,
  "infer_mem_mb": 0.0,
- "gen_ms_per_token": 1.2731582500000727,
+ "gen_ms_per_token": 1.261439484380844,
  "deploy": {
   "eager": {
-   "score": 2.5075905041610813,
-   "latency_bs1_1t_ms": 4.646679500012851,
-   "latency_bs1_ms": 3.746500999966429,
-   "throughput_bs64": 632.8791976798265,
-   "size_mb": 3.108797073364258
+   "score": 2.5163873307613884,
+   "latency_bs1_1t_ms": 5.245569000180694,
+   "latency_bs1_ms": 3.878768500044316,
+   "throughput_bs64": 635.7065081707904,
+   "size_mb": 3.108797073364258,
+   "gen_ms_per_token": 1.230033828129251
   },
   "torch_int8": {
-   "score": 2.5077525548138566,
-   "latency_bs1_1t_ms": 4.6890129999894725,
-   "latency_bs1_ms": 4.136316999989731,
-   "throughput_bs64": 669.5421619435309,
-   "size_mb": 3.0857200622558594
+   "score": 2.5169044395968703,
+   "latency_bs1_1t_ms": 5.535615000098915,
+   "latency_bs1_ms": 4.459414500161074,
+   "throughput_bs64": 545.0752164629016,
+   "size_mb": 3.0857200622558594,
+   "gen_ms_per_token": 1.180070249994003
   },
   "ort": {
-   "error": "export failed: RuntimeError: dynamo: RuntimeError: exported graph mismatch: (2, 128, 65) vs (2, 128, 65) | torchscript: UnsupportedOperatorError: Exporting the operator 'aten::rms_norm' to ONNX opset version 17 is not supported"
+   "score": 2.5164697104511515,
+   "latency_bs1_1t_ms": 5.160416499847997,
+   "latency_bs1_ms": 4.135957000016788,
+   "throughput_bs64": 412.47008431794785,
+   "size_mb": 4.181617736816406,
+   "exporter": "dynamo"
+  },
+  "ort_int8": {
+   "score": 2.5165127921051926,
+   "latency_bs1_1t_ms": 4.539538000244647,
+   "latency_bs1_ms": 3.4155175001160387,
+   "throughput_bs64": 503.09728305040574,
+   "size_mb": 4.1458539962768555
   },
   "ternary_packed_size_mb": 0.2674560546875,
   "ternary": {
-   "score": 2.5076458395789962,
-   "latency_bs1_1t_ms": 4.944844499988221,
-   "latency_bs1_ms": 4.547645499997088,
-   "throughput_bs64": 269.0690949255575,
+   "score": 2.5164090865667226,
+   "latency_bs1_1t_ms": 4.15690399995583,
+   "latency_bs1_ms": 3.8718054997843865,
+   "throughput_bs64": 188.60057460103505,
    "size_mb": 0.28350830078125,
+   "gen_ms_per_token": 0.6584140000001071,
    "simd": "avx-vnni"
   }
  }
