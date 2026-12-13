@@ -24,50 +24,50 @@
 <rect class="bg" width="760" height="440" rx="8"/>
 <text class="title" x="64" y="24">BallRoom (action-conditioned world model with a flickering ball, 12-step open-loop imagination) - 180 s training budget</text>
 <text class="sub" x="64" y="42">pos_acc (higher is better) vs. inference latency - dashed line = Pareto frontier</text>
-<line class="grid" x1="64" x2="736" y1="367.7" y2="367.7"/>
-<text class="tick" x="56" y="371.7" text-anchor="end">0.5</text>
-<line class="grid" x1="64" x2="736" y1="304.9" y2="304.9"/>
-<text class="tick" x="56" y="308.9" text-anchor="end">0.6</text>
-<line class="grid" x1="64" x2="736" y1="242.1" y2="242.1"/>
-<text class="tick" x="56" y="246.1" text-anchor="end">0.7</text>
-<line class="grid" x1="64" x2="736" y1="179.3" y2="179.3"/>
-<text class="tick" x="56" y="183.3" text-anchor="end">0.8</text>
-<line class="grid" x1="64" x2="736" y1="116.5" y2="116.5"/>
-<text class="tick" x="56" y="120.5" text-anchor="end">0.9</text>
-<line class="grid" x1="149.4" x2="149.4" y1="80" y2="388"/>
-<text class="tick" x="149.4" y="404" text-anchor="middle">0.7</text>
-<line class="grid" x1="355.0" x2="355.0" y1="80" y2="388"/>
-<text class="tick" x="355.0" y="404" text-anchor="middle">1</text>
-<line class="grid" x1="588.7" x2="588.7" y1="80" y2="388"/>
-<text class="tick" x="588.7" y="404" text-anchor="middle">1.5</text>
+<line class="grid" x1="64" x2="736" y1="368.3" y2="368.3"/>
+<text class="tick" x="56" y="372.3" text-anchor="end">0.5</text>
+<line class="grid" x1="64" x2="736" y1="298.6" y2="298.6"/>
+<text class="tick" x="56" y="302.6" text-anchor="end">0.6</text>
+<line class="grid" x1="64" x2="736" y1="228.8" y2="228.8"/>
+<text class="tick" x="56" y="232.8" text-anchor="end">0.7</text>
+<line class="grid" x1="64" x2="736" y1="159.0" y2="159.0"/>
+<text class="tick" x="56" y="163.0" text-anchor="end">0.8</text>
+<line class="grid" x1="64" x2="736" y1="89.2" y2="89.2"/>
+<text class="tick" x="56" y="93.2" text-anchor="end">0.9</text>
+<line class="grid" x1="109.6" x2="109.6" y1="80" y2="388"/>
+<text class="tick" x="109.6" y="404" text-anchor="middle">0.7</text>
+<line class="grid" x1="351.7" x2="351.7" y1="80" y2="388"/>
+<text class="tick" x="351.7" y="404" text-anchor="middle">1</text>
+<line class="grid" x1="627.0" x2="627.0" y1="80" y2="388"/>
+<text class="tick" x="627.0" y="404" text-anchor="middle">1.5</text>
 <line class="axis" x1="64" x2="736" y1="388" y2="388"/>
 <text class="axt" x="400.0" y="430" text-anchor="middle">batch-1 latency, 1 thread (ms, log scale)</text>
 <text class="axt" transform="translate(16 234.0) rotate(-90)" text-anchor="middle">pos_acc</text>
-<path class="front" d="M263.1,214.8 L263.5,118.8 L536.9,101.2"/>
+<path class="front" d="M298.5,197.8 L501.5,101.2"/>
 <g><title>conv_wm (world-model)
-pos_acc: 0.7435
-latency bs1 1T: 0.85 ms
+pos_acc: 0.7445
+latency bs1 1T: 0.92 ms
 params: 273,474
-train steps in budget: 2104</title><circle class="d1" cx="263.1" cy="214.8" r="5"/><circle class="hit" cx="263.1" cy="214.8" r="12"/></g>
-<text class="lab" x="272.1" y="218.8" text-anchor="start">conv_wm</text>
+train steps in budget: 1701</title><circle class="d1" cx="298.5" cy="197.8" r="5"/><circle class="hit" cx="298.5" cy="197.8" r="12"/></g>
+<text class="lab" x="307.5" y="201.8" text-anchor="start">conv_wm</text>
 <g><title>rssm_wm (world-model)
-pos_acc: 0.8963
-latency bs1 1T: 0.85 ms
+pos_acc: 0.6683
+latency bs1 1T: 0.95 ms
 params: 518,850
-train steps in budget: 4636</title><circle class="d1" cx="263.5" cy="118.8" r="5"/><circle class="hit" cx="263.5" cy="118.8" r="12"/></g>
-<text class="lab" x="272.5" y="122.8" text-anchor="start">rssm_wm</text>
+train steps in budget: 3706</title><circle class="d1" cx="319.2" cy="250.9" r="5"/><circle class="hit" cx="319.2" cy="250.9" r="12"/></g>
+<text class="lab" x="328.2" y="254.9" text-anchor="start">rssm_wm</text>
 <g><title>jepa_wm (world-model)
-pos_acc: 0.5015
-latency bs1 1T: 1.22 ms
+pos_acc: 0.5023
+latency bs1 1T: 1.06 ms
 params: 825,794
-train steps in budget: 5499</title><circle class="d2" cx="470.0" cy="366.8" r="5"/><circle class="hit" cx="470.0" cy="366.8" r="12"/></g>
-<text class="lab" x="479.0" y="370.8" text-anchor="start">jepa_wm</text>
+train steps in budget: 4551</title><circle class="d2" cx="389.8" cy="366.8" r="5"/><circle class="hit" cx="389.8" cy="366.8" r="12"/></g>
+<text class="lab" x="398.8" y="370.8" text-anchor="start">jepa_wm</text>
 <g><title>transformer_wm (world-model)
-pos_acc: 0.9243
-latency bs1 1T: 1.37 ms
+pos_acc: 0.8828
+latency bs1 1T: 1.25 ms
 params: 809,282
-train steps in budget: 5449</title><circle class="d1" cx="536.9" cy="101.2" r="5"/><circle class="hit" cx="536.9" cy="101.2" r="12"/></g>
-<text class="lab" x="545.9" y="105.2" text-anchor="start">transformer_wm</text>
+train steps in budget: 4462</title><circle class="d1" cx="501.5" cy="101.2" r="5"/><circle class="hit" cx="501.5" cy="101.2" r="12"/></g>
+<text class="lab" x="510.5" y="105.2" text-anchor="start">transformer_wm</text>
 <circle class="d1" cx="69" cy="58" r="5"/><text class="leg" x="79" y="62">established baseline</text>
 <circle class="d2" cx="219" cy="58" r="5"/><text class="leg" x="229" y="62">CPU-oriented / novel</text>
 </g></svg>

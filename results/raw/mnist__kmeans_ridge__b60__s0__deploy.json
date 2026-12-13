@@ -1,0 +1,100 @@
+{
+ "task": "mnist",
+ "model": "kmeans_ridge",
+ "family": "closed-form",
+ "tags": [
+  "no-backprop"
+ ],
+ "budget_s": 60.0,
+ "seed": 0,
+ "threads": 4,
+ "metric": "accuracy",
+ "higher_is_better": true,
+ "score": 0.9871,
+ "metrics": {
+  "accuracy": 0.9871,
+  "test_loss": 0.9706194946289063
+ },
+ "params": 59210,
+ "model_size_mb": 0.22586822509765625,
+ "train_time_s": 56.95990754600007,
+ "steps": 1,
+ "samples_per_s": null,
+ "train_logs": {
+  "holdout_acc": 0.984000027179718,
+  "ridge_lambda": 1e-05,
+  "images_used": 60000,
+  "kmeans_time_s": 4.99707504700018,
+  "feature_time_s": 47.1202934869998,
+  "ridge_time_s": 4.820513106000362,
+  "samples": 60000,
+  "steps": 1,
+  "train_time_s": 56.95990754600007
+ },
+ "history": [],
+ "eval_time_s": 6.902307986000778,
+ "train_mem_mb": 1589.88671875,
+ "data_rss_mb": 518.92578125,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.002,
+  "weight_decay": 0.0005,
+  "batch_size": 128,
+  "warmup": 0.05,
+  "label_smoothing": 0.0,
+  "augment": false,
+  "tta": false,
+  "channels_last": true,
+  "seed": 0
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "d8c69b6",
+ "timestamp": "2026-12-13T06:45:37+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 23104000,
+ "latency_bs1_1t_ms": 0.7456580001417024,
+ "latency_bs1_ms": 0.2977980002469849,
+ "throughput_bs64": 3715.198027567065,
+ "infer_mem_mb": 0.17578125,
+ "deploy": {
+  "eager": {
+   "score": 0.9871,
+   "latency_bs1_1t_ms": 0.7488185001420788,
+   "latency_bs1_ms": 0.28526100004455657,
+   "throughput_bs64": 3355.08089776362,
+   "size_mb": 0.22829151153564453
+  },
+  "torch_int8": {
+   "score": 0.9871,
+   "latency_bs1_1t_ms": 0.77609649997612,
+   "latency_bs1_ms": 0.29830900029992335,
+   "throughput_bs64": 3453.054323645215,
+   "size_mb": 0.22829151153564453
+  },
+  "ort": {
+   "score": 0.9871,
+   "latency_bs1_1t_ms": 0.2574975005700253,
+   "latency_bs1_ms": 0.12843449985666666,
+   "throughput_bs64": 10273.527863545978,
+   "size_mb": 0.24113082885742188,
+   "exporter": "dynamo"
+  },
+  "ort_int8": {
+   "score": 0.9869,
+   "latency_bs1_1t_ms": 0.2620099999148806,
+   "latency_bs1_ms": 0.17801949979912024,
+   "throughput_bs64": 9820.69558210118,
+   "size_mb": 0.14844417572021484
+  }
+ }
+}

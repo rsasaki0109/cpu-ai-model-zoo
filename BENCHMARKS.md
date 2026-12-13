@@ -152,9 +152,41 @@ Each model is trained from scratch for the *same wall-clock budget* on the task,
 
 | # | model | family | **pos_acc** ↑ | agent acc | ball acc | MSE | MPC catch rate | plan ms/step | params | FLOPs | steps | train samples/s | train mem MB | lat bs1 1T ms | lat bs1 ms | thrpt bs64 /s | infer mem MB |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | `transformer_wm` | world-model | **0.9243** | 0.993 | 0.855 | 0.0029 | - | - | 809K | 10.0M | 5,449 | 969 | 168 | 1.37 | 1.17 | 12,494 | 0 |
-| 2 | `rssm_wm` | world-model | **0.8963** | 0.997 | 0.796 | 0.0031 | - | - | 519K | 6.4M | 4,636 | 824 | 166 | 0.85 | 0.78 | 23,604 | 0 |
-| 3 | `conv_wm` | world-model | **0.7435** | 1.000 | 0.487 | 0.0053 | - | - | 273K | 26.6M | 2,104 | 374 | 337 | 0.85 | 0.74 | 12,310 | 0 |
-| 4 | `jepa_wm` | world-model | **0.5015** | 1.000 | 0.003 | 0.0062 | - | - | 826K | 9.2M | 5,499 | 977 | 185 | 1.22 | 1.07 | 13,538 | 0 |
+| 1 | `transformer_wm` | world-model | **0.8828** | 0.977 | 0.789 | 0.0032 | 0.930 | 56.55 | 809K | 10.0M | 4,462 | 793 | 169 | 1.25 | 1.20 | 11,707 | 0 |
+| 2 | `conv_wm` | world-model | **0.7445** | 0.999 | 0.490 | 0.0048 | 0.750 | 95.14 | 273K | 26.6M | 1,701 | 302 | 337 | 0.92 | 0.65 | 12,053 | 0 |
+| 3 | `rssm_wm` | world-model | **0.6683** | 0.995 | 0.342 | 0.0049 | 0.898 | 13.01 | 519K | 6.4M | 3,706 | 659 | 163 | 0.95 | 0.89 | 20,672 | 0 |
+| 4 | `jepa_wm` | world-model | **0.5023** | 1.000 | 0.005 | 0.0061 | 0.359 | 54.11 | 826K | 9.2M | 4,551 | 809 | 174 | 1.06 | 0.98 | 13,501 | 0 |
 
+**MPC catch-the-ball** (random-shooting planner, 64 candidates x 8 steps, 12 env steps, 128 episodes; reference policies without a learned model: oracle simulator 0.992, greedy chase of the last seen ball 0.656, random 0.328).
+
+
+# Deployment backends
+
+The same trained model run four ways: PyTorch eager fp32, PyTorch dynamic int8 (Linear/LSTM/GRU), ONNX Runtime fp32, and ONNX Runtime dynamic int8 (MatMul/Gemm/LSTM/GRU; convolutions stay fp32 because dynamic `ConvInteger` is ~10x slower than fp32 conv on CPU). Cells: batch-1 single-thread latency in ms (speed-up vs eager). `Δ metric` is the largest change of the task metric across backends; size is the serialised model file.
+
+## MNIST (image classification, 28x28 gray) - trained 60 s
+
+| model | accuracy (eager) | PyTorch eager | PyTorch int8 | ONNX Runtime | ORT int8 | fastest | size fp32 → int8 MB | Δ metric |
+|---|---|---|---|---|---|---|---|---|
+| `lenet5` | 0.9922 | 0.12 (1.0x) | 0.16 (0.8x) | 0.02 (5.3x) | 0.02 (5.0x) | ONNX Runtime | 0.24 → 0.07 | 0.0000 |
+| `mlp` | 0.9866 | 0.15 (1.0x) | 0.07 (2.0x) | 0.14 (1.1x) | 0.02 (8.6x) | ORT int8 | 2.56 → 0.65 | 0.0002 |
+| `resnet8` | 0.9947 | 0.63 (1.0x) | 0.70 (0.9x) | 0.16 (3.8x) | 0.16 (3.9x) | ORT int8 | 0.32 → 0.32 | 0.0001 |
+| `kmeans_ridge` | 0.9871 | 0.75 (1.0x) | 0.78 (1.0x) | 0.26 (2.9x) | 0.26 (2.9x) | ONNX Runtime | 0.23 → 0.15 | 0.0002 |
+| `mobilenetv2_tiny` | 0.9916 | 1.08 (1.0x) | 1.21 (0.9x) | 0.27 (4.0x) | 0.27 (4.1x) | ORT int8 | 0.43 → 0.43 | 0.0001 |
+| `looped_convmixer` | 0.9769 | 1.35 (1.0x) | 1.42 (0.9x) | 0.59 (2.3x) | 0.59 (2.3x) | ONNX Runtime | 0.13 → 0.13 | 0.0002 |
+| `convmixer_tiny` | 0.9891 | 1.35 (1.0x) | 1.58 (0.9x) | 0.61 (2.2x) | 0.61 (2.2x) | ONNX Runtime | 0.51 → 0.51 | 0.0000 |
+| `airnet` | 0.9956 | 1.37 (1.0x) | 1.56 (0.9x) | 0.58 (2.4x) | 0.62 (2.2x) | ONNX Runtime | 2.15 → 2.15 | 0.0000 |
+| `vit_tiny` | 0.9200 | 1.50 (1.0x) | 1.41 (1.1x) | 0.95 (1.6x) | 0.57 (2.6x) | ORT int8 | 2.55 → 0.68 | 0.0011 |
+| `vit_tiny_bitnet` | 0.7771 | 2.47 (1.0x) | 2.44 (1.0x) | 1.20 (2.1x) | 1.37 (1.8x) | ONNX Runtime | 2.57 → 2.56 (ternary 2-bit: 0.21) | 0.0003 |
+
+## TinyShakespeare (character language modelling) - trained 120 s
+
+| model | val_bpc (eager) | PyTorch eager | PyTorch int8 | ONNX Runtime | ORT int8 | fastest | size fp32 → int8 MB | Δ metric |
+|---|---|---|---|---|---|---|---|---|
+| `looped_gpt` | 2.2728 | 3.26 (1.0x) | 2.92 (1.1x) | 3.49 (0.9x) | 3.40 (1.0x) | PyTorch int8 | 0.82 → 0.24 | 0.0182 |
+| `gpt_nano` | 2.2804 | 3.67 (1.0x) | 3.09 (1.2x) | 4.06 (0.9x) | 2.88 (1.3x) | ORT int8 | 3.09 → 0.82 | 0.0208 |
+| `lstm` | 2.2327 | 4.79 (1.0x) | 3.37 (1.4x) | 3.83 (1.3x) | 1.63 (2.9x) | ORT int8 | 3.35 → 0.87 | 0.0022 |
+| `gpt_nano_bitnet` | 2.5345 | 5.06 (1.0x) | 6.14 (0.8x) | 5.08 (1.0x) | 4.87 (1.0x) | ORT int8 | 3.11 → 3.09 (ternary 2-bit: 0.27) | 0.0006 |
+| `mingru` | 2.3911 | 5.24 (1.0x) | 4.87 (1.1x) | 4.21 (1.2x) | 3.43 (1.5x) | ORT int8 | 3.59 → 0.94 | 0.0132 |
+| `retnet` | 2.3895 | 5.47 (1.0x) | 5.35 (1.0x) | 3.39 (1.6x) | 1.96 (2.8x) | ORT int8 | 3.34 → 0.88 | 0.0274 |
 

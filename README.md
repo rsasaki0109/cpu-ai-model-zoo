@@ -67,10 +67,10 @@ model trained from scratch within the stated wall-clock budget. Latency = batch 
 | MNIST (60 s) | `airnet` **99.61%** | `resnet8` 99.41% | `lenet5` 99.34% at 0.12 ms latency |
 | Fashion-MNIST (60 s) | `airnet` **93.00%** | `lenet5` 91.00% | `kmeans_ridge` 89.55% without backprop |
 | CIFAR-10 (180 s) | `airnet` **89.75%** | `mobilenetv2_tiny` 80.69% | `kmeans_ridge` 73.84%, no backprop, beats ViT (66.4%) |
-| TinyShakespeare (300 s) | `lstm` **2.168 bpc** | `gpt_nano` 2.175 | `looped_gpt` 2.205 with 1/4 of the params; `ngram` 2.288 fitted in 0.1 s |
+| TinyShakespeare (300 s) | `lstm` **2.156 bpc** | `gpt_nano` 2.160 | `looped_gpt` 2.208 with 1/4 of the params; `ngram` 2.288 fitted in 0.1 s |
 | Addition, OOD lengths 9-16 (180 s) | `gru_algo` **1.000** | `transformer_algo` 0.891 | `trm_algo` 0.645 |
 | Parity, OOD lengths 9-16 (60 s) | `gru_algo` **1.000** | `looped_transformer_algo` 0.399 | fixed transformer 0.277 |
-| BallRoom world model (180 s) | `transformer_wm` **0.924** | `rssm_wm` 0.896 | 2-frame `conv_wm` 0.744: memory matters |
+| BallRoom world model (180 s) | `transformer_wm` **0.883** pos. acc, **0.93** MPC catch rate | `rssm_wm` 0.90 catch rate at 1/4 of the planning cost | `jepa_wm` plans worse than a model-free chaser (0.36 vs 0.66) |
 
 ![CIFAR-10 quality vs latency](results/plots/cifar10_b180.svg)
 
@@ -89,7 +89,7 @@ model trained from scratch within the stated wall-clock budget. Latency = batch 
    is 1.9-2.3x slower at batch 1 (depthwise convolutions are memory-bound). It still wins on
    CIFAR-10 accuracy within the budget — the benchmark shows both sides of the trade-off.
 4. **Looping trades parameters for almost nothing — in language modelling.** `looped_gpt`
-   (one block applied 4 times) comes within 0.03 bpc of `gpt_nano` at the same compute with
+   (one block applied 4 times) comes within 0.03-0.05 bpc of `gpt_nano` (two sessions) at the same compute with
    **1/4 of the parameters**. In vision, `looped_convmixer` (1/5 of the parameters) is an
    *anytime* model: 4 of its 6 loops keep 99% of its accuracy at ~70% of the latency;
    running more loops than trained hurts.
@@ -100,10 +100,16 @@ model trained from scratch within the stated wall-clock budget. Latency = batch 
    0.02 → 0.64 on addition) did *not* beat a fixed-depth RoPE transformer at this scale;
    TRM also got *worse* with more test-time recursion. Reproducing the reported advantages
    of looped/recursive models needs more training than a few CPU minutes.
-6. **Streaming generation favours (modern) RNNs.** Per generated token (batch 1, 1 thread)
-   `mingru` costs 0.44 ms and `lstm` 0.63 ms vs 0.99 ms for a KV-cached `gpt_nano`, at
-   similar quality (2.17-2.19 bpc). RNN state is O(1); the transformer's cache grows with
-   context. The classic LSTM, with mature fused oneDNN kernels, was the best LM overall.
+6. **Streaming generation favours (modern) RNNs — but per-token cost is noisy.** RNN state is
+   O(1) while the transformer's KV cache grows with context, and `mingru` was the cheapest
+   neural generator in both sessions we measured (0.44-0.59 ms/token, batch 1, 1 thread).
+   The order of `lstm` / `gpt_nano` swapped between sessions (0.63 vs 0.99 ms, then 1.13 vs
+   0.62 ms), so differences under ~2x should not be over-read at 128-token contexts. The
+   classic LSTM, with fused oneDNN kernels, remained the best LM overall (2.156 bpc).
+   **RetNet-style retention** (`retnet`, matrix state per head, exactly equivalent parallel
+   and recurrent forms) reached only 2.243 bpc: the fixed exponential decay without
+   data-dependent gating learns more slowly than minGRU (2.186) at this budget — consistent
+   with why later linear-attention models (GLA, Mamba, RWKV-6/7) added input-dependent decay.
 7. **World models need memory, and decoder-free latents can lose what matters.** With a
    flickering ball, the 2-frame pixel predictor falls to 0.74 position accuracy while the
    recurrent RSSM (0.90) and transformer (0.92) world models track the hidden state. The
@@ -111,10 +117,25 @@ model trained from scratch within the stated wall-clock budget. Latency = batch 
    passive ball entirely (a known failure mode of latent-prediction objectives; documented
    in `cpuzoo/models/world.py`). RSSM needed Gaussian instead of categorical latents to
    learn within budget.
+   **Closing the loop:** in the MPC "catch the ball" benchmark (random-shooting planner,
+   the ball is faster than the agent so it must be intercepted), `transformer_wm` catches it
+   in 93% of episodes and `rssm_wm` in 90% — close to the true-simulator planner (99%) and
+   far above a model-free greedy chaser (66%). RSSM plans 4x cheaper (13 vs 57 ms per
+   step) because its imagination is a small recurrent update, and it planned well despite
+   a lower open-loop pixel-position score in this run (0.67; 0.90 previously — RSSM training
+   is high-variance). `jepa_wm` (36%) is *worse* than the greedy chaser: a latent that has
+   dropped the ball cannot be planned with. Open-loop accuracy is a proxy; planning is the test.
 8. **ViTs and ternary weights cost accuracy at this scale.** ViT-tiny trails small CNNs on
    every image task; BitNet b1.58 QAT costs 3-11 accuracy points (images) and 0.05 bpc
    (text), and is slower until packed ternary kernels are added (roadmap).
-9. **Engineering matters on CPU:** NHWC (`channels_last`) gave 15-35% faster CNN training
+9. **Deployment backend matters as much as architecture.** Exporting the same trained
+   model to ONNX Runtime gives 2.2-5.3x lower batch-1 latency for every CNN (`lenet5`
+   0.12 → 0.02 ms) at identical accuracy; dynamic int8 in ORT speeds up matmul-heavy models
+   (`mlp` 8.6x, `vit_tiny` 2.6x, `lstm` 2.9x, `retnet` 2.8x) with a 4x smaller file and
+   ≤0.03 bpc / ≤0.1 pt accuracy change, while PyTorch's own dynamic int8 rarely helps.
+   Ternary BitNet models stay the slowest: without packed 2-bit kernels their 8x smaller
+   weights do not translate into speed. See the *Deployment backends* section of BENCHMARKS.md.
+10. **Engineering matters on CPU:** NHWC (`channels_last`) gave 15-35% faster CNN training
    steps; a chunked cumsum scan made minGRU's recurrence ~15x faster than `logcumsumexp`;
    chunked feature extraction cut `kmeans_ridge` peak memory from 5.8 GB to 1.8 GB.
 

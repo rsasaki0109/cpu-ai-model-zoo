@@ -52,6 +52,16 @@ cpuzoo bench --suite smoke                               # 約 2 分の動作確
 
 結果は [BENCHMARKS.md](BENCHMARKS.md)（自動生成）にあります。主な知見は英語版 README の "Key findings" を参照してください。
 
+### 主な知見（抜粋、4 コア x86 CPU）
+
+* **学習レシピ > アーキテクチャ**: `airnet`（固定パッチ白色化 + Nesterov SGD + ラベル平滑化）が CIFAR-10 で 3 分 89.8%。
+* **誤差逆伝播なしでも戦える**: `kmeans_ridge` は CIFAR-10 73.8%、Kneser-Ney `ngram` は 1 秒未満で 2.29 bpc。
+* **FLOPs ≠ CPU コスト**: `mobilenetv2_tiny` は `resnet8` より FLOPs が 25% 少ないのに、バッチ 1 では 1.9〜2.3 倍遅い。
+* **ループ化はパラメータ削減に有効**: `looped_gpt` は 1/4 のパラメータで `gpt_nano` に 0.05 bpc 差。
+* **RetNet 型の固定減衰 retention（`retnet`）** は 2.243 bpc で、minGRU（2.186）や LSTM（2.156）に及ばず。入力依存の減衰（GLA / Mamba / RWKV-7）が次の課題。
+* **World Model は計画に使えてこそ**: MPC によるボール捕獲率は `transformer_wm` 93%、`rssm_wm` 90%（計画コストは 1/4）。真のシミュレータ 99%、モデルなしの追跡 66%。`jepa_wm` は 36% で、ボールを潜在表現から落としているため追跡方策にも負ける。
+* **推論バックエンドの効果は大きい**: ONNX Runtime で CNN のバッチ 1 レイテンシが 2.2〜5.3 倍改善。ORT の動的 int8 で MLP 8.6 倍、ViT 2.6 倍、LSTM 2.9 倍、RetNet 2.8 倍（精度変化はごくわずか）。BitNet は専用カーネルなしでは速くならない。
+
 ## モデルの追加
 
 約 20 行の登録コードで追加できます: [docs/adding_a_model.md](docs/adding_a_model.md)。

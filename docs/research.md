@@ -61,7 +61,7 @@ From this we derive the design principles used throughout the zoo:
 | GPT-style transformer (RoPE, SwiGLU, RMSNorm) | Reference architecture | ✅ `gpt_nano` |
 | **minGRU** (Feng et al., 2024) | Input-only gates → parallel scan for training, O(1)-state recurrence for inference | ✅ `mingru`. We replaced the log-space `logcumsumexp` scan with a **chunked cumsum scan** that is ~15x faster on CPU (see `chunked_scan`) |
 | Looped / Universal Transformer (Dehghani et al., 2019; Saunshi et al., 2025) | Same compute, fraction of the parameters, cache-resident | ✅ `looped_gpt` |
-| Mamba / S4 / S5 | Need custom scan kernels to be fast; minGRU / linear attention capture the core idea with plain PyTorch ops | 🔜 roadmap (`linear_attention`, `retnet`) |
+| Mamba / S4 / S5 | Need custom scan kernels to be fast; minGRU / linear attention capture the core idea with plain PyTorch ops | ✅ `retnet` (multi-scale retention, fixed decay); 🔜 data-dependent decay (GLA / Mamba / RWKV-7) |
 | RWKV | Same idea as minGRU with richer token shift; good CPU inference story | 🔜 roadmap |
 
 ### 2.3 Reasoning with iterative computation (Looped Transformers & recursion)
@@ -101,7 +101,7 @@ position accuracy (and pixel MSE), which is what matters for planning.
 | RSSM (PlaNet / DreamerV2-V3: GRU + categorical latents, KL balancing, free nats, unimix) | ✅ `rssm_wm` |
 | Transformer world model (IRIS, TWM, STORM flavour; continuous per-frame tokens) | ✅ `transformer_wm` |
 | **JEPA-style latent world model** (I-JEPA / V-JEPA; LeWorldModel, 2026, ~15M params, single-GPU) - predicts *embeddings* not pixels, anti-collapse regulariser instead of reconstruction | ✅ `jepa_wm` (VICReg regulariser; pixel decoder trained as a detached probe only for scoring) |
-| TD-MPC2 (latent, reward-centric, no decoder) | 🔜 needs rewards + planning loop (roadmap: MPC benchmark on BallRoom) |
+| TD-MPC2 (latent, reward-centric, no decoder) | 🔜 the planning loop exists (`cpuzoo/planning.py`, MPC catch-the-ball); a reward/value-trained latent model is next |
 | Diffusion world models (DIAMOND, GameNGen) | ❌ too expensive for the CPU budget class |
 
 ## 3. Training-method ideas for CPUs (implemented and planned)
@@ -116,7 +116,8 @@ position accuracy (and pixel MSE), which is what matters for planning.
 | Stochastic loop count during training | `looped_convmixer` | Gives an anytime model: any loop count works at test time |
 | Ternary QAT (BitNet b1.58) | `*_bitnet` | Accuracy cost measured now; speed needs packed kernels (roadmap) |
 | Deep supervision with detached recursion | `trm_algo` | Memory per step is one recursion, not all of them |
-| Planned: progressive resizing, low-precision (bf16/AMX) training, int8 dynamic quantisation for inference, ONNX Runtime export, sparse/low-rank adapters | roadmap | |
+| Inference backends: ONNX Runtime fp32, dynamic int8 (MatMul/Gemm/LSTM/GRU only) | `cpuzoo/deploy.py`, `--suite deploy` | ORT: 2-5x lower CNN latency; ORT int8: 2.6-8.6x for matmul-heavy models, ≤0.03 bpc change |
+| Planned: progressive resizing, low-precision (bf16/AMX) training, packed ternary kernels, sparse/low-rank adapters | roadmap | |
 
 ## 4. Hypotheses under test
 
@@ -136,10 +137,13 @@ position accuracy (and pixel MSE), which is what matters for planning.
 |---|---|---|---|
 | 1 | Backprop-free models are competitive at minute-scale budgets | **Partly held** | `kmeans_ridge` 73.8% CIFAR-10 (ties ConvMixer, beats ViT/LeNet) with zero gradient steps; KN `ngram` fits in <1 s but trails the best neural LM by 0.12 bpc after 5 min |
 | 2 | FLOPs mislead on CPU | **Held** | `mobilenetv2_tiny`: 25% fewer FLOPs than `resnet8`, 1.9-2.3x higher batch-1 latency |
-| 3a | Looped models match unshared ones at equal compute with fewer params | **Held for LM** | `looped_gpt` within 0.03 bpc of `gpt_nano` with 1/4 of the parameters |
+| 3a | Looped models match unshared ones at equal compute with fewer params | **Held for LM** | `looped_gpt` within 0.03-0.05 bpc of `gpt_nano` with 1/4 of the parameters (two sessions) |
 | 3b | Only looped/recursive models (and RNNs) extrapolate on algorithmic tasks | **Did not hold at this scale** | GRU perfect; fixed RoPE transformer (0.89 OOD on addition) beat the looped transformer (0.85) and TRM (0.64) |
 | 4 | ViTs lose to CNNs at small compute | **Held** | ViT-tiny last among non-MLP models on all three image tasks |
-| 5 | Latent (JEPA) world models are cheaper but fragile | **Held (fragile)** | encoder drops the passive, partially observed ball under every variance regulariser tried; InfoNCE keeps it but destabilises rollouts |
+| 5 | Latent (JEPA) world models are cheaper but fragile | **Held (fragile)** | encoder drops the passive, partially observed ball under every variance regulariser tried; InfoNCE keeps it but destabilises rollouts; MPC catch rate 0.36, below a model-free greedy chaser (0.66) |
+| 6 | Open-loop prediction accuracy predicts usefulness for planning | **Roughly, not exactly** | MPC catch rate: transformer_wm 0.93 (pos. acc 0.88), rssm_wm 0.90 (pos. acc 0.67 in the same run), conv_wm 0.75 (0.74), jepa_wm 0.36 (0.50); true-simulator planner 0.99 |
+| 7 | Fixed-decay linear attention (RetNet) is a free lunch vs. gated RNNs on CPU | **Did not hold** | `retnet` 2.243 bpc vs `mingru` 2.186 and `lstm` 2.156 at 300 s; it speeds up most under ORT int8 (2.8x) |
+| 8 | Exporting to an inference runtime beats architecture tweaks for latency | **Held** | ORT fp32 2.2-5.3x on every CNN; ORT int8 2.6-8.6x on MLP/ViT/LSTM/RetNet; PyTorch dynamic int8 mostly ≤1.2x |
 
 Additional lessons:
 
@@ -152,7 +156,8 @@ Additional lessons:
   depth, and TRM degraded with more supervision steps than trained ("overthinking").
 * **Discrete latents are slow learners**: straight-through categorical latents (DreamerV2/V3)
   could not learn within a few CPU minutes at any group size we tried; Gaussian latents could.
-* **Streaming generation**: minGRU (0.44 ms/token) and LSTM (0.63) beat a KV-cached GPT (0.99) on one thread; the LSTM was also the best LM at 300 s.
+* **Streaming generation**: minGRU was the cheapest neural generator in both measured sessions (0.44 / 0.59 ms/token, 1 thread); LSTM vs KV-cached GPT swapped order between sessions (0.63/0.99, then 1.13/0.62 ms), so small per-token differences are within session noise. The LSTM was the best LM at 300 s in both.
+* **Planning cost**: RSSM imagination is a small recurrent update, so planning with it is ~4x cheaper than with the transformer world model (13 vs 57 ms per environment step for 64 candidates x 8 steps) at a similar catch rate.
 
 ## References
 

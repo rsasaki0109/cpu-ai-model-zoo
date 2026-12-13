@@ -1,0 +1,179 @@
+{
+ "task": "tinyshakespeare",
+ "model": "looped_gpt",
+ "family": "looped",
+ "tags": [
+  "novel"
+ ],
+ "budget_s": 120.0,
+ "seed": 0,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 2.2728107101015045,
+ "metrics": {
+  "val_loss": 1.575392335653305,
+  "val_bpc": 2.2728107101015045,
+  "sample": "ROMEO:\nThou must know self it of your any and I to the Mercutio,\nOr name and hear the seements of the contents,\nHe reign we are"
+ },
+ "params": 214656,
+ "model_size_mb": 0.83447265625,
+ "train_time_s": 120.05624945799991,
+ "steps": 1146,
+ "samples_per_s": 305.45681849597685,
+ "train_logs": {
+  "train_time_s": 120.05624945799991,
+  "steps": 1146,
+  "samples": 36672,
+  "samples_per_s": 305.45681849597685,
+  "final_train_loss": 1.37769700828285,
+  "train_peak_rss_mb": 650.984375
+ },
+ "history": [
+  {
+   "t": 10.09,
+   "step": 98,
+   "loss": 2.27315
+  },
+  {
+   "t": 20.18,
+   "step": 191,
+   "loss": 1.88031
+  },
+  {
+   "t": 30.26,
+   "step": 285,
+   "loss": 1.70022
+  },
+  {
+   "t": 40.34,
+   "step": 381,
+   "loss": 1.62049
+  },
+  {
+   "t": 50.34,
+   "step": 479,
+   "loss": 1.56412
+  },
+  {
+   "t": 60.43,
+   "step": 573,
+   "loss": 1.51963
+  },
+  {
+   "t": 70.52,
+   "step": 672,
+   "loss": 1.47287
+  },
+  {
+   "t": 80.53,
+   "step": 772,
+   "loss": 1.44388
+  },
+  {
+   "t": 90.63,
+   "step": 870,
+   "loss": 1.41188
+  },
+  {
+   "t": 100.69,
+   "step": 962,
+   "loss": 1.39097
+  },
+  {
+   "t": 110.77,
+   "step": 1055,
+   "loss": 1.38671
+  }
+ ],
+ "eval_time_s": 0.3212756939992687,
+ "train_mem_mb": 413.890625,
+ "data_rss_mb": 237.09375,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 0
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "d8c69b6",
+ "timestamp": "2026-12-13T06:57:18+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 238059520,
+ "latency_bs1_1t_ms": 3.281143000094744,
+ "latency_bs1_ms": 2.200889499818004,
+ "throughput_bs64": 1050.8467468591512,
+ "infer_mem_mb": 0.0,
+ "gen_ms_per_token": 0.5855505937688577,
+ "deploy": {
+  "eager": {
+   "score": 2.2728107101015045,
+   "latency_bs1_1t_ms": 3.259615000388294,
+   "latency_bs1_ms": 2.255600000353297,
+   "throughput_bs64": 998.358519208625,
+   "size_mb": 0.8222742080688477
+  },
+  "torch_int8": {
+   "score": 2.291001444070252,
+   "latency_bs1_1t_ms": 2.9203075009718304,
+   "latency_bs1_ms": 2.530751000449527,
+   "throughput_bs64": 1019.6524060696198,
+   "size_mb": 0.23642921447753906
+  },
+  "ort": {
+   "score": 2.272810667105842,
+   "latency_bs1_1t_ms": 3.493982500003767,
+   "latency_bs1_ms": 2.4536864984838758,
+   "throughput_bs64": 592.6335062594598,
+   "size_mb": 1.3202886581420898,
+   "exporter": "dynamo"
+  },
+  "ort_int8": {
+   "score": 2.2728451496273396,
+   "latency_bs1_1t_ms": 3.4036240012937924,
+   "latency_bs1_ms": 2.4537614999644575,
+   "throughput_bs64": 689.5017025604316,
+   "size_mb": 1.2917585372924805
+  }
+ },
+ "anytime": [
+  {
+   "value": 1,
+   "score": 3.810679617112402,
+   "latency_bs1_1t_ms": 0.847760500619188
+  },
+  {
+   "value": 2,
+   "score": 2.597961367796707,
+   "latency_bs1_1t_ms": 1.683720500295749
+  },
+  {
+   "value": 4,
+   "score": 2.2728107101015045,
+   "latency_bs1_1t_ms": 3.1644539994886145
+  },
+  {
+   "value": 6,
+   "score": 2.345114581285679,
+   "latency_bs1_1t_ms": 4.883374500423088
+  },
+  {
+   "value": 8,
+   "score": 2.4670523445392205,
+   "latency_bs1_1t_ms": 6.628004000958754
+  }
+ ]
+}

@@ -1,0 +1,150 @@
+{
+ "task": "tinyshakespeare",
+ "model": "lstm",
+ "family": "rnn",
+ "tags": [],
+ "budget_s": 120.0,
+ "seed": 0,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 2.232699497410411,
+ "metrics": {
+  "val_loss": 1.547589361667633,
+  "val_bpc": 2.232699497410411,
+  "sample": "ROMEO:\nThou must know solemitors, means you disgelet,\nAnd course his true records of bloody soul.\n\nShepherd:\nNo your way, a man"
+ },
+ "params": 876929,
+ "model_size_mb": 3.3452186584472656,
+ "train_time_s": 120.00850193899987,
+ "steps": 1439,
+ "samples_per_s": 383.70614794780226,
+ "train_logs": {
+  "train_time_s": 120.00850193899987,
+  "steps": 1439,
+  "samples": 46048,
+  "samples_per_s": 383.70614794780226,
+  "final_train_loss": 1.3440322026592884,
+  "train_peak_rss_mb": 456.140625
+ },
+ "history": [
+  {
+   "t": 10.02,
+   "step": 116,
+   "loss": 2.32118
+  },
+  {
+   "t": 20.08,
+   "step": 233,
+   "loss": 1.82076
+  },
+  {
+   "t": 30.14,
+   "step": 361,
+   "loss": 1.61825
+  },
+  {
+   "t": 40.2,
+   "step": 487,
+   "loss": 1.53215
+  },
+  {
+   "t": 50.23,
+   "step": 604,
+   "loss": 1.46776
+  },
+  {
+   "t": 60.24,
+   "step": 716,
+   "loss": 1.44385
+  },
+  {
+   "t": 70.24,
+   "step": 830,
+   "loss": 1.4009
+  },
+  {
+   "t": 80.28,
+   "step": 956,
+   "loss": 1.3784
+  },
+  {
+   "t": 90.33,
+   "step": 1077,
+   "loss": 1.35877
+  },
+  {
+   "t": 100.38,
+   "step": 1198,
+   "loss": 1.35634
+  },
+  {
+   "t": 110.43,
+   "step": 1322,
+   "loss": 1.35393
+  }
+ ],
+ "eval_time_s": 0.20805966400075704,
+ "train_mem_mb": 219.046875,
+ "data_rss_mb": 237.09375,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.0,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 0
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "d8c69b6",
+ "timestamp": "2026-12-13T06:48:03+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 4259840,
+ "latency_bs1_1t_ms": 4.419089000293752,
+ "latency_bs1_ms": 2.624853500037716,
+ "throughput_bs64": 1819.5417705478126,
+ "infer_mem_mb": 7.90234375,
+ "gen_ms_per_token": 0.8822876250036416,
+ "deploy": {
+  "eager": {
+   "score": 2.232699497410411,
+   "latency_bs1_1t_ms": 4.794012499587552,
+   "latency_bs1_ms": 2.906163499574177,
+   "throughput_bs64": 1786.6122029010637,
+   "size_mb": 3.348817825317383
+  },
+  "torch_int8": {
+   "score": 2.234870735381891,
+   "latency_bs1_1t_ms": 3.366301999449206,
+   "latency_bs1_ms": 5.904577000364952,
+   "throughput_bs64": 916.7824008972779,
+   "size_mb": 0.8650474548339844
+  },
+  "ort": {
+   "score": 2.232699497410411,
+   "latency_bs1_1t_ms": 3.82529299986345,
+   "latency_bs1_ms": 2.5334214997201343,
+   "throughput_bs64": 2268.2908148787387,
+   "size_mb": 3.3490800857543945,
+   "exporter": "torchscript"
+  },
+  "ort_int8": {
+   "score": 2.2333701007617877,
+   "latency_bs1_1t_ms": 1.6273289998025575,
+   "latency_bs1_ms": 2.484135000486276,
+   "throughput_bs64": 5396.237726301875,
+   "size_mb": 0.8671493530273438
+  }
+ }
+}
