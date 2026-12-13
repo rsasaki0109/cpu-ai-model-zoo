@@ -89,12 +89,18 @@ def score(agent_pos, ball_pos):
     return score_dist((agent_pos - ball_pos).abs().amax(-1).float())
 
 
-def score_dist(d):
-    """d (..., H) predicted Chebyshev distances -> cost (...)."""
+def score_dist(d, terminal_value=None):
+    """d (..., H) predicted Chebyshev distances -> cost (...).
+
+    Sequences that catch the ball cost the catch time. Others cost H plus a terminal term:
+    the closest predicted distance (a hand-made heuristic), or, if ``terminal_value``
+    (a learned V in [0, 1]) is given, 1 - V at the end of the sequence.
+    """
     H = d.shape[-1]
     hit = d <= OBJ - 1
     first = torch.where(hit.any(-1), hit.float().argmax(-1).float(), torch.full(d.shape[:-1], float(H)))
-    return first + torch.where(hit.any(-1), torch.zeros(()), d.amin(-1))
+    tail = d.amin(-1) if terminal_value is None else 1 - terminal_value
+    return first + torch.where(hit.any(-1), torch.zeros(()), tail)
 
 
 @torch.inference_mode()
@@ -122,7 +128,7 @@ def run_episodes(policy, n_episodes=128, max_steps=12, ctx=4, seed=0, flicker=0.
     return float(done.mean()), t_plan / max_steps * 1000
 
 
-def model_policy(model, n_cand=64, horizon=8, seed=0):
+def model_policy(model, n_cand=64, horizon=8, seed=0, use_value=False):
     rng = np.random.default_rng(seed)
 
     def policy(frames, hist_acts, env):
@@ -131,7 +137,10 @@ def model_policy(model, n_cand=64, horizon=8, seed=0):
         obs = frames.repeat_interleave(n_cand, 0)
         cand = seqs.repeat(E, 1)
         act = torch.cat([torch.from_numpy(hist_acts).repeat_interleave(n_cand, 0), cand], 1)
-        if hasattr(model, "plan_dist"):  # task-centric model: predicts the distance (reward) directly
+        if use_value:  # learned terminal value replaces the distance heuristic beyond the horizon
+            d, v = model.plan_value(obs, act, horizon)
+            cost = score_dist(d, v).view(E, n_cand)
+        elif hasattr(model, "plan_dist"):  # task-centric model: predicts the distance (reward) directly
             cost = score_dist(model.plan_dist(obs, act, horizon)).view(E, n_cand)
         else:  # pixel / probe models: read positions off the imagined frames
             pos = object_positions(model.rollout(obs, act, horizon))  # (E*N, H, 2, 2)
@@ -140,6 +149,11 @@ def model_policy(model, n_cand=64, horizon=8, seed=0):
         return seqs[best, 0].numpy()
 
     return policy
+
+
+def q_policy(model):
+    """No planning: act greedily w.r.t. the model's learned Q at the current latent."""
+    return lambda frames, hist_acts, env: model.q_action(frames, torch.from_numpy(hist_acts)).numpy()
 
 
 def oracle_policy(n_cand=64, horizon=8, seed=0):
@@ -193,6 +207,11 @@ def evaluate_planning(model, ctx=4, n_episodes=128, max_steps=12, seed=0, flicke
         model.eval()
     succ, ms = run_episodes(model_policy(model, seed=seed), **kw)
     out = {"plan_success": succ, "plan_ms_per_step": ms / n_episodes}  # planning time per episode-step (batched)
+    if hasattr(model, "plan_value"):  # value-function ablation: short horizon with / without learned V
+        out["plan_h2_heuristic"] = run_episodes(model_policy(model, horizon=2, seed=seed), **kw)[0]
+        out["plan_h2_value"], ms2 = run_episodes(model_policy(model, horizon=2, seed=seed, use_value=True), **kw)
+        out["plan_h2_value_ms"] = ms2 / n_episodes
+        out["q_policy"] = run_episodes(q_policy(model), **kw)[0]
     if baselines:
         out["plan_oracle"] = run_episodes(oracle_policy(seed=seed), **kw)[0]
         out["plan_greedy"] = run_episodes(greedy_policy(), **kw)[0]

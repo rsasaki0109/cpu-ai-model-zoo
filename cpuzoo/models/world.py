@@ -349,7 +349,7 @@ class TDMPCWM(nn.Module):
 
     N_REL = 29  # displacements -14..14 per axis on a 16x16 board with 2x2 objects
 
-    def __init__(self, spec, dim=128, embed=128, rho=0.5, consistency=2.0):
+    def __init__(self, spec, dim=128, embed=128, rho=0.5, consistency=2.0, gamma=0.9, tau=0.01):
         super().__init__()
         c, A = spec["channels"], spec["n_actions"]
         self.A, self.dim, self.ctx = A, dim, spec.get("ctx", 4)
@@ -360,6 +360,14 @@ class TDMPCWM(nn.Module):
         self.norm = nn.LayerNorm(dim)
         self.reward = nn.Sequential(nn.Linear(dim, dim), nn.GELU(), nn.Linear(dim, 2 * self.N_REL))
         self.probe = Decoder(c, dim)
+        # Q(h, a) for the catch task (reward 1 on catch, episode ends), learned offline by
+        # double-DQN-style TD on real filtered transitions; target = Polyak-averaged copy.
+        self.gamma, self.tau = gamma, tau
+        self.q = nn.Sequential(nn.Linear(dim, dim), nn.LayerNorm(dim), nn.GELU(), nn.Linear(dim, A))
+        self.q_tgt = nn.Sequential(nn.Linear(dim, dim), nn.LayerNorm(dim), nn.GELU(), nn.Linear(dim, A))
+        self.q_tgt.load_state_dict(self.q.state_dict())
+        for p in self.q_tgt.parameters():
+            p.requires_grad_(False)
 
     def _a(self, a):
         return F.one_hot(a, self.A).float()
@@ -411,8 +419,26 @@ class TDMPCWM(nn.Module):
         # probe: pixels from stop-gradient filtered *and* imagined latents (metric only, never
         # trains the latent; imagined latents drift off the filtered manifold, so the probe sees both)
         l_probe = bce(self.probe(self.norm(hs).detach()), obs) + bce(self.probe(torch.stack(imagined, 1)), obs[:, s + 1:])
-        loss = l_rew + l_irew + self.cons_w * l_cons + l_probe
-        return loss, {"rew": float(l_irew.detach()), "cons": float(l_cons.detach())}
+        # Q-learning on detached filtered latents (does not shape the world model)
+        z = self.norm(hs).detach()
+        caught = (rel.abs().amax(-1) <= 1).float()  # (B, T)
+        with torch.no_grad():
+            self._polyak()
+            a_star = self.q(z[:, 1:]).argmax(-1, keepdim=True)
+            nxt = self.q_tgt(z[:, 1:]).gather(-1, a_star).squeeze(-1)
+            r = caught[:, 1:]
+            target = r + self.gamma * (1 - r) * nxt
+        q_sa = self.q(z[:, :-1]).gather(-1, act[:, :-1, None]).squeeze(-1)
+        valid = 1 - caught[:, :-1]  # transitions out of an already-caught state are not part of an episode
+        l_q = ((q_sa - target) ** 2 * valid).sum() / valid.sum().clamp(min=1)
+        loss = l_rew + l_irew + self.cons_w * l_cons + l_probe + l_q
+        return loss, {"rew": float(l_irew.detach()), "cons": float(l_cons.detach()), "q": float(l_q.detach())}
+
+    @torch.no_grad()
+    def _polyak(self):
+        if self.training:
+            for p, pt in zip(self.q.parameters(), self.q_tgt.parameters()):
+                pt.lerp_(p, self.tau)
 
     def _imagine(self, obs_ctx, actions, horizon):
         C = obs_ctx.shape[1]
@@ -425,6 +451,18 @@ class TDMPCWM(nn.Module):
 
     def rollout(self, obs_ctx, actions, horizon):
         return torch.sigmoid(self.probe(self._imagine(obs_ctx, actions, horizon)))
+
+    def plan_value(self, obs_ctx, actions, horizon):
+        """(predicted distances (B, H), terminal value max_a Q(h_H, a) (B,))."""
+        h = self._imagine(obs_ctx, actions, horizon)
+        logits = self.reward(h).unflatten(-1, (2, self.N_REL))
+        rel = logits.argmax(-1) - self.N_REL // 2
+        return rel.abs().amax(-1).float(), self.q(h[:, -1]).amax(-1).clamp(0, 1)
+
+    def q_action(self, frames, hist_acts):
+        """Greedy action of the learned Q at the current filtered latent (no planning)."""
+        h = self.filter(frames, torch.cat([hist_acts, hist_acts[:, -1:]], 1))[:, -1]
+        return self.q(self.norm(h)).argmax(-1)
 
     def plan_dist(self, obs_ctx, actions, horizon):
         """Predicted agent-ball Chebyshev distance at each imagined step, (B, H)."""

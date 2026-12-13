@@ -152,6 +152,12 @@ def render_markdown(rows, title="Benchmarks", plots=None):
                         f"128 episodes; reference policies without a learned model: oracle simulator "
                         f"{ref['plan_oracle']:.3f}, greedy chase of the last seen ball {ref['plan_greedy']:.3f}, "
                         f"random {ref['plan_random']:.3f}).", ""]
+            for r in br:
+                if r.get("plan_h2_value") is not None:
+                    out += [f"**Value-function ablation** (`{r['model']}`): MPC catch rate with horizon 8 "
+                            f"{r['plan_success']:.3f}; horizon 2 + distance heuristic {r['plan_h2_heuristic']:.3f}; "
+                            f"horizon 2 + learned Q value {r['plan_h2_value']:.3f} ({r['plan_h2_value_ms']:.2f} ms/step); "
+                            f"greedy w.r.t. Q, no planning {r['q_policy']:.3f}.", ""]
             anytime = [r for r in br if r.get("anytime")]
             if anytime:
                 out += ["**Test-time compute sweep** (looped / recursive models re-evaluated with more or fewer "
