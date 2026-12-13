@@ -1,0 +1,209 @@
+{
+ "task": "tinyshakespeare",
+ "model": "lstm",
+ "family": "rnn",
+ "tags": [],
+ "budget_s": 300.0,
+ "seed": 1,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 2.1709805564475646,
+ "metrics": {
+  "val_loss": 1.5048090517520905,
+  "val_bpc": 2.1709805564475646,
+  "sample": "ROMEO:\nThou must know the firds and good counsel\nThe true pour is dined here hath not so believe.\n\nLADY GREY:\nWhy, this perceiv"
+ },
+ "params": 876929,
+ "model_size_mb": 3.3452186584472656,
+ "train_time_s": 300.00330966499996,
+ "steps": 3888,
+ "samples_per_s": 414.715424769579,
+ "train_logs": {
+  "train_time_s": 300.00330966499996,
+  "steps": 3888,
+  "samples": 124416,
+  "samples_per_s": 414.715424769579,
+  "final_train_loss": 1.1375926201940763,
+  "train_peak_rss_mb": 451.82421875
+ },
+ "history": [
+  {
+   "t": 10.03,
+   "step": 126,
+   "loss": 2.46832
+  },
+  {
+   "t": 20.07,
+   "step": 252,
+   "loss": 1.86317
+  },
+  {
+   "t": 30.11,
+   "step": 381,
+   "loss": 1.61137
+  },
+  {
+   "t": 40.15,
+   "step": 515,
+   "loss": 1.52455
+  },
+  {
+   "t": 50.16,
+   "step": 643,
+   "loss": 1.4555
+  },
+  {
+   "t": 60.21,
+   "step": 778,
+   "loss": 1.40474
+  },
+  {
+   "t": 70.27,
+   "step": 909,
+   "loss": 1.37627
+  },
+  {
+   "t": 80.31,
+   "step": 1041,
+   "loss": 1.35175
+  },
+  {
+   "t": 90.32,
+   "step": 1176,
+   "loss": 1.33271
+  },
+  {
+   "t": 100.39,
+   "step": 1310,
+   "loss": 1.31298
+  },
+  {
+   "t": 110.48,
+   "step": 1447,
+   "loss": 1.29359
+  },
+  {
+   "t": 120.48,
+   "step": 1581,
+   "loss": 1.26794
+  },
+  {
+   "t": 130.5,
+   "step": 1711,
+   "loss": 1.26683
+  },
+  {
+   "t": 140.57,
+   "step": 1843,
+   "loss": 1.24249
+  },
+  {
+   "t": 150.62,
+   "step": 1977,
+   "loss": 1.23391
+  },
+  {
+   "t": 160.64,
+   "step": 2108,
+   "loss": 1.22656
+  },
+  {
+   "t": 170.68,
+   "step": 2244,
+   "loss": 1.21369
+  },
+  {
+   "t": 180.7,
+   "step": 2372,
+   "loss": 1.20314
+  },
+  {
+   "t": 190.77,
+   "step": 2500,
+   "loss": 1.19318
+  },
+  {
+   "t": 200.81,
+   "step": 2631,
+   "loss": 1.17486
+  },
+  {
+   "t": 210.81,
+   "step": 2757,
+   "loss": 1.17463
+  },
+  {
+   "t": 220.87,
+   "step": 2883,
+   "loss": 1.16321
+  },
+  {
+   "t": 230.89,
+   "step": 3010,
+   "loss": 1.15675
+  },
+  {
+   "t": 240.94,
+   "step": 3138,
+   "loss": 1.15424
+  },
+  {
+   "t": 250.96,
+   "step": 3264,
+   "loss": 1.15053
+  },
+  {
+   "t": 260.98,
+   "step": 3391,
+   "loss": 1.14002
+  },
+  {
+   "t": 271.04,
+   "step": 3518,
+   "loss": 1.14712
+  },
+  {
+   "t": 281.11,
+   "step": 3645,
+   "loss": 1.13802
+  },
+  {
+   "t": 291.18,
+   "step": 3775,
+   "loss": 1.14091
+  }
+ ],
+ "eval_time_s": 0.19503360399994563,
+ "train_mem_mb": 216.57421875,
+ "data_rss_mb": 235.25,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.0,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 1
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "0ba9fea",
+ "timestamp": "2026-12-13T08:34:36+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 4259840,
+ "latency_bs1_1t_ms": 4.47663549994104,
+ "latency_bs1_ms": 2.683188999981212,
+ "throughput_bs64": 1844.6773592944776,
+ "infer_mem_mb": 7.9453125,
+ "gen_ms_per_token": 0.9020456562467416
+}

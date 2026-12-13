@@ -81,27 +81,27 @@ Each model is trained from scratch for the *same wall-clock budget* on the task,
 
 | # | model | family | **val_bpc** ↓ | val nats | gen ms/token (1T) | params | FLOPs | steps | train samples/s | train mem MB | lat bs1 1T ms | lat bs1 ms | thrpt bs64 /s | infer mem MB |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | `lstm` | rnn | **2.1557** | 1.494 | 1.13 | 877K | 4.3M | 3,487 | 372 | 215 | 4.91 | 2.77 | 1,772 | 12 |
-| 2 | `gpt_nano` | transformer | **2.1601** | 1.497 | 0.62 | 808K | 238.1M | 2,819 | 301 | 433 | 3.45 | 1.99 | 1,083 | 0 |
-| 3 | `gated_retnet` | rnn | **2.1710** | 1.505 | 0.81 | 876K | 255.4M | 2,271 | 242 | 652 | 4.18 | 3.47 | 763 | 0 |
-| 4 | `mingru` | rnn | **2.1785** | 1.510 | 0.50 | 939K | 238.1M | 2,264 | 241 | 642 | 4.59 | 3.57 | 895 | 0 |
-| 5 | `looped_gpt` | looped | **2.2082** | 1.531 | 0.75 | 215K | 238.1M | 2,922 | 312 | 426 | 4.09 | 2.64 | 1,033 | 0 |
+| 1 | `gpt_nano` | transformer | **2.1599** ± 0.0056 | 1.493 | 0.74 | 808K | 238.1M | 2,962 | 316 | 433 | 3.53 | 2.16 | 1,079 | 0 |
+| 2 | `lstm` | rnn | **2.1610** ± 0.0087 | 1.495 | 0.78 | 877K | 4.3M | 3,803 | 406 | 216 | 4.62 | 2.65 | 1,851 | 9 |
+| 3 | `mingru` | rnn | **2.1707** ± 0.0121 | 1.495 | 0.48 | 939K | 238.1M | 2,279 | 243 | 636 | 4.30 | 3.38 | 936 | 0 |
+| 4 | `gated_retnet` | rnn | **2.1733** ± 0.0083 | 1.502 | 0.84 | 876K | 255.4M | 2,239 | 239 | 657 | 4.71 | 3.32 | 760 | 0 |
+| 5 | `looped_gpt` | looped | **2.2025** ± 0.0103 | 1.518 | 0.66 | 215K | 238.1M | 2,958 | 315 | 426 | 3.79 | 2.47 | 1,033 | 0 |
 | 6 | `gpt_nano_bitnet` | transformer | **2.2242** | 1.542 | 1.40 | 811K | 238.1M | 1,917 | 204 | 619 | 5.64 | 4.19 | 624 | 0 |
-| 7 | `retnet` | rnn | **2.2509** | 1.560 | 0.89 | 874K | 254.8M | 2,554 | 272 | 600 | 5.04 | 3.33 | 837 | 0 |
+| 7 | `retnet` | rnn | **2.2468** ± 0.0075 | 1.560 | 0.74 | 874K | 254.8M | 2,505 | 267 | 613 | 5.12 | 3.38 | 761 | 0 |
 | 8 | `ngram` | count-based | **2.2881** | 1.586 | 0.24 | 1.31M | - | 1 | - | 42 | 2.35 | 2.34 | 255 | 54 |
 
 **Test-time compute sweep** (looped / recursive models re-evaluated with more or fewer iterations than trained; cell = score / batch-1 single-thread latency):
 
 | `looped_gpt` (loops) | 1 | 2 | 4 | 6 | 8 |
 |---|---|---|---|---|---|
-| val_bpc / ms | 4.1969 / 1.08 | 2.6792 / 2.06 | 2.2082 / 4.03 | 2.2845 / 6.08 | 2.4302 / 7.99 |
+| val_bpc / ms | 4.0501 / 0.93 | 2.6366 / 1.85 | 2.1906 / 3.54 | 2.2599 / 5.34 | 2.3933 / 6.38 |
 
-<details><summary>Sample from <code>lstm</code></summary>
+<details><summary>Sample from <code>gpt_nano</code></summary>
 
 > ROMEO:
-> Thou must know the fire of means from whence there
-> pounting them here he hath been even in the contrary,
-> And sit by my c
+> Thou must know soldier of your ancient woels.
+> But come with the bear? he hath been even
+> To see his father's reign, and c
 
 </details>
 
@@ -153,12 +153,12 @@ Each model is trained from scratch for the *same wall-clock budget* on the task,
 
 | # | model | family | **pos_acc** ↑ | agent acc | ball acc | MSE | MPC catch rate | plan ms/step | params | FLOPs | steps | train samples/s | train mem MB | lat bs1 1T ms | lat bs1 ms | thrpt bs64 /s | infer mem MB |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | `transformer_wm` | world-model | **0.8828** | 0.977 | 0.789 | 0.0032 | 0.930 | 56.55 | 809K | 10.0M | 4,462 | 793 | 169 | 1.25 | 1.20 | 11,707 | 0 |
-| 2 | `conv_wm` | world-model | **0.7445** | 0.999 | 0.490 | 0.0048 | 0.750 | 95.14 | 273K | 26.6M | 1,701 | 302 | 337 | 0.92 | 0.65 | 12,053 | 0 |
-| 3 | `rssm_wm` | world-model | **0.6683** | 0.995 | 0.342 | 0.0049 | 0.898 | 13.01 | 519K | 6.4M | 3,706 | 659 | 163 | 0.95 | 0.89 | 20,672 | 0 |
-| 4 | `jepa_wm` | world-model | **0.5023** | 1.000 | 0.005 | 0.0061 | 0.359 | 54.11 | 826K | 9.2M | 4,551 | 809 | 174 | 1.06 | 0.98 | 13,501 | 0 |
+| 1 | `transformer_wm` | world-model | **0.8834** ± 0.0256 | 0.979 | 0.737 | 0.0034 | 0.922 | 53.47 | 809K | 10.0M | 4,586 | 815 | 172 | 1.40 | 1.26 | 11,535 | 0 |
+| 2 | `conv_wm` | world-model | **0.7571** ± 0.0158 | 1.000 | 0.549 | 0.0048 | 0.797 | 92.37 | 273K | 26.6M | 1,666 | 296 | 353 | 0.92 | 0.74 | 11,188 | 0 |
+| 3 | `rssm_wm` | world-model | **0.6120** ± 0.0494 | 0.887 | 0.265 | 0.0064 | 0.875 | 14.50 | 519K | 6.4M | 3,850 | 684 | 163 | 1.05 | 0.93 | 17,939 | 1 |
+| 4 | `jepa_wm` | world-model | **0.5022** ± 0.0001 | 1.000 | 0.004 | 0.0061 | 0.414 | 50.07 | 826K | 9.2M | 4,610 | 819 | 178 | 1.21 | 1.12 | 12,637 | 0 |
 
-**MPC catch-the-ball** (random-shooting planner, 64 candidates x 8 steps, 12 env steps, 128 episodes; reference policies without a learned model: oracle simulator 0.992, greedy chase of the last seen ball 0.656, random 0.328).
+**MPC catch-the-ball** (random-shooting planner, 64 candidates x 8 steps, 12 env steps, 128 episodes; reference policies without a learned model: oracle simulator 0.977, greedy chase of the last seen ball 0.672, random 0.266).
 
 
 # Deployment backends

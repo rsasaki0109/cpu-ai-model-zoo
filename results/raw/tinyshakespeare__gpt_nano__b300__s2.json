@@ -1,0 +1,209 @@
+{
+ "task": "tinyshakespeare",
+ "model": "gpt_nano",
+ "family": "transformer",
+ "tags": [],
+ "budget_s": 300.0,
+ "seed": 2,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 2.154308386290273,
+ "metrics": {
+  "val_loss": 1.4932527840137482,
+  "val_bpc": 2.154308386290273,
+  "sample": "ROMEO:\nThou must know soldier of your ancient woels.\nBut come with the bear? he hath been even\nTo see his father's reign, and c"
+ },
+ "params": 808320,
+ "model_size_mb": 3.14599609375,
+ "train_time_s": 300.098008856,
+ "steps": 2990,
+ "samples_per_s": 318.8291730582971,
+ "train_logs": {
+  "train_time_s": 300.098008856,
+  "steps": 2990,
+  "samples": 95680,
+  "samples_per_s": 318.8291730582971,
+  "final_train_loss": 1.1940626119113793,
+  "train_peak_rss_mb": 666.46484375
+ },
+ "history": [
+  {
+   "t": 10.07,
+   "step": 101,
+   "loss": 2.34292
+  },
+  {
+   "t": 20.07,
+   "step": 203,
+   "loss": 1.92169
+  },
+  {
+   "t": 30.16,
+   "step": 307,
+   "loss": 1.71971
+  },
+  {
+   "t": 40.22,
+   "step": 413,
+   "loss": 1.60938
+  },
+  {
+   "t": 50.29,
+   "step": 513,
+   "loss": 1.54482
+  },
+  {
+   "t": 60.35,
+   "step": 617,
+   "loss": 1.51361
+  },
+  {
+   "t": 70.44,
+   "step": 718,
+   "loss": 1.47455
+  },
+  {
+   "t": 80.54,
+   "step": 816,
+   "loss": 1.45015
+  },
+  {
+   "t": 90.63,
+   "step": 915,
+   "loss": 1.42783
+  },
+  {
+   "t": 100.7,
+   "step": 1015,
+   "loss": 1.40547
+  },
+  {
+   "t": 110.76,
+   "step": 1113,
+   "loss": 1.38254
+  },
+  {
+   "t": 120.86,
+   "step": 1211,
+   "loss": 1.36376
+  },
+  {
+   "t": 130.93,
+   "step": 1313,
+   "loss": 1.35584
+  },
+  {
+   "t": 141.02,
+   "step": 1416,
+   "loss": 1.3424
+  },
+  {
+   "t": 151.06,
+   "step": 1514,
+   "loss": 1.32605
+  },
+  {
+   "t": 161.12,
+   "step": 1614,
+   "loss": 1.30553
+  },
+  {
+   "t": 171.18,
+   "step": 1717,
+   "loss": 1.29119
+  },
+  {
+   "t": 181.22,
+   "step": 1816,
+   "loss": 1.28526
+  },
+  {
+   "t": 191.31,
+   "step": 1917,
+   "loss": 1.26806
+  },
+  {
+   "t": 201.35,
+   "step": 2016,
+   "loss": 1.26335
+  },
+  {
+   "t": 211.38,
+   "step": 2114,
+   "loss": 1.24794
+  },
+  {
+   "t": 221.4,
+   "step": 2211,
+   "loss": 1.2381
+  },
+  {
+   "t": 231.44,
+   "step": 2305,
+   "loss": 1.23067
+  },
+  {
+   "t": 241.48,
+   "step": 2400,
+   "loss": 1.21532
+  },
+  {
+   "t": 251.49,
+   "step": 2501,
+   "loss": 1.21311
+  },
+  {
+   "t": 261.56,
+   "step": 2601,
+   "loss": 1.20688
+  },
+  {
+   "t": 271.59,
+   "step": 2702,
+   "loss": 1.20421
+  },
+  {
+   "t": 281.61,
+   "step": 2804,
+   "loss": 1.19641
+  },
+  {
+   "t": 291.66,
+   "step": 2907,
+   "loss": 1.19322
+  }
+ ],
+ "eval_time_s": 0.319784427999366,
+ "train_mem_mb": 431.0703125,
+ "data_rss_mb": 235.39453125,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 2
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "0ba9fea",
+ "timestamp": "2026-12-13T09:20:32+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 238059520,
+ "latency_bs1_1t_ms": 3.5399874996073777,
+ "latency_bs1_ms": 2.293658999406034,
+ "throughput_bs64": 1096.2738064529767,
+ "infer_mem_mb": 0.0,
+ "gen_ms_per_token": 0.7416239687358939
+}

@@ -1,0 +1,238 @@
+{
+ "task": "tinyshakespeare",
+ "model": "looped_gpt",
+ "family": "looped",
+ "tags": [
+  "novel"
+ ],
+ "budget_s": 300.0,
+ "seed": 1,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 2.2087645858985083,
+ "metrics": {
+  "val_loss": 1.530998945236206,
+  "val_bpc": 2.2087645858985083,
+  "sample": "ROMEO:\nThou must know she fild, and am your disgulst,\nAnd praise his time rechange of secrets!\nThese is something we well a man"
+ },
+ "params": 214656,
+ "model_size_mb": 0.83447265625,
+ "train_time_s": 300.0027752189999,
+ "steps": 3022,
+ "samples_per_s": 322.34368475227194,
+ "train_logs": {
+  "train_time_s": 300.0027752189999,
+  "steps": 3022,
+  "samples": 96704,
+  "samples_per_s": 322.34368475227194,
+  "final_train_loss": 1.2685020532250364,
+  "train_peak_rss_mb": 657.7109375
+ },
+ "history": [
+  {
+   "t": 10.08,
+   "step": 102,
+   "loss": 2.38644
+  },
+  {
+   "t": 20.14,
+   "step": 199,
+   "loss": 1.94763
+  },
+  {
+   "t": 30.21,
+   "step": 299,
+   "loss": 1.75433
+  },
+  {
+   "t": 40.27,
+   "step": 399,
+   "loss": 1.64313
+  },
+  {
+   "t": 50.28,
+   "step": 498,
+   "loss": 1.60355
+  },
+  {
+   "t": 60.33,
+   "step": 600,
+   "loss": 1.56059
+  },
+  {
+   "t": 70.37,
+   "step": 702,
+   "loss": 1.53242
+  },
+  {
+   "t": 80.42,
+   "step": 807,
+   "loss": 1.51098
+  },
+  {
+   "t": 90.44,
+   "step": 910,
+   "loss": 1.48426
+  },
+  {
+   "t": 100.5,
+   "step": 1014,
+   "loss": 1.47878
+  },
+  {
+   "t": 110.56,
+   "step": 1118,
+   "loss": 1.43982
+  },
+  {
+   "t": 120.61,
+   "step": 1223,
+   "loss": 1.43622
+  },
+  {
+   "t": 130.7,
+   "step": 1326,
+   "loss": 1.41941
+  },
+  {
+   "t": 140.73,
+   "step": 1428,
+   "loss": 1.40761
+  },
+  {
+   "t": 150.74,
+   "step": 1536,
+   "loss": 1.39612
+  },
+  {
+   "t": 160.81,
+   "step": 1639,
+   "loss": 1.37468
+  },
+  {
+   "t": 170.86,
+   "step": 1741,
+   "loss": 1.36772
+  },
+  {
+   "t": 180.95,
+   "step": 1841,
+   "loss": 1.34941
+  },
+  {
+   "t": 190.97,
+   "step": 1943,
+   "loss": 1.33638
+  },
+  {
+   "t": 201.06,
+   "step": 2045,
+   "loss": 1.33538
+  },
+  {
+   "t": 211.11,
+   "step": 2147,
+   "loss": 1.31131
+  },
+  {
+   "t": 221.15,
+   "step": 2253,
+   "loss": 1.31268
+  },
+  {
+   "t": 231.18,
+   "step": 2355,
+   "loss": 1.30215
+  },
+  {
+   "t": 241.25,
+   "step": 2457,
+   "loss": 1.28935
+  },
+  {
+   "t": 251.3,
+   "step": 2553,
+   "loss": 1.28442
+  },
+  {
+   "t": 261.34,
+   "step": 2649,
+   "loss": 1.27074
+  },
+  {
+   "t": 271.42,
+   "step": 2749,
+   "loss": 1.27358
+  },
+  {
+   "t": 281.45,
+   "step": 2845,
+   "loss": 1.27037
+  },
+  {
+   "t": 291.45,
+   "step": 2940,
+   "loss": 1.26828
+  }
+ ],
+ "eval_time_s": 0.3387633319998713,
+ "train_mem_mb": 422.31640625,
+ "data_rss_mb": 235.39453125,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 1
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "0ba9fea",
+ "timestamp": "2026-12-13T09:25:38+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 238059520,
+ "latency_bs1_1t_ms": 3.647475999969174,
+ "latency_bs1_ms": 2.4039939999056514,
+ "throughput_bs64": 1088.1686340385756,
+ "infer_mem_mb": 0.0,
+ "gen_ms_per_token": 0.5858135156273647,
+ "anytime": [
+  {
+   "value": 1,
+   "score": 3.9784540244912487,
+   "latency_bs1_1t_ms": 0.9067330001926166
+  },
+  {
+   "value": 2,
+   "score": 2.7089254340466455,
+   "latency_bs1_1t_ms": 1.6570660000070347
+  },
+  {
+   "value": 4,
+   "score": 2.2087645858985083,
+   "latency_bs1_1t_ms": 3.2361080002374365
+  },
+  {
+   "value": 6,
+   "score": 2.2986752669560877,
+   "latency_bs1_1t_ms": 5.6002504998105
+  },
+  {
+   "value": 8,
+   "score": 2.4693713156077917,
+   "latency_bs1_1t_ms": 7.279433999428875
+  }
+ ]
+}

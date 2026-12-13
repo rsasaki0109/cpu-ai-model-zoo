@@ -58,8 +58,8 @@ cpuzoo bench --suite smoke                               # 約 2 分の動作確
 * **誤差逆伝播なしでも戦える**: `kmeans_ridge` は CIFAR-10 73.8%、Kneser-Ney `ngram` は 1 秒未満で 2.29 bpc。
 * **FLOPs ≠ CPU コスト**: `mobilenetv2_tiny` は `resnet8` より FLOPs が 25% 少ないのに、バッチ 1 では 1.9〜2.3 倍遅い。
 * **ループ化はパラメータ削減に有効**: `looped_gpt` は 1/4 のパラメータで `gpt_nano` に 0.05 bpc 差。
-* **線形 Attention では「入力依存の減衰」が鍵**: 減衰が固定の RetNet 型（`retnet`）は 2.25 bpc 止まりだったが、減衰を入力依存にした `gated_retnet`（Mamba-2/SSD 型、パラメータ +2K）は同条件で **2.171 bpc** となり、`retnet` より 0.08 良く `mingru`（2.179）も上回った。
-* **World Model は計画に使えてこそ**: MPC によるボール捕獲率は `transformer_wm` 93%、`rssm_wm` 90%（計画コストは 1/4）。真のシミュレータ 99%、モデルなしの追跡 66%。`jepa_wm` は 36% で、ボールを潜在表現から落としているため追跡方策にも負ける。
+* **線形 Attention では「入力依存の減衰」が鍵**: 減衰が固定の RetNet 型（`retnet`）は 2.25 bpc 止まりだったが、減衰を入力依存にした `gated_retnet`（Mamba-2/SSD 型、パラメータ +2K）は 3 シードで **2.173 ± 0.008 bpc**（`retnet` は 2.247 ± 0.008）。改善は安定しており、`mingru`（2.171 ± 0.012）と同等。上位 4 モデル（gpt_nano / lstm / mingru / gated_retnet）は 0.013 bpc 以内で、ほぼ横並び。
+* **World Model は計画に使えてこそ**: MPC によるボール捕獲率（3 シード）は `transformer_wm` 93 ± 1%、`rssm_wm` 87 ± 3%（計画コストは 1/4。開ループの位置精度は 0.61 と低いのに計画は得意）。真のシミュレータ 99%、モデルなしの追跡 66%。`jepa_wm` は 35% で、ボールを潜在表現から落としているため追跡方策にも負ける。
 * **推論バックエンドの効果は大きい**: ONNX Runtime で CNN のバッチ 1 レイテンシが 2.2〜5.3 倍改善。ORT の動的 int8 で MLP 8.6 倍、ViT 2.6 倍、LSTM 2.9 倍、RetNet 2.8 倍（精度変化はごくわずか）。BitNet は専用カーネルなしでは速くならない。
 
 ## モデルの追加

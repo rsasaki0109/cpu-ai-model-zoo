@@ -1,0 +1,238 @@
+{
+ "task": "tinyshakespeare",
+ "model": "looped_gpt",
+ "family": "looped",
+ "tags": [
+  "novel"
+ ],
+ "budget_s": 300.0,
+ "seed": 2,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 2.190560824243958,
+ "metrics": {
+  "val_loss": 1.5183810591697693,
+  "val_bpc": 2.190560824243958,
+  "sample": "ROMEO:\nThy father had selt it one tears that wilt strange\nThat you to waker change him beheld for their\nstands, your way we all"
+ },
+ "params": 214656,
+ "model_size_mb": 0.83447265625,
+ "train_time_s": 300.07356357699973,
+ "steps": 2929,
+ "samples_per_s": 312.35007470409545,
+ "train_logs": {
+  "train_time_s": 300.07356357699973,
+  "steps": 2929,
+  "samples": 93728,
+  "samples_per_s": 312.35007470409545,
+  "final_train_loss": 1.2673459804041154,
+  "train_peak_rss_mb": 664.09765625
+ },
+ "history": [
+  {
+   "t": 10.09,
+   "step": 92,
+   "loss": 2.42993
+  },
+  {
+   "t": 20.16,
+   "step": 185,
+   "loss": 1.94088
+  },
+  {
+   "t": 30.18,
+   "step": 282,
+   "loss": 1.73629
+  },
+  {
+   "t": 40.27,
+   "step": 381,
+   "loss": 1.65112
+  },
+  {
+   "t": 50.27,
+   "step": 480,
+   "loss": 1.59428
+  },
+  {
+   "t": 60.34,
+   "step": 581,
+   "loss": 1.56125
+  },
+  {
+   "t": 70.42,
+   "step": 685,
+   "loss": 1.5208
+  },
+  {
+   "t": 80.43,
+   "step": 786,
+   "loss": 1.50371
+  },
+  {
+   "t": 90.47,
+   "step": 887,
+   "loss": 1.47806
+  },
+  {
+   "t": 100.51,
+   "step": 986,
+   "loss": 1.46466
+  },
+  {
+   "t": 110.52,
+   "step": 1085,
+   "loss": 1.45487
+  },
+  {
+   "t": 120.59,
+   "step": 1184,
+   "loss": 1.42773
+  },
+  {
+   "t": 130.63,
+   "step": 1282,
+   "loss": 1.4169
+  },
+  {
+   "t": 140.66,
+   "step": 1383,
+   "loss": 1.41259
+  },
+  {
+   "t": 150.68,
+   "step": 1487,
+   "loss": 1.38867
+  },
+  {
+   "t": 160.81,
+   "step": 1589,
+   "loss": 1.36942
+  },
+  {
+   "t": 170.82,
+   "step": 1688,
+   "loss": 1.36331
+  },
+  {
+   "t": 180.92,
+   "step": 1791,
+   "loss": 1.35203
+  },
+  {
+   "t": 190.94,
+   "step": 1887,
+   "loss": 1.34688
+  },
+  {
+   "t": 200.97,
+   "step": 1988,
+   "loss": 1.33479
+  },
+  {
+   "t": 211.05,
+   "step": 2091,
+   "loss": 1.32944
+  },
+  {
+   "t": 221.1,
+   "step": 2192,
+   "loss": 1.31078
+  },
+  {
+   "t": 231.11,
+   "step": 2288,
+   "loss": 1.30803
+  },
+  {
+   "t": 241.17,
+   "step": 2385,
+   "loss": 1.28992
+  },
+  {
+   "t": 251.27,
+   "step": 2481,
+   "loss": 1.29007
+  },
+  {
+   "t": 261.35,
+   "step": 2573,
+   "loss": 1.27681
+  },
+  {
+   "t": 271.39,
+   "step": 2663,
+   "loss": 1.27802
+  },
+  {
+   "t": 281.48,
+   "step": 2754,
+   "loss": 1.26879
+  },
+  {
+   "t": 291.59,
+   "step": 2851,
+   "loss": 1.27078
+  }
+ ],
+ "eval_time_s": 0.3330026120002003,
+ "train_mem_mb": 428.69921875,
+ "data_rss_mb": 235.3984375,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 2
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "0ba9fea",
+ "timestamp": "2026-12-13T09:30:48+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 238059520,
+ "latency_bs1_1t_ms": 3.6292739996497403,
+ "latency_bs1_ms": 2.3671210001339205,
+ "throughput_bs64": 976.4777346532767,
+ "infer_mem_mb": 0.0,
+ "gen_ms_per_token": 0.6606946875109543,
+ "anytime": [
+  {
+   "value": 1,
+   "score": 4.050089012150555,
+   "latency_bs1_1t_ms": 0.9285974997510493
+  },
+  {
+   "value": 2,
+   "score": 2.636643060693829,
+   "latency_bs1_1t_ms": 1.8481910001355573
+  },
+  {
+   "value": 4,
+   "score": 2.190560824243958,
+   "latency_bs1_1t_ms": 3.544404000422219
+  },
+  {
+   "value": 6,
+   "score": 2.259861061426476,
+   "latency_bs1_1t_ms": 5.343875999642478
+  },
+  {
+   "value": 8,
+   "score": 2.393295778898871,
+   "latency_bs1_1t_ms": 6.380300999808242
+  }
+ ]
+}

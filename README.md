@@ -68,10 +68,10 @@ model trained from scratch within the stated wall-clock budget. Latency = batch 
 | MNIST (60 s) | `airnet` **99.61%** | `resnet8` 99.41% | `lenet5` 99.34% at 0.12 ms latency |
 | Fashion-MNIST (60 s) | `airnet` **93.00%** | `lenet5` 91.00% | `kmeans_ridge` 89.55% without backprop |
 | CIFAR-10 (180 s) | `airnet` **89.75%** | `mobilenetv2_tiny` 80.69% | `kmeans_ridge` 73.84%, no backprop, beats ViT (66.4%) |
-| TinyShakespeare (300 s) | `lstm` **2.156 bpc** | `gpt_nano` 2.160 | `looped_gpt` 2.208 with 1/4 of the params; `ngram` 2.288 fitted in 0.1 s |
+| TinyShakespeare (300 s, 3 seeds) | `gpt_nano` **2.160 ± 0.006** | `lstm` 2.161 ± 0.009 | `mingru` 2.171, `gated_retnet` 2.173 (O(1) state); `looped_gpt` 2.203 with 1/4 of the params; `ngram` 2.288 in 0.1 s |
 | Addition, OOD lengths 9-16 (180 s) | `gru_algo` **1.000** | `transformer_algo` 0.891 | `trm_algo` 0.645 |
 | Parity, OOD lengths 9-16 (60 s) | `gru_algo` **1.000** | `looped_transformer_algo` 0.399 | fixed transformer 0.277 |
-| BallRoom world model (180 s) | `transformer_wm` **0.883** pos. acc, **0.93** MPC catch rate | `rssm_wm` 0.90 catch rate at 1/4 of the planning cost | `jepa_wm` plans worse than a model-free chaser (0.36 vs 0.66) |
+| BallRoom world model (180 s, 3 seeds) | `transformer_wm` **0.883 ± 0.026** pos. acc, **0.93 ± 0.01** MPC catch rate | `rssm_wm` 0.87 ± 0.03 catch rate at 1/4 of the planning cost | `jepa_wm` plans worse than a model-free chaser (0.35 vs 0.66) |
 
 ![CIFAR-10 quality vs latency](results/plots/cifar10_b180.svg)
 
@@ -109,24 +109,28 @@ model trained from scratch within the stated wall-clock budget. Latency = batch 
    classic LSTM, with fused oneDNN kernels, remained the best LM overall (2.156 bpc).
    **Data-dependent decay is the ingredient that matters for linear attention.** RetNet-style
    retention (`retnet`, fixed per-head decay) reached only 2.25 bpc. Making the decay
-   input-dependent (`gated_retnet`, Mamba-2/SSD-style scalar gate per head, +2K params,
-   same session and budget) gives **2.171 bpc — 0.08 better than `retnet` and ahead of
-   `mingru` (2.179)**, at 0.81 ms/token streaming generation with a constant-size state.
+   input-dependent (`gated_retnet`, Mamba-2/SSD-style scalar gate per head, +2K params)
+   gives **2.173 ± 0.008 bpc vs 2.247 ± 0.008 for `retnet` over 3 seeds** — a robust 0.07 bpc
+   gain — and ties `mingru` (2.171 ± 0.012), with a constant-size state for streaming.
+   Over 3 seeds the top four LMs (`gpt_nano`, `lstm`, `mingru`, `gated_retnet`) are all
+   within 0.013 bpc, i.e. within about one standard deviation of each other.
 7. **World models need memory, and decoder-free latents can lose what matters.** With a
-   flickering ball, the 2-frame pixel predictor falls to 0.74 position accuracy while the
-   recurrent RSSM (0.90) and transformer (0.92) world models track the hidden state. The
+   flickering ball, the 2-frame pixel predictor falls to 0.76 position accuracy while the
+   transformer world model (0.88) tracks the hidden state. The
    JEPA-style model learns the controllable agent perfectly but its encoder drops the
    passive ball entirely (a known failure mode of latent-prediction objectives; documented
    in `cpuzoo/models/world.py`). RSSM needed Gaussian instead of categorical latents to
    learn within budget.
    **Closing the loop:** in the MPC "catch the ball" benchmark (random-shooting planner,
    the ball is faster than the agent so it must be intercepted), `transformer_wm` catches it
-   in 93% of episodes and `rssm_wm` in 90% — close to the true-simulator planner (99%) and
-   far above a model-free greedy chaser (66%). RSSM plans 4x cheaper (13 vs 57 ms per
-   step) because its imagination is a small recurrent update, and it planned well despite
-   a lower open-loop pixel-position score in this run (0.67; 0.90 previously — RSSM training
-   is high-variance). `jepa_wm` (36%) is *worse* than the greedy chaser: a latent that has
-   dropped the ball cannot be planned with. Open-loop accuracy is a proxy; planning is the test.
+   in 93 ± 1% of episodes and `rssm_wm` in 87 ± 3% (3 seeds) — close to the true-simulator
+   planner (99%) and far above a model-free greedy chaser (66%). RSSM plans 4x cheaper
+   (13 vs 57 ms per step) because its imagination is a small recurrent update, and it plans
+   far better than its open-loop position accuracy suggests (0.61 ± 0.05, below the 2-frame
+   `conv_wm` at 0.76, which only catches 75%): its errors are blurry or misplaced frames
+   late in the 12-step horizon, which matter little for an 8-step receding-horizon planner.
+   `jepa_wm` (35%) is *worse* than the greedy chaser: a latent that has dropped the ball
+   cannot be planned with. Open-loop accuracy is a proxy; planning is the test.
 8. **ViTs and ternary weights cost accuracy at this scale.** ViT-tiny trails small CNNs on
    every image task; BitNet b1.58 QAT costs 3-11 accuracy points (images) and 0.05 bpc
    (text), and is slower until packed ternary kernels are added (roadmap).

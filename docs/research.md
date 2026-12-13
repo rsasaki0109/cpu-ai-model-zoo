@@ -141,9 +141,9 @@ position accuracy (and pixel MSE), which is what matters for planning.
 | 3b | Only looped/recursive models (and RNNs) extrapolate on algorithmic tasks | **Did not hold at this scale** | GRU perfect; fixed RoPE transformer (0.89 OOD on addition) beat the looped transformer (0.85) and TRM (0.64) |
 | 4 | ViTs lose to CNNs at small compute | **Held** | ViT-tiny last among non-MLP models on all three image tasks |
 | 5 | Latent (JEPA) world models are cheaper but fragile | **Held (fragile)** | encoder drops the passive, partially observed ball under every variance regulariser tried; InfoNCE keeps it but destabilises rollouts; MPC catch rate 0.36, below a model-free greedy chaser (0.66) |
-| 6 | Open-loop prediction accuracy predicts usefulness for planning | **Roughly, not exactly** | MPC catch rate: transformer_wm 0.93 (pos. acc 0.88), rssm_wm 0.90 (pos. acc 0.67 in the same run), conv_wm 0.75 (0.74), jepa_wm 0.36 (0.50); true-simulator planner 0.99 |
+| 6 | Open-loop prediction accuracy predicts usefulness for planning | **Did not hold** | 3 seeds, MPC catch rate (pos. acc): transformer_wm 0.93 (0.88), rssm_wm 0.87 (0.61), conv_wm 0.75 (0.76), jepa_wm 0.35 (0.50); RSSM ranks last-but-one on open-loop accuracy but second on planning; true-simulator planner 0.99 |
 | 7 | Fixed-decay linear attention (RetNet) is a free lunch vs. gated RNNs on CPU | **Did not hold** | `retnet` 2.243-2.251 bpc vs `mingru` 2.179-2.186 and `lstm` 2.156 at 300 s; it speeds up most under ORT int8 (2.8x) |
-| 7b | ...and data-dependent decay closes the gap | **Held** | `gated_retnet` 2.171 vs `retnet` 2.251 vs `mingru` 2.179 (same session, 300 s); +2K params |
+| 7b | ...and data-dependent decay closes the gap | **Held (3 seeds)** | `gated_retnet` 2.173 ± 0.008 vs `retnet` 2.247 ± 0.008 vs `mingru` 2.171 ± 0.012 (300 s); +2K params |
 | 8 | Exporting to an inference runtime beats architecture tweaks for latency | **Held** | ORT fp32 2.2-5.3x on every CNN; ORT int8 2.6-8.6x on MLP/ViT/LSTM/RetNet; PyTorch dynamic int8 mostly ≤1.2x |
 
 Additional lessons:
