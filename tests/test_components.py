@@ -272,3 +272,46 @@ def test_packed_ternary_kernel_neon_via_qemu(march):
         os.unlink(exe)
     assert r.returncode == 0 and "FAIL" not in r.stdout, r.stdout
     assert r.stdout.startswith("simd=4" if "dotprod" in march else "simd=5"), r.stdout
+
+
+@pytest.mark.parametrize("name", ["mamba", "rwkv7"])
+def test_mixer_parallel_matches_recurrent(name):
+    """Training-time parallel/chunked form == O(1)-state recurrent generation path."""
+    from cpuzoo.models import sequence as S
+
+    torch.manual_seed(0)
+    m = getattr(S, name)({"vocab_size": 20, "seq_len": 64, "task": "x"}).eval()
+    with torch.no_grad():
+        for p in m.parameters():  # move off the (often zero) init so every term matters
+            p.add_(torch.randn_like(p) * 0.05)
+        x = torch.randint(0, 20, (2, 70))
+        full = m(x)
+        st = [l["mix"].init_state(2) for l in m.layers]
+        outs = []
+        for t in range(x.shape[1]):
+            h = m.emb(x[:, t])
+            for i, l in enumerate(m.layers):
+                y, st[i] = l["mix"].step(l["n1"](h), st[i])
+                h = h + y
+                h = h + l["mlp"](l["n2"](h))
+            outs.append(m.head(m.norm(h)))
+    assert (full - torch.stack(outs, 1)).abs().max() < 1e-4
+
+
+def test_rwkv7_chunked_matches_sequential():
+    from cpuzoo.models.sequence import RWKV7Mixer
+
+    torch.manual_seed(0)
+    mx = RWKV7Mixer(64, head_size=16)
+    mx.reset_parameters()
+    with torch.no_grad():
+        for p in (mx.w2.weight, mx.a2.weight, mx.r_k, mx.a0):
+            p.normal_(0, 0.5)
+    for T in (5, 64, 150):  # shorter than, equal to and spanning several chunks
+        x = torch.randn(2, T, 64)
+        with torch.no_grad():
+            assert (mx(x) - mx.forward_sequential(x)).abs().max() < 1e-5
+    # gradients flow through the triangular solves
+    x = torch.randn(2, 40, 64, requires_grad=True)
+    mx(x).square().sum().backward()
+    assert torch.isfinite(x.grad).all() and mx.w1.weight.grad.abs().sum() > 0

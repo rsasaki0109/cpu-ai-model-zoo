@@ -1,4 +1,5 @@
-"""Character language models: GPT, looped GPT, BitNet GPT, LSTM and minGRU."""
+"""Character / token language models: GPT, looped GPT, BitNet GPT, LSTM, minGRU, RetNet,
+gated retention (Mamba-2/SSD style), Mamba-1 style selective SSM and RWKV-7 style delta rule."""
 from __future__ import annotations
 
 import math
@@ -442,3 +443,301 @@ def retnet(spec, dim=128, depth=4, heads=4):
                 reference="Dao & Gu 2024 'Transformers are SSMs' (Mamba-2); Sun et al. 2023", tags=("modern-rnn",))
 def gated_retnet(spec, dim=128, depth=4, heads=4):
     return RetNetLM(spec, dim, depth, heads, gated=True)
+
+
+# ----------------------------------------------------------------------------- selective SSM and RWKV-7
+
+
+class MixerLM(nn.Module, GenerateMixin):
+    """Shared shell for recurrent token mixers: [RMSNorm -> mixer, RMSNorm -> SwiGLU] x depth.
+
+    A mixer implements ``forward(x (B,T,D)) -> (B,T,D)``, ``init_state(B)`` and
+    ``step(x_t (B,D), state) -> (y_t, state)``; generation is O(1) per token."""
+
+    def __init__(self, spec, make_mixer, dim=128, depth=4):
+        super().__init__()
+        self.max_len = spec["seq_len"]
+        self.emb = nn.Embedding(spec["vocab_size"], dim)
+        self.layers = nn.ModuleList()
+        for _ in range(depth):
+            self.layers.append(nn.ModuleDict({
+                "n1": RMSNorm(dim), "mix": make_mixer(dim),
+                "n2": RMSNorm(dim), "mlp": SwiGLU(dim, (int(dim * 8 / 3) + 7) // 8 * 8),
+            }))
+        self.norm = RMSNorm(dim)
+        self.head = nn.Linear(dim, spec["vocab_size"], bias=False)
+        init_weights(self)
+        for l in self.layers:
+            l["mix"].reset_parameters()
+            l["mix"].out.weight.data.mul_(1 / math.sqrt(2 * depth))
+            l["mlp"].w3.weight.data.mul_(1 / math.sqrt(2 * depth))
+
+    def forward(self, x):
+        h = self.emb(x)
+        for l in self.layers:
+            h = h + l["mix"](l["n1"](h))
+            h = h + l["mlp"](l["n2"](h))
+        return self.head(self.norm(h))
+
+    @torch.inference_mode()
+    def generate(self, idx, n_new, temperature=0.8, generator=None, window=None):
+        B = idx.shape[0]
+        states = [l["mix"].init_state(B) for l in self.layers]
+
+        def step(tok):
+            h = self.emb(tok)
+            for i, l in enumerate(self.layers):
+                y, states[i] = l["mix"].step(l["n1"](h), states[i])
+                h = h + y
+                h = h + l["mlp"](l["n2"](h))
+            return self.head(self.norm(h))
+
+        logits = None
+        for t in range(idx.shape[1]):
+            logits = step(idx[:, t])
+        out = [idx]
+        for _ in range(n_new):
+            nxt = torch.multinomial(F.softmax(logits / temperature, -1), 1, generator=generator)
+            out.append(nxt)
+            logits = step(nxt[:, 0])
+        return torch.cat(out, 1)
+
+
+class SelectiveSSM(nn.Module):
+    """Mamba-1 style selective state space mixer (Gu & Dao, 2023), CPU-friendly form.
+
+    x -> (u, z); u -> causal depthwise conv -> SiLU; input-dependent step Delta_t (per channel),
+    B_t, C_t (shared over channels); diagonal state h[e, n]:
+        h_t = exp(Delta_t[e] A[e, n]) h_{t-1} + Delta_t[e] B_t[n] u_t[e],   y_t[e] = C_t . h_t[e] + D[e] u_t[e]
+    output y * SiLU(z). Unlike Mamba-2/SSD (``gated_retnet``) the decay differs per channel *and*
+    state dimension. Training runs the E*N independent recurrences through the same chunked
+    cumsum scan as minGRU (no custom kernel); generation carries (conv window, h)."""
+
+    CHUNK = 8
+    LOG_A_MIN = 10.0
+
+    def __init__(self, dim, expand=2, d_state=4, d_conv=4, dt_rank=8):
+        super().__init__()
+        E = expand * dim
+        self.E, self.N, self.K, self.R = E, d_state, d_conv, dt_rank
+        self.inp = nn.Linear(dim, 2 * E, bias=False)
+        self.conv = nn.Conv1d(E, E, d_conv, groups=E, padding=d_conv - 1)
+        self.x_proj = nn.Linear(E, dt_rank + 2 * d_state, bias=False)
+        self.dt_proj = nn.Linear(dt_rank, E)
+        self.A_log = nn.Parameter(torch.zeros(E, d_state))
+        self.D = nn.Parameter(torch.ones(E))
+        self.out = nn.Linear(E, dim, bias=False)
+
+    def reset_parameters(self):
+        with torch.no_grad():
+            # S4D-real init A = -(1..N); Delta initialised log-uniform in [1e-3, 1e-1]
+            self.A_log.copy_(torch.arange(1, self.N + 1, dtype=torch.float32).log().expand(self.E, -1))
+            dt = torch.exp(torch.rand(self.E) * (math.log(0.1) - math.log(1e-3)) + math.log(1e-3))
+            self.dt_proj.bias.copy_(dt + torch.log(-torch.expm1(-dt)))  # softplus^-1
+            nn.init.uniform_(self.dt_proj.weight, -self.R ** -0.5, self.R ** -0.5)
+            self.D.fill_(1.0)
+            self.conv.reset_parameters()
+
+    def _ssm_inputs(self, u):
+        dbc = self.x_proj(u)
+        dt, Bm, Cm = dbc.split([self.R, self.N, self.N], -1)
+        dt = F.softplus(self.dt_proj(dt))                                   # (..., E)
+        log_a = (dt[..., None] * -self.A_log.exp()).clamp_min(-self.LOG_A_MIN)  # (..., E, N)
+        b = (dt * u)[..., None] * Bm[..., None, :]                           # (..., E, N)
+        return log_a, b, Cm
+
+    def forward(self, x):
+        Bsz, T, _ = x.shape
+        u, z = self.inp(x).chunk(2, -1)
+        u = F.silu(self.conv(u.transpose(1, 2))[..., :T].transpose(1, 2))
+        log_a, b, Cm = self._ssm_inputs(u)
+        h = chunked_scan(log_a.reshape(Bsz, T, -1), b.reshape(Bsz, T, -1), self.CHUNK).view(Bsz, T, self.E, self.N)
+        y = (h * Cm[:, :, None, :]).sum(-1) + self.D * u
+        return self.out(y * F.silu(z))
+
+    def init_state(self, B):
+        return torch.zeros(B, self.E, self.K - 1), torch.zeros(B, self.E, self.N)
+
+    def step(self, x_t, state):
+        win, h = state
+        u, z = self.inp(x_t).chunk(2, -1)
+        full = torch.cat([win, u[..., None]], -1)                           # (B, E, K)
+        u = F.silu((full * self.conv.weight[:, 0]).sum(-1) + self.conv.bias)
+        log_a, b, Cm = self._ssm_inputs(u)
+        h = log_a.exp() * h + b
+        y = (h * Cm[:, None, :]).sum(-1) + self.D * u
+        return self.out(y * F.silu(z)), (full[..., 1:], h)
+
+
+class RWKV7Mixer(nn.Module):
+    """RWKV-7 "Goose" time mixing (Peng et al., 2025), simplified: generalised delta rule.
+
+    Per head a matrix state S (d_v x d_k) evolves as
+        S_t = S_{t-1} (diag(w_t) - kappa_t^T (a_t * kappa_t)) + v_t^T k_t,      y_t = S_t r_t
+    with a data-dependent *vector* decay w_t in (0.55, 1) (low-rank), an in-context learning rate
+    a_t in (0, 1) and a normalised removal key kappa_t. The state can both decay and *overwrite*
+    what is stored under a key, which plain linear attention / RetNet cannot. Kept from RWKV-7:
+    token shift, LoRA decay/ICL-rate, the k-mixing by a, the "bonus" (r.k) v term, per-head
+    GroupNorm and an output gate. Dropped: value residual across layers and the ReLU^2 channel
+    mix (the shell's SwiGLU is used for comparability). Training uses a chunk-parallel form
+    (WY-style triangular solve per chunk, see :meth:`_chunked`)."""
+
+    def __init__(self, dim, head_size=32, lora=16):
+        super().__init__()
+        self.H, self.S = dim // head_size, head_size
+        self.mu = nn.Parameter(torch.zeros(6, dim))  # token-shift lerp for r, w, k, v, a, g
+        self.r = nn.Linear(dim, dim, bias=False)
+        self.k = nn.Linear(dim, dim, bias=False)
+        self.v = nn.Linear(dim, dim, bias=False)
+        self.w0 = nn.Parameter(torch.zeros(dim))
+        self.w1 = nn.Linear(dim, lora, bias=False)
+        self.w2 = nn.Linear(lora, dim, bias=False)
+        self.a0 = nn.Parameter(torch.zeros(dim))
+        self.a1 = nn.Linear(dim, lora, bias=False)
+        self.a2 = nn.Linear(lora, dim, bias=False)
+        self.g = nn.Linear(dim, dim, bias=False)
+        self.k_k = nn.Parameter(torch.ones(dim) * 0.85)
+        self.k_a = nn.Parameter(torch.ones(dim))
+        self.r_k = nn.Parameter(torch.zeros(self.H, head_size))
+        self.ln = nn.GroupNorm(self.H, dim, eps=64e-5)
+        self.out = nn.Linear(dim, dim, bias=False)
+
+    def reset_parameters(self):
+        with torch.no_grad():
+            D = self.mu.shape[1]
+            ramp = torch.arange(D) / max(D - 1, 1)
+            self.mu.copy_(torch.stack([0.5 * ramp ** 0.5] * 6))
+            # decay init: slow channels (w ~ 0.99) to fast ones (w ~ 0.6), as RWKV's per-channel ramp
+            self.w0.copy_(-6 + 8 * ramp ** 0.9)
+            self.a0.zero_()
+            nn.init.zeros_(self.w2.weight)
+            nn.init.zeros_(self.a2.weight)
+            self.k_k.fill_(0.85)
+            self.k_a.fill_(1.0)
+            self.r_k.zero_()
+            self.ln.reset_parameters()
+
+    def _proj(self, x, x_prev):
+        xx = x_prev - x
+        xr, xw, xk, xv, xa, xg = (x + xx * self.mu[i] for i in range(6))
+        r, k, v = self.r(xr), self.k(xk), self.v(xv)
+        w = torch.exp(-0.606531 * torch.sigmoid(self.w0 + self.w2(torch.tanh(self.w1(xw)))))  # (0.545, 1)
+        a = torch.sigmoid(self.a0 + self.a2(self.a1(xa)))
+        g = torch.sigmoid(self.g(xg))
+        kk = k * self.k_k
+        kk = F.normalize(kk.view(*kk.shape[:-1], self.H, self.S), dim=-1).view_as(kk)
+        k = k * (1 + (a - 1) * self.k_a)
+        return r, w, k, v, a, kk, g
+
+    def _finish(self, y, r, k, v, g):
+        shp = y.shape
+        y = self.ln(y.reshape(-1, shp[-1])).view(shp)
+        rh, kh, vh = (t.view(*t.shape[:-1], self.H, self.S) for t in (r, k, v))
+        bonus = ((rh * kh * self.r_k).sum(-1, keepdim=True) * vh).view(shp)
+        return self.out((y + bonus) * g)
+
+    @staticmethod
+    def _update(S, w, k, v, a, kk):
+        """One step for all heads. S (B,H,Sv,Sk); w,k,v,a,kk (B,H,S)."""
+        sa = (S @ (-kk)[..., None]) @ (kk * a)[..., None, :]  # S kappa^T (a kappa)
+        return S * w[..., None, :] + sa + v[..., :, None] * k[..., None, :]
+
+    CHUNK = 64  # w >= 0.545 -> 1/prod(w) <= 0.545^-C inside a chunk (C=64: 7e16), far from fp32 overflow
+
+    def forward(self, x):
+        B, T, D = x.shape
+        x_prev = F.pad(x, (0, 0, 1, -1))
+        r, w, k, v, a, kk, g = self._proj(x, x_prev)
+        y = self._chunked(r, w, k, v, -kk, a * kk)
+        return self._finish(y, r, k, v, g)
+
+    def _chunked(self, r, w, k, v, alpha, beta):
+        """Chunk-parallel form of S_t = S_{t-1} (diag(w_t) + alpha_t^T beta_t) + v_t^T k_t, y_t = S_t r_t.
+
+        Within a chunk, with cumulative decay G_t = prod_{i<=t} w_i (G_0 = 1) and
+        u_i = S_{i-1} alpha_i, unrolling gives (row vectors, S_0 = state entering the chunk)
+            u_i = S_0 (G_{i-1} alpha_i) + sum_{j<i} [(beta_j/G_j).(G_{i-1} alpha_i)] u_j + [(k_j/G_j).(G_{i-1} alpha_i)] v_j
+            y_t = S_0 (G_t r_t) + sum_{j<=t} [(beta_j/G_j).(G_t r_t)] u_j + [(k_j/G_j).(G_t r_t)] v_j
+            S_C = S_0 diag(G_C) + sum_j u_j^T (beta_j G_C/G_j) + v_j^T (k_j G_C/G_j)
+        so the u's come from one unit-lower-triangular solve per chunk and only the chunk
+        boundary states are sequential (T/C small steps instead of T)."""
+        B, T, D = r.shape
+        H, Sz, C = self.H, self.S, self.CHUNK
+        pad = (-T) % C
+        if pad:
+            r, k, v, alpha, beta = (F.pad(t, (0, 0, 0, pad)) for t in (r, k, v, alpha, beta))
+            w = F.pad(w, (0, 0, 0, pad), value=1.0)
+        n = (T + pad) // C
+        # (B, H, n, C, S)
+        sh = lambda t: t.view(B, n, C, H, Sz).permute(0, 3, 1, 2, 4)  # noqa: E731
+        r, w, k, v, alpha, beta = map(sh, (r, w, k, v, alpha, beta))
+        lw = w.log()
+        cum = lw.cumsum(3)
+        G, G_prev = cum.exp(), (cum - lw).exp()
+        a_t, r_t = G_prev * alpha, G * r                     # decayed "queries"
+        b_h, k_h = beta / G, k / G                           # inverse-decayed "keys"
+        tril_s = torch.tril(torch.ones(C, C, dtype=torch.bool, device=r.device), -1)
+        tril = torch.tril(torch.ones(C, C, dtype=torch.bool, device=r.device))
+        A = (a_t @ b_h.transpose(-1, -2)).masked_fill(~tril_s, 0)
+        Ak = (a_t @ k_h.transpose(-1, -2)).masked_fill(~tril_s, 0)
+        Qb = (r_t @ b_h.transpose(-1, -2)).masked_fill(~tril, 0)
+        Qk = (r_t @ k_h.transpose(-1, -2)).masked_fill(~tril, 0)
+        I = torch.eye(C, device=r.device)
+        L = I - A
+        W1 = torch.linalg.solve_triangular(L, a_t, upper=False, unitriangular=True)       # (.., C, Sk)
+        W2 = torch.linalg.solve_triangular(L, Ak @ v, upper=False, unitriangular=True)    # (.., C, Sv)
+        Yk = Qk @ v
+        G_end = G[..., -1:, :]                                                            # (.., 1, Sk)
+        bG, kG = b_h * G_end, k_h * G_end
+        VkG = v.transpose(-1, -2) @ kG                                                     # (.., Sv, Sk)
+        S = r.new_zeros(B, H, Sz, Sz)
+        ys = []
+        for i in range(n):
+            S0T = S.transpose(-1, -2)                                                      # (B,H,Sk,Sv)
+            U = W1[:, :, i] @ S0T + W2[:, :, i]                                            # (B,H,C,Sv)
+            ys.append(r_t[:, :, i] @ S0T + Qb[:, :, i] @ U + Yk[:, :, i])
+            S = S * G_end[:, :, i] + U.transpose(-1, -2) @ bG[:, :, i] + VkG[:, :, i]
+        y = torch.stack(ys, 2)                                                             # (B,H,n,C,Sv)
+        return y.permute(0, 2, 3, 1, 4).reshape(B, n * C, D)[:, :T]
+
+    def forward_sequential(self, x):
+        """Reference: the plain per-token recurrence (used in tests)."""
+        B, T, D = x.shape
+        r, w, k, v, a, kk, g = self._proj(x, F.pad(x, (0, 0, 1, -1)))
+        hv = lambda t: t.view(B, T, self.H, self.S)  # noqa: E731
+        rh, wh, kh, vh, ah, kkh = map(hv, (r, w, k, v, a, kk))
+        S = x.new_zeros(B, self.H, self.S, self.S)
+        ys = []
+        for t in range(T):
+            S = self._update(S, wh[:, t], kh[:, t], vh[:, t], ah[:, t], kkh[:, t])
+            ys.append((S @ rh[:, t, :, :, None])[..., 0])
+        return self._finish(torch.stack(ys, 1).reshape(B, T, D), r, k, v, g)
+
+    def init_state(self, B):
+        D = self.H * self.S
+        return torch.zeros(B, D), torch.zeros(B, self.H, self.S, self.S)
+
+    def step(self, x_t, state):
+        x_prev, S = state
+        r, w, k, v, a, kk, g = self._proj(x_t, x_prev)
+        hv = lambda t: t.view(-1, self.H, self.S)  # noqa: E731
+        S = self._update(S, hv(w), hv(k), hv(v), hv(a), hv(kk))
+        y = (S @ hv(r)[..., None])[..., 0].reshape(x_t.shape)
+        return self._finish(y, r, k, v, g), (x_t, S)
+
+
+@register_model("mamba", family="rnn", kinds=LM,
+                description="Mamba-1 style selective SSM mixer (E=256, N=4, per-channel x state decay) + SwiGLU, 4 layers",
+                reference="Gu & Dao 2023 'Mamba: Linear-Time Sequence Modeling with Selective State Spaces'",
+                tags=("modern-rnn",))
+def mamba(spec, dim=128, depth=4, expand=2, d_state=4):
+    # N=4 (Mamba uses 16): the scan is memory-bound in B*T*E*N on a CPU; N=8 doubles step time
+    return MixerLM(spec, lambda d: SelectiveSSM(d, expand, d_state), dim, depth)
+
+
+@register_model("rwkv7", family="rnn", kinds=LM,
+                description="RWKV-7 style generalised delta rule (vector decay + in-context learning rate) + SwiGLU, 4 layers",
+                reference="Peng et al. 2025 'RWKV-7 \"Goose\" with Expressive Dynamic State Evolution'",
+                tags=("modern-rnn",))
+def rwkv7(spec, dim=128, depth=4, head_size=32):
+    return MixerLM(spec, lambda d: RWKV7Mixer(d, head_size), dim, depth)
