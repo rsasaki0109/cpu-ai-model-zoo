@@ -161,15 +161,20 @@ model trained from scratch within the stated wall-clock budget. Latency = batch 
    (text) at these budgets.
    **With the zoo's native 2-bit kernel the speed side of BitNet becomes real — at scale.**
    `cpuzoo/kernels/ternary.c` (2-bit weights x int8 activations, AVX-VNNI `dpbusd` / AVX2
-   `maddubs` / scalar, RMSNorm fused; compiled on first use, no dependencies) matches the
+   `maddubs` / ARM NEON `sdot` / scalar, RMSNorm fused, OpenMP for large layers; compiled on first use, no dependencies) matches the
    emulation to float rounding and is **7-9x faster than an fp32 `nn.Linear` for one token
    through LLM-sized layers** (1x2048x5632: 0.31 vs 2.25 ms, 1 thread) with 16x less weight
    memory. At zoo size it only reaches parity (1x128x384: 7 vs 6.5 µs), and for many tokens
    at once (64x128x384) oneDNN's fp32 GEMM still wins: on this CPU 256-bit int8 `dpbusd` and
    512-bit fp32 FMA have the same peak MACs/cycle. End to end, `gpt_nano_bitnet` generates
    1.9x faster with the kernel (1.23 → 0.66 ms/token, now equal to fp32 `gpt_nano`) and its
-   full forward is the fastest of all backends for that model. Run `cpuzoo kernels` to measure
-   your CPU.
+   full forward is the fastest of all backends for that model. With 4 threads the large
+   layers scale 2.4-4.1x (1x2048x5632: 305 → 75 µs; 128-token `gpt_nano_bitnet` forward
+   4.24 → 2.58 ms). **On ARM (GitHub's Neoverse runner) the NEON `sdot` path is 4x faster
+   than the scalar fallback and 13-21x faster than PyTorch's fp32 `nn.Linear` for one token**
+   (1x2048x5632: 0.33 vs 6.8 ms), and reaches parity with fp32 for 64-token batches
+   (1.6x with 2 threads); PyTorch's fp32 on that runner is slow, which inflates the ratio.
+   Run `cpuzoo kernels [--threads N]` to measure your CPU.
 9. **Deployment backend matters as much as architecture.** Exporting the same trained
    model to ONNX Runtime gives 2.2-5.3x lower batch-1 latency for every CNN (`lenet5`
    0.12 → 0.02 ms) at identical accuracy; dynamic int8 in ORT speeds up matmul-heavy models
@@ -266,8 +271,8 @@ Details, benchmark rules and what a submission shares: [CONTRIBUTING.md](CONTRIB
 
 ## Roadmap
 
-* Multi-threaded and ARM (NEON `sdot`) variants of the packed ternary kernel; lookup-table
-  kernels (bitnet.cpp TL1/TL2) for CPUs without int8 dot-product instructions.
+* Lookup-table ternary kernels (bitnet.cpp TL1/TL2) for CPUs without int8 dot-product
+  instructions; Apple-silicon numbers for the NEON path (`i8mm` / `smmla` tiles).
 * More CPU-native sequence models: RWKV-7, Mamba-style selective SSMs (RetNet and minGRU are in).
 * TD-MPC2-style latent world models trained for planning (the MPC benchmark is in).
 * Larger BPE vocabularies (4K-8K) and 3-seed runs at the 30-min budget.
