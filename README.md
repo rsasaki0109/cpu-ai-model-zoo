@@ -289,7 +289,7 @@ Details, benchmark rules and what a submission shares: [CONTRIBUTING.md](CONTRIB
 
 * Lookup-table ternary kernels (bitnet.cpp TL1/TL2) for CPUs without int8 dot-product
   instructions; Apple-silicon numbers for the NEON path (`i8mm` / `smmla` tiles).
-* A fused C scan kernel for `mamba` / `rwkv7` (best per step, but 2-3x slower per step than `gated_retnet` on CPU).
+* A fused C scan kernel for `mamba` / `rwkv7` (best quality per step, but each step takes 2-3x as long as `gated_retnet` on CPU).
 * TD-MPC2-style latent world models trained for planning (the MPC benchmark is in).
 * Larger BPE vocabularies (4K-8K) and 3-seed runs at the 30-min budget.
 * More machines in [COMMUNITY.md](COMMUNITY.md) (x86 AVX-512/AMX, Apple M-series, ARM servers).
