@@ -166,7 +166,8 @@ def build_community(root: Path = ROOT, md_out: str = "COMMUNITY.md") -> str:
                     continue
                 metric = rs[0]["metric"]
                 sc, st = _mean([r["score"] for r in rs]), _mean([r["steps"] for r in rs])
-                cells.append(f"{sc:.4f} ({st:,.0f})")
+                ps = _mean([r.get("plan_success") for r in rs])
+                cells.append(f"{sc:.4f} ({st:,.0f})" + (f", MPC catch {ps:.2f}" if ps is not None else ""))
             L.append(f"| {task} ({budgets[(task, model)]:.0f} s) | `{model}` | {metric} | " + " | ".join(cells) + " |")
         L += ["", "## Batch-1 latency, 1 thread (ms)", "", head, sep]
         for task, model in ref:

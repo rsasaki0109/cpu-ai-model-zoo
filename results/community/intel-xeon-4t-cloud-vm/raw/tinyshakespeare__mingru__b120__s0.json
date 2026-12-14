@@ -1,0 +1,131 @@
+{
+ "task": "tinyshakespeare",
+ "model": "mingru",
+ "family": "rnn",
+ "tags": [
+  "modern-rnn"
+ ],
+ "budget_s": 120.0,
+ "seed": 0,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 2.387124138476996,
+ "metrics": {
+  "val_loss": 1.6546283662319183,
+  "val_bpc": 2.387124138476996,
+  "sample": "ROMEO:\nThou most know sell I do thee hand,\nAnd gelst to you are givent been change.\n\nKING RICHARD II:\nWhilst so your wake a man"
+ },
+ "params": 939392,
+ "model_size_mb": 3.58349609375,
+ "train_time_s": 120.05080142999941,
+ "steps": 838,
+ "samples_per_s": 223.37210314781763,
+ "train_logs": {
+  "train_time_s": 120.05080142999941,
+  "steps": 838,
+  "samples": 26816,
+  "samples_per_s": 223.37210314781763,
+  "final_train_loss": 1.4611278018208325,
+  "train_peak_rss_mb": 859.20703125
+ },
+ "history": [
+  {
+   "t": 10.01,
+   "step": 70,
+   "loss": 2.59729
+  },
+  {
+   "t": 20.13,
+   "step": 141,
+   "loss": 2.12549
+  },
+  {
+   "t": 30.2,
+   "step": 209,
+   "loss": 1.93585
+  },
+  {
+   "t": 40.25,
+   "step": 276,
+   "loss": 1.81133
+  },
+  {
+   "t": 50.35,
+   "step": 348,
+   "loss": 1.70499
+  },
+  {
+   "t": 60.39,
+   "step": 419,
+   "loss": 1.64872
+  },
+  {
+   "t": 70.42,
+   "step": 493,
+   "loss": 1.58928
+  },
+  {
+   "t": 80.43,
+   "step": 564,
+   "loss": 1.55091
+  },
+  {
+   "t": 90.53,
+   "step": 633,
+   "loss": 1.51313
+  },
+  {
+   "t": 100.61,
+   "step": 704,
+   "loss": 1.49799
+  },
+  {
+   "t": 110.73,
+   "step": 774,
+   "loss": 1.47036
+  }
+ ],
+ "eval_time_s": 0.37934573300026386,
+ "train_mem_mb": 623.52734375,
+ "data_rss_mb": 235.6796875,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 0
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "4649d43",
+ "timestamp": "2026-12-14T03:07:55+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "arch": "x86_64",
+  "isa": [
+   "avx2",
+   "fma",
+   "avx512f",
+   "avx512_vnni",
+   "avx_vnni",
+   "avx512_bf16",
+   "amx_tile"
+  ],
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 238059520,
+ "latency_bs1_1t_ms": 4.61580600040179,
+ "latency_bs1_ms": 3.5736290001295856,
+ "throughput_bs64": 801.3882849919506,
+ "infer_mem_mb": 0.0,
+ "gen_ms_per_token": 0.4964743750122125
+}
