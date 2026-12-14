@@ -61,8 +61,8 @@ From this we derive the design principles used throughout the zoo:
 | GPT-style transformer (RoPE, SwiGLU, RMSNorm) | Reference architecture | ✅ `gpt_nano` |
 | **minGRU** (Feng et al., 2024) | Input-only gates → parallel scan for training, O(1)-state recurrence for inference | ✅ `mingru`. We replaced the log-space `logcumsumexp` scan with a **chunked cumsum scan** that is ~15x faster on CPU (see `chunked_scan`) |
 | Looped / Universal Transformer (Dehghani et al., 2019; Saunshi et al., 2025) | Same compute, fraction of the parameters, cache-resident | ✅ `looped_gpt` |
-| Mamba / S4 / S5 | Need custom scan kernels to be fast; minGRU / linear attention capture the core idea with plain PyTorch ops | ✅ `retnet` (fixed decay), ✅ `gated_retnet` (Mamba-2/SSD-style data-dependent scalar decay); 🔜 per-channel decay (GLA / RWKV-7, needs chunked kernels) |
-| RWKV | Same idea as minGRU with richer token shift; good CPU inference story | 🔜 roadmap |
+| Mamba / S4 / S5 | Need custom scan kernels to be fast; minGRU / linear attention capture the core idea with plain PyTorch ops | ✅ `retnet` (fixed decay), ✅ `gated_retnet` (Mamba-2/SSD-style data-dependent scalar decay); ✅ `mamba` (Mamba-1-style per-channel × per-state selective scan, d_state=4) |
+| RWKV | Same idea as minGRU with richer token shift; good CPU inference story | ✅ `rwkv7` (RWKV-7 generalised delta rule, chunk-parallel WY form) |
 
 ### 2.3 Reasoning with iterative computation (Looped Transformers & recursion)
 

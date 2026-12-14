@@ -33,7 +33,7 @@ cpuzoo bench --suite smoke                               # 2-minute sanity check
 | Task (kind) | Models | Metric |
 |---|---|---|
 | **Image classification** — MNIST, Fashion-MNIST, CIFAR-10, Tiny ImageNet (200 classes, 32 px) | `mlp`, `lenet5`, `resnet8`, `mobilenetv2_tiny`, `convmixer_tiny`, **`looped_convmixer`**, **`airnet`**, `vit_tiny`, **`vit_tiny_bitnet`**, **`kmeans_ridge`** | test accuracy |
-| **Character language modelling** — TinyShakespeare, TinyStories (byte level and 1024-token BPE, 64 MB slice) | **`ngram`** (Kneser-Ney), `lstm`, **`mingru`**, **`retnet`**, **`gated_retnet`**, `gpt_nano`, **`looped_gpt`**, **`gpt_nano_bitnet`** | validation bits/char |
+| **Character language modelling** — TinyShakespeare, TinyStories (byte level and 1024-token BPE, 64 MB slice) | **`ngram`** (Kneser-Ney), `lstm`, **`mingru`**, **`retnet`**, **`gated_retnet`**, **`mamba`**, **`rwkv7`**, `gpt_nano`, **`looped_gpt`**, **`gpt_nano_bitnet`** | validation bits/char |
 | **Algorithmic reasoning / length generalisation** — addition, parity (train ≤ 8, test 9–16) | `gru_algo`, `transformer_algo`, **`looped_transformer_algo`**, **`trm_algo`** | OOD exact-match accuracy |
 | **World models** — BallRoom (procedural, action-conditioned, 12-step open-loop imagination) | `conv_wm`, `rssm_wm`, `transformer_wm`, **`jepa_wm`**, **`tdmpc_wm`** | object-position accuracy + MPC catch rate |
 
@@ -50,6 +50,8 @@ Bold = CPU-oriented or recent architectures/methods that are the zoo's focus:
 | `mingru` | minGRU (Feng et al., 2024) with a CPU-fast chunked scan | Parallel training, O(1)-state streaming inference |
 | `retnet` | Multi-scale retention (Sun et al., 2023): attention with per-head exponential decay, no softmax | Trains in parallel like attention; generates recurrently with a fixed (d×d) matrix state per head |
 | `gated_retnet` | Retention with Mamba-2/SSD-style *input-dependent* per-head decay | Same parallel training / O(1) recurrent generation as `retnet`; the decay gate lets it choose what to forget |
+| `mamba` | Mamba-1-style selective SSM (Gu & Dao, 2023): input-dependent decay per channel *and* state dimension, depthwise conv, SiLU gate | Chunked-scan training, O(1) recurrent generation; d_state=4 because the scan is memory-bound on CPU |
+| `rwkv7` | RWKV-7-style generalised delta rule: per-channel decay plus an in-context "replace what this key stored" update | Chunk-parallel training via a WY/triangular-solve form (64-token chunks, 3x faster than a step loop); fixed matrix state at inference |
 | `*_bitnet` | BitNet b1.58 ternary weights, 8-bit activations (QAT) | Matmuls become additions with packed kernels (bitnet.cpp) |
 | `tdmpc_wm` | Task-centric latent model (TD-MPC2-style): trained only by predicting the task signal (agent→ball displacement) and latent consistency; no pixels in the loss | Planning is a GRU/MLP update per step, no decoding: ~18x cheaper MPC than the transformer world model |
 | `jepa_wm` | Predicts next-state *embeddings* (JEPA / LeWorldModel-style) with VICReg anti-collapse | No pixel decoder in the training loop; imagination runs in latent space |
@@ -273,7 +275,7 @@ Details, benchmark rules and what a submission shares: [CONTRIBUTING.md](CONTRIB
 
 * Lookup-table ternary kernels (bitnet.cpp TL1/TL2) for CPUs without int8 dot-product
   instructions; Apple-silicon numbers for the NEON path (`i8mm` / `smmla` tiles).
-* More CPU-native sequence models: RWKV-7, Mamba-style selective SSMs (RetNet and minGRU are in).
+* A fused C scan kernel for `mamba` / `rwkv7` (both are 2-3x slower per step than `gated_retnet` on CPU).
 * TD-MPC2-style latent world models trained for planning (the MPC benchmark is in).
 * Larger BPE vocabularies (4K-8K) and 3-seed runs at the 30-min budget.
 * More machines in [COMMUNITY.md](COMMUNITY.md) (x86 AVX-512/AMX, Apple M-series, ARM servers).
