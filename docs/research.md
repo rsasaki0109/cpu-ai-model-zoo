@@ -149,6 +149,7 @@ position accuracy (and pixel MSE), which is what matters for planning.
 | 7b | ...and data-dependent decay closes the gap | **Held (3 seeds)** | `gated_retnet` 2.173 ± 0.008 vs `retnet` 2.247 ± 0.008 vs `mingru` 2.171 ± 0.012 (300 s); +2K params |
 | 8 | Exporting to an inference runtime beats architecture tweaks for latency | **Held** | ORT fp32 2.2-5.3x on every CNN; ORT int8 2.6-8.6x on MLP/ViT/LSTM/RetNet; PyTorch dynamic int8 mostly ≤1.2x |
 | 10 | Small-task rankings transfer to larger tasks in the same budget | **Mostly for vision, not for LM; budget-dependent** | TinyStories 300 s (3 seeds): `gpt_nano` 1.321 ≈ `gated_retnet` 1.327 < ... < `ngram` 1.458 ≈ `lstm` 1.484 (LSTM was joint-first on TinyShakespeare); 1800 s: `gpt_nano` 1.118 ≈ `mingru` 1.121 < `gated_retnet` 1.136 < `lstm` 1.188. Tiny ImageNet keeps the CIFAR-10 order, but `airnet` vs `mobilenetv2_tiny` is 28.0 ± 1.8 vs 27.6 ± 0.4 at 300 s and 45.7 vs 42.8 at 1800 s |
+| 11 | Subword tokenisation helps CPU-budget LMs more than an architecture change | **Held (3 seeds)** | TinyStories bits/byte at 300 s, byte → BPE-1024: `gpt_nano` 1.321 → 0.992, `ngram` 1.458 → 1.017, `gated_retnet` 1.327 → 1.043, `mingru` 1.393 → 1.072, `lstm` 1.484 → 1.239; the largest architecture gap at either tokenisation is ≤0.25 |
 
 Additional lessons:
 

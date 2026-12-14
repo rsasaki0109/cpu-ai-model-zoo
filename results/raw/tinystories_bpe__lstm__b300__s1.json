@@ -1,0 +1,211 @@
+{
+ "task": "tinystories_bpe",
+ "model": "lstm",
+ "family": "rnn",
+ "tags": [],
+ "budget_s": 300.0,
+ "seed": 1,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 1.244551283006416,
+ "metrics": {
+  "val_loss": 2.6358590126037598,
+  "val_bpc": 1.244551283006416,
+  "val_bits_per_token": 3.802740725965924,
+  "bytes_per_token": 3.055511474609375,
+  "sample": "Once upon a time, there was a little girl named Lily who loved to play with the difference. One day, they saw a little rabbit bath. She finished the tree. He looked up with his partier, so it was so recieve the soft patch. And that feathers flaged to show his dad and dad, \"Wow, he careful it to bouish I need with me. You are nice, school.\"\nSue agreed and said, \"I will mis"
+ },
+ "params": 1184768,
+ "model_size_mb": 4.51953125,
+ "train_time_s": 300.0555136310004,
+ "steps": 2475,
+ "samples_per_s": 263.951157042886,
+ "train_logs": {
+  "train_time_s": 300.0555136310004,
+  "steps": 2475,
+  "samples": 79200,
+  "samples_per_s": 263.951157042886,
+  "final_train_loss": 2.6660953335290407,
+  "train_peak_rss_mb": 697.66015625
+ },
+ "history": [
+  {
+   "t": 10.01,
+   "step": 82,
+   "loss": 5.85321
+  },
+  {
+   "t": 20.06,
+   "step": 160,
+   "loss": 4.87736
+  },
+  {
+   "t": 30.08,
+   "step": 238,
+   "loss": 4.17909
+  },
+  {
+   "t": 40.13,
+   "step": 322,
+   "loss": 3.79907
+  },
+  {
+   "t": 50.23,
+   "step": 399,
+   "loss": 3.56634
+  },
+  {
+   "t": 60.33,
+   "step": 482,
+   "loss": 3.3906
+  },
+  {
+   "t": 70.39,
+   "step": 562,
+   "loss": 3.27822
+  },
+  {
+   "t": 80.43,
+   "step": 638,
+   "loss": 3.18164
+  },
+  {
+   "t": 90.5,
+   "step": 715,
+   "loss": 3.10951
+  },
+  {
+   "t": 100.58,
+   "step": 806,
+   "loss": 3.02327
+  },
+  {
+   "t": 110.58,
+   "step": 890,
+   "loss": 2.96771
+  },
+  {
+   "t": 120.7,
+   "step": 971,
+   "loss": 2.926
+  },
+  {
+   "t": 130.82,
+   "step": 1048,
+   "loss": 2.88569
+  },
+  {
+   "t": 140.89,
+   "step": 1126,
+   "loss": 2.86055
+  },
+  {
+   "t": 150.97,
+   "step": 1213,
+   "loss": 2.80867
+  },
+  {
+   "t": 161.07,
+   "step": 1299,
+   "loss": 2.78775
+  },
+  {
+   "t": 171.14,
+   "step": 1379,
+   "loss": 2.769
+  },
+  {
+   "t": 181.23,
+   "step": 1467,
+   "loss": 2.74502
+  },
+  {
+   "t": 191.29,
+   "step": 1551,
+   "loss": 2.73481
+  },
+  {
+   "t": 201.4,
+   "step": 1629,
+   "loss": 2.72401
+  },
+  {
+   "t": 211.43,
+   "step": 1718,
+   "loss": 2.69608
+  },
+  {
+   "t": 221.48,
+   "step": 1814,
+   "loss": 2.68624
+  },
+  {
+   "t": 231.54,
+   "step": 1893,
+   "loss": 2.69641
+  },
+  {
+   "t": 241.61,
+   "step": 1975,
+   "loss": 2.67511
+  },
+  {
+   "t": 251.7,
+   "step": 2060,
+   "loss": 2.67779
+  },
+  {
+   "t": 261.8,
+   "step": 2145,
+   "loss": 2.66119
+  },
+  {
+   "t": 271.81,
+   "step": 2233,
+   "loss": 2.64292
+  },
+  {
+   "t": 281.88,
+   "step": 2325,
+   "loss": 2.65448
+  },
+  {
+   "t": 291.92,
+   "step": 2418,
+   "loss": 2.64931
+  }
+ ],
+ "eval_time_s": 0.42237017599973115,
+ "train_mem_mb": 254.7421875,
+ "data_rss_mb": 442.91796875,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.0,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 1
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "11af47c",
+ "timestamp": "2026-12-14T01:48:17+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 67108864,
+ "latency_bs1_1t_ms": 6.2021260000619804,
+ "latency_bs1_ms": 3.4012449998499505,
+ "throughput_bs64": 1057.658361244432,
+ "infer_mem_mb": 31.78125,
+ "gen_ms_per_token": 0.9259371874961175
+}

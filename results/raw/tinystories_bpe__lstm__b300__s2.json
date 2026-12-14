@@ -1,0 +1,211 @@
+{
+ "task": "tinystories_bpe",
+ "model": "lstm",
+ "family": "rnn",
+ "tags": [],
+ "budget_s": 300.0,
+ "seed": 2,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 1.2259090359248128,
+ "metrics": {
+  "val_loss": 2.5963762402534485,
+  "val_bpc": 1.2259090359248128,
+  "val_bits_per_token": 3.745779126095582,
+  "bytes_per_token": 3.055511474609375,
+  "sample": "Once upon a time, there was a little girl named Lily who loved to play with the delicious place. One day, she saw a big dance. It was so excited to see the pastle.\nFrom that day on, Lily learned that it's important to soft patient and have bad next to the floor and showed it for a moment.\n<|endoftext|>\n\nLily and Lily went to try. They were very nice and school. They had a surprise and Mia's asks.\n"
+ },
+ "params": 1184768,
+ "model_size_mb": 4.51953125,
+ "train_time_s": 300.00624438600016,
+ "steps": 2634,
+ "samples_per_s": 280.9541520460876,
+ "train_logs": {
+  "train_time_s": 300.00624438600016,
+  "steps": 2634,
+  "samples": 84288,
+  "samples_per_s": 280.9541520460876,
+  "final_train_loss": 2.599658894458305,
+  "train_peak_rss_mb": 698.734375
+ },
+ "history": [
+  {
+   "t": 10.1,
+   "step": 92,
+   "loss": 5.746
+  },
+  {
+   "t": 20.18,
+   "step": 180,
+   "loss": 4.67038
+  },
+  {
+   "t": 30.25,
+   "step": 266,
+   "loss": 4.09246
+  },
+  {
+   "t": 40.26,
+   "step": 358,
+   "loss": 3.76946
+  },
+  {
+   "t": 50.28,
+   "step": 454,
+   "loss": 3.48567
+  },
+  {
+   "t": 60.3,
+   "step": 544,
+   "loss": 3.31491
+  },
+  {
+   "t": 70.31,
+   "step": 641,
+   "loss": 3.18409
+  },
+  {
+   "t": 80.31,
+   "step": 731,
+   "loss": 3.09348
+  },
+  {
+   "t": 90.43,
+   "step": 823,
+   "loss": 3.02755
+  },
+  {
+   "t": 100.52,
+   "step": 899,
+   "loss": 2.95639
+  },
+  {
+   "t": 110.63,
+   "step": 988,
+   "loss": 2.90714
+  },
+  {
+   "t": 120.67,
+   "step": 1077,
+   "loss": 2.86498
+  },
+  {
+   "t": 130.76,
+   "step": 1176,
+   "loss": 2.81327
+  },
+  {
+   "t": 140.86,
+   "step": 1278,
+   "loss": 2.77631
+  },
+  {
+   "t": 150.93,
+   "step": 1371,
+   "loss": 2.73988
+  },
+  {
+   "t": 161.03,
+   "step": 1456,
+   "loss": 2.72649
+  },
+  {
+   "t": 171.13,
+   "step": 1549,
+   "loss": 2.72113
+  },
+  {
+   "t": 181.18,
+   "step": 1641,
+   "loss": 2.70486
+  },
+  {
+   "t": 191.26,
+   "step": 1719,
+   "loss": 2.69277
+  },
+  {
+   "t": 201.29,
+   "step": 1800,
+   "loss": 2.66418
+  },
+  {
+   "t": 211.39,
+   "step": 1879,
+   "loss": 2.66361
+  },
+  {
+   "t": 221.4,
+   "step": 1964,
+   "loss": 2.64738
+  },
+  {
+   "t": 231.44,
+   "step": 2045,
+   "loss": 2.64768
+  },
+  {
+   "t": 241.5,
+   "step": 2131,
+   "loss": 2.61221
+  },
+  {
+   "t": 251.58,
+   "step": 2213,
+   "loss": 2.62526
+  },
+  {
+   "t": 261.59,
+   "step": 2296,
+   "loss": 2.6259
+  },
+  {
+   "t": 271.6,
+   "step": 2384,
+   "loss": 2.61898
+  },
+  {
+   "t": 281.66,
+   "step": 2470,
+   "loss": 2.62814
+  },
+  {
+   "t": 291.66,
+   "step": 2559,
+   "loss": 2.60326
+  }
+ ],
+ "eval_time_s": 0.355654959000276,
+ "train_mem_mb": 255.8359375,
+ "data_rss_mb": 442.8984375,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.0,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 2
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "11af47c",
+ "timestamp": "2026-12-14T01:53:23+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 67108864,
+ "latency_bs1_1t_ms": 6.166409000343265,
+ "latency_bs1_ms": 3.0600439999943774,
+ "throughput_bs64": 1025.2210218367393,
+ "infer_mem_mb": 31.828125,
+ "gen_ms_per_token": 1.265214640625345
+}

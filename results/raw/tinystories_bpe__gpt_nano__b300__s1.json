@@ -1,0 +1,211 @@
+{
+ "task": "tinystories_bpe",
+ "model": "gpt_nano",
+ "family": "transformer",
+ "tags": [],
+ "budget_s": 300.0,
+ "seed": 1,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 0.9943898777224307,
+ "metrics": {
+  "val_loss": 2.1060373783111572,
+  "val_bpc": 0.9943898777224307,
+  "val_bits_per_token": 3.0383696816163,
+  "bytes_per_token": 3.055511474609375,
+  "sample": "Once upon a time, there was a little girl named Lily who loved to play outside. One day, she was playing in a big park with her mommy.\n\"Mommy, look at that bookcase!\" Lily said.\n\"No, Lily. But I'm too late. Where were it?\" Lily asked.\n\"No, I can't find it.\" Max replied.\nLily was scared and tried to repair the lid. \"No, it's not too hot,\" he said. \"I should not take it with you. It"
+ },
+ "params": 1053824,
+ "model_size_mb": 4.08251953125,
+ "train_time_s": 300.10743410800023,
+ "steps": 2417,
+ "samples_per_s": 257.7210398998849,
+ "train_logs": {
+  "train_time_s": 300.10743410800023,
+  "steps": 2417,
+  "samples": 77344,
+  "samples_per_s": 257.7210398998849,
+  "final_train_loss": 2.1031851551166953,
+  "train_peak_rss_mb": 941.421875
+ },
+ "history": [
+  {
+   "t": 10.12,
+   "step": 76,
+   "loss": 4.60423
+  },
+  {
+   "t": 20.18,
+   "step": 145,
+   "loss": 3.52702
+  },
+  {
+   "t": 30.21,
+   "step": 229,
+   "loss": 3.13909
+  },
+  {
+   "t": 40.25,
+   "step": 311,
+   "loss": 2.93064
+  },
+  {
+   "t": 50.25,
+   "step": 394,
+   "loss": 2.78701
+  },
+  {
+   "t": 60.3,
+   "step": 481,
+   "loss": 2.681
+  },
+  {
+   "t": 70.3,
+   "step": 566,
+   "loss": 2.60966
+  },
+  {
+   "t": 80.36,
+   "step": 644,
+   "loss": 2.56472
+  },
+  {
+   "t": 90.45,
+   "step": 731,
+   "loss": 2.50853
+  },
+  {
+   "t": 100.54,
+   "step": 809,
+   "loss": 2.48935
+  },
+  {
+   "t": 110.55,
+   "step": 888,
+   "loss": 2.43991
+  },
+  {
+   "t": 120.69,
+   "step": 959,
+   "loss": 2.40307
+  },
+  {
+   "t": 130.82,
+   "step": 1030,
+   "loss": 2.37602
+  },
+  {
+   "t": 140.95,
+   "step": 1108,
+   "loss": 2.35675
+  },
+  {
+   "t": 151.03,
+   "step": 1189,
+   "loss": 2.32117
+  },
+  {
+   "t": 161.12,
+   "step": 1278,
+   "loss": 2.30463
+  },
+  {
+   "t": 171.25,
+   "step": 1367,
+   "loss": 2.27221
+  },
+  {
+   "t": 181.25,
+   "step": 1455,
+   "loss": 2.24893
+  },
+  {
+   "t": 191.26,
+   "step": 1541,
+   "loss": 2.23659
+  },
+  {
+   "t": 201.29,
+   "step": 1630,
+   "loss": 2.21147
+  },
+  {
+   "t": 211.34,
+   "step": 1719,
+   "loss": 2.18845
+  },
+  {
+   "t": 221.41,
+   "step": 1806,
+   "loss": 2.17297
+  },
+  {
+   "t": 231.47,
+   "step": 1889,
+   "loss": 2.16517
+  },
+  {
+   "t": 241.52,
+   "step": 1960,
+   "loss": 2.1452
+  },
+  {
+   "t": 251.59,
+   "step": 2037,
+   "loss": 2.14395
+  },
+  {
+   "t": 261.69,
+   "step": 2114,
+   "loss": 2.13137
+  },
+  {
+   "t": 271.73,
+   "step": 2197,
+   "loss": 2.10943
+  },
+  {
+   "t": 281.79,
+   "step": 2275,
+   "loss": 2.10658
+  },
+  {
+   "t": 291.87,
+   "step": 2353,
+   "loss": 2.11569
+  }
+ ],
+ "eval_time_s": 0.34091029800038086,
+ "train_mem_mb": 498.5625,
+ "data_rss_mb": 442.859375,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 1
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "11af47c",
+ "timestamp": "2026-12-14T02:29:12+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 269484032,
+ "latency_bs1_1t_ms": 3.905992999989394,
+ "latency_bs1_ms": 2.929651499925967,
+ "throughput_bs64": 950.2631100379409,
+ "infer_mem_mb": 0.0,
+ "gen_ms_per_token": 0.8058935781320997
+}

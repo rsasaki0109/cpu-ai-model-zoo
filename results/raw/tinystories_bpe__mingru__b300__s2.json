@@ -1,0 +1,213 @@
+{
+ "task": "tinystories_bpe",
+ "model": "mingru",
+ "family": "rnn",
+ "tags": [
+  "modern-rnn"
+ ],
+ "budget_s": 300.0,
+ "seed": 2,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 1.067007063071764,
+ "metrics": {
+  "val_loss": 2.2598347067832947,
+  "val_bpc": 1.067007063071764,
+  "val_bits_per_token": 3.260252324705024,
+  "bytes_per_token": 3.055511474609375,
+  "sample": "Once upon a time, there was a little girl named Lily who had a bracelet that she met a little bit fragile.\nSarah wanted to go of the house, but then she saw a man. She saw that the cable was so relieved and she smelled it. And that badned to her mommy and said, \"Let's go you know what I have to do! The bubble is trying to invise and school.\"\nSue agreed and the man gave Timmy a big box"
+ },
+ "params": 1184896,
+ "model_size_mb": 4.52001953125,
+ "train_time_s": 300.07703044699974,
+ "steps": 1797,
+ "samples_per_s": 191.63079531392685,
+ "train_logs": {
+  "train_time_s": 300.07703044699974,
+  "steps": 1797,
+  "samples": 57504,
+  "samples_per_s": 191.63079531392685,
+  "final_train_loss": 2.257719537701168,
+  "train_peak_rss_mb": 1149.4609375
+ },
+ "history": [
+  {
+   "t": 10.1,
+   "step": 54,
+   "loss": 5.80021
+  },
+  {
+   "t": 20.19,
+   "step": 112,
+   "loss": 4.35925
+  },
+  {
+   "t": 30.25,
+   "step": 166,
+   "loss": 3.75019
+  },
+  {
+   "t": 40.37,
+   "step": 220,
+   "loss": 3.43509
+  },
+  {
+   "t": 50.52,
+   "step": 282,
+   "loss": 3.19341
+  },
+  {
+   "t": 60.52,
+   "step": 342,
+   "loss": 3.07408
+  },
+  {
+   "t": 70.57,
+   "step": 401,
+   "loss": 2.94013
+  },
+  {
+   "t": 80.65,
+   "step": 462,
+   "loss": 2.85392
+  },
+  {
+   "t": 90.74,
+   "step": 519,
+   "loss": 2.7787
+  },
+  {
+   "t": 100.88,
+   "step": 578,
+   "loss": 2.73206
+  },
+  {
+   "t": 111.01,
+   "step": 640,
+   "loss": 2.67251
+  },
+  {
+   "t": 121.05,
+   "step": 697,
+   "loss": 2.63159
+  },
+  {
+   "t": 131.2,
+   "step": 755,
+   "loss": 2.58681
+  },
+  {
+   "t": 141.25,
+   "step": 810,
+   "loss": 2.54246
+  },
+  {
+   "t": 151.29,
+   "step": 863,
+   "loss": 2.50882
+  },
+  {
+   "t": 161.38,
+   "step": 929,
+   "loss": 2.46524
+  },
+  {
+   "t": 171.52,
+   "step": 999,
+   "loss": 2.45356
+  },
+  {
+   "t": 181.52,
+   "step": 1065,
+   "loss": 2.41163
+  },
+  {
+   "t": 191.62,
+   "step": 1132,
+   "loss": 2.39424
+  },
+  {
+   "t": 201.66,
+   "step": 1202,
+   "loss": 2.36368
+  },
+  {
+   "t": 211.75,
+   "step": 1271,
+   "loss": 2.34192
+  },
+  {
+   "t": 221.79,
+   "step": 1339,
+   "loss": 2.33031
+  },
+  {
+   "t": 231.85,
+   "step": 1407,
+   "loss": 2.30197
+  },
+  {
+   "t": 241.92,
+   "step": 1472,
+   "loss": 2.31242
+  },
+  {
+   "t": 252.03,
+   "step": 1533,
+   "loss": 2.29862
+  },
+  {
+   "t": 262.17,
+   "step": 1593,
+   "loss": 2.27938
+  },
+  {
+   "t": 272.33,
+   "step": 1645,
+   "loss": 2.26609
+  },
+  {
+   "t": 282.37,
+   "step": 1701,
+   "loss": 2.25435
+  },
+  {
+   "t": 292.47,
+   "step": 1753,
+   "loss": 2.25435
+  }
+ ],
+ "eval_time_s": 0.5404452140001013,
+ "train_mem_mb": 706.45703125,
+ "data_rss_mb": 443.00390625,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 2
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "11af47c",
+ "timestamp": "2026-12-14T02:03:37+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 269484032,
+ "latency_bs1_1t_ms": 5.8878680001726025,
+ "latency_bs1_ms": 3.9343529997495352,
+ "throughput_bs64": 557.0952323406501,
+ "infer_mem_mb": 0.0,
+ "gen_ms_per_token": 0.5565189999998665
+}

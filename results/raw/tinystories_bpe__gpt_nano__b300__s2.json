@@ -1,0 +1,211 @@
+{
+ "task": "tinystories_bpe",
+ "model": "gpt_nano",
+ "family": "transformer",
+ "tags": [],
+ "budget_s": 300.0,
+ "seed": 2,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 0.9813451087790958,
+ "metrics": {
+  "val_loss": 2.0784096121788025,
+  "val_bpc": 0.9813451087790958,
+  "val_bits_per_token": 2.9985112404263123,
+  "bytes_per_token": 3.055511474609375,
+  "sample": "Once upon a time, there was a little girl named Lily who loved to play with her toys. One day, she found a shiny coin on the side of her room. She was very sad and wanted to help a friendly man.\nLily didn't like it because it was too tall and she wanted to play with it. \nLily's friends took Timmy to the store and put a big stick on the table. The bull was bouncing the rock, setting drinks on it. Lily was happy to be home and"
+ },
+ "params": 1053824,
+ "model_size_mb": 4.08251953125,
+ "train_time_s": 300.0519762110007,
+ "steps": 2545,
+ "samples_per_s": 271.4196421180385,
+ "train_logs": {
+  "train_time_s": 300.0519762110007,
+  "steps": 2545,
+  "samples": 81440,
+  "samples_per_s": 271.4196421180385,
+  "final_train_loss": 2.0967784856863707,
+  "train_peak_rss_mb": 934.47265625
+ },
+ "history": [
+  {
+   "t": 10.06,
+   "step": 82,
+   "loss": 4.49686
+  },
+  {
+   "t": 20.17,
+   "step": 166,
+   "loss": 3.42577
+  },
+  {
+   "t": 30.18,
+   "step": 241,
+   "loss": 3.12933
+  },
+  {
+   "t": 40.26,
+   "step": 323,
+   "loss": 2.92229
+  },
+  {
+   "t": 50.38,
+   "step": 412,
+   "loss": 2.76649
+  },
+  {
+   "t": 60.4,
+   "step": 499,
+   "loss": 2.67683
+  },
+  {
+   "t": 70.43,
+   "step": 580,
+   "loss": 2.61177
+  },
+  {
+   "t": 80.5,
+   "step": 670,
+   "loss": 2.54581
+  },
+  {
+   "t": 90.54,
+   "step": 760,
+   "loss": 2.49304
+  },
+  {
+   "t": 100.62,
+   "step": 851,
+   "loss": 2.45479
+  },
+  {
+   "t": 110.63,
+   "step": 942,
+   "loss": 2.42521
+  },
+  {
+   "t": 120.7,
+   "step": 1037,
+   "loss": 2.38883
+  },
+  {
+   "t": 130.77,
+   "step": 1126,
+   "loss": 2.3479
+  },
+  {
+   "t": 140.85,
+   "step": 1215,
+   "loss": 2.31398
+  },
+  {
+   "t": 150.87,
+   "step": 1305,
+   "loss": 2.29008
+  },
+  {
+   "t": 160.95,
+   "step": 1395,
+   "loss": 2.27611
+  },
+  {
+   "t": 171.0,
+   "step": 1484,
+   "loss": 2.25886
+  },
+  {
+   "t": 181.01,
+   "step": 1573,
+   "loss": 2.2162
+  },
+  {
+   "t": 191.04,
+   "step": 1658,
+   "loss": 2.19566
+  },
+  {
+   "t": 201.14,
+   "step": 1742,
+   "loss": 2.17176
+  },
+  {
+   "t": 211.18,
+   "step": 1811,
+   "loss": 2.15646
+  },
+  {
+   "t": 221.26,
+   "step": 1899,
+   "loss": 2.1466
+  },
+  {
+   "t": 231.29,
+   "step": 1986,
+   "loss": 2.13501
+  },
+  {
+   "t": 241.3,
+   "step": 2071,
+   "loss": 2.09852
+  },
+  {
+   "t": 251.33,
+   "step": 2152,
+   "loss": 2.08686
+  },
+  {
+   "t": 261.42,
+   "step": 2225,
+   "loss": 2.10002
+  },
+  {
+   "t": 271.47,
+   "step": 2297,
+   "loss": 2.09509
+  },
+  {
+   "t": 281.52,
+   "step": 2385,
+   "loss": 2.08532
+  },
+  {
+   "t": 291.52,
+   "step": 2475,
+   "loss": 2.09402
+  }
+ ],
+ "eval_time_s": 0.45972914100002527,
+ "train_mem_mb": 491.421875,
+ "data_rss_mb": 443.05078125,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 2
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "11af47c",
+ "timestamp": "2026-12-14T02:34:19+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 269484032,
+ "latency_bs1_1t_ms": 5.6351819994233665,
+ "latency_bs1_ms": 2.8676365000137594,
+ "throughput_bs64": 1001.2377175469886,
+ "infer_mem_mb": 0.0,
+ "gen_ms_per_token": 0.7216146249930944
+}

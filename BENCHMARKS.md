@@ -156,25 +156,26 @@ Each model is trained from scratch for the *same wall-clock budget* on the task,
 
 | # | model | family | **val_bpc** ↓ | val nats | gen ms/token (1T) | params | FLOPs | steps | train samples/s | train mem MB | lat bs1 1T ms | lat bs1 ms | thrpt bs64 /s | infer mem MB |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | `gpt_nano` | transformer | **0.9989** | 2.116 | 0.88 | 1.05M | 269.5M | 2,260 | 241 | 495 | 3.97 | 2.77 | 777 | 0 |
-| 2 | `ngram` | count-based | **1.0170** | 2.154 | 1.68 | 81.70M | - | 1 | - | 1,762 | 44.82 | 45.42 | 9 | 1,152 |
-| 3 | `looped_gpt` | looped | **1.0181** | 2.156 | 0.67 | 460K | 269.5M | 2,353 | 251 | 486 | 4.16 | 2.56 | 889 | 0 |
-| 4 | `gated_retnet` | rnn | **1.0494** | 2.223 | 0.72 | 1.12M | 286.8M | 1,684 | 180 | 711 | 5.17 | 3.28 | 632 | 0 |
-| 5 | `mingru` | rnn | **1.0694** | 2.265 | 0.58 | 1.18M | 269.5M | 1,713 | 183 | 695 | 5.03 | 3.92 | 667 | 0 |
-| 6 | `retnet` | rnn | **1.0719** | 2.270 | 0.84 | 1.12M | 286.3M | 1,845 | 197 | 654 | 6.63 | 3.46 | 583 | 0 |
-| 7 | `gpt_nano_bitnet` | transformer | **1.1292** | 2.392 | 1.56 | 1.06M | 269.5M | 1,642 | 175 | 660 | 5.57 | 4.08 | 452 | 0 |
-| 8 | `lstm` | rnn | **1.2468** | 2.641 | 0.98 | 1.18M | 67.1M | 2,504 | 267 | 254 | 5.04 | 3.21 | 1,073 | 32 |
+| 1 | `gpt_nano` | transformer | **0.9916** ± 0.0091 | 2.078 | 0.72 | 1.05M | 269.5M | 2,407 | 257 | 495 | 4.50 | 2.86 | 910 | 0 |
+| 2 | `looped_gpt` | looped | **1.0135** ± 0.0053 | 2.149 | 0.76 | 460K | 269.5M | 2,550 | 272 | 489 | 3.92 | 2.42 | 975 | 0 |
+| 3 | `ngram` | count-based | **1.0170** ± 0.0000 | 2.154 | 1.69 | 81.70M | - | 1 | - | 1,762 | 57.16 | 61.98 | 8 | 1,152 |
+| 4 | `gated_retnet` | rnn | **1.0426** ± 0.0060 | 2.199 | 0.93 | 1.12M | 286.8M | 1,751 | 187 | 711 | 5.64 | 3.65 | 607 | 0 |
+| 5 | `retnet` | rnn | **1.0671** ± 0.0042 | 2.256 | 0.86 | 1.12M | 286.3M | 1,883 | 201 | 659 | 5.80 | 3.44 | 635 | 0 |
+| 6 | `mingru` | rnn | **1.0724** ± 0.0073 | 2.260 | 0.56 | 1.18M | 269.5M | 1,713 | 183 | 701 | 5.29 | 3.93 | 612 | 0 |
+| 7 | `gpt_nano_bitnet` | transformer | **1.1193** ± 0.0101 | 2.372 | 1.15 | 1.06M | 269.5M | 1,746 | 186 | 659 | 5.58 | 4.46 | 549 | 0 |
+| 8 | `lstm` | rnn | **1.2391** ± 0.0115 | 2.596 | 1.27 | 1.18M | 67.1M | 2,538 | 271 | 255 | 5.80 | 3.22 | 1,052 | 32 |
 
 **Test-time compute sweep** (looped / recursive models re-evaluated with more or fewer iterations than trained; cell = score / batch-1 single-thread latency):
 
 | `looped_gpt` (loops) | 1 | 2 | 4 | 6 | 8 |
 |---|---|---|---|---|---|
-| val_bpc / ms | 1.3350 / 1.08 | 1.0883 / 1.91 | 1.0181 / 3.51 | 1.0272 / 5.85 | 1.0481 / 8.47 |
+| val_bpc / ms | 1.3589 / 1.22 | 1.0944 / 2.13 | 1.0147 / 3.92 | 1.0241 / 5.71 | 1.0461 / 7.54 |
 
 <details><summary>Sample from <code>gpt_nano</code></summary>
 
-> Once upon a time, there was a little girl named Lily who loved to play outside. One day, she found a shiny memory on the sidewalk. She was very sad because she was tired and wanted to make it for her.
-> Her mom replied, "Lily, please!" And Max fell asleeping and started to cry. But when Ben came back to the snowman's back. She asked Lily to help him even brush the suitcase. Max tried to take her, but he couldn
+> Once upon a time, there was a little girl named Lily who loved to play with her toys. One day, she found a shiny coin on the side of her room. She was very sad and wanted to help a friendly man.
+> Lily didn't like it because it was too tall and she wanted to play with it. 
+> Lily's friends took Timmy to the store and put a big stick on the table. The bull was bouncing the rock, setting drinks on it. Lily was happy to be home and
 
 </details>
 

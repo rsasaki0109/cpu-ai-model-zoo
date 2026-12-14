@@ -1,0 +1,240 @@
+{
+ "task": "tinystories_bpe",
+ "model": "looped_gpt",
+ "family": "looped",
+ "tags": [
+  "novel"
+ ],
+ "budget_s": 300.0,
+ "seed": 1,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 1.0077049041021982,
+ "metrics": {
+  "val_loss": 2.13423752784729,
+  "val_bpc": 1.0077049041021982,
+  "val_bits_per_token": 3.0790538975044064,
+  "bytes_per_token": 3.055511474609375,
+  "sample": "Once upon a time, there was a little girl named Lily who loved to play outside. One day, she found a shiny mean animal in the forest. He asked her mum what was wrong and it was a big plane. Lily didn't know what it was really hard, and she didn't know if it was bad.\nEmma's mommy called her for help, but Mummy said he was really busy. She was very sad and realized she was wrong. She asked her mom if she could ask before she could"
+ },
+ "params": 460160,
+ "model_size_mb": 1.77099609375,
+ "train_time_s": 300.11597380700005,
+ "steps": 2667,
+ "samples_per_s": 284.3700684019019,
+ "train_logs": {
+  "train_time_s": 300.11597380700005,
+  "steps": 2667,
+  "samples": 85344,
+  "samples_per_s": 284.3700684019019,
+  "final_train_loss": 2.1576165534662275,
+  "train_peak_rss_mb": 931.87890625
+ },
+ "history": [
+  {
+   "t": 10.06,
+   "step": 82,
+   "loss": 4.51156
+  },
+  {
+   "t": 20.14,
+   "step": 168,
+   "loss": 3.34268
+  },
+  {
+   "t": 30.16,
+   "step": 257,
+   "loss": 3.00377
+  },
+  {
+   "t": 40.26,
+   "step": 347,
+   "loss": 2.82527
+  },
+  {
+   "t": 50.3,
+   "step": 436,
+   "loss": 2.70696
+  },
+  {
+   "t": 60.38,
+   "step": 525,
+   "loss": 2.6495
+  },
+  {
+   "t": 70.48,
+   "step": 613,
+   "loss": 2.57128
+  },
+  {
+   "t": 80.51,
+   "step": 702,
+   "loss": 2.53382
+  },
+  {
+   "t": 90.61,
+   "step": 790,
+   "loss": 2.4913
+  },
+  {
+   "t": 100.66,
+   "step": 881,
+   "loss": 2.47603
+  },
+  {
+   "t": 110.75,
+   "step": 975,
+   "loss": 2.42302
+  },
+  {
+   "t": 120.75,
+   "step": 1066,
+   "loss": 2.39293
+  },
+  {
+   "t": 130.79,
+   "step": 1156,
+   "loss": 2.37891
+  },
+  {
+   "t": 140.88,
+   "step": 1246,
+   "loss": 2.34768
+  },
+  {
+   "t": 150.9,
+   "step": 1332,
+   "loss": 2.33184
+  },
+  {
+   "t": 160.92,
+   "step": 1420,
+   "loss": 2.30132
+  },
+  {
+   "t": 170.97,
+   "step": 1511,
+   "loss": 2.29152
+  },
+  {
+   "t": 181.02,
+   "step": 1604,
+   "loss": 2.26482
+  },
+  {
+   "t": 191.08,
+   "step": 1693,
+   "loss": 2.25466
+  },
+  {
+   "t": 201.16,
+   "step": 1781,
+   "loss": 2.21717
+  },
+  {
+   "t": 211.18,
+   "step": 1870,
+   "loss": 2.21263
+  },
+  {
+   "t": 221.29,
+   "step": 1958,
+   "loss": 2.18774
+  },
+  {
+   "t": 231.35,
+   "step": 2047,
+   "loss": 2.18764
+  },
+  {
+   "t": 241.37,
+   "step": 2140,
+   "loss": 2.15435
+  },
+  {
+   "t": 251.4,
+   "step": 2233,
+   "loss": 2.14738
+  },
+  {
+   "t": 261.47,
+   "step": 2324,
+   "loss": 2.15013
+  },
+  {
+   "t": 271.54,
+   "step": 2413,
+   "loss": 2.143
+  },
+  {
+   "t": 281.57,
+   "step": 2503,
+   "loss": 2.13591
+  },
+  {
+   "t": 291.63,
+   "step": 2592,
+   "loss": 2.15291
+  }
+ ],
+ "eval_time_s": 0.3682215310000174,
+ "train_mem_mb": 488.94921875,
+ "data_rss_mb": 442.9296875,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 1
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "11af47c",
+ "timestamp": "2026-12-14T02:39:25+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 269484032,
+ "latency_bs1_1t_ms": 4.087772000275436,
+ "latency_bs1_ms": 2.534369999921182,
+ "throughput_bs64": 999.3785427053879,
+ "infer_mem_mb": 0.0,
+ "gen_ms_per_token": 0.6799295312305276,
+ "anytime": [
+  {
+   "value": 1,
+   "score": 1.3564921495781062,
+   "latency_bs1_1t_ms": 1.2153690004197415
+  },
+  {
+   "value": 2,
+   "score": 1.085436436337979,
+   "latency_bs1_1t_ms": 2.2249040002861875
+  },
+  {
+   "value": 4,
+   "score": 1.0077049041021982,
+   "latency_bs1_1t_ms": 4.169024500242813
+  },
+  {
+   "value": 6,
+   "score": 1.0190462322340803,
+   "latency_bs1_1t_ms": 7.104000500021357
+  },
+  {
+   "value": 8,
+   "score": 1.0429386444243764,
+   "latency_bs1_1t_ms": 7.836924999992334
+  }
+ ]
+}

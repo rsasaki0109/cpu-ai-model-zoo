@@ -1,0 +1,213 @@
+{
+ "task": "tinystories_bpe",
+ "model": "gpt_nano_bitnet",
+ "family": "transformer",
+ "tags": [
+  "quantized"
+ ],
+ "budget_s": 300.0,
+ "seed": 1,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 1.1089770326152435,
+ "metrics": {
+  "val_loss": 2.3487237095832825,
+  "val_bpc": 1.1089770326152435,
+  "val_bits_per_token": 3.3884920482341316,
+  "bytes_per_token": 3.055511474609375,
+  "sample": "Once upon a time, there was a little girl named Lily who lived in a big, differeng boy who liked to play with her friends. He would wander around the park, house, and talk to play. One day, Lily's friends went to the park to play. Lily's mom told her about Max that she loved to play with her doll. \nThe next day, Lily saw a big tree with bright bubbles with a big tree. Max wanted a newsterious place to reveal into her hair.\n"
+ },
+ "params": 1056736,
+ "model_size_mb": 4.0936279296875,
+ "train_time_s": 300.0430825049998,
+ "steps": 1876,
+ "samples_per_s": 200.07793380472168,
+ "train_logs": {
+  "train_time_s": 300.0430825049998,
+  "steps": 1876,
+  "samples": 60032,
+  "samples_per_s": 200.07793380472168,
+  "final_train_loss": 2.3665859298128638,
+  "train_peak_rss_mb": 1099.11328125
+ },
+ "history": [
+  {
+   "t": 10.07,
+   "step": 62,
+   "loss": 5.69058
+  },
+  {
+   "t": 20.09,
+   "step": 122,
+   "loss": 4.44086
+  },
+  {
+   "t": 30.16,
+   "step": 186,
+   "loss": 3.81782
+  },
+  {
+   "t": 40.23,
+   "step": 251,
+   "loss": 3.50564
+  },
+  {
+   "t": 50.37,
+   "step": 319,
+   "loss": 3.31052
+  },
+  {
+   "t": 60.39,
+   "step": 385,
+   "loss": 3.16532
+  },
+  {
+   "t": 70.45,
+   "step": 447,
+   "loss": 3.06004
+  },
+  {
+   "t": 80.54,
+   "step": 509,
+   "loss": 2.9778
+  },
+  {
+   "t": 90.57,
+   "step": 570,
+   "loss": 2.90794
+  },
+  {
+   "t": 100.67,
+   "step": 633,
+   "loss": 2.84604
+  },
+  {
+   "t": 110.71,
+   "step": 697,
+   "loss": 2.81052
+  },
+  {
+   "t": 120.76,
+   "step": 761,
+   "loss": 2.74708
+  },
+  {
+   "t": 130.88,
+   "step": 824,
+   "loss": 2.71892
+  },
+  {
+   "t": 140.96,
+   "step": 885,
+   "loss": 2.67632
+  },
+  {
+   "t": 151.08,
+   "step": 950,
+   "loss": 2.63684
+  },
+  {
+   "t": 161.09,
+   "step": 1015,
+   "loss": 2.60247
+  },
+  {
+   "t": 171.15,
+   "step": 1080,
+   "loss": 2.57154
+  },
+  {
+   "t": 181.28,
+   "step": 1144,
+   "loss": 2.55453
+  },
+  {
+   "t": 191.41,
+   "step": 1210,
+   "loss": 2.52561
+  },
+  {
+   "t": 201.49,
+   "step": 1271,
+   "loss": 2.50595
+  },
+  {
+   "t": 211.6,
+   "step": 1336,
+   "loss": 2.48672
+  },
+  {
+   "t": 221.61,
+   "step": 1401,
+   "loss": 2.45877
+  },
+  {
+   "t": 231.71,
+   "step": 1463,
+   "loss": 2.43626
+  },
+  {
+   "t": 241.72,
+   "step": 1526,
+   "loss": 2.42098
+  },
+  {
+   "t": 251.8,
+   "step": 1588,
+   "loss": 2.39966
+  },
+  {
+   "t": 261.87,
+   "step": 1649,
+   "loss": 2.40302
+  },
+  {
+   "t": 271.97,
+   "step": 1711,
+   "loss": 2.37998
+  },
+  {
+   "t": 282.02,
+   "step": 1770,
+   "loss": 2.35832
+  },
+  {
+   "t": 292.16,
+   "step": 1828,
+   "loss": 2.35983
+  }
+ ],
+ "eval_time_s": 0.5652129139998578,
+ "train_mem_mb": 656.1875,
+ "data_rss_mb": 442.92578125,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 1
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "11af47c",
+ "timestamp": "2026-12-14T02:49:47+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 269484032,
+ "latency_bs1_1t_ms": 5.5707599995002965,
+ "latency_bs1_ms": 4.090655500476714,
+ "throughput_bs64": 666.1535064180381,
+ "infer_mem_mb": 0.0,
+ "gen_ms_per_token": 1.4011295624953846
+}

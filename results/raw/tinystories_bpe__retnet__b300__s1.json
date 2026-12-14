@@ -1,0 +1,213 @@
+{
+ "task": "tinystories_bpe",
+ "model": "retnet",
+ "family": "rnn",
+ "tags": [
+  "modern-rnn"
+ ],
+ "budget_s": 300.0,
+ "seed": 1,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 1.0642587000112953,
+ "metrics": {
+  "val_loss": 2.2540138959884644,
+  "val_bpc": 1.0642587000112953,
+  "val_bits_per_token": 3.2518546698373694,
+  "bytes_per_token": 3.055511474609375,
+  "sample": "Once upon a time, there was a little girl named Lily who loved to play outside. One day, she found a shiny bow and wanted to find something special. The bunny was very sad, but she didn't notice the fake microscope.\nLily asked her mom if she could not touch the badnet. She took her letter and went on a bed. Mandy snug was not afraid of trying to investry a little girl. Lily tried to pick it up and get into her bike."
+ },
+ "params": 1119488,
+ "model_size_mb": 8.27056884765625,
+ "train_time_s": 300.04832830999976,
+ "steps": 1918,
+ "samples_per_s": 204.55371421562594,
+ "train_logs": {
+  "train_time_s": 300.04832830999976,
+  "steps": 1918,
+  "samples": 61376,
+  "samples_per_s": 204.55371421562594,
+  "final_train_loss": 2.2680892325669775,
+  "train_peak_rss_mb": 1103.5859375
+ },
+ "history": [
+  {
+   "t": 10.02,
+   "step": 58,
+   "loss": 4.958
+  },
+  {
+   "t": 20.04,
+   "step": 121,
+   "loss": 3.68212
+  },
+  {
+   "t": 30.11,
+   "step": 185,
+   "loss": 3.34958
+  },
+  {
+   "t": 40.23,
+   "step": 252,
+   "loss": 3.15644
+  },
+  {
+   "t": 50.35,
+   "step": 312,
+   "loss": 3.04084
+  },
+  {
+   "t": 60.45,
+   "step": 374,
+   "loss": 2.94326
+  },
+  {
+   "t": 70.57,
+   "step": 438,
+   "loss": 2.85612
+  },
+  {
+   "t": 80.69,
+   "step": 505,
+   "loss": 2.79481
+  },
+  {
+   "t": 90.78,
+   "step": 574,
+   "loss": 2.73541
+  },
+  {
+   "t": 100.82,
+   "step": 637,
+   "loss": 2.67677
+  },
+  {
+   "t": 110.92,
+   "step": 704,
+   "loss": 2.63786
+  },
+  {
+   "t": 121.04,
+   "step": 772,
+   "loss": 2.59498
+  },
+  {
+   "t": 131.06,
+   "step": 833,
+   "loss": 2.58611
+  },
+  {
+   "t": 141.17,
+   "step": 899,
+   "loss": 2.52242
+  },
+  {
+   "t": 151.26,
+   "step": 964,
+   "loss": 2.48099
+  },
+  {
+   "t": 161.37,
+   "step": 1029,
+   "loss": 2.45901
+  },
+  {
+   "t": 171.51,
+   "step": 1089,
+   "loss": 2.43759
+  },
+  {
+   "t": 181.57,
+   "step": 1155,
+   "loss": 2.41539
+  },
+  {
+   "t": 191.65,
+   "step": 1225,
+   "loss": 2.38163
+  },
+  {
+   "t": 201.73,
+   "step": 1295,
+   "loss": 2.36065
+  },
+  {
+   "t": 211.78,
+   "step": 1363,
+   "loss": 2.3331
+  },
+  {
+   "t": 221.93,
+   "step": 1435,
+   "loss": 2.31318
+  },
+  {
+   "t": 232.0,
+   "step": 1498,
+   "loss": 2.32277
+  },
+  {
+   "t": 242.16,
+   "step": 1566,
+   "loss": 2.29666
+  },
+  {
+   "t": 252.31,
+   "step": 1632,
+   "loss": 2.28767
+  },
+  {
+   "t": 262.36,
+   "step": 1690,
+   "loss": 2.27872
+  },
+  {
+   "t": 272.42,
+   "step": 1751,
+   "loss": 2.25574
+  },
+  {
+   "t": 282.45,
+   "step": 1816,
+   "loss": 2.25005
+  },
+  {
+   "t": 292.63,
+   "step": 1875,
+   "loss": 2.26612
+  }
+ ],
+ "eval_time_s": 0.5296616149998954,
+ "train_mem_mb": 660.671875,
+ "data_rss_mb": 442.9140625,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 1
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "11af47c",
+ "timestamp": "2026-12-14T02:08:44+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 286261248,
+ "latency_bs1_1t_ms": 5.375347000153852,
+ "latency_bs1_ms": 3.4168780002801213,
+ "throughput_bs64": 621.8569080626656,
+ "infer_mem_mb": 0.0,
+ "gen_ms_per_token": 0.8504825156308016
+}

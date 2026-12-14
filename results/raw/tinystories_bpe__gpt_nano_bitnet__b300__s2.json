@@ -1,0 +1,213 @@
+{
+ "task": "tinystories_bpe",
+ "model": "gpt_nano_bitnet",
+ "family": "transformer",
+ "tags": [
+  "quantized"
+ ],
+ "budget_s": 300.0,
+ "seed": 2,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 1.1197681365318086,
+ "metrics": {
+  "val_loss": 2.3715783953666687,
+  "val_bpc": 1.1197681365318086,
+  "val_bits_per_token": 3.4214643900748984,
+  "bytes_per_token": 3.055511474609375,
+  "sample": "Once upon a time, there was a little girl named Lily who loved to play outside. One day, she was playing in the park when she saw a little rabbit! Her mommy was very sad, but she helped her not to share her bowl. She told her it was view very soft and special.\nWhen Max fell asleeping, she said, \"There, you can play with the prettic to buy a bug. It's even more soup and drinkys and live into the rocket.\n"
+ },
+ "params": 1056736,
+ "model_size_mb": 4.0936279296875,
+ "train_time_s": 300.0781675110002,
+ "steps": 1719,
+ "samples_per_s": 183.3122364624662,
+ "train_logs": {
+  "train_time_s": 300.0781675110002,
+  "steps": 1719,
+  "samples": 55008,
+  "samples_per_s": 183.3122364624662,
+  "final_train_loss": 2.3901366201446717,
+  "train_peak_rss_mb": 1104.41796875
+ },
+ "history": [
+  {
+   "t": 10.06,
+   "step": 65,
+   "loss": 5.66117
+  },
+  {
+   "t": 20.18,
+   "step": 127,
+   "loss": 4.39487
+  },
+  {
+   "t": 30.21,
+   "step": 185,
+   "loss": 3.8575
+  },
+  {
+   "t": 40.27,
+   "step": 247,
+   "loss": 3.55208
+  },
+  {
+   "t": 50.32,
+   "step": 306,
+   "loss": 3.35802
+  },
+  {
+   "t": 60.44,
+   "step": 369,
+   "loss": 3.21776
+  },
+  {
+   "t": 70.53,
+   "step": 433,
+   "loss": 3.07126
+  },
+  {
+   "t": 80.57,
+   "step": 496,
+   "loss": 2.98272
+  },
+  {
+   "t": 90.66,
+   "step": 560,
+   "loss": 2.91303
+  },
+  {
+   "t": 100.8,
+   "step": 624,
+   "loss": 2.86596
+  },
+  {
+   "t": 110.96,
+   "step": 677,
+   "loss": 2.8017
+  },
+  {
+   "t": 121.11,
+   "step": 733,
+   "loss": 2.75862
+  },
+  {
+   "t": 131.22,
+   "step": 798,
+   "loss": 2.72089
+  },
+  {
+   "t": 141.36,
+   "step": 857,
+   "loss": 2.66825
+  },
+  {
+   "t": 151.44,
+   "step": 916,
+   "loss": 2.63248
+  },
+  {
+   "t": 161.57,
+   "step": 977,
+   "loss": 2.62463
+  },
+  {
+   "t": 171.58,
+   "step": 1038,
+   "loss": 2.5959
+  },
+  {
+   "t": 181.61,
+   "step": 1094,
+   "loss": 2.55872
+  },
+  {
+   "t": 191.67,
+   "step": 1149,
+   "loss": 2.54233
+  },
+  {
+   "t": 201.76,
+   "step": 1202,
+   "loss": 2.50957
+  },
+  {
+   "t": 211.86,
+   "step": 1256,
+   "loss": 2.49315
+  },
+  {
+   "t": 221.94,
+   "step": 1302,
+   "loss": 2.46471
+  },
+  {
+   "t": 232.05,
+   "step": 1351,
+   "loss": 2.45065
+  },
+  {
+   "t": 242.18,
+   "step": 1405,
+   "loss": 2.43956
+  },
+  {
+   "t": 252.31,
+   "step": 1456,
+   "loss": 2.41492
+  },
+  {
+   "t": 262.35,
+   "step": 1510,
+   "loss": 2.39641
+  },
+  {
+   "t": 272.44,
+   "step": 1565,
+   "loss": 2.4008
+  },
+  {
+   "t": 282.57,
+   "step": 1624,
+   "loss": 2.4045
+  },
+  {
+   "t": 292.72,
+   "step": 1683,
+   "loss": 2.38941
+  }
+ ],
+ "eval_time_s": 0.6621313519999603,
+ "train_mem_mb": 661.48046875,
+ "data_rss_mb": 442.9375,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 2
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "11af47c",
+ "timestamp": "2026-12-14T02:54:53+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 269484032,
+ "latency_bs1_1t_ms": 5.604812999990827,
+ "latency_bs1_ms": 5.189684000470152,
+ "throughput_bs64": 527.5573844996322,
+ "infer_mem_mb": 0.0,
+ "gen_ms_per_token": 1.1450700468742525
+}

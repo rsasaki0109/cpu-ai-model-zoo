@@ -33,7 +33,7 @@ cpuzoo bench --suite smoke                               # 2-minute sanity check
 | Task (kind) | Models | Metric |
 |---|---|---|
 | **Image classification** — MNIST, Fashion-MNIST, CIFAR-10, Tiny ImageNet (200 classes, 32 px) | `mlp`, `lenet5`, `resnet8`, `mobilenetv2_tiny`, `convmixer_tiny`, **`looped_convmixer`**, **`airnet`**, `vit_tiny`, **`vit_tiny_bitnet`**, **`kmeans_ridge`** | test accuracy |
-| **Character language modelling** — TinyShakespeare, TinyStories (byte level, 64 MB slice) | **`ngram`** (Kneser-Ney), `lstm`, **`mingru`**, **`retnet`**, **`gated_retnet`**, `gpt_nano`, **`looped_gpt`**, **`gpt_nano_bitnet`** | validation bits/char |
+| **Character language modelling** — TinyShakespeare, TinyStories (byte level and 1024-token BPE, 64 MB slice) | **`ngram`** (Kneser-Ney), `lstm`, **`mingru`**, **`retnet`**, **`gated_retnet`**, `gpt_nano`, **`looped_gpt`**, **`gpt_nano_bitnet`** | validation bits/char |
 | **Algorithmic reasoning / length generalisation** — addition, parity (train ≤ 8, test 9–16) | `gru_algo`, `transformer_algo`, **`looped_transformer_algo`**, **`trm_algo`** | OOD exact-match accuracy |
 | **World models** — BallRoom (procedural, action-conditioned, 12-step open-loop imagination) | `conv_wm`, `rssm_wm`, `transformer_wm`, **`jepa_wm`**, **`tdmpc_wm`** | object-position accuracy + MPC catch rate |
 
@@ -72,6 +72,7 @@ model trained from scratch within the stated wall-clock budget. Latency = batch 
 | Tiny ImageNet 32 px (300 s, 3 seeds / 1800 s, 1 seed) | `airnet` **28.0 ± 1.8%** / **45.7%** | `mobilenetv2_tiny` 27.6 ± 0.4% / 42.8% | `kmeans_ridge` 24.5 ± 0.2% in ~2.5 min, no backprop, but does not improve with more budget (24.8%) |
 | TinyShakespeare (300 s, 3 seeds) | `gpt_nano` **2.160 ± 0.006** | `lstm` 2.161 ± 0.009 | `mingru` 2.171, `gated_retnet` 2.173 (O(1) state); `looped_gpt` 2.203 with 1/4 of the params; `ngram` 2.288 in 0.1 s |
 | TinyStories (300 s, 3 seeds / 1800 s, 1 seed) | `gpt_nano` **1.321 ± 0.017** / **1.118** | `gated_retnet` 1.327 ± 0.020 / `mingru` 1.121 | `mingru` closes a 0.07 bpc gap with 6x the budget; `lstm` last at both (1.484 ± 0.041 / 1.188), behind `ngram` 1.458 at 300 s |
+| TinyStories, BPE-1024, bits/byte (300 s, 3 seeds) | `gpt_nano` **0.992 ± 0.009** | `looped_gpt` 1.014 ± 0.005 | `ngram` 1.017 fitted in 4 s beats all other neural LMs; every model gains 0.25-0.44 bpc over byte level |
 | Addition, OOD lengths 9-16 (180 s) | `gru_algo` **1.000** | `transformer_algo` 0.891 | `trm_algo` 0.645 |
 | Parity, OOD lengths 9-16 (60 s) | `gru_algo` **1.000** | `looped_transformer_algo` 0.399 | fixed transformer 0.277 |
 | BallRoom world model (180 s, 3 seeds) | MPC catch rate: `tdmpc_wm` **0.94 ± 0.01** at 3 ms/step | `transformer_wm` 0.93 ± 0.01 at 57 ms/step (best pos. acc 0.88) | `tdmpc_wm` has the *worst* pixel score (0.30) yet plans best; `jepa_wm` 0.35 < model-free chaser 0.66 |
@@ -194,6 +195,18 @@ model trained from scratch within the stated wall-clock budget. Latency = batch 
    Seed 0 alone would have overstated `airnet` (30.0%) — single-seed differences under ~2
    points / 0.03 bpc should not be trusted.
 
+12. **Tokenisation beats architecture for small LMs.** With a 1024-token byte-level BPE
+   (`tinystories_bpe`, scored in bits per *byte* so it is directly comparable) every model
+   gains 0.25-0.44 bpc over byte level at the same 300 s (3 seeds): `gpt_nano` 0.992 ± 0.009 —
+   better than its byte-level score after 6x the budget (1.118) — `looped_gpt` 1.014 (44% of
+   the parameters), `ngram` 1.017, `gated_retnet` 1.043, `retnet` 1.067, `mingru` 1.072,
+   `lstm` 1.239. The biggest winner is the Kneser-Ney `ngram` (1.458 → 1.017): an order-6
+   model now sees ~18 bytes of context instead of 5, and it beats every neural LM except
+   the two GPTs while fitting in 4 s (at the price of 82M stored n-gram entries). Validation
+   leakage was checked: 0.5% of validation stories and 4% of 12-word spans occur in the
+   training slice. Subword tokens also shift the RNN/attention balance: `mingru` drops from
+   near-tie with `gated_retnet` to behind both retention models.
+
 ## How the benchmark works
 
 * **Equal wall-clock budget.** Every model trains for the same number of seconds on a
@@ -252,7 +265,7 @@ automatically covered by the test-suite. `pytest -q` runs in about a minute.
   kernels (bitnet.cpp TL1/TL2) for CPUs without int8 dot-product instructions.
 * More CPU-native sequence models: RWKV-7, Mamba-style selective SSMs (RetNet and minGRU are in).
 * TD-MPC2-style latent world models trained for planning (the MPC benchmark is in).
-* A subword (BPE) tokenizer for TinyStories; 3-seed runs at the 30-min budget.
+* Larger BPE vocabularies (4K-8K) and 3-seed runs at the 30-min budget.
 * Multi-machine leaderboards (results contributed from different CPUs: x86 AVX-512/AMX, Apple M-series, ARM servers).
 
 ## License
