@@ -1,0 +1,221 @@
+{
+ "task": "tinyshakespeare",
+ "model": "mamba",
+ "family": "rnn",
+ "tags": [
+  "modern-rnn"
+ ],
+ "budget_s": 300.0,
+ "seed": 2,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 2.1974086574533622,
+ "metrics": {
+  "val_loss": 1.5231276154518127,
+  "val_bpc": 2.1974086574533622,
+  "sample": "ROMEO:\nThou makest himself it soul early wounds,\nThe true of thy heart been changed in this soul.\n\nShepherd:\nNo speaking well.\n"
+ },
+ "params": 975232,
+ "model_size_mb": 3.72021484375,
+ "train_time_s": 300.27942694399985,
+ "steps": 779,
+ "samples_per_s": 83.01601029979622,
+ "train_logs": {
+  "train_time_s": 300.27942694399985,
+  "steps": 779,
+  "samples": 24928,
+  "samples_per_s": 83.01601029979622,
+  "final_train_loss": 1.280331343318097,
+  "train_peak_rss_mb": 1751.26171875
+ },
+ "history": [
+  {
+   "t": 10.11,
+   "step": 26,
+   "loss": 3.32501
+  },
+  {
+   "t": 20.12,
+   "step": 53,
+   "loss": 2.42326
+  },
+  {
+   "t": 30.14,
+   "step": 78,
+   "loss": 2.0368
+  },
+  {
+   "t": 40.16,
+   "step": 104,
+   "loss": 1.82976
+  },
+  {
+   "t": 50.39,
+   "step": 130,
+   "loss": 1.72691
+  },
+  {
+   "t": 60.55,
+   "step": 158,
+   "loss": 1.63845
+  },
+  {
+   "t": 70.69,
+   "step": 185,
+   "loss": 1.598
+  },
+  {
+   "t": 80.87,
+   "step": 211,
+   "loss": 1.56163
+  },
+  {
+   "t": 91.09,
+   "step": 239,
+   "loss": 1.5325
+  },
+  {
+   "t": 101.29,
+   "step": 267,
+   "loss": 1.49618
+  },
+  {
+   "t": 111.46,
+   "step": 292,
+   "loss": 1.46803
+  },
+  {
+   "t": 121.79,
+   "step": 320,
+   "loss": 1.45529
+  },
+  {
+   "t": 131.92,
+   "step": 347,
+   "loss": 1.44186
+  },
+  {
+   "t": 141.97,
+   "step": 373,
+   "loss": 1.42582
+  },
+  {
+   "t": 152.07,
+   "step": 398,
+   "loss": 1.40296
+  },
+  {
+   "t": 162.16,
+   "step": 423,
+   "loss": 1.38515
+  },
+  {
+   "t": 172.47,
+   "step": 450,
+   "loss": 1.37274
+  },
+  {
+   "t": 182.59,
+   "step": 478,
+   "loss": 1.3646
+  },
+  {
+   "t": 192.71,
+   "step": 504,
+   "loss": 1.34657
+  },
+  {
+   "t": 202.91,
+   "step": 531,
+   "loss": 1.33222
+  },
+  {
+   "t": 213.08,
+   "step": 557,
+   "loss": 1.33109
+  },
+  {
+   "t": 223.22,
+   "step": 582,
+   "loss": 1.32538
+  },
+  {
+   "t": 233.3,
+   "step": 607,
+   "loss": 1.30571
+  },
+  {
+   "t": 243.4,
+   "step": 632,
+   "loss": 1.30024
+  },
+  {
+   "t": 253.53,
+   "step": 658,
+   "loss": 1.29194
+  },
+  {
+   "t": 263.59,
+   "step": 685,
+   "loss": 1.27985
+  },
+  {
+   "t": 273.98,
+   "step": 712,
+   "loss": 1.27398
+  },
+  {
+   "t": 284.06,
+   "step": 737,
+   "loss": 1.26934
+  },
+  {
+   "t": 294.3,
+   "step": 763,
+   "loss": 1.27482
+  }
+ ],
+ "eval_time_s": 0.8995297619999292,
+ "train_mem_mb": 1514.87890625,
+ "data_rss_mb": 236.3828125,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 2
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "8e999d0",
+ "timestamp": "2026-12-14T22:12:15+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "arch": "x86_64",
+  "isa": [
+   "avx2",
+   "fma",
+   "avx512f",
+   "avx512_vnni",
+   "avx_vnni",
+   "avx512_bf16",
+   "amx_tile"
+  ],
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 245424128,
+ "latency_bs1_1t_ms": 8.627352499956942,
+ "latency_bs1_ms": 5.315718000019842,
+ "throughput_bs64": 314.823007955985,
+ "infer_mem_mb": 0.0,
+ "gen_ms_per_token": 0.5733786875019575
+}

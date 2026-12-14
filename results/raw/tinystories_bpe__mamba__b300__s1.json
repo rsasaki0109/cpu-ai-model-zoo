@@ -1,0 +1,223 @@
+{
+ "task": "tinystories_bpe",
+ "model": "mamba",
+ "family": "rnn",
+ "tags": [
+  "modern-rnn"
+ ],
+ "budget_s": 300.0,
+ "seed": 1,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 1.0866693258282665,
+ "metrics": {
+  "val_loss": 2.301477789878845,
+  "val_bpc": 1.0866693258282665,
+  "val_bits_per_token": 3.320330594174302,
+  "bytes_per_token": 3.055511474609375,
+  "sample": "Once upon a time, there was a little girl named Lily who lived in a big, delicious rain. One day, she saw a big tree with a big tree. She asked her mom, \"What's with you?\" She gave Sam's friends and hugged him.\nMax came to his room and saw an old man walking through the hill. He was sad and sad, but Mane said he was really busy for him.\nSusie was so serious because he was curious. She started to get back to her"
+ },
+ "params": 1220736,
+ "model_size_mb": 4.65673828125,
+ "train_time_s": 300.32750560700015,
+ "steps": 773,
+ "samples_per_s": 82.36341839554586,
+ "train_logs": {
+  "train_time_s": 300.32750560700015,
+  "steps": 773,
+  "samples": 24736,
+  "samples_per_s": 82.36341839554586,
+  "final_train_loss": 2.298033664567718,
+  "train_peak_rss_mb": 1971.82421875
+ },
+ "history": [
+  {
+   "t": 10.24,
+   "step": 25,
+   "loss": 6.19042
+  },
+  {
+   "t": 20.39,
+   "step": 51,
+   "loss": 4.66844
+  },
+  {
+   "t": 30.61,
+   "step": 79,
+   "loss": 3.7925
+  },
+  {
+   "t": 40.9,
+   "step": 106,
+   "loss": 3.39573
+  },
+  {
+   "t": 51.11,
+   "step": 133,
+   "loss": 3.17897
+  },
+  {
+   "t": 61.36,
+   "step": 159,
+   "loss": 3.04112
+  },
+  {
+   "t": 71.67,
+   "step": 184,
+   "loss": 2.96207
+  },
+  {
+   "t": 81.78,
+   "step": 210,
+   "loss": 2.87422
+  },
+  {
+   "t": 92.12,
+   "step": 235,
+   "loss": 2.81253
+  },
+  {
+   "t": 102.39,
+   "step": 261,
+   "loss": 2.74088
+  },
+  {
+   "t": 112.5,
+   "step": 286,
+   "loss": 2.71732
+  },
+  {
+   "t": 122.77,
+   "step": 311,
+   "loss": 2.65965
+  },
+  {
+   "t": 133.08,
+   "step": 337,
+   "loss": 2.63065
+  },
+  {
+   "t": 143.29,
+   "step": 362,
+   "loss": 2.59219
+  },
+  {
+   "t": 153.63,
+   "step": 389,
+   "loss": 2.55253
+  },
+  {
+   "t": 163.98,
+   "step": 417,
+   "loss": 2.51309
+  },
+  {
+   "t": 174.28,
+   "step": 443,
+   "loss": 2.48287
+  },
+  {
+   "t": 184.59,
+   "step": 470,
+   "loss": 2.46082
+  },
+  {
+   "t": 194.74,
+   "step": 498,
+   "loss": 2.4439
+  },
+  {
+   "t": 204.95,
+   "step": 527,
+   "loss": 2.41402
+  },
+  {
+   "t": 215.1,
+   "step": 554,
+   "loss": 2.39997
+  },
+  {
+   "t": 225.29,
+   "step": 579,
+   "loss": 2.37556
+  },
+  {
+   "t": 235.53,
+   "step": 604,
+   "loss": 2.34733
+  },
+  {
+   "t": 245.67,
+   "step": 629,
+   "loss": 2.34035
+  },
+  {
+   "t": 255.86,
+   "step": 656,
+   "loss": 2.32489
+  },
+  {
+   "t": 266.03,
+   "step": 683,
+   "loss": 2.31935
+  },
+  {
+   "t": 276.37,
+   "step": 710,
+   "loss": 2.32129
+  },
+  {
+   "t": 286.55,
+   "step": 737,
+   "loss": 2.30803
+  },
+  {
+   "t": 296.65,
+   "step": 764,
+   "loss": 2.30287
+  }
+ ],
+ "eval_time_s": 1.0028997080003137,
+ "train_mem_mb": 1528.50390625,
+ "data_rss_mb": 443.3203125,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 1
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "8e999d0",
+ "timestamp": "2026-12-14T22:37:58+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "arch": "x86_64",
+  "isa": [
+   "avx2",
+   "fma",
+   "avx512f",
+   "avx512_vnni",
+   "avx_vnni",
+   "avx512_bf16",
+   "amx_tile"
+  ],
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 276848640,
+ "latency_bs1_1t_ms": 11.27364799958741,
+ "latency_bs1_ms": 7.008084999597486,
+ "throughput_bs64": 279.7604989598336,
+ "infer_mem_mb": 0.0,
+ "gen_ms_per_token": 0.9210071875003223
+}

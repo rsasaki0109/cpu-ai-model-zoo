@@ -1,0 +1,221 @@
+{
+ "task": "tinyshakespeare",
+ "model": "rwkv7",
+ "family": "rnn",
+ "tags": [
+  "modern-rnn"
+ ],
+ "budget_s": 300.0,
+ "seed": 0,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 2.215591050263543,
+ "metrics": {
+  "val_loss": 1.5357306897640228,
+  "val_bpc": 2.215591050263543,
+  "sample": "ROMEO:\nThou must know the first and good words of strength\nAs we have were my strange shore is sons,\nFor that of the way we are"
+ },
+ "params": 913280,
+ "model_size_mb": 3.48388671875,
+ "train_time_s": 300.2061058889999,
+ "steps": 1069,
+ "samples_per_s": 113.9483818915005,
+ "train_logs": {
+  "train_time_s": 300.2061058889999,
+  "steps": 1069,
+  "samples": 34208,
+  "samples_per_s": 113.9483818915005,
+  "final_train_loss": 1.2967147905040333,
+  "train_peak_rss_mb": 1419.25390625
+ },
+ "history": [
+  {
+   "t": 10.33,
+   "step": 38,
+   "loss": 2.97367
+  },
+  {
+   "t": 20.62,
+   "step": 71,
+   "loss": 2.31755
+  },
+  {
+   "t": 30.73,
+   "step": 105,
+   "loss": 2.03065
+  },
+  {
+   "t": 40.83,
+   "step": 143,
+   "loss": 1.87418
+  },
+  {
+   "t": 51.06,
+   "step": 179,
+   "loss": 1.78593
+  },
+  {
+   "t": 61.21,
+   "step": 216,
+   "loss": 1.71789
+  },
+  {
+   "t": 71.24,
+   "step": 253,
+   "loss": 1.6713
+  },
+  {
+   "t": 81.33,
+   "step": 289,
+   "loss": 1.62559
+  },
+  {
+   "t": 91.58,
+   "step": 327,
+   "loss": 1.58204
+  },
+  {
+   "t": 101.61,
+   "step": 365,
+   "loss": 1.5546
+  },
+  {
+   "t": 111.7,
+   "step": 401,
+   "loss": 1.55159
+  },
+  {
+   "t": 121.79,
+   "step": 438,
+   "loss": 1.51818
+  },
+  {
+   "t": 131.97,
+   "step": 477,
+   "loss": 1.49176
+  },
+  {
+   "t": 142.03,
+   "step": 513,
+   "loss": 1.47489
+  },
+  {
+   "t": 152.1,
+   "step": 549,
+   "loss": 1.45896
+  },
+  {
+   "t": 162.26,
+   "step": 585,
+   "loss": 1.43634
+  },
+  {
+   "t": 172.39,
+   "step": 626,
+   "loss": 1.41881
+  },
+  {
+   "t": 182.49,
+   "step": 665,
+   "loss": 1.39637
+  },
+  {
+   "t": 192.53,
+   "step": 699,
+   "loss": 1.39476
+  },
+  {
+   "t": 202.65,
+   "step": 733,
+   "loss": 1.38347
+  },
+  {
+   "t": 212.86,
+   "step": 770,
+   "loss": 1.35913
+  },
+  {
+   "t": 223.13,
+   "step": 803,
+   "loss": 1.34471
+  },
+  {
+   "t": 233.33,
+   "step": 841,
+   "loss": 1.32968
+  },
+  {
+   "t": 243.49,
+   "step": 875,
+   "loss": 1.3326
+  },
+  {
+   "t": 253.6,
+   "step": 908,
+   "loss": 1.3224
+  },
+  {
+   "t": 263.82,
+   "step": 942,
+   "loss": 1.3137
+  },
+  {
+   "t": 274.05,
+   "step": 977,
+   "loss": 1.29923
+  },
+  {
+   "t": 284.3,
+   "step": 1014,
+   "loss": 1.3079
+  },
+  {
+   "t": 294.33,
+   "step": 1048,
+   "loss": 1.30545
+  }
+ ],
+ "eval_time_s": 0.8667077319998953,
+ "train_mem_mb": 1182.671875,
+ "data_rss_mb": 236.58203125,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 0
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "8e999d0",
+ "timestamp": "2026-12-14T22:17:23+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "arch": "x86_64",
+  "isa": [
+   "avx2",
+   "fma",
+   "avx512f",
+   "avx512_vnni",
+   "avx_vnni",
+   "avx512_bf16",
+   "amx_tile"
+  ],
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 305168384,
+ "latency_bs1_1t_ms": 9.693021999964913,
+ "latency_bs1_ms": 8.769156499965902,
+ "throughput_bs64": 348.1851718381683,
+ "infer_mem_mb": 0.0,
+ "gen_ms_per_token": 1.1697759531230645
+}

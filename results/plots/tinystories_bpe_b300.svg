@@ -84,6 +84,18 @@ latency bs1 1T: 5.80 ms
 params: 1,184,768
 train steps in budget: 2537.6666666666665</title><circle class="d1" cx="211.2" cy="366.8" r="5"/><circle class="hit" cx="211.2" cy="366.8" r="12"/></g>
 <text class="lab" x="220.2" y="370.8" text-anchor="start">lstm</text>
+<g><title>rwkv7 (rnn)
+val_bpc: 1.0830
+latency bs1 1T: 9.51 ms
+params: 1,158,784
+train steps in budget: 1015.6666666666666</title><circle class="d2" cx="309.6" cy="199.4" r="5"/><circle class="hit" cx="309.6" cy="199.4" r="12"/></g>
+<text class="lab" x="300.6" y="203.4" text-anchor="end">rwkv7</text>
+<g><title>mamba (rnn)
+val_bpc: 1.0831
+latency bs1 1T: 10.42 ms
+params: 1,220,736
+train steps in budget: 781.3333333333334</title><circle class="d2" cx="328.0" cy="199.4" r="5"/><circle class="hit" cx="328.0" cy="199.4" r="12"/></g>
+<text class="lab" x="337.0" y="203.4" text-anchor="start">mamba</text>
 <g><title>ngram (count-based)
 val_bpc: 1.0170
 latency bs1 1T: 57.16 ms

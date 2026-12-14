@@ -1,0 +1,223 @@
+{
+ "task": "tinystories_bpe",
+ "model": "mamba",
+ "family": "rnn",
+ "tags": [
+  "modern-rnn"
+ ],
+ "budget_s": 300.0,
+ "seed": 0,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 1.0774321951354324,
+ "metrics": {
+  "val_loss": 2.2819142937660217,
+  "val_bpc": 1.0774321951354324,
+  "val_bits_per_token": 3.292106435349881,
+  "bytes_per_token": 3.055511474609375,
+  "sample": "Once upon a time, there was a little girl named Lily who loved to play outside. One day, she was playing in her garden and smiled. She suddenly saw a big monster running thin. She looked up with the animals, but it was so big. Lily reached the doll and said, \u201cI am glad you forgot to surrender on it, but you know what I will do it!\u201d\nThe moral of the story is that school also drue to be careful when you take it, but then it"
+ },
+ "params": 1220736,
+ "model_size_mb": 4.65673828125,
+ "train_time_s": 300.09975025400036,
+ "steps": 790,
+ "samples_per_s": 84.2386572418116,
+ "train_logs": {
+  "train_time_s": 300.09975025400036,
+  "steps": 790,
+  "samples": 25280,
+  "samples_per_s": 84.2386572418116,
+  "final_train_loss": 2.2846001969184258,
+  "train_peak_rss_mb": 1967.94921875
+ },
+ "history": [
+  {
+   "t": 10.29,
+   "step": 25,
+   "loss": 6.17589
+  },
+  {
+   "t": 20.54,
+   "step": 52,
+   "loss": 4.61491
+  },
+  {
+   "t": 30.77,
+   "step": 79,
+   "loss": 3.77851
+  },
+  {
+   "t": 40.79,
+   "step": 106,
+   "loss": 3.3901
+  },
+  {
+   "t": 51.05,
+   "step": 133,
+   "loss": 3.17794
+  },
+  {
+   "t": 61.12,
+   "step": 162,
+   "loss": 3.01451
+  },
+  {
+   "t": 71.32,
+   "step": 188,
+   "loss": 2.92503
+  },
+  {
+   "t": 81.46,
+   "step": 214,
+   "loss": 2.83731
+  },
+  {
+   "t": 91.69,
+   "step": 240,
+   "loss": 2.76848
+  },
+  {
+   "t": 101.85,
+   "step": 266,
+   "loss": 2.73407
+  },
+  {
+   "t": 112.12,
+   "step": 293,
+   "loss": 2.65731
+  },
+  {
+   "t": 122.15,
+   "step": 319,
+   "loss": 2.64921
+  },
+  {
+   "t": 132.3,
+   "step": 345,
+   "loss": 2.60416
+  },
+  {
+   "t": 142.32,
+   "step": 373,
+   "loss": 2.55539
+  },
+  {
+   "t": 152.44,
+   "step": 399,
+   "loss": 2.51833
+  },
+  {
+   "t": 162.45,
+   "step": 426,
+   "loss": 2.49225
+  },
+  {
+   "t": 172.65,
+   "step": 453,
+   "loss": 2.4706
+  },
+  {
+   "t": 182.67,
+   "step": 479,
+   "loss": 2.44342
+  },
+  {
+   "t": 192.89,
+   "step": 507,
+   "loss": 2.41852
+  },
+  {
+   "t": 203.1,
+   "step": 536,
+   "loss": 2.39137
+  },
+  {
+   "t": 213.34,
+   "step": 563,
+   "loss": 2.38234
+  },
+  {
+   "t": 223.36,
+   "step": 589,
+   "loss": 2.34829
+  },
+  {
+   "t": 233.72,
+   "step": 617,
+   "loss": 2.32022
+  },
+  {
+   "t": 243.91,
+   "step": 644,
+   "loss": 2.31731
+  },
+  {
+   "t": 254.04,
+   "step": 671,
+   "loss": 2.31243
+  },
+  {
+   "t": 264.12,
+   "step": 698,
+   "loss": 2.31285
+  },
+  {
+   "t": 274.24,
+   "step": 726,
+   "loss": 2.28006
+  },
+  {
+   "t": 284.43,
+   "step": 751,
+   "loss": 2.29632
+  },
+  {
+   "t": 294.48,
+   "step": 776,
+   "loss": 2.27831
+  }
+ ],
+ "eval_time_s": 0.9916435209997871,
+ "train_mem_mb": 1524.58203125,
+ "data_rss_mb": 443.3671875,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 0
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "8e999d0",
+ "timestamp": "2026-12-14T22:32:50+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "arch": "x86_64",
+  "isa": [
+   "avx2",
+   "fma",
+   "avx512f",
+   "avx512_vnni",
+   "avx_vnni",
+   "avx512_bf16",
+   "amx_tile"
+  ],
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 276848640,
+ "latency_bs1_1t_ms": 11.248875000092085,
+ "latency_bs1_ms": 6.499624999833031,
+ "throughput_bs64": 283.2617974839659,
+ "infer_mem_mb": 0.0,
+ "gen_ms_per_token": 0.9270370625031887
+}

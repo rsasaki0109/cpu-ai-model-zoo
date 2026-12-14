@@ -1,0 +1,223 @@
+{
+ "task": "tinystories_bpe",
+ "model": "mamba",
+ "family": "rnn",
+ "tags": [
+  "modern-rnn"
+ ],
+ "budget_s": 300.0,
+ "seed": 2,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 1.0851224446459788,
+ "metrics": {
+  "val_loss": 2.298201620578766,
+  "val_bpc": 1.0851224446459788,
+  "val_bits_per_token": 3.3156040809719647,
+  "bytes_per_token": 3.055511474609375,
+  "sample": "Once upon a time, there was a little girl named Lily who loved to play with the duck. One day, Lily's mom smiled and said, \"What do you want to play with me?\" \nSo, Benny smiled and said, \"I'm own the view!\" \nAs they walked, Max fell asleep and sent the stones and scolded off the table. The bull was really good to innuane a little onion, but the mouse was too hot as she came back to"
+ },
+ "params": 1220736,
+ "model_size_mb": 4.65673828125,
+ "train_time_s": 300.27171094100004,
+ "steps": 781,
+ "samples_per_s": 83.23128383183138,
+ "train_logs": {
+  "train_time_s": 300.27171094100004,
+  "steps": 781,
+  "samples": 24992,
+  "samples_per_s": 83.23128383183138,
+  "final_train_loss": 2.309174022602676,
+  "train_peak_rss_mb": 1954.3359375
+ },
+ "history": [
+  {
+   "t": 10.15,
+   "step": 26,
+   "loss": 6.15247
+  },
+  {
+   "t": 20.27,
+   "step": 52,
+   "loss": 4.63561
+  },
+  {
+   "t": 30.39,
+   "step": 77,
+   "loss": 3.85525
+  },
+  {
+   "t": 40.54,
+   "step": 104,
+   "loss": 3.43228
+  },
+  {
+   "t": 50.81,
+   "step": 134,
+   "loss": 3.16897
+  },
+  {
+   "t": 61.2,
+   "step": 160,
+   "loss": 3.0395
+  },
+  {
+   "t": 71.57,
+   "step": 186,
+   "loss": 2.94418
+  },
+  {
+   "t": 81.6,
+   "step": 213,
+   "loss": 2.87052
+  },
+  {
+   "t": 91.66,
+   "step": 239,
+   "loss": 2.80647
+  },
+  {
+   "t": 102.06,
+   "step": 266,
+   "loss": 2.74515
+  },
+  {
+   "t": 112.35,
+   "step": 292,
+   "loss": 2.69777
+  },
+  {
+   "t": 122.52,
+   "step": 320,
+   "loss": 2.64317
+  },
+  {
+   "t": 132.8,
+   "step": 345,
+   "loss": 2.63747
+  },
+  {
+   "t": 142.96,
+   "step": 370,
+   "loss": 2.60094
+  },
+  {
+   "t": 153.2,
+   "step": 395,
+   "loss": 2.54064
+  },
+  {
+   "t": 163.25,
+   "step": 421,
+   "loss": 2.52116
+  },
+  {
+   "t": 173.51,
+   "step": 448,
+   "loss": 2.48732
+  },
+  {
+   "t": 183.86,
+   "step": 477,
+   "loss": 2.44722
+  },
+  {
+   "t": 193.92,
+   "step": 507,
+   "loss": 2.4297
+  },
+  {
+   "t": 204.19,
+   "step": 534,
+   "loss": 2.40902
+  },
+  {
+   "t": 214.39,
+   "step": 560,
+   "loss": 2.39113
+  },
+  {
+   "t": 224.42,
+   "step": 585,
+   "loss": 2.3737
+  },
+  {
+   "t": 234.73,
+   "step": 612,
+   "loss": 2.34484
+  },
+  {
+   "t": 245.03,
+   "step": 638,
+   "loss": 2.3403
+  },
+  {
+   "t": 255.35,
+   "step": 664,
+   "loss": 2.32879
+  },
+  {
+   "t": 265.66,
+   "step": 691,
+   "loss": 2.32736
+  },
+  {
+   "t": 276.06,
+   "step": 719,
+   "loss": 2.3126
+  },
+  {
+   "t": 286.23,
+   "step": 746,
+   "loss": 2.32233
+  },
+  {
+   "t": 296.51,
+   "step": 771,
+   "loss": 2.29785
+  }
+ ],
+ "eval_time_s": 0.9063666100000773,
+ "train_mem_mb": 1511.0390625,
+ "data_rss_mb": 443.296875,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 2
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "8e999d0",
+ "timestamp": "2026-12-14T22:43:07+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "arch": "x86_64",
+  "isa": [
+   "avx2",
+   "fma",
+   "avx512f",
+   "avx512_vnni",
+   "avx_vnni",
+   "avx512_bf16",
+   "amx_tile"
+  ],
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 276848640,
+ "latency_bs1_1t_ms": 8.752296999773534,
+ "latency_bs1_ms": 6.897062999996706,
+ "throughput_bs64": 286.52194887767337,
+ "infer_mem_mb": 0.0,
+ "gen_ms_per_token": 0.9038412031259213
+}

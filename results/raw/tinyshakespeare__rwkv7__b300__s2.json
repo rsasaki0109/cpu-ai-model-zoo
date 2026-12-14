@@ -1,0 +1,221 @@
+{
+ "task": "tinyshakespeare",
+ "model": "rwkv7",
+ "family": "rnn",
+ "tags": [
+  "modern-rnn"
+ ],
+ "budget_s": 300.0,
+ "seed": 2,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 2.2035282301276884,
+ "metrics": {
+  "val_loss": 1.5273693799972534,
+  "val_bpc": 2.2035282301276884,
+  "sample": "ROMEO:\nThou must know the fied of me hand, in the strength\nAs we have were my strange sour life.\n\nProvost:\nWe'll persit to make"
+ },
+ "params": 913280,
+ "model_size_mb": 3.48388671875,
+ "train_time_s": 300.2179122910002,
+ "steps": 1128,
+ "samples_per_s": 120.23266608093748,
+ "train_logs": {
+  "train_time_s": 300.2179122910002,
+  "steps": 1128,
+  "samples": 36096,
+  "samples_per_s": 120.23266608093748,
+  "final_train_loss": 1.295157460734116,
+  "train_peak_rss_mb": 1427.90234375
+ },
+ "history": [
+  {
+   "t": 10.01,
+   "step": 35,
+   "loss": 3.10292
+  },
+  {
+   "t": 20.22,
+   "step": 71,
+   "loss": 2.34755
+  },
+  {
+   "t": 30.27,
+   "step": 108,
+   "loss": 2.04025
+  },
+  {
+   "t": 40.3,
+   "step": 144,
+   "loss": 1.88145
+  },
+  {
+   "t": 50.51,
+   "step": 183,
+   "loss": 1.79267
+  },
+  {
+   "t": 60.64,
+   "step": 217,
+   "loss": 1.72931
+  },
+  {
+   "t": 70.87,
+   "step": 254,
+   "loss": 1.67567
+  },
+  {
+   "t": 81.1,
+   "step": 290,
+   "loss": 1.62588
+  },
+  {
+   "t": 91.31,
+   "step": 327,
+   "loss": 1.6012
+  },
+  {
+   "t": 101.58,
+   "step": 367,
+   "loss": 1.57467
+  },
+  {
+   "t": 111.74,
+   "step": 406,
+   "loss": 1.54526
+  },
+  {
+   "t": 121.89,
+   "step": 445,
+   "loss": 1.52503
+  },
+  {
+   "t": 132.06,
+   "step": 479,
+   "loss": 1.50518
+  },
+  {
+   "t": 142.18,
+   "step": 522,
+   "loss": 1.46757
+  },
+  {
+   "t": 152.35,
+   "step": 567,
+   "loss": 1.46457
+  },
+  {
+   "t": 162.43,
+   "step": 607,
+   "loss": 1.43837
+  },
+  {
+   "t": 172.56,
+   "step": 649,
+   "loss": 1.42659
+  },
+  {
+   "t": 182.82,
+   "step": 685,
+   "loss": 1.39965
+  },
+  {
+   "t": 192.9,
+   "step": 727,
+   "loss": 1.38221
+  },
+  {
+   "t": 203.08,
+   "step": 763,
+   "loss": 1.37679
+  },
+  {
+   "t": 213.27,
+   "step": 801,
+   "loss": 1.35869
+  },
+  {
+   "t": 223.53,
+   "step": 841,
+   "loss": 1.34377
+  },
+  {
+   "t": 233.68,
+   "step": 881,
+   "loss": 1.32716
+  },
+  {
+   "t": 243.82,
+   "step": 916,
+   "loss": 1.3248
+  },
+  {
+   "t": 253.95,
+   "step": 952,
+   "loss": 1.3118
+  },
+  {
+   "t": 263.95,
+   "step": 990,
+   "loss": 1.3059
+  },
+  {
+   "t": 274.18,
+   "step": 1033,
+   "loss": 1.29771
+  },
+  {
+   "t": 284.18,
+   "step": 1070,
+   "loss": 1.29887
+  },
+  {
+   "t": 294.2,
+   "step": 1105,
+   "loss": 1.29084
+  }
+ ],
+ "eval_time_s": 0.8192585560000225,
+ "train_mem_mb": 1191.46875,
+ "data_rss_mb": 236.43359375,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 2
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "8e999d0",
+ "timestamp": "2026-12-14T22:27:38+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "arch": "x86_64",
+  "isa": [
+   "avx2",
+   "fma",
+   "avx512f",
+   "avx512_vnni",
+   "avx_vnni",
+   "avx512_bf16",
+   "amx_tile"
+  ],
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 305168384,
+ "latency_bs1_1t_ms": 7.42157100012264,
+ "latency_bs1_ms": 7.074254999679397,
+ "throughput_bs64": 380.99356000680115,
+ "infer_mem_mb": 0.0,
+ "gen_ms_per_token": 1.418034828120085
+}
