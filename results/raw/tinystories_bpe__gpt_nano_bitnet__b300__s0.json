@@ -1,0 +1,213 @@
+{
+ "task": "tinystories_bpe",
+ "model": "gpt_nano_bitnet",
+ "family": "transformer",
+ "tags": [
+  "quantized"
+ ],
+ "budget_s": 300.0,
+ "seed": 0,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 1.129186001709363,
+ "metrics": {
+  "val_loss": 2.3915246725082397,
+  "val_bpc": 1.129186001709363,
+  "val_bits_per_token": 3.45024078519124,
+  "bytes_per_token": 3.055511474609375,
+  "sample": "Once upon a time, there was a little girl named Lily who loved to play outside. One day, she was playing outside in the park when she saw a big tree in the airport. The thief was so happy with the animals, but Lily's friends told Lily the view and she said yes.\nWhen Max fell asleeping, Lily and her mom ran to a big star. It was soaring the butterfly. Lily was so excited, she decided to also take a look at her and put it into her neck.\n"
+ },
+ "params": 1056736,
+ "model_size_mb": 4.0936279296875,
+ "train_time_s": 300.08040399699985,
+ "steps": 1642,
+ "samples_per_s": 175.0997376040767,
+ "train_logs": {
+  "train_time_s": 300.08040399699985,
+  "steps": 1642,
+  "samples": 52544,
+  "samples_per_s": 175.0997376040767,
+  "final_train_loss": 2.4035785801180207,
+  "train_peak_rss_mb": 1103.2734375
+ },
+ "history": [
+  {
+   "t": 10.18,
+   "step": 52,
+   "loss": 5.89337
+  },
+  {
+   "t": 20.18,
+   "step": 102,
+   "loss": 4.72422
+  },
+  {
+   "t": 30.21,
+   "step": 157,
+   "loss": 4.04044
+  },
+  {
+   "t": 40.29,
+   "step": 214,
+   "loss": 3.67873
+  },
+  {
+   "t": 50.44,
+   "step": 276,
+   "loss": 3.43068
+  },
+  {
+   "t": 60.56,
+   "step": 338,
+   "loss": 3.27956
+  },
+  {
+   "t": 70.59,
+   "step": 391,
+   "loss": 3.13543
+  },
+  {
+   "t": 80.75,
+   "step": 445,
+   "loss": 3.05354
+  },
+  {
+   "t": 90.79,
+   "step": 509,
+   "loss": 2.96821
+  },
+  {
+   "t": 100.97,
+   "step": 571,
+   "loss": 2.90285
+  },
+  {
+   "t": 111.07,
+   "step": 629,
+   "loss": 2.82325
+  },
+  {
+   "t": 121.26,
+   "step": 685,
+   "loss": 2.78901
+  },
+  {
+   "t": 131.38,
+   "step": 739,
+   "loss": 2.75112
+  },
+  {
+   "t": 141.52,
+   "step": 791,
+   "loss": 2.70763
+  },
+  {
+   "t": 151.66,
+   "step": 847,
+   "loss": 2.67113
+  },
+  {
+   "t": 161.75,
+   "step": 898,
+   "loss": 2.63464
+  },
+  {
+   "t": 171.81,
+   "step": 956,
+   "loss": 2.61814
+  },
+  {
+   "t": 181.85,
+   "step": 1018,
+   "loss": 2.59198
+  },
+  {
+   "t": 191.88,
+   "step": 1077,
+   "loss": 2.55937
+  },
+  {
+   "t": 201.94,
+   "step": 1137,
+   "loss": 2.57239
+  },
+  {
+   "t": 212.11,
+   "step": 1196,
+   "loss": 2.50495
+  },
+  {
+   "t": 222.18,
+   "step": 1246,
+   "loss": 2.50875
+  },
+  {
+   "t": 232.24,
+   "step": 1296,
+   "loss": 2.49427
+  },
+  {
+   "t": 242.34,
+   "step": 1351,
+   "loss": 2.46518
+  },
+  {
+   "t": 252.46,
+   "step": 1401,
+   "loss": 2.45061
+  },
+  {
+   "t": 262.5,
+   "step": 1453,
+   "loss": 2.41939
+  },
+  {
+   "t": 272.53,
+   "step": 1501,
+   "loss": 2.42515
+  },
+  {
+   "t": 282.62,
+   "step": 1550,
+   "loss": 2.39266
+  },
+  {
+   "t": 292.64,
+   "step": 1601,
+   "loss": 2.40327
+  }
+ ],
+ "eval_time_s": 0.619376074000229,
+ "train_mem_mb": 660.1796875,
+ "data_rss_mb": 443.09375,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 0
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "d1ac77c",
+ "timestamp": "2026-12-14T01:40:27+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 269484032,
+ "latency_bs1_1t_ms": 5.56627199966897,
+ "latency_bs1_ms": 4.084831999989547,
+ "throughput_bs64": 452.3808667169565,
+ "infer_mem_mb": 0.0,
+ "gen_ms_per_token": 1.564562562499816
+}

@@ -1,0 +1,211 @@
+{
+ "task": "tinystories_bpe",
+ "model": "gpt_nano",
+ "family": "transformer",
+ "tags": [],
+ "budget_s": 300.0,
+ "seed": 0,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 0.9989215796326768,
+ "metrics": {
+  "val_loss": 2.1156351566314697,
+  "val_bpc": 0.9989215796326768,
+  "val_bits_per_token": 3.052216348802567,
+  "bytes_per_token": 3.055511474609375,
+  "sample": "Once upon a time, there was a little girl named Lily who loved to play outside. One day, she found a shiny memory on the sidewalk. She was very sad because she was tired and wanted to make it for her.\nHer mom replied, \"Lily, please!\" And Max fell asleeping and started to cry. But when Ben came back to the snowman's back. She asked Lily to help him even brush the suitcase. Max tried to take her, but he couldn"
+ },
+ "params": 1053824,
+ "model_size_mb": 4.08251953125,
+ "train_time_s": 300.0211223609999,
+ "steps": 2260,
+ "samples_per_s": 241.0496948710867,
+ "train_logs": {
+  "train_time_s": 300.0211223609999,
+  "steps": 2260,
+  "samples": 72320,
+  "samples_per_s": 241.0496948710867,
+  "final_train_loss": 2.1237181117164714,
+  "train_peak_rss_mb": 937.80859375
+ },
+ "history": [
+  {
+   "t": 10.04,
+   "step": 84,
+   "loss": 4.47357
+  },
+  {
+   "t": 20.09,
+   "step": 166,
+   "loss": 3.43644
+  },
+  {
+   "t": 30.16,
+   "step": 230,
+   "loss": 3.16027
+  },
+  {
+   "t": 40.21,
+   "step": 302,
+   "loss": 2.9655
+  },
+  {
+   "t": 50.31,
+   "step": 381,
+   "loss": 2.81669
+  },
+  {
+   "t": 60.37,
+   "step": 447,
+   "loss": 2.73943
+  },
+  {
+   "t": 70.44,
+   "step": 530,
+   "loss": 2.64177
+  },
+  {
+   "t": 80.45,
+   "step": 616,
+   "loss": 2.57343
+  },
+  {
+   "t": 90.54,
+   "step": 705,
+   "loss": 2.5365
+  },
+  {
+   "t": 100.56,
+   "step": 793,
+   "loss": 2.48219
+  },
+  {
+   "t": 110.58,
+   "step": 880,
+   "loss": 2.44079
+  },
+  {
+   "t": 120.61,
+   "step": 967,
+   "loss": 2.41898
+  },
+  {
+   "t": 130.63,
+   "step": 1048,
+   "loss": 2.38618
+  },
+  {
+   "t": 140.76,
+   "step": 1133,
+   "loss": 2.38279
+  },
+  {
+   "t": 150.87,
+   "step": 1203,
+   "loss": 2.32068
+  },
+  {
+   "t": 160.95,
+   "step": 1267,
+   "loss": 2.3165
+  },
+  {
+   "t": 170.96,
+   "step": 1344,
+   "loss": 2.28788
+  },
+  {
+   "t": 181.1,
+   "step": 1420,
+   "loss": 2.27186
+  },
+  {
+   "t": 191.19,
+   "step": 1485,
+   "loss": 2.21814
+  },
+  {
+   "t": 201.3,
+   "step": 1558,
+   "loss": 2.20112
+  },
+  {
+   "t": 211.41,
+   "step": 1635,
+   "loss": 2.20779
+  },
+  {
+   "t": 221.47,
+   "step": 1711,
+   "loss": 2.17274
+  },
+  {
+   "t": 231.6,
+   "step": 1774,
+   "loss": 2.15819
+  },
+  {
+   "t": 241.64,
+   "step": 1837,
+   "loss": 2.15254
+  },
+  {
+   "t": 251.72,
+   "step": 1908,
+   "loss": 2.12026
+  },
+  {
+   "t": 261.76,
+   "step": 1978,
+   "loss": 2.13167
+  },
+  {
+   "t": 271.86,
+   "step": 2043,
+   "loss": 2.12594
+  },
+  {
+   "t": 281.97,
+   "step": 2116,
+   "loss": 2.12736
+  },
+  {
+   "t": 292.09,
+   "step": 2196,
+   "loss": 2.11086
+  }
+ ],
+ "eval_time_s": 0.36900900799992087,
+ "train_mem_mb": 494.82421875,
+ "data_rss_mb": 442.984375,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 0
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "d1ac77c",
+ "timestamp": "2026-12-14T01:30:09+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 269484032,
+ "latency_bs1_1t_ms": 3.9664639998591156,
+ "latency_bs1_ms": 2.7685100001235696,
+ "throughput_bs64": 777.0831524555383,
+ "infer_mem_mb": 0.0,
+ "gen_ms_per_token": 0.87703001561934
+}

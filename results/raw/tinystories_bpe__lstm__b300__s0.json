@@ -1,0 +1,211 @@
+{
+ "task": "tinystories_bpe",
+ "model": "lstm",
+ "family": "rnn",
+ "tags": [],
+ "budget_s": 300.0,
+ "seed": 0,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 1.2468124059339103,
+ "metrics": {
+  "val_loss": 2.6406478881835938,
+  "val_bpc": 1.2468124059339103,
+  "val_bits_per_token": 3.8096496130163846,
+  "bytes_per_token": 3.055511474609375,
+  "sample": "Once upon a time, there was a little girl named Lily who loved to play in the sky. One day, she found a shiny pictures of sisters. It was so excited to see the tree. He looked around with his dream for the cail and started ready to see the soft patch. And that that day for helped himself very much.\nThe next day, Mandy came to the snowman. She was very excited and he was so school. He tried to pick up and the table as she came to her"
+ },
+ "params": 1184768,
+ "model_size_mb": 4.51953125,
+ "train_time_s": 300.001324294,
+ "steps": 2504,
+ "samples_per_s": 267.09215430487535,
+ "train_logs": {
+  "train_time_s": 300.001324294,
+  "steps": 2504,
+  "samples": 80128,
+  "samples_per_s": 267.09215430487535,
+  "final_train_loss": 2.6516623292345454,
+  "train_peak_rss_mb": 696.9765625
+ },
+ "history": [
+  {
+   "t": 10.02,
+   "step": 84,
+   "loss": 5.8409
+  },
+  {
+   "t": 20.03,
+   "step": 167,
+   "loss": 4.82145
+  },
+  {
+   "t": 30.03,
+   "step": 253,
+   "loss": 4.09433
+  },
+  {
+   "t": 40.03,
+   "step": 340,
+   "loss": 3.77123
+  },
+  {
+   "t": 50.09,
+   "step": 426,
+   "loss": 3.51311
+  },
+  {
+   "t": 60.13,
+   "step": 507,
+   "loss": 3.36236
+  },
+  {
+   "t": 70.25,
+   "step": 581,
+   "loss": 3.25277
+  },
+  {
+   "t": 80.27,
+   "step": 659,
+   "loss": 3.15015
+  },
+  {
+   "t": 90.3,
+   "step": 744,
+   "loss": 3.08635
+  },
+  {
+   "t": 100.32,
+   "step": 838,
+   "loss": 2.98663
+  },
+  {
+   "t": 110.39,
+   "step": 921,
+   "loss": 2.94575
+  },
+  {
+   "t": 120.41,
+   "step": 997,
+   "loss": 2.91248
+  },
+  {
+   "t": 130.41,
+   "step": 1089,
+   "loss": 2.85638
+  },
+  {
+   "t": 140.41,
+   "step": 1178,
+   "loss": 2.83545
+  },
+  {
+   "t": 150.46,
+   "step": 1260,
+   "loss": 2.81738
+  },
+  {
+   "t": 160.47,
+   "step": 1341,
+   "loss": 2.78707
+  },
+  {
+   "t": 170.59,
+   "step": 1420,
+   "loss": 2.76993
+  },
+  {
+   "t": 180.64,
+   "step": 1507,
+   "loss": 2.74647
+  },
+  {
+   "t": 190.75,
+   "step": 1584,
+   "loss": 2.71608
+  },
+  {
+   "t": 200.82,
+   "step": 1664,
+   "loss": 2.70426
+  },
+  {
+   "t": 210.87,
+   "step": 1746,
+   "loss": 2.69308
+  },
+  {
+   "t": 220.98,
+   "step": 1823,
+   "loss": 2.69294
+  },
+  {
+   "t": 230.98,
+   "step": 1903,
+   "loss": 2.6681
+  },
+  {
+   "t": 241.02,
+   "step": 1983,
+   "loss": 2.68181
+  },
+  {
+   "t": 251.11,
+   "step": 2064,
+   "loss": 2.66569
+  },
+  {
+   "t": 261.19,
+   "step": 2151,
+   "loss": 2.65107
+  },
+  {
+   "t": 271.29,
+   "step": 2245,
+   "loss": 2.64601
+  },
+  {
+   "t": 281.3,
+   "step": 2337,
+   "loss": 2.65304
+  },
+  {
+   "t": 291.38,
+   "step": 2430,
+   "loss": 2.64967
+  }
+ ],
+ "eval_time_s": 0.33379018699997687,
+ "train_mem_mb": 253.890625,
+ "data_rss_mb": 443.0859375,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.0,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 0
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "d1ac77c",
+ "timestamp": "2026-12-14T01:09:41+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 67108864,
+ "latency_bs1_1t_ms": 5.039379500033192,
+ "latency_bs1_ms": 3.2130839999808813,
+ "throughput_bs64": 1073.3806267062032,
+ "infer_mem_mb": 31.765625,
+ "gen_ms_per_token": 0.976708515622704
+}
