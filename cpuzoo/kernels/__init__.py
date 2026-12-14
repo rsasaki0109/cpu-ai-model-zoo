@@ -31,18 +31,34 @@ def _build():
         raise RuntimeError("no C compiler found")
     # CPUZOO_KERNEL_FLAGS overrides the ISA flags, e.g. "-mavx2 -mfma" or "-march=x86-64" (scalar)
     isa = os.environ.get("CPUZOO_KERNEL_FLAGS", "-march=native").split()
-    flags = ["-O3", *isa, "-shared", "-fPIC", "-std=c99"]
+    base = ["-O3", *isa, "-shared", "-fPIC", "-std=gnu99"]
+    # OpenMP is optional (Apple clang has none): try with it, then without. CPUZOO_KERNEL_OMP=0 skips it.
+    variants = ([["-fopenmp"]] if os.environ.get("CPUZOO_KERNEL_OMP", "1") != "0" else []) + [[]]
     src = _SRC.read_bytes()
-    tag = hashlib.sha1(src + " ".join([cc, *flags, platform.machine(), platform.node()]).encode()).hexdigest()[:12]
-    out = Path(data_root()) / "kernels" / f"ternary_{tag}.so"
-    if not out.exists():
-        out.parent.mkdir(parents=True, exist_ok=True)
-        tmp = out.with_suffix(f".{os.getpid()}.tmp")
-        subprocess.run([cc, *flags, str(_SRC), "-o", str(tmp), "-lm"], check=True, capture_output=True)
-        tmp.replace(out)
-    lib = ctypes.CDLL(str(out))
+    err = None
+    for extra in variants:
+        flags = base + extra
+        tag = hashlib.sha1(src + " ".join([cc, *flags, platform.machine(), platform.node()]).encode()).hexdigest()[:12]
+        out = Path(data_root()) / "kernels" / f"ternary_{tag}.so"
+        if not out.exists():
+            out.parent.mkdir(parents=True, exist_ok=True)
+            tmp = out.with_suffix(f".{os.getpid()}.tmp")
+            r = subprocess.run([cc, *flags, str(_SRC), "-o", str(tmp), "-lm"], capture_output=True, text=True)
+            if r.returncode != 0:
+                err = r.stderr[-500:]
+                tmp.unlink(missing_ok=True)
+                continue
+            tmp.replace(out)
+        try:
+            lib = ctypes.CDLL(str(out))
+            break
+        except OSError as e:  # e.g. libgomp missing at load time
+            err = str(e)
+    else:
+        raise RuntimeError(f"kernel build failed: {err}")
     p, i, f = ctypes.c_void_p, ctypes.c_int, ctypes.c_float
-    lib.ternary_linear.argtypes = [p, i, i, i, p, i, f, p, p, p, p, f, p, p, p]
+    lib.ternary_linear.argtypes = [p, i, i, i, p, i, f, p, p, p, p, f, p, p, p, i]
+    lib.ternary_has_openmp.restype = i
     lib.ternary_linear.restype = None
     lib.ternary_simd_level.restype = i
     lib.ternary_block_size.restype = i
@@ -69,7 +85,10 @@ def kernel_error():
 
 def simd_level() -> str:
     lib = ternary_lib()
-    return "unavailable" if lib is None else ["scalar", "avx2", "avx-vnni", "avx512-vnni"][lib.ternary_simd_level()]
+    if lib is None:
+        return "unavailable"
+    lvl = ["scalar", "avx2", "avx-vnni", "avx512-vnni", "neon-dotprod", "neon"][lib.ternary_simd_level()]
+    return lvl + ("+openmp" if lib.ternary_has_openmp() else "")
 
 
 def pack_ternary(codes: torch.Tensor, block: int = 128) -> tuple[torch.Tensor, int]:
@@ -95,7 +114,6 @@ class PackedTernary:
         self.packed, self.Kp = pack_ternary(codes, ternary_lib().ternary_block_size())
         self.wscale = float(ws)
         self.bias = None if bias is None else bias.detach().float().contiguous()
-        self._xs = torch.empty(self.K)
         self._scratch(1)
         self.norm_w = None if norm is None else norm.weight.detach().float().contiguous()
         self.eps = 0.0 if norm is None else float(norm.eps)
@@ -105,6 +123,7 @@ class PackedTernary:
         self._q = torch.empty(m * self.Kp, dtype=torch.int8)
         self._qsum = torch.empty(m, dtype=torch.int32)
         self._oscale = torch.empty(m)
+        self._xs = torch.empty(m * self.K)
 
     def nbytes(self) -> int:
         extra = sum(t.numel() * 4 for t in (self.bias, self.norm_w) if t is not None)
@@ -121,7 +140,8 @@ class PackedTernary:
         lib.ternary_linear(x2.data_ptr(), x2.shape[0], self.K, self.Kp, self.packed.data_ptr(), self.N,
                            self.wscale, 0 if self.bias is None else self.bias.data_ptr(), y.data_ptr(),
                            self._q.data_ptr(), 0 if self.norm_w is None else self.norm_w.data_ptr(), self.eps,
-                           self._xs.data_ptr(), self._qsum.data_ptr(), self._oscale.data_ptr())
+                           self._xs.data_ptr(), self._qsum.data_ptr(), self._oscale.data_ptr(),
+                           torch.get_num_threads())
         return y.reshape(*shp, self.N)
 
 
@@ -135,8 +155,9 @@ def use_packed_ternary(model: torch.nn.Module, enabled: bool = True) -> int:
 
 
 def microbench(shapes=((1, 128, 384), (1, 512, 1408), (1, 1024, 2816), (1, 2048, 5632), (64, 128, 384),
-                       (64, 512, 1408)), min_time=0.3):
-    """Single-thread latency of one BitLinear layer: float emulation vs fp32 nn.Linear vs packed kernel.
+                       (64, 512, 1408)), min_time=0.3, threads: int = 1):
+    """Latency of one BitLinear layer: float emulation vs fp32 nn.Linear vs packed kernel, all on
+    ``threads`` threads (default 1).
 
     Rows: (M tokens, K in, N out, emul_us, fp32_us, packed_us). Shapes go from zoo size to
     LLM size (2048 x 5632 is a 1-2B-parameter model's MLP projection)."""
@@ -145,7 +166,7 @@ def microbench(shapes=((1, 128, 384), (1, 512, 1408), (1, 1024, 2816), (1, 2048,
     from ..models.layers import BitLinear
 
     prev = torch.get_num_threads()
-    torch.set_num_threads(1)
+    torch.set_num_threads(threads)
 
     def tm(f):
         f()

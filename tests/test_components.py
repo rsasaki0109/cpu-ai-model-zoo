@@ -156,22 +156,30 @@ def test_packed_ternary_kernel_matches_emulation():
     if ternary_lib() is None:
         pytest.skip("no C compiler")
     torch.manual_seed(0)
-    for K, N in [(128, 384), (200, 77), (64, 5)]:
-        layer = BitLinear(K, N, bias=True).eval()
-        torch.nn.init.normal_(layer.norm.weight, 1.0, 0.2)
-        x = torch.randn(3, 7, K)
-        with torch.no_grad():
-            ref = layer(x)
-            assert layer.set_packed(True)
-            out = layer(x)
-            layer.set_packed(False)
-        assert out.shape == ref.shape
-        assert (out - ref).abs().max() <= 1e-5 * ref.abs().max()
+    prev = torch.get_num_threads()
+    try:
+        # the last shape is large enough to take the multi-threaded path (OpenMP builds)
+        for (K, N), threads in [((128, 384), 1), ((200, 77), 1), ((64, 5), 1), ((1024, 1031), 1), ((1024, 1031), 3)]:
+            torch.set_num_threads(threads)
+            layer = BitLinear(K, N, bias=True).eval()
+            torch.nn.init.normal_(layer.norm.weight, 1.0, 0.2)
+            x = torch.randn(3, 7, K)
+            with torch.no_grad():
+                ref = layer(x)
+                assert layer.set_packed(True)
+                out = layer(x)
+                layer.set_packed(False)
+            assert out.shape == ref.shape
+            assert (out - ref).abs().max() <= 1e-5 * ref.abs().max()
+    finally:
+        torch.set_num_threads(prev)
 
 
-@pytest.mark.parametrize("flags", ["-march=x86-64", "-mavx2 -mfma", "-march=native -DTERNARY_WIDE"])
-def test_packed_ternary_kernel_isa_variants(flags):
-    """Every code path of ternary.c (scalar / AVX2 maddubs / VNNI / 512-bit) gives the same result."""
+@pytest.mark.parametrize("flags,omp", [("-march=x86-64", "1"), ("-mavx2 -mfma", "1"),
+                                       ("-march=native -DTERNARY_WIDE", "1"), ("-march=native", "0")])
+def test_packed_ternary_kernel_isa_variants(flags, omp):
+    """Every code path of ternary.c (scalar / AVX2 maddubs / VNNI / 512-bit / NEON, with and without
+    OpenMP) gives the same result."""
     import os
     import shutil
     import subprocess
@@ -183,7 +191,7 @@ def test_packed_ternary_kernel_isa_variants(flags):
         pytest.skip("no C compiler")
     if platform.machine().lower() not in ("x86_64", "amd64") and "native" not in flags:
         pytest.skip(f"{flags} is x86-only")
-    env = dict(os.environ, CPUZOO_KERNEL_FLAGS=flags)
+    env = dict(os.environ, CPUZOO_KERNEL_FLAGS=flags, CPUZOO_KERNEL_OMP=omp)
     code = ("import tests.test_components as t; t.test_packed_ternary_kernel_matches_emulation(); "
             "from cpuzoo.kernels import simd_level; print(simd_level())")
     r = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True,
@@ -242,3 +250,25 @@ def test_community_validate_and_render(tmp_path):
     (d / "c.json").write_text(json.dumps(dict(rec, model="vit_tiny")))
     probs = validate(tmp_path)
     assert any("budget" in p for p in probs) and any("not in the reference suite" in p for p in probs)
+
+
+@pytest.mark.parametrize("march", ["armv8.2-a+dotprod", "armv8-a"])
+def test_packed_ternary_kernel_neon_via_qemu(march):
+    """The AArch64 NEON paths (sdot / smull+sadalp), cross-compiled and run under qemu-user."""
+    import os
+    import shutil
+    import subprocess
+
+    cc, qemu = shutil.which("aarch64-linux-gnu-gcc"), shutil.which("qemu-aarch64")
+    if not (cc and qemu and os.path.isdir("/usr/aarch64-linux-gnu")):
+        pytest.skip("needs aarch64-linux-gnu-gcc and qemu-aarch64")
+    here = os.path.dirname(os.path.abspath(__file__))
+    exe = os.path.join(os.environ.get("TMPDIR", "/tmp"), f"ternary_harness_{march.replace('+', '_')}_{os.getpid()}")
+    subprocess.run([cc, "-O2", f"-march={march}", "-fopenmp", "-std=gnu99", os.path.join(here, "kernels", "harness.c"),
+                    os.path.join(here, "..", "cpuzoo", "kernels", "ternary.c"), "-o", exe, "-lm"], check=True)
+    try:
+        r = subprocess.run([qemu, "-L", "/usr/aarch64-linux-gnu", exe], capture_output=True, text=True, timeout=300)
+    finally:
+        os.unlink(exe)
+    assert r.returncode == 0 and "FAIL" not in r.stdout, r.stdout
+    assert r.stdout.startswith("simd=4" if "dotprod" in march else "simd=5"), r.stdout

@@ -10,15 +10,27 @@
  * Activations: per-token absmax int8 (q = round(127 x / max|x|)), exactly as in training.
  * Dot product: sum_k q_k w_k = sum_k q_k c_k - sum_k q_k, where q_k c_k is an unsigned x signed
  * 8-bit product: one `maddubs` instruction per 32 weights on AVX2 (`dpbusd` on AVX-VNNI).
+ * On ARM: `sdot` (Armv8.2 dot product, 4 int8 MACs per lane) or `smull` + `sadalp` without it.
  * Weight memory traffic is 2 bits/weight: 16x less than fp32.
+ *
+ * Threads: with OpenMP (-fopenmp) large layers split their output rows across threads;
+ * small ones stay single-threaded because a parallel region costs a few microseconds.
  *
  * Built at import time with the system C compiler (-O3 -march=native); see __init__.py.
  */
 #include <stdint.h>
 #include <math.h>
 #include <string.h>
+#if defined(__ARM_NEON) && defined(__aarch64__) && !defined(__AVX2__)
+#define T_NEON 1
+#endif
 #if defined(__AVX2__)
 #include <immintrin.h>
+#elif defined(T_NEON)
+#include <arm_neon.h>
+#endif
+#ifdef _OPENMP
+#include <omp.h>
 #endif
 
 /* 512-bit blocks pay off only for wide layers (K >= ~2048) and double the padding for
@@ -62,6 +74,7 @@ static inline int32_t hsum256(__m256i acc) {
 #endif
 
 #ifdef VEC
+#define TILED 1
 /* R tokens (rows of q, stride ldq) against one weight row: codes unpacked once, reused R times. */
 #define DEFINE_DOT(R)                                                                           \
 static inline void dot_rows##R(const uint8_t *w, const int8_t *q, int64_t ldq, int nblk, int32_t *out) { \
@@ -98,6 +111,58 @@ static inline void dot_tile2x4(const uint8_t *w0, const uint8_t *w1, const int8_
     }
     for (int r = 0; r < 4; r++) { o0[r] = VHSUM(a[r]); o1[r] = VHSUM(b[r]); }
 }
+#elif defined(T_NEON)
+/* NEON: a 128-weight block is 32 code bytes = two 16-byte vectors; code slice i of each half
+ * lines up with activations [32i, 32i+16) and [32i+16, 32i+32). Codes (0..2) fit signed int8. */
+#define TILED 1
+#if defined(__ARM_FEATURE_DOTPROD)
+#define NDOT(acc, c, x) acc = vdotq_s32(acc, c, x)
+#else
+static inline int32x4_t ndot_fallback(int32x4_t acc, int8x16_t c, int8x16_t x) {
+    acc = vpadalq_s16(acc, vmull_s8(vget_low_s8(c), vget_low_s8(x)));
+    return vpadalq_s16(acc, vmull_high_s8(c, x));
+}
+#define NDOT(acc, c, x) acc = ndot_fallback(acc, c, x)
+#endif
+#define NCODE(v, i) vreinterpretq_s8_u8(vandq_u8(vshrq_n_u8_var(v, i), vdupq_n_u8(3)))
+static inline uint8x16_t vshrq_n_u8_var(uint8x16_t v, int i) {
+    switch (i) { case 0: return v; case 1: return vshrq_n_u8(v, 2); case 2: return vshrq_n_u8(v, 4); default: return vshrq_n_u8(v, 6); }
+}
+
+static inline void dot_rows1(const uint8_t *w, const int8_t *q, int64_t ldq, int nblk, int32_t *out) {
+    (void)ldq;
+    int32x4_t a0 = vdupq_n_s32(0), a1 = vdupq_n_s32(0);
+    for (int b = 0; b < nblk; b++) {
+        uint8x16_t v0 = vld1q_u8(w + CB * b), v1 = vld1q_u8(w + CB * b + 16);
+        const int8_t *qb = q + BLK * b;
+        for (int i = 0; i < 4; i++) {
+            NDOT(a0, NCODE(v0, i), vld1q_s8(qb + CB * i));
+            NDOT(a1, NCODE(v1, i), vld1q_s8(qb + CB * i + 16));
+        }
+    }
+    *out = vaddvq_s32(vaddq_s32(a0, a1));
+}
+
+static inline void dot_tile2x4(const uint8_t *w0, const uint8_t *w1, const int8_t *q, int64_t ldq, int nblk,
+                               int32_t *o0, int32_t *o1) {
+    int32x4_t a[4], b[4];
+    for (int r = 0; r < 4; r++) { a[r] = vdupq_n_s32(0); b[r] = vdupq_n_s32(0); }
+    for (int blk = 0; blk < nblk; blk++) {
+        for (int h = 0; h < 2; h++) {
+            uint8x16_t v0 = vld1q_u8(w0 + CB * blk + 16 * h), v1 = vld1q_u8(w1 + CB * blk + 16 * h);
+            for (int i = 0; i < 4; i++) {
+                int8x16_t c0 = NCODE(v0, i), c1 = NCODE(v1, i);
+                const int8_t *qb = q + BLK * blk + CB * i + 16 * h;
+                for (int r = 0; r < 4; r++) {
+                    int8x16_t x = vld1q_s8(qb + r * ldq);
+                    NDOT(a[r], c0, x);
+                    NDOT(b[r], c1, x);
+                }
+            }
+        }
+    }
+    for (int r = 0; r < 4; r++) { o0[r] = vaddvq_s32(a[r]); o1[r] = vaddvq_s32(b[r]); }
+}
 #else
 static inline void dot_rows1(const uint8_t *w, const int8_t *q, int64_t ldq, int nblk, int32_t *out) {
     (void)ldq;
@@ -127,6 +192,10 @@ static void quantize_row(const float *xm, int K, int Kp, const float *norm_w, fl
         __m128 h = _mm_add_ps(_mm256_castps256_ps128(acc), _mm256_extractf128_ps(acc, 1));
         h = _mm_add_ps(h, _mm_movehl_ps(h, h)); h = _mm_add_ss(h, _mm_shuffle_ps(h, h, 1));
         ss = _mm_cvtss_f32(h);
+#elif defined(T_NEON)
+        float32x4_t acc = vdupq_n_f32(0.f);
+        for (; k + 4 <= K; k += 4) { float32x4_t v = vld1q_f32(xm + k); acc = vfmaq_f32(acc, v, v); }
+        ss = vaddvq_f32(acc);
 #endif
         for (; k < K; k++) ss += xm[k] * xm[k];
         const float r = 1.0f / sqrtf(ss / K + eps);
@@ -142,6 +211,10 @@ static void quantize_row(const float *xm, int K, int Kp, const float *norm_w, fl
     float tmp[8];
     _mm256_storeu_ps(tmp, mx);
     for (int i = 0; i < 8; i++) if (tmp[i] > amax) amax = tmp[i];
+#elif defined(T_NEON)
+    float32x4_t mx = vdupq_n_f32(1e-5f);
+    for (; k + 4 <= K; k += 4) mx = vmaxq_f32(mx, vabsq_f32(vld1q_f32(xm + k)));
+    amax = vmaxvq_f32(mx);
 #endif
     for (; k < K; k++) { float a = fabsf(xm[k]); if (a > amax) amax = a; }
     const float s = 127.0f / amax;
@@ -158,6 +231,19 @@ static void quantize_row(const float *xm, int K, int Kp, const float *norm_w, fl
         _mm_storel_epi64((__m128i *)(qm + k), _mm_packs_epi16(p16, p16));
     }
     sum = hsum256(vsum);
+#elif defined(T_NEON)
+    const float32x4_t vs = vdupq_n_f32(s);
+    int32x4_t vsum = vdupq_n_s32(0);
+    for (; k + 8 <= K; k += 8) {
+        /* vcvtnq: round to nearest, ties to even (= torch.round); saturating narrows clamp */
+        int32x4_t i0 = vcvtnq_s32_f32(vmulq_f32(vld1q_f32(xm + k), vs));
+        int32x4_t i1 = vcvtnq_s32_f32(vmulq_f32(vld1q_f32(xm + k + 4), vs));
+        int16x8_t p = vcombine_s16(vqmovn_s32(i0), vqmovn_s32(i1));
+        int8x8_t q8 = vqmovn_s16(p);
+        vst1_s8(qm + k, q8);
+        vsum = vaddq_s32(vsum, vpaddlq_s16(vmovl_s8(q8)));
+    }
+    sum = vaddvq_s32(vsum);
 #endif
     for (; k < K; k++) {
         float r = nearbyintf(xm[k] * s); /* round-half-even, as torch.round */
@@ -171,56 +257,85 @@ static void quantize_row(const float *xm, int K, int Kp, const float *norm_w, fl
 }
 
 /* y (M x N) = ternary_linear(rmsnorm(x) (M x K)).
- * norm_w: RMSNorm gain (K floats) or NULL to skip the norm; xs: >= K float scratch;
- * q: >= M*Kp int8 scratch; qs: >= 2*M scratch (int32 sums, float scales); bias may be NULL. */
+ * norm_w: RMSNorm gain (K floats) or NULL to skip the norm; xs: >= M*K float scratch (per row,
+ * so rows can be quantised in parallel); q: >= M*Kp int8 scratch; qsum/oscale: >= M each;
+ * bias may be NULL; nthreads <= 1 runs single-threaded. */
+#define PAR_MIN_WORK (1 << 19) /* weights x tokens below which threads cost more than they save */
+
+static inline void store_out(float *y, int N, int m, int n, int32_t acc, const int32_t *qsum, const float *oscale,
+                             float b) {
+    y[(int64_t)m * N + n] = (float)(acc - qsum[m]) * oscale[m] + b;
+}
+
 void ternary_linear(const float *x, int M, int K, int Kp, const uint8_t *wp, int N, float wscale,
                     const float *bias, float *y, int8_t *q, const float *norm_w, float eps, float *xs,
-                    int32_t *qsum, float *oscale) {
+                    int32_t *qsum, float *oscale, int nthreads) {
     const int nblk = Kp / BLK;
-    /* 1) normalise + quantise every token */
-    for (int m = 0; m < M; m++)
-        quantize_row(x + (int64_t)m * K, K, Kp, norm_w, eps, xs, q + (int64_t)m * Kp, wscale, qsum + m, oscale + m);
-    /* 2) ternary matmul: 2 weight rows x 4 tokens per tile, then remainders */
     const int64_t ldw = Kp / 4;
-    int n = 0;
-#ifdef VEC
-    for (; n + 2 <= N; n += 2) {
+    const int par = nthreads > 1 && (int64_t)M * N * Kp >= PAR_MIN_WORK;
+    (void)par;
+    /* 1) normalise + quantise every token */
+#ifdef _OPENMP
+#pragma omp parallel for schedule(static) num_threads(nthreads) if (par && M >= 2 * nthreads)
+#endif
+    for (int m = 0; m < M; m++)
+        quantize_row(x + (int64_t)m * K, K, Kp, norm_w, eps, xs + (int64_t)m * K, q + (int64_t)m * Kp, wscale,
+                     qsum + m, oscale + m);
+    /* 2) ternary matmul over pairs of weight rows (2 rows x 4 tokens per tile), then the odd row */
+    const int npairs = N / 2;
+#ifdef _OPENMP
+#pragma omp parallel for schedule(static) num_threads(nthreads) if (par)
+#endif
+    for (int p = 0; p < npairs; p++) {
+        const int n = 2 * p;
         const uint8_t *w0 = wp + (int64_t)n * ldw, *w1 = w0 + ldw;
         const float b0 = bias ? bias[n] : 0.f, b1 = bias ? bias[n + 1] : 0.f;
         int m = 0;
+#ifdef TILED
         for (; m + 4 <= M; m += 4) {
             int32_t o0[4], o1[4];
             dot_tile2x4(w0, w1, q + (int64_t)m * Kp, Kp, nblk, o0, o1);
             for (int i = 0; i < 4; i++) {
-                float *ym = y + (int64_t)(m + i) * N + n;
-                ym[0] = (float)(o0[i] - qsum[m + i]) * oscale[m + i] + b0;
-                ym[1] = (float)(o1[i] - qsum[m + i]) * oscale[m + i] + b1;
+                store_out(y, N, m + i, n, o0[i], qsum, oscale, b0);
+                store_out(y, N, m + i, n + 1, o1[i], qsum, oscale, b1);
             }
         }
+#endif
         for (; m < M; m++) {
             int32_t o0, o1;
             dot_rows1(w0, q + (int64_t)m * Kp, Kp, nblk, &o0);
             dot_rows1(w1, q + (int64_t)m * Kp, Kp, nblk, &o1);
-            y[(int64_t)m * N + n] = (float)(o0 - qsum[m]) * oscale[m] + b0;
-            y[(int64_t)m * N + n + 1] = (float)(o1 - qsum[m]) * oscale[m] + b1;
+            store_out(y, N, m, n, o0, qsum, oscale, b0);
+            store_out(y, N, m, n + 1, o1, qsum, oscale, b1);
         }
     }
-#endif
-    for (; n < N; n++) {
+    if (N & 1) {
+        const int n = N - 1;
         const uint8_t *wn = wp + (int64_t)n * ldw;
-        const float bn = bias ? bias[n] : 0.f;
         for (int m = 0; m < M; m++) {
             int32_t acc;
             dot_rows1(wn, q + (int64_t)m * Kp, Kp, nblk, &acc);
-            y[(int64_t)m * N + n] = (float)(acc - qsum[m]) * oscale[m] + bn;
+            store_out(y, N, m, n, acc, qsum, oscale, bias ? bias[n] : 0.f);
         }
     }
+}
+
+int ternary_has_openmp(void) {
+#ifdef _OPENMP
+    return 1;
+#else
+    return 0;
+#endif
 }
 
 int ternary_block_size(void) { return BLK; }
 
 int ternary_simd_level(void) {
-#if BLK == 256
+#if defined(T_NEON) && defined(__ARM_FEATURE_DOTPROD)
+    return 4;
+#elif defined(T_NEON)
+    return 5;
+#elif BLK == 256
     return 3;
 #elif defined(__AVXVNNI__) || (defined(__AVX512VNNI__) && defined(__AVX512VL__))
     return 2;

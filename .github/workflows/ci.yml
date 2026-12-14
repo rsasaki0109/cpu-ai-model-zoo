@@ -32,7 +32,9 @@ jobs:
       - name: Unit tests
         run: pytest -q
       - name: Kernel micro-benchmark
-        run: cpuzoo kernels
+        run: |
+          cpuzoo kernels
+          cpuzoo kernels --threads 2
       - name: Smoke benchmark (procedural data, no downloads)
         run: |
           cpuzoo bench --suite smoke --out /tmp/smoke --md /tmp/smoke.md --csv /tmp/smoke.csv
