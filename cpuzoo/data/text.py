@@ -89,3 +89,44 @@ class ByteCorpus:
 
     def encode(self, s):
         return torch.from_numpy(self.lut[np.frombuffer(s.encode("utf-8"), dtype=np.uint8)])
+
+
+BPE_TRAIN_SAMPLE = 16 << 20  # tokenizer is learned from the first 16 MB of the training slice
+
+
+class BPECorpus:
+    """TinyStories tokenised with a byte-level BPE learned on the training slice.
+
+    ``token_bytes[id]`` is the number of UTF-8 bytes a token stands for, so tasks can report
+    bits per *byte* and compare directly with the byte-level corpus. Encoded ids are cached."""
+
+    def __init__(self, train: bytes, val: bytes, vocab_size: int = 1024, cache_name: str = "tinystories"):
+        from .bpe import BPETokenizer, train_bpe
+
+        path = data_root() / cache_name / f"bpe{vocab_size}_v1.npz"
+        if path.exists():
+            z = np.load(path)
+            tok = BPETokenizer(z["merges"].tolist())
+            tr, va = z["train"], z["val"]
+        else:
+            tok = BPETokenizer(train_bpe(train[:BPE_TRAIN_SAMPLE], vocab_size))
+            tr, va = tok.encode_bytes(train), tok.encode_bytes(val)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            tmp = path.with_name(path.name + ".tmp.npz")
+            np.savez(tmp, merges=np.array(tok.merges, np.int64).reshape(-1, 2),
+                     train=tr.astype(np.int16), val=va.astype(np.int16))
+            tmp.replace(path)
+        self.tok = tok
+        self.token_bytes = torch.from_numpy(tok.token_bytes)
+        self.train = torch.from_numpy(tr.astype(np.int64))
+        self.val = torch.from_numpy(va.astype(np.int64))
+
+    @property
+    def vocab_size(self):
+        return self.tok.vocab_size
+
+    def decode(self, ids):
+        return self.tok.decode(ids)
+
+    def encode(self, s):
+        return torch.from_numpy(self.tok.encode(s))

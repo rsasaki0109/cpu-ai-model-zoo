@@ -13,6 +13,7 @@ TASK_TITLES = {
     "cifar10": "CIFAR-10 (image classification, 32x32 RGB)",
     "tinyshakespeare": "TinyShakespeare (character language modelling)",
     "tinystories": "TinyStories (byte-level language modelling, 64 MB train slice)",
+    "tinystories_bpe": "TinyStories with a 1024-token BPE (metric: bits per byte, comparable with the byte-level table)",
     "tiny_imagenet": "Tiny ImageNet (200-class image classification, 100K images at 32x32 RGB)",
     "addition": "Multi-digit addition (length generalisation: train <= 8 digits, test 9-16)",
     "parity": "Running parity (length generalisation: train <= 8 bits, test 9-16)",
@@ -28,7 +29,7 @@ SECONDARY = {
     "world": [("agent_acc", "agent acc", 3), ("ball_acc", "ball acc", 3), ("rollout_mse", "MSE", 4),
               ("@plan_success", "MPC catch rate", 3), ("@plan_ms_per_step", "plan ms/step", 2)],
 }
-KIND = {"mnist": "image", "fashion_mnist": "image", "cifar10": "image", "shapes": "image", "tiny_imagenet": "image", "tinystories": "lm",
+KIND = {"mnist": "image", "fashion_mnist": "image", "cifar10": "image", "shapes": "image", "tiny_imagenet": "image", "tinystories": "lm", "tinystories_bpe": "lm",
         "tinyshakespeare": "lm", "synthetic_text": "lm", "addition": "algo", "parity": "algo", "ballroom": "world"}
 
 

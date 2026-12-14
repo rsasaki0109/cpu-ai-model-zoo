@@ -198,3 +198,19 @@ def test_byte_corpus_roundtrip():
     s = "upon a “time”"
     assert c.decode(c.encode(s).tolist()) == s
     assert c.val.max() < c.vocab_size and len(c.val) == len("Once upon a tim€".encode())
+
+
+def test_bpe_roundtrip_and_compression():
+    from cpuzoo.data.bpe import PAT, BPETokenizer, train_bpe
+
+    text = ("Once upon a time, there was a little girl named Lily. She loved to play outside.\n"
+            "One day, Lily saw a big “red” ball in the park! 123 balls.\n\t") * 50
+    data = text.encode()
+    assert b"".join(PAT.findall(data)) == data
+    tok = BPETokenizer(train_bpe(data, 400))
+    assert tok.vocab_size <= 400
+    ids = tok.encode_bytes(data, chunk=777)  # chunk edges must stay lossless
+    assert tok.decode(ids) == text
+    assert len(ids) < len(data) / 2
+    assert int(tok.token_bytes[ids].sum()) == len(data)
+    assert tok.decode(tok.encode("unseen ✓ wörds")) == "unseen ✓ wörds"

@@ -30,6 +30,7 @@ SUITES = {
     "tinyshakespeare": _runs("tinyshakespeare", LMS, 300),
     # larger tasks in the same CPU-minutes class: does what holds on small data still hold?
     "tinystories": _runs("tinystories", LMS, 300),
+    "tinystories_bpe": _runs("tinystories_bpe", LMS, 300),
     "tiny_imagenet": _runs("tiny_imagenet", VISION, 300),
     "addition": _runs("addition", ALGO, 180),
     "parity": _runs("parity", ALGO, 60),
@@ -42,5 +43,5 @@ SUITES = {
                         for b in (60, 120, 600)],
 }
 SUITES["all"] = (SUITES["mnist"] + SUITES["fashion_mnist"] + SUITES["cifar10"] + SUITES["tinyshakespeare"]
-                 + SUITES["tinystories"] + SUITES["tiny_imagenet"]
+                 + SUITES["tinystories"] + SUITES["tinystories_bpe"] + SUITES["tiny_imagenet"]
                  + SUITES["addition"] + SUITES["parity"] + SUITES["ballroom"])

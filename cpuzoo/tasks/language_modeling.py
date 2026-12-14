@@ -1,4 +1,8 @@
-"""Character-level language modelling. Metric: validation bits-per-character (lower is better)."""
+"""Character / byte / subword language modelling.
+
+Metric: validation bits per character (byte for TinyStories), lower is better. Subword
+tasks divide the summed token NLL by the number of bytes the target tokens cover, so
+``val_bpc`` is comparable across tokenisations."""
 from __future__ import annotations
 
 import math
@@ -6,7 +10,7 @@ import math
 import torch
 import torch.nn.functional as F
 
-from ..data.text import ByteCorpus, CharCorpus, load_tinyshakespeare, load_tinystories, make_synthetic_text
+from ..data.text import BPECorpus, ByteCorpus, CharCorpus, load_tinyshakespeare, load_tinystories, make_synthetic_text
 from ..registry import register_task
 from .base import Task
 
@@ -21,6 +25,8 @@ class CharLM(Task):
     def setup(self):
         if self.name == "tinystories":
             self.corpus = ByteCorpus(*load_tinystories())
+        elif self.name == "tinystories_bpe":
+            self.corpus = BPECorpus(*load_tinystories(), vocab_size=self.kwargs.get("vocab_size", 1024))
         else:
             text = load_tinyshakespeare() if self.name == "tinyshakespeare" else make_synthetic_text(seed=self.seed)
             self.corpus = CharCorpus(text)
@@ -65,8 +71,15 @@ class CharLM(Task):
                 n += w[:, 1:].numel()
             nll = tot / n
         out = {"val_loss": nll, "val_bpc": nll / math.log(2)}
+        tb = getattr(self.corpus, "token_bytes", None)
+        if tb is not None:  # subword: bits per byte of text covered by the target tokens
+            n_tok = self.eval_windows[:, 1:].numel()
+            n_bytes = int(tb[self.eval_windows[:, 1:]].sum())
+            out["val_bits_per_token"] = nll / math.log(2)
+            out["val_bpc"] = nll * n_tok / n_bytes / math.log(2)
+            out["bytes_per_token"] = n_bytes / n_tok
         if hasattr(model, "generate"):
-            prompt = self.corpus.encode({"tinyshakespeare": "ROMEO:\n", "tinystories": "Once upon a time"}.get(self.name, "the cat"))
+            prompt = self.corpus.encode({"tinyshakespeare": "ROMEO:\n"}.get(self.name, "Once upon a time" if self.name.startswith("tinystories") else "the cat"))
             ids = model.generate(prompt[None], 120, generator=torch.Generator().manual_seed(0))
             out["sample"] = self.corpus.decode(ids[0].tolist())
         return out
@@ -104,3 +117,10 @@ class CharLM(Task):
 register_task("tinyshakespeare")(type("Task_tinyshakespeare", (CharLM,), {}))
 register_task("synthetic_text")(type("Task_synthetic_text", (CharLM,), {}))
 register_task("tinystories")(type("Task_tinystories", (CharLM,), {}))
+
+
+class _TinyStoriesBPE(CharLM):
+    recipe_alias = "tinystories"
+
+
+register_task("tinystories_bpe")(type("Task_tinystories_bpe", (_TinyStoriesBPE,), {}))
