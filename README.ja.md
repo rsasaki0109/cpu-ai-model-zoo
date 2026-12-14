@@ -72,6 +72,10 @@ cpuzoo bench --suite smoke                               # 約 2 分の動作確
 約 20 行の登録コードで追加できます: [docs/adding_a_model.md](docs/adding_a_model.md)。
 登録したモデルは自動的にテスト対象になります。
 
+## 結果の投稿（あなたの CPU で計測）
+
+`cpuzoo contribute --label <名前>` で約 15 分の参照スイートを実行し、`results/community/<マシン名>/` に結果をまとめます。PR を送ると [COMMUNITY.md](COMMUNITY.md) に列が追加されます。Apple M シリーズ、ARM サーバ、AMD、古めの x86 機の結果を特に歓迎します。詳細と、投稿で共有される情報の範囲は [CONTRIBUTING.md](CONTRIBUTING.md) を参照してください。
+
 ## ライセンス
 
 Apache-2.0

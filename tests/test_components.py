@@ -177,8 +177,12 @@ def test_packed_ternary_kernel_isa_variants(flags):
     import subprocess
     import sys
 
+    import platform
+
     if shutil.which("cc") is None and shutil.which("gcc") is None:
         pytest.skip("no C compiler")
+    if platform.machine().lower() not in ("x86_64", "amd64") and "native" not in flags:
+        pytest.skip(f"{flags} is x86-only")
     env = dict(os.environ, CPUZOO_KERNEL_FLAGS=flags)
     code = ("import tests.test_components as t; t.test_packed_ternary_kernel_matches_emulation(); "
             "from cpuzoo.kernels import simd_level; print(simd_level())")
@@ -214,3 +218,27 @@ def test_bpe_roundtrip_and_compression():
     assert len(ids) < len(data) / 2
     assert int(tok.token_bytes[ids].sum()) == len(data)
     assert tok.decode(tok.encode("unseen ✓ wörds")) == "unseen ✓ wörds"
+
+
+def test_community_validate_and_render(tmp_path):
+    import json
+
+    from cpuzoo.community import build_community, machine_slug, validate
+
+    hw = {"cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz", "torch_threads": 4}
+    slug = machine_slug(hw, "ci")
+    assert slug == "intel-xeon-4t-ci"
+    d = tmp_path / slug / "raw"
+    d.mkdir(parents=True)
+    (tmp_path / slug / "machine.json").write_text(json.dumps({"hardware": hw, "ternary_kernel": "avx2",
+        "kernel_microbench_us": [{"M": 1, "K": 512, "N": 1408, "fp32": 120.0, "packed": 15.0}]}))
+    rec = {"task": "mnist", "model": "lenet5", "budget_s": 60.0, "seed": 0, "metric": "accuracy",
+           "score": 0.99, "steps": 1000, "hardware": hw, "version": "0.1.0", "latency_bs1_1t_ms": 0.1}
+    (d / "a.json").write_text(json.dumps(rec))
+    assert validate(tmp_path) == []
+    md = build_community(tmp_path, md_out=None)
+    assert "0.9900 (1,000)" in md and "8.0x" in md
+    (d / "b.json").write_text(json.dumps(dict(rec, budget_s=30.0)))
+    (d / "c.json").write_text(json.dumps(dict(rec, model="vit_tiny")))
+    probs = validate(tmp_path)
+    assert any("budget" in p for p in probs) and any("not in the reference suite" in p for p in probs)

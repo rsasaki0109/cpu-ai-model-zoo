@@ -89,7 +89,38 @@ def cpu_model_name() -> str:
                     return line.split(":", 1)[1].strip()
     except OSError:
         pass
+    if platform.system() == "Darwin":
+        out = _sysctl("machdep.cpu.brand_string")
+        if out:
+            return out
     return platform.processor() or platform.machine()
+
+
+def _sysctl(key: str):
+    import subprocess
+
+    try:
+        return subprocess.run(["sysctl", "-n", key], capture_output=True, text=True, timeout=5).stdout.strip() or None
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+ISA_FLAGS = ("avx2", "fma", "avx512f", "avx512_vnni", "avx_vnni", "avx512_bf16", "amx_tile", "asimd", "asimddp", "sve", "i8mm")
+
+
+def cpu_isa() -> list:
+    """SIMD extensions relevant to CPU inference (Linux /proc/cpuinfo; Apple silicon via sysctl)."""
+    flags = set()
+    try:
+        with open("/proc/cpuinfo") as f:
+            for line in f:
+                if line.startswith(("flags", "Features")):
+                    flags.update(line.split(":", 1)[1].split())
+                    break
+    except OSError:
+        if platform.system() == "Darwin" and platform.machine() == "arm64":
+            flags.update({"asimd", "asimddp"} | ({"i8mm"} if _sysctl("hw.optional.arm.FEAT_I8MM") == "1" else set()))
+    return [f for f in ISA_FLAGS if f in flags]
 
 
 def hardware_info() -> dict:
@@ -98,9 +129,12 @@ def hardware_info() -> dict:
         with open("/proc/meminfo") as f:
             mem_gb = round(int(f.readline().split()[1]) / 1024 / 1024, 1)
     except OSError:
-        pass
+        b = _sysctl("hw.memsize") if platform.system() == "Darwin" else None
+        mem_gb = round(int(b) / 2**30, 1) if b and b.isdigit() else None
     return {
         "cpu": cpu_model_name(),
+        "arch": platform.machine(),
+        "isa": cpu_isa(),
         "logical_cores": os.cpu_count(),
         "torch_threads": torch.get_num_threads(),
         "mem_gb": mem_gb,

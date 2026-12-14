@@ -24,6 +24,13 @@ SUITES = {
         + _runs("parity", ["looped_transformer_algo", "trm_algo"], 5)
         + _runs("ballroom", ["conv_wm", "jepa_wm"], 5, task_kwargs={"n_train": 500})
     ),
+    # ~15 min, small downloads (MNIST, TinyShakespeare): the cross-machine comparison suite
+    # used by `cpuzoo contribute`. Changing it invalidates community results -- add, don't edit.
+    "reference": (
+        _runs("mnist", ["lenet5", "resnet8", "airnet", "kmeans_ridge"], 60)
+        + _runs("tinyshakespeare", ["ngram", "gpt_nano", "mingru", "lstm"], 120)
+        + _runs("ballroom", ["tdmpc_wm"], 120)
+    ),
     "mnist": _runs("mnist", VISION, 60),
     "fashion_mnist": _runs("fashion_mnist", VISION, 60),
     "cifar10": _runs("cifar10", VISION, 180),

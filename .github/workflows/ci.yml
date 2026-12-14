@@ -6,19 +6,33 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            python: "3.10"
+          - os: ubuntu-latest
+            python: "3.12"
+          - os: ubuntu-24.04-arm   # exercises the scalar / non-x86 kernel paths
+            python: "3.12"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: ${{ matrix.python }}
       - name: Install (CPU-only PyTorch)
         run: |
           pip install torch --index-url https://download.pytorch.org/whl/cpu
           pip install -e ".[dev,deploy]"
+      - name: Validate community submissions
+        run: cpuzoo validate
       - name: Unit tests
         run: pytest -q
+      - name: Kernel micro-benchmark
+        run: cpuzoo kernels
       - name: Smoke benchmark (procedural data, no downloads)
         run: |
           cpuzoo bench --suite smoke --out /tmp/smoke --md /tmp/smoke.md --csv /tmp/smoke.csv

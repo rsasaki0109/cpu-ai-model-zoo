@@ -59,6 +59,33 @@ def cmd_bench(a):
 
 def cmd_report(a):
     build_report(a.raw, a.md, a.csv)
+    if a.community_md:
+        from .community import build_community
+
+        build_community(a.community, a.community_md)
+
+
+def cmd_contribute(a):
+    from .community import build_community, contribute, validate
+
+    out = contribute(a.label, a.threads, a.root, skip_run=a.skip_run)
+    problems = [p for p in validate(a.root) if str(out) in p]
+    build_community(a.root, a.md)
+    print(f"\nwrote {out} and {a.md}")
+    if problems:
+        print("validation problems:\n  " + "\n  ".join(problems))
+        sys.exit(1)
+    print(f"next: git add {out} {a.md} and open a pull request (see CONTRIBUTING.md)")
+
+
+def cmd_validate(a):
+    from .community import validate
+
+    problems = validate(a.root)
+    for p in problems:
+        print(p)
+    print(f"{len(problems)} problem(s) in {a.root}")
+    sys.exit(1 if problems else 0)
 
 
 def cmd_kernels(a):
@@ -121,7 +148,21 @@ def main(argv=None):
     s.add_argument("--raw", default="results/raw")
     s.add_argument("--md", default="BENCHMARKS.md")
     s.add_argument("--csv", default="results/leaderboard.csv")
+    s.add_argument("--community", default="results/community")
+    s.add_argument("--community-md", default="COMMUNITY.md", help="'' to skip the community table")
     s.set_defaults(fn=cmd_report)
+
+    s = sub.add_parser("contribute", help="run the ~15 min reference suite and package results for this machine")
+    s.add_argument("--label", default="", help="short free-form tag, e.g. 'laptop' or 'graviton3'")
+    s.add_argument("--threads", type=int)
+    s.add_argument("--root", default="results/community")
+    s.add_argument("--md", default="COMMUNITY.md")
+    s.add_argument("--skip-run", action="store_true", help="only (re)write machine.json and COMMUNITY.md")
+    s.set_defaults(fn=cmd_contribute)
+
+    s = sub.add_parser("validate", help="check community result submissions")
+    s.add_argument("--root", default="results/community")
+    s.set_defaults(fn=cmd_validate)
 
     a = p.parse_args(argv)
     a.fn(a)

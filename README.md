@@ -255,9 +255,14 @@ download.
 
 ## Contributing
 
-New models are a ~20-line registration away — see
-[docs/adding_a_model.md](docs/adding_a_model.md). Every registered model is
-automatically covered by the test-suite. `pytest -q` runs in about a minute.
+* **Benchmark your CPU:** `cpuzoo contribute --label <name>` runs a ~15 min reference suite
+  and packages the results; open a PR to add a column to [COMMUNITY.md](COMMUNITY.md).
+  Apple M-series, ARM servers, AMD and older x86 machines are especially welcome.
+* **Add a model or task:** a ~20-line registration — see
+  [docs/adding_a_model.md](docs/adding_a_model.md). Every registered model is
+  automatically covered by the test-suite; `pytest -q` runs in about a minute.
+
+Details, benchmark rules and what a submission shares: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Roadmap
 
@@ -266,7 +271,7 @@ automatically covered by the test-suite. `pytest -q` runs in about a minute.
 * More CPU-native sequence models: RWKV-7, Mamba-style selective SSMs (RetNet and minGRU are in).
 * TD-MPC2-style latent world models trained for planning (the MPC benchmark is in).
 * Larger BPE vocabularies (4K-8K) and 3-seed runs at the 30-min budget.
-* Multi-machine leaderboards (results contributed from different CPUs: x86 AVX-512/AMX, Apple M-series, ARM servers).
+* More machines in [COMMUNITY.md](COMMUNITY.md) (x86 AVX-512/AMX, Apple M-series, ARM servers).
 
 ## License
 
