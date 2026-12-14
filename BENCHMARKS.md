@@ -173,6 +173,16 @@ Each model is trained from scratch for the *same wall-clock budget* on the task,
 |---|---|---|---|---|---|
 | accuracy / ms | 0.0720 / 0.35 | 0.1116 / 0.63 | 0.1466 / 1.03 | 0.1457 / 1.49 | 0.1428 / 2.02 |
 
+## Tiny ImageNet (200-class image classification, 100K images at 32x32 RGB) - budget 1800 s
+
+![tiny_imagenet quality vs latency](results/plots/tiny_imagenet_b1800.svg)
+
+| # | model | family | **accuracy** ↑ | test loss | params | FLOPs | steps | train samples/s | train mem MB | lat bs1 1T ms | lat bs1 ms | thrpt bs64 /s | infer mem MB |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | `airnet` | cnn | **0.4574** | 2.425 | 594K | 108.5M | 7,532 | 1,071 | 885 | 1.23 | 0.78 | 3,988 | 0 |
+| 2 | `mobilenetv2_tiny` | cnn | **0.4278** | 2.446 | 112K | 18.8M | 11,409 | 811 | 618 | 1.21 | 1.18 | 2,739 | 17 |
+| 3 | `kmeans_ridge` | closed-form | **0.2475** | 5.195 | 734K | 127.3M | 1 | - | 3,452 | 1.96 | 0.69 | 2,007 | 142 |
+
 ## Multi-digit addition (length generalisation: train <= 8 digits, test 9-16) - budget 180 s
 
 ![addition quality vs latency](results/plots/addition_b180.svg)

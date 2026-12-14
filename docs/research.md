@@ -148,11 +148,12 @@ position accuracy (and pixel MSE), which is what matters for planning.
 | 7 | Fixed-decay linear attention (RetNet) is a free lunch vs. gated RNNs on CPU | **Did not hold** | `retnet` 2.243-2.251 bpc vs `mingru` 2.179-2.186 and `lstm` 2.156 at 300 s; it speeds up most under ORT int8 (2.8x) |
 | 7b | ...and data-dependent decay closes the gap | **Held (3 seeds)** | `gated_retnet` 2.173 ± 0.008 vs `retnet` 2.247 ± 0.008 vs `mingru` 2.171 ± 0.012 (300 s); +2K params |
 | 8 | Exporting to an inference runtime beats architecture tweaks for latency | **Held** | ORT fp32 2.2-5.3x on every CNN; ORT int8 2.6-8.6x on MLP/ViT/LSTM/RetNet; PyTorch dynamic int8 mostly ≤1.2x |
-| 10 | Small-task rankings transfer to larger tasks in the same budget | **Held for vision, not for LM** (1 seed) | Tiny ImageNet keeps the CIFAR-10 order (`airnet` 30.0 > `mobilenetv2_tiny` 27.1 ≈ `resnet8` 26.6 > `kmeans_ridge` 24.8 > ConvMixer 22.1 > ViT 20.3), `airnet` lead 9 → 3 pts; TinyStories: `lstm` goes from joint-first (TinyShakespeare) to last (1.477), below `ngram` 1.458; attention / gated retention lead (1.340 / 1.345) |
+| 10 | Small-task rankings transfer to larger tasks in the same budget | **Mostly for vision, not for LM; budget-dependent** | TinyStories 300 s (3 seeds): `gpt_nano` 1.321 ≈ `gated_retnet` 1.327 < ... < `ngram` 1.458 ≈ `lstm` 1.484 (LSTM was joint-first on TinyShakespeare); 1800 s: `gpt_nano` 1.118 ≈ `mingru` 1.121 < `gated_retnet` 1.136 < `lstm` 1.188. Tiny ImageNet keeps the CIFAR-10 order, but `airnet` vs `mobilenetv2_tiny` is 28.0 ± 1.8 vs 27.6 ± 0.4 at 300 s and 45.7 vs 42.8 at 1800 s |
 
 Additional lessons:
 
-* **Small data flatters RNNs**: on TinyShakespeare a 300 s budget means dozens of epochs over 1 MB, where the LSTM's inductive bias ties attention; on TinyStories (no repeated data within the budget) attention and data-dependent retention pull ahead by 0.13 bpc. Benchmarks on tiny corpora alone would have mis-ranked the sequence models.
+* **Small data flatters RNNs; short budgets flatter fast starters**: on TinyShakespeare a 300 s budget means dozens of epochs over 1 MB, where the LSTM ties attention; on TinyStories it falls to last. Conversely `mingru` looks 0.07 bpc worse than attention at 300 s and ties it at 1800 s. A single (task, budget) point can mis-rank sequence models in both directions, and one seed can mis-rank vision models (`airnet` seed 0 30.0% vs 3-seed 28.0 ± 1.8%).
+* **Closed-form learners saturate**: `kmeans_ridge` is the most seed-stable model on Tiny ImageNet (± 0.2 pts) but finishes in ~2.5 min whatever the budget; it is a strong minute-scale baseline, not a scalable one.
 
 * **Recipe > architecture**: the airbench-style recipe (`airnet`) gave +9 points on CIFAR-10 over every other model at the same budget.
 * **Normalisation in recursion**: our first TRM adaptation used pre-norm blocks only and
