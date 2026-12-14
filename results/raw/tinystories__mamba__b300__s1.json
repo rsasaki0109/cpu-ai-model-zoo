@@ -1,0 +1,221 @@
+{
+ "task": "tinystories",
+ "model": "mamba",
+ "family": "rnn",
+ "tags": [
+  "modern-rnn"
+ ],
+ "budget_s": 300.0,
+ "seed": 1,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 1.3831237117809352,
+ "metrics": {
+  "val_loss": 0.9587083011865616,
+  "val_bpc": 1.3831237117809352,
+  "sample": "Once upon a time, there was a boy named Sally. The sun was very much. She learned a walk in her win. He wanted to stop his box, but they"
+ },
+ "params": 986752,
+ "model_size_mb": 3.76416015625,
+ "train_time_s": 300.2294874320005,
+ "steps": 799,
+ "samples_per_s": 85.16152167028876,
+ "train_logs": {
+  "train_time_s": 300.2294874320005,
+  "steps": 799,
+  "samples": 25568,
+  "samples_per_s": 85.16152167028876,
+  "final_train_loss": 0.9519293570706189,
+  "train_peak_rss_mb": 2406.33984375
+ },
+ "history": [
+  {
+   "t": 10.06,
+   "step": 26,
+   "loss": 3.52523
+  },
+  {
+   "t": 20.06,
+   "step": 51,
+   "loss": 2.33928
+  },
+  {
+   "t": 30.27,
+   "step": 82,
+   "loss": 1.69155
+  },
+  {
+   "t": 40.28,
+   "step": 107,
+   "loss": 1.47143
+  },
+  {
+   "t": 50.49,
+   "step": 133,
+   "loss": 1.38366
+  },
+  {
+   "t": 60.83,
+   "step": 159,
+   "loss": 1.30557
+  },
+  {
+   "t": 70.89,
+   "step": 189,
+   "loss": 1.24276
+  },
+  {
+   "t": 81.15,
+   "step": 218,
+   "loss": 1.21655
+  },
+  {
+   "t": 91.18,
+   "step": 245,
+   "loss": 1.18049
+  },
+  {
+   "t": 101.62,
+   "step": 271,
+   "loss": 1.18212
+  },
+  {
+   "t": 111.71,
+   "step": 297,
+   "loss": 1.15975
+  },
+  {
+   "t": 121.99,
+   "step": 324,
+   "loss": 1.12803
+  },
+  {
+   "t": 132.27,
+   "step": 354,
+   "loss": 1.10306
+  },
+  {
+   "t": 142.38,
+   "step": 381,
+   "loss": 1.07809
+  },
+  {
+   "t": 152.73,
+   "step": 408,
+   "loss": 1.08895
+  },
+  {
+   "t": 162.92,
+   "step": 435,
+   "loss": 1.05984
+  },
+  {
+   "t": 172.99,
+   "step": 460,
+   "loss": 1.05203
+  },
+  {
+   "t": 183.17,
+   "step": 487,
+   "loss": 1.04282
+  },
+  {
+   "t": 193.38,
+   "step": 515,
+   "loss": 1.02333
+  },
+  {
+   "t": 203.45,
+   "step": 543,
+   "loss": 1.01629
+  },
+  {
+   "t": 213.76,
+   "step": 569,
+   "loss": 0.99974
+  },
+  {
+   "t": 224.06,
+   "step": 598,
+   "loss": 0.97813
+  },
+  {
+   "t": 234.43,
+   "step": 626,
+   "loss": 0.97797
+  },
+  {
+   "t": 244.68,
+   "step": 653,
+   "loss": 0.97386
+  },
+  {
+   "t": 254.96,
+   "step": 681,
+   "loss": 0.96231
+  },
+  {
+   "t": 265.11,
+   "step": 706,
+   "loss": 0.96993
+  },
+  {
+   "t": 275.13,
+   "step": 732,
+   "loss": 0.96779
+  },
+  {
+   "t": 285.14,
+   "step": 759,
+   "loss": 0.95529
+  },
+  {
+   "t": 295.19,
+   "step": 786,
+   "loss": 0.95106
+  }
+ ],
+ "eval_time_s": 0.9874393580003016,
+ "train_mem_mb": 1518.95703125,
+ "data_rss_mb": 887.3828125,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 1
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "7975fef",
+ "timestamp": "2026-12-14T23:08:58+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "arch": "x86_64",
+  "isa": [
+   "avx2",
+   "fma",
+   "avx512f",
+   "avx512_vnni",
+   "avx_vnni",
+   "avx512_bf16",
+   "amx_tile"
+  ],
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 246898688,
+ "latency_bs1_1t_ms": 10.9011540002939,
+ "latency_bs1_ms": 6.783705499856296,
+ "throughput_bs64": 303.67966418893184,
+ "infer_mem_mb": 0.0,
+ "gen_ms_per_token": 0.7173332656265075
+}

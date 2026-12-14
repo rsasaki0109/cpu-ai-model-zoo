@@ -1,0 +1,221 @@
+{
+ "task": "tinystories",
+ "model": "rwkv7",
+ "family": "rnn",
+ "tags": [
+  "modern-rnn"
+ ],
+ "budget_s": 300.0,
+ "seed": 0,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 1.4139495381562832,
+ "metrics": {
+  "val_loss": 0.9800751358270645,
+  "val_bpc": 1.4139495381562832,
+  "sample": "Once upon a time, there was a bird who was very juicy and make a toy car with it big dark. He wanted the phone to stop him and played wi"
+ },
+ "params": 924800,
+ "model_size_mb": 3.52783203125,
+ "train_time_s": 300.20441016599943,
+ "steps": 1045,
+ "samples_per_s": 111.39076864829933,
+ "train_logs": {
+  "train_time_s": 300.20441016599943,
+  "steps": 1045,
+  "samples": 33440,
+  "samples_per_s": 111.39076864829933,
+  "final_train_loss": 0.9684359972994194,
+  "train_peak_rss_mb": 2062.0078125
+ },
+ "history": [
+  {
+   "t": 10.02,
+   "step": 36,
+   "loss": 3.15783
+  },
+  {
+   "t": 20.21,
+   "step": 73,
+   "loss": 2.09071
+  },
+  {
+   "t": 30.42,
+   "step": 109,
+   "loss": 1.70347
+  },
+  {
+   "t": 40.55,
+   "step": 142,
+   "loss": 1.54105
+  },
+  {
+   "t": 50.59,
+   "step": 174,
+   "loss": 1.4463
+  },
+  {
+   "t": 60.62,
+   "step": 208,
+   "loss": 1.37323
+  },
+  {
+   "t": 70.88,
+   "step": 243,
+   "loss": 1.33438
+  },
+  {
+   "t": 80.96,
+   "step": 277,
+   "loss": 1.27973
+  },
+  {
+   "t": 91.21,
+   "step": 311,
+   "loss": 1.24794
+  },
+  {
+   "t": 101.32,
+   "step": 345,
+   "loss": 1.22799
+  },
+  {
+   "t": 111.39,
+   "step": 380,
+   "loss": 1.20179
+  },
+  {
+   "t": 121.5,
+   "step": 414,
+   "loss": 1.17654
+  },
+  {
+   "t": 131.72,
+   "step": 450,
+   "loss": 1.14723
+  },
+  {
+   "t": 141.89,
+   "step": 486,
+   "loss": 1.1319
+  },
+  {
+   "t": 152.0,
+   "step": 519,
+   "loss": 1.11987
+  },
+  {
+   "t": 162.02,
+   "step": 551,
+   "loss": 1.09638
+  },
+  {
+   "t": 172.25,
+   "step": 585,
+   "loss": 1.08527
+  },
+  {
+   "t": 182.28,
+   "step": 621,
+   "loss": 1.07904
+  },
+  {
+   "t": 192.29,
+   "step": 654,
+   "loss": 1.0688
+  },
+  {
+   "t": 202.29,
+   "step": 688,
+   "loss": 1.04765
+  },
+  {
+   "t": 212.3,
+   "step": 723,
+   "loss": 1.03599
+  },
+  {
+   "t": 222.51,
+   "step": 760,
+   "loss": 1.01859
+  },
+  {
+   "t": 232.58,
+   "step": 798,
+   "loss": 1.00676
+  },
+  {
+   "t": 242.74,
+   "step": 833,
+   "loss": 0.99201
+  },
+  {
+   "t": 252.9,
+   "step": 870,
+   "loss": 0.98607
+  },
+  {
+   "t": 262.96,
+   "step": 906,
+   "loss": 0.977
+  },
+  {
+   "t": 273.09,
+   "step": 940,
+   "loss": 0.98536
+  },
+  {
+   "t": 283.17,
+   "step": 978,
+   "loss": 0.98151
+  },
+  {
+   "t": 293.3,
+   "step": 1017,
+   "loss": 0.97268
+  }
+ ],
+ "eval_time_s": 0.67627262500082,
+ "train_mem_mb": 1174.6328125,
+ "data_rss_mb": 887.375,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 0
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "7975fef",
+ "timestamp": "2026-12-14T23:19:14+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "arch": "x86_64",
+  "isa": [
+   "avx2",
+   "fma",
+   "avx512f",
+   "avx512_vnni",
+   "avx_vnni",
+   "avx512_bf16",
+   "amx_tile"
+  ],
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 306642944,
+ "latency_bs1_1t_ms": 7.523429499997292,
+ "latency_bs1_ms": 6.2128479994498775,
+ "throughput_bs64": 475.97083548282126,
+ "infer_mem_mb": 0.0,
+ "gen_ms_per_token": 1.009792421868383
+}

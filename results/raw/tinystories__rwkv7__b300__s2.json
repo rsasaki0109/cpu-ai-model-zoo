@@ -1,0 +1,221 @@
+{
+ "task": "tinystories",
+ "model": "rwkv7",
+ "family": "rnn",
+ "tags": [
+  "modern-rnn"
+ ],
+ "budget_s": 300.0,
+ "seed": 2,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 1.402566006495674,
+ "metrics": {
+  "val_loss": 0.9721846729516983,
+  "val_bpc": 1.402566006495674,
+  "sample": "Once upon a time, there was a bear who was very colorful nodded. She was so happy. He asked her mom to close the story happy. She saw a "
+ },
+ "params": 924800,
+ "model_size_mb": 3.52783203125,
+ "train_time_s": 300.02469013799964,
+ "steps": 1102,
+ "samples_per_s": 117.53699331804971,
+ "train_logs": {
+  "train_time_s": 300.02469013799964,
+  "steps": 1102,
+  "samples": 35264,
+  "samples_per_s": 117.53699331804971,
+  "final_train_loss": 0.9642929817626111,
+  "train_peak_rss_mb": 2071.99609375
+ },
+ "history": [
+  {
+   "t": 10.06,
+   "step": 36,
+   "loss": 3.14135
+  },
+  {
+   "t": 20.27,
+   "step": 73,
+   "loss": 2.07386
+  },
+  {
+   "t": 30.3,
+   "step": 109,
+   "loss": 1.702
+  },
+  {
+   "t": 40.5,
+   "step": 144,
+   "loss": 1.53816
+  },
+  {
+   "t": 50.62,
+   "step": 182,
+   "loss": 1.43474
+  },
+  {
+   "t": 60.73,
+   "step": 223,
+   "loss": 1.37191
+  },
+  {
+   "t": 70.8,
+   "step": 261,
+   "loss": 1.31509
+  },
+  {
+   "t": 80.85,
+   "step": 299,
+   "loss": 1.28018
+  },
+  {
+   "t": 90.86,
+   "step": 336,
+   "loss": 1.24574
+  },
+  {
+   "t": 101.12,
+   "step": 370,
+   "loss": 1.22041
+  },
+  {
+   "t": 111.13,
+   "step": 407,
+   "loss": 1.19041
+  },
+  {
+   "t": 121.21,
+   "step": 441,
+   "loss": 1.17253
+  },
+  {
+   "t": 131.21,
+   "step": 475,
+   "loss": 1.15353
+  },
+  {
+   "t": 141.5,
+   "step": 511,
+   "loss": 1.12722
+  },
+  {
+   "t": 151.59,
+   "step": 547,
+   "loss": 1.12125
+  },
+  {
+   "t": 161.66,
+   "step": 584,
+   "loss": 1.09357
+  },
+  {
+   "t": 171.9,
+   "step": 624,
+   "loss": 1.07929
+  },
+  {
+   "t": 182.11,
+   "step": 662,
+   "loss": 1.06363
+  },
+  {
+   "t": 192.32,
+   "step": 698,
+   "loss": 1.05764
+  },
+  {
+   "t": 202.37,
+   "step": 734,
+   "loss": 1.0338
+  },
+  {
+   "t": 212.49,
+   "step": 772,
+   "loss": 1.02612
+  },
+  {
+   "t": 222.63,
+   "step": 810,
+   "loss": 1.01091
+  },
+  {
+   "t": 232.65,
+   "step": 846,
+   "loss": 1.00266
+  },
+  {
+   "t": 242.8,
+   "step": 880,
+   "loss": 0.99471
+  },
+  {
+   "t": 253.02,
+   "step": 918,
+   "loss": 0.99454
+  },
+  {
+   "t": 263.1,
+   "step": 954,
+   "loss": 0.97871
+  },
+  {
+   "t": 273.25,
+   "step": 996,
+   "loss": 0.97676
+  },
+  {
+   "t": 283.49,
+   "step": 1040,
+   "loss": 0.96654
+  },
+  {
+   "t": 293.52,
+   "step": 1079,
+   "loss": 0.97617
+  }
+ ],
+ "eval_time_s": 0.8612066850000701,
+ "train_mem_mb": 1184.74609375,
+ "data_rss_mb": 887.25,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 2
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "7975fef",
+ "timestamp": "2026-12-14T23:29:30+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "arch": "x86_64",
+  "isa": [
+   "avx2",
+   "fma",
+   "avx512f",
+   "avx512_vnni",
+   "avx_vnni",
+   "avx512_bf16",
+   "amx_tile"
+  ],
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 306642944,
+ "latency_bs1_1t_ms": 7.400442000289331,
+ "latency_bs1_ms": 7.112446000064665,
+ "throughput_bs64": 388.84337868830073,
+ "infer_mem_mb": 0.0,
+ "gen_ms_per_token": 1.0097446875079186
+}

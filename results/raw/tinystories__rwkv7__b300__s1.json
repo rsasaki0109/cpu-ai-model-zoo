@@ -1,0 +1,221 @@
+{
+ "task": "tinystories",
+ "model": "rwkv7",
+ "family": "rnn",
+ "tags": [
+  "modern-rnn"
+ ],
+ "budget_s": 300.0,
+ "seed": 1,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 1.4094339616752294,
+ "metrics": {
+  "val_loss": 0.9769451767206192,
+  "val_bpc": 1.4094339616752294,
+  "sample": "Once upon a time, there was a bird who was scared to be looking. One day, Jennie was safe and made a different this organizement. Ben wa"
+ },
+ "params": 924800,
+ "model_size_mb": 3.52783203125,
+ "train_time_s": 300.01173688200015,
+ "steps": 1066,
+ "samples_per_s": 113.70221830160213,
+ "train_logs": {
+  "train_time_s": 300.01173688200015,
+  "steps": 1066,
+  "samples": 34112,
+  "samples_per_s": 113.70221830160213,
+  "final_train_loss": 0.973302374645003,
+  "train_peak_rss_mb": 2046.15625
+ },
+ "history": [
+  {
+   "t": 10.11,
+   "step": 38,
+   "loss": 3.07846
+  },
+  {
+   "t": 20.41,
+   "step": 76,
+   "loss": 2.04224
+  },
+  {
+   "t": 30.66,
+   "step": 111,
+   "loss": 1.68471
+  },
+  {
+   "t": 40.79,
+   "step": 151,
+   "loss": 1.52172
+  },
+  {
+   "t": 50.99,
+   "step": 185,
+   "loss": 1.42441
+  },
+  {
+   "t": 61.26,
+   "step": 219,
+   "loss": 1.36922
+  },
+  {
+   "t": 71.42,
+   "step": 254,
+   "loss": 1.31433
+  },
+  {
+   "t": 81.48,
+   "step": 289,
+   "loss": 1.29498
+  },
+  {
+   "t": 91.77,
+   "step": 327,
+   "loss": 1.2562
+  },
+  {
+   "t": 101.82,
+   "step": 363,
+   "loss": 1.21442
+  },
+  {
+   "t": 111.9,
+   "step": 396,
+   "loss": 1.19677
+  },
+  {
+   "t": 122.03,
+   "step": 432,
+   "loss": 1.17083
+  },
+  {
+   "t": 132.32,
+   "step": 467,
+   "loss": 1.15881
+  },
+  {
+   "t": 142.44,
+   "step": 500,
+   "loss": 1.14444
+  },
+  {
+   "t": 152.73,
+   "step": 536,
+   "loss": 1.11447
+  },
+  {
+   "t": 162.89,
+   "step": 571,
+   "loss": 1.09633
+  },
+  {
+   "t": 173.0,
+   "step": 606,
+   "loss": 1.07358
+  },
+  {
+   "t": 183.26,
+   "step": 645,
+   "loss": 1.06761
+  },
+  {
+   "t": 193.31,
+   "step": 681,
+   "loss": 1.04741
+  },
+  {
+   "t": 203.48,
+   "step": 718,
+   "loss": 1.04727
+  },
+  {
+   "t": 213.72,
+   "step": 752,
+   "loss": 1.03625
+  },
+  {
+   "t": 223.92,
+   "step": 791,
+   "loss": 1.0114
+  },
+  {
+   "t": 233.98,
+   "step": 826,
+   "loss": 1.00528
+  },
+  {
+   "t": 244.09,
+   "step": 863,
+   "loss": 0.98662
+  },
+  {
+   "t": 254.11,
+   "step": 902,
+   "loss": 0.98628
+  },
+  {
+   "t": 264.23,
+   "step": 936,
+   "loss": 0.9841
+  },
+  {
+   "t": 274.43,
+   "step": 974,
+   "loss": 0.97368
+  },
+  {
+   "t": 284.6,
+   "step": 1011,
+   "loss": 0.96715
+  },
+  {
+   "t": 294.77,
+   "step": 1048,
+   "loss": 0.97103
+  }
+ ],
+ "eval_time_s": 0.9928938439998092,
+ "train_mem_mb": 1158.80078125,
+ "data_rss_mb": 887.35546875,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 1
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "7975fef",
+ "timestamp": "2026-12-14T23:24:22+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "arch": "x86_64",
+  "isa": [
+   "avx2",
+   "fma",
+   "avx512f",
+   "avx512_vnni",
+   "avx_vnni",
+   "avx512_bf16",
+   "amx_tile"
+  ],
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 306642944,
+ "latency_bs1_1t_ms": 8.69539600034841,
+ "latency_bs1_ms": 8.845075999488472,
+ "throughput_bs64": 362.93550012942467,
+ "infer_mem_mb": 0.0,
+ "gen_ms_per_token": 1.0563648281305404
+}
