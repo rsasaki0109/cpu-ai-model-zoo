@@ -1,0 +1,132 @@
+{
+ "task": "tinyshakespeare",
+ "model": "gated_retnet",
+ "family": "rnn",
+ "tags": [
+  "modern-rnn"
+ ],
+ "budget_s": 1500.0,
+ "seed": 0,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 2.3136295024139106,
+ "metrics": {
+  "val_loss": 1.6036857664585114,
+  "val_bpc": 2.3136295024139106,
+  "sample": "ROMEO:\nThy farments with the deceived, for your tree, greet\nDesign the bear change of she have said,\nFor that of the wake him.\n"
+ },
+ "params": 876064,
+ "model_size_mb": 7.34197998046875,
+ "train_time_s": 113.84616413100048,
+ "steps": 780,
+ "samples_per_s": 219.24322343683914,
+ "train_logs": {
+  "train_time_s": 113.84616413100048,
+  "steps": 780,
+  "samples": 24960,
+  "samples_per_s": 219.24322343683914,
+  "final_train_loss": 1.391257923352335,
+  "train_peak_rss_mb": 883.23828125
+ },
+ "history": [
+  {
+   "t": 10.01,
+   "step": 74,
+   "loss": 2.32497
+  },
+  {
+   "t": 20.1,
+   "step": 142,
+   "loss": 1.92159
+  },
+  {
+   "t": 30.12,
+   "step": 210,
+   "loss": 1.77252
+  },
+  {
+   "t": 40.14,
+   "step": 276,
+   "loss": 1.67243
+  },
+  {
+   "t": 50.24,
+   "step": 344,
+   "loss": 1.59624
+  },
+  {
+   "t": 60.37,
+   "step": 417,
+   "loss": 1.55723
+  },
+  {
+   "t": 70.45,
+   "step": 487,
+   "loss": 1.50416
+  },
+  {
+   "t": 80.59,
+   "step": 554,
+   "loss": 1.46826
+  },
+  {
+   "t": 90.73,
+   "step": 622,
+   "loss": 1.4217
+  },
+  {
+   "t": 100.73,
+   "step": 693,
+   "loss": 1.40704
+  },
+  {
+   "t": 110.74,
+   "step": 759,
+   "loss": 1.39932
+  }
+ ],
+ "eval_time_s": 0.43100028299977566,
+ "train_mem_mb": 646.7734375,
+ "data_rss_mb": 236.46484375,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "max_steps": 780,
+  "seed": 0
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "6a87686",
+ "timestamp": "2026-12-14T23:33:03+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "arch": "x86_64",
+  "isa": [
+   "avx2",
+   "fma",
+   "avx512f",
+   "avx512_vnni",
+   "avx_vnni",
+   "avx512_bf16",
+   "amx_tile"
+  ],
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 255361024,
+ "latency_bs1_1t_ms": 6.459532000008039,
+ "latency_bs1_ms": 3.9648899996791442,
+ "throughput_bs64": 715.5191943124714,
+ "infer_mem_mb": 0.0,
+ "gen_ms_per_token": 0.9393579374972205
+}

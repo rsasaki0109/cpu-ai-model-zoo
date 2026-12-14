@@ -75,6 +75,7 @@ model trained from scratch within the stated wall-clock budget. Latency = batch 
 | TinyShakespeare (300 s, 3 seeds) | `gpt_nano` **2.160 ± 0.006** | `lstm` 2.161 ± 0.009 | `mingru` 2.171, `gated_retnet` 2.173 (O(1) state); `looped_gpt` 2.203 with 1/4 of the params; `ngram` 2.288 in 0.1 s |
 | TinyStories (300 s, 3 seeds / 1800 s, 1 seed) | `gpt_nano` **1.321 ± 0.017** / **1.118** | `gated_retnet` 1.327 ± 0.020 / `mingru` 1.121 | `mingru` closes a 0.07 bpc gap with 6x the budget; `lstm` last at both (1.484 ± 0.041 / 1.188), behind `ngram` 1.458 at 300 s |
 | TinyStories, BPE-1024, bits/byte (300 s, 3 seeds) | `gpt_nano` **0.992 ± 0.009** | `looped_gpt` 1.014 ± 0.005 | `ngram` 1.017 fitted in 4 s beats all other neural LMs; every model gains 0.25-0.44 bpc over byte level |
+| Selective SSM / delta rule (300 s, 3 seeds; Shakespeare / Stories / BPE) | `mamba` 2.186 / 1.389 / 1.083 | `rwkv7` 2.215 / 1.409 / 1.083 | both below `gated_retnet` (2.173 / 1.327 / 1.043) on wall clock, but at an *equal 780 steps* `mamba` is best (2.196 vs `gated_retnet` 2.314, `gpt_nano` 2.364) |
 | Addition, OOD lengths 9-16 (180 s) | `gru_algo` **1.000** | `transformer_algo` 0.891 | `trm_algo` 0.645 |
 | Parity, OOD lengths 9-16 (60 s) | `gru_algo` **1.000** | `looped_transformer_algo` 0.399 | fixed transformer 0.277 |
 | BallRoom world model (180 s, 3 seeds) | MPC catch rate: `tdmpc_wm` **0.94 ± 0.01** at 3 ms/step | `transformer_wm` 0.93 ± 0.01 at 57 ms/step (best pos. acc 0.88) | `tdmpc_wm` has the *worst* pixel score (0.30) yet plans best; `jepa_wm` 0.35 < model-free chaser 0.66 |
@@ -214,6 +215,19 @@ model trained from scratch within the stated wall-clock budget. Latency = batch 
    training slice. Subword tokens also shift the RNN/attention balance: `mingru` drops from
    near-tie with `gated_retnet` to behind both retention models.
 
+13. **Richer selectivity wins per step and loses per second.** `mamba` (input-dependent
+   decay per channel × state dimension) and `rwkv7` (generalised delta rule: per-channel decay
+   plus in-context replacement) each beat fixed-decay `retnet` on TinyShakespeare but trail
+   `gated_retnet` (one decay scalar per head) on all three LM tasks at 300 s (3 seeds):
+   2.186 / 2.215 vs 2.173, 1.389 / 1.409 vs 1.327 on TinyStories, 1.083 / 1.083 vs 1.043 on BPE.
+   The cause is step time, not modelling: a step costs 351 ms (`mamba`) and 262 ms (`rwkv7`)
+   vs 157 ms (`gated_retnet`) and 115 ms (`gpt_nano`), because the E·N-channel scan and the
+   per-chunk triangular solves are memory-bound on a CPU. With the number of steps fixed
+   instead (780, TinyShakespeare, seed 0, `results/equal_steps/`) the order inverts: `mamba`
+   2.196 < `rwkv7` 2.279 < `gated_retnet` 2.314 < `gpt_nano` 2.364 < `mingru` 2.425 — `mamba`
+   at 780 steps nearly matches `gpt_nano` after 2,960. A fused C scan, not a new architecture,
+   is what these models need on CPU.
+
 ## How the benchmark works
 
 * **Equal wall-clock budget.** Every model trains for the same number of seconds on a
@@ -275,7 +289,7 @@ Details, benchmark rules and what a submission shares: [CONTRIBUTING.md](CONTRIB
 
 * Lookup-table ternary kernels (bitnet.cpp TL1/TL2) for CPUs without int8 dot-product
   instructions; Apple-silicon numbers for the NEON path (`i8mm` / `smmla` tiles).
-* A fused C scan kernel for `mamba` / `rwkv7` (both are 2-3x slower per step than `gated_retnet` on CPU).
+* A fused C scan kernel for `mamba` / `rwkv7` (best per step, but 2-3x slower per step than `gated_retnet` on CPU).
 * TD-MPC2-style latent world models trained for planning (the MPC benchmark is in).
 * Larger BPE vocabularies (4K-8K) and 3-seed runs at the 30-min budget.
 * More machines in [COMMUNITY.md](COMMUNITY.md) (x86 AVX-512/AMX, Apple M-series, ARM servers).

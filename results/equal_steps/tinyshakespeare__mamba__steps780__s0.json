@@ -1,0 +1,217 @@
+{
+ "task": "tinyshakespeare",
+ "model": "mamba",
+ "family": "rnn",
+ "tags": [
+  "modern-rnn"
+ ],
+ "budget_s": 1500.0,
+ "seed": 0,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 2.1959466759340405,
+ "metrics": {
+  "val_loss": 1.522114247083664,
+  "val_bpc": 2.1959466759340405,
+  "sample": "ROMEO:\nThou must know she fill'd in a king!\n\nGLOUCESTER:\nI had you for meet? hath not she has so delivers\nMatch your way we are"
+ },
+ "params": 975232,
+ "model_size_mb": 3.72021484375,
+ "train_time_s": 290.14077668699974,
+ "steps": 780,
+ "samples_per_s": 86.02720474180896,
+ "train_logs": {
+  "train_time_s": 290.14077668699974,
+  "steps": 780,
+  "samples": 24960,
+  "samples_per_s": 86.02720474180896,
+  "final_train_loss": 1.2763974169481191,
+  "train_peak_rss_mb": 1758.05078125
+ },
+ "history": [
+  {
+   "t": 10.24,
+   "step": 30,
+   "loss": 3.16726
+  },
+  {
+   "t": 20.33,
+   "step": 60,
+   "loss": 2.29386
+  },
+  {
+   "t": 30.38,
+   "step": 88,
+   "loss": 1.9328
+  },
+  {
+   "t": 40.71,
+   "step": 118,
+   "loss": 1.75131
+  },
+  {
+   "t": 50.88,
+   "step": 144,
+   "loss": 1.66843
+  },
+  {
+   "t": 61.22,
+   "step": 173,
+   "loss": 1.61159
+  },
+  {
+   "t": 71.53,
+   "step": 201,
+   "loss": 1.57247
+  },
+  {
+   "t": 81.54,
+   "step": 228,
+   "loss": 1.52771
+  },
+  {
+   "t": 91.9,
+   "step": 257,
+   "loss": 1.50855
+  },
+  {
+   "t": 101.99,
+   "step": 284,
+   "loss": 1.47637
+  },
+  {
+   "t": 112.33,
+   "step": 311,
+   "loss": 1.45783
+  },
+  {
+   "t": 122.71,
+   "step": 337,
+   "loss": 1.43682
+  },
+  {
+   "t": 132.74,
+   "step": 365,
+   "loss": 1.41858
+  },
+  {
+   "t": 142.75,
+   "step": 391,
+   "loss": 1.41228
+  },
+  {
+   "t": 152.99,
+   "step": 417,
+   "loss": 1.40717
+  },
+  {
+   "t": 163.08,
+   "step": 444,
+   "loss": 1.38738
+  },
+  {
+   "t": 173.37,
+   "step": 473,
+   "loss": 1.36415
+  },
+  {
+   "t": 183.5,
+   "step": 501,
+   "loss": 1.35034
+  },
+  {
+   "t": 193.62,
+   "step": 528,
+   "loss": 1.3384
+  },
+  {
+   "t": 203.64,
+   "step": 554,
+   "loss": 1.3376
+  },
+  {
+   "t": 213.85,
+   "step": 580,
+   "loss": 1.31264
+  },
+  {
+   "t": 224.13,
+   "step": 606,
+   "loss": 1.30009
+  },
+  {
+   "t": 234.41,
+   "step": 633,
+   "loss": 1.29754
+  },
+  {
+   "t": 244.46,
+   "step": 659,
+   "loss": 1.28076
+  },
+  {
+   "t": 254.48,
+   "step": 685,
+   "loss": 1.28651
+  },
+  {
+   "t": 264.63,
+   "step": 713,
+   "loss": 1.28896
+  },
+  {
+   "t": 274.66,
+   "step": 740,
+   "loss": 1.28624
+  },
+  {
+   "t": 285.04,
+   "step": 766,
+   "loss": 1.27921
+  }
+ ],
+ "eval_time_s": 0.9053662779997467,
+ "train_mem_mb": 1521.640625,
+ "data_rss_mb": 236.41015625,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "max_steps": 780,
+  "seed": 0
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "6a87686",
+ "timestamp": "2026-12-14T23:40:01+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "arch": "x86_64",
+  "isa": [
+   "avx2",
+   "fma",
+   "avx512f",
+   "avx512_vnni",
+   "avx_vnni",
+   "avx512_bf16",
+   "amx_tile"
+  ],
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 245424128,
+ "latency_bs1_1t_ms": 8.037429500291182,
+ "latency_bs1_ms": 4.9988030004897155,
+ "throughput_bs64": 305.4747723272199,
+ "infer_mem_mb": 0.0,
+ "gen_ms_per_token": 0.617839124998909
+}

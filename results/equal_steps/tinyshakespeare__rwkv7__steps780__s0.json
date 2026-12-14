@@ -1,0 +1,177 @@
+{
+ "task": "tinyshakespeare",
+ "model": "rwkv7",
+ "family": "rnn",
+ "tags": [
+  "modern-rnn"
+ ],
+ "budget_s": 1500.0,
+ "seed": 0,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 2.278799962922139,
+ "metrics": {
+  "val_loss": 1.5795437693595886,
+  "val_bpc": 2.278799962922139,
+  "sample": "ROMEO:\nThou make the honour, our lordship, in I the father\nAs with the bear change of soured some service\nAnd of the way were c"
+ },
+ "params": 913280,
+ "model_size_mb": 3.48388671875,
+ "train_time_s": 205.8281289739998,
+ "steps": 780,
+ "samples_per_s": 121.26622403079291,
+ "train_logs": {
+  "train_time_s": 205.8281289739998,
+  "steps": 780,
+  "samples": 24960,
+  "samples_per_s": 121.26622403079291,
+  "final_train_loss": 1.3701440794258424,
+  "train_peak_rss_mb": 1423.8515625
+ },
+ "history": [
+  {
+   "t": 10.21,
+   "step": 40,
+   "loss": 2.8725
+  },
+  {
+   "t": 20.21,
+   "step": 77,
+   "loss": 2.22859
+  },
+  {
+   "t": 30.44,
+   "step": 114,
+   "loss": 1.972
+  },
+  {
+   "t": 40.55,
+   "step": 153,
+   "loss": 1.83372
+  },
+  {
+   "t": 50.64,
+   "step": 192,
+   "loss": 1.76329
+  },
+  {
+   "t": 60.8,
+   "step": 230,
+   "loss": 1.68687
+  },
+  {
+   "t": 71.03,
+   "step": 264,
+   "loss": 1.65676
+  },
+  {
+   "t": 81.2,
+   "step": 299,
+   "loss": 1.62099
+  },
+  {
+   "t": 91.4,
+   "step": 334,
+   "loss": 1.57145
+  },
+  {
+   "t": 101.67,
+   "step": 370,
+   "loss": 1.54243
+  },
+  {
+   "t": 111.77,
+   "step": 404,
+   "loss": 1.53519
+  },
+  {
+   "t": 121.98,
+   "step": 444,
+   "loss": 1.50487
+  },
+  {
+   "t": 132.02,
+   "step": 486,
+   "loss": 1.47276
+  },
+  {
+   "t": 142.04,
+   "step": 526,
+   "loss": 1.45228
+  },
+  {
+   "t": 152.29,
+   "step": 565,
+   "loss": 1.43297
+  },
+  {
+   "t": 162.39,
+   "step": 602,
+   "loss": 1.39982
+  },
+  {
+   "t": 172.45,
+   "step": 643,
+   "loss": 1.39202
+  },
+  {
+   "t": 182.48,
+   "step": 685,
+   "loss": 1.38229
+  },
+  {
+   "t": 192.52,
+   "step": 729,
+   "loss": 1.38066
+  },
+  {
+   "t": 202.74,
+   "step": 769,
+   "loss": 1.37411
+  }
+ ],
+ "eval_time_s": 0.8420350970000072,
+ "train_mem_mb": 1187.390625,
+ "data_rss_mb": 236.4609375,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "max_steps": 780,
+  "seed": 0
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "6a87686",
+ "timestamp": "2026-12-14T23:43:34+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "arch": "x86_64",
+  "isa": [
+   "avx2",
+   "fma",
+   "avx512f",
+   "avx512_vnni",
+   "avx_vnni",
+   "avx512_bf16",
+   "amx_tile"
+  ],
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 305168384,
+ "latency_bs1_1t_ms": 9.288238999943133,
+ "latency_bs1_ms": 8.550340999590844,
+ "throughput_bs64": 396.397553894678,
+ "infer_mem_mb": 0.0,
+ "gen_ms_per_token": 1.1067683281424934
+}
