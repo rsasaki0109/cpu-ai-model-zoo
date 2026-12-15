@@ -786,8 +786,11 @@ def _register_adaptive(base):
     @register_model(f"{base}_adaptive", family="rnn" if base != "gpt_nano" else "transformer", kinds=LM,
                     description=f"`{base}` with an adaptive-softmax output layer (Grave et al. 2017) for large vocabularies",
                     reference="Grave et al. 2017 'Efficient softmax approximation for GPUs'", tags=("adaptive-softmax",))
-    def build(spec, **hp):
-        return with_adaptive_head(builder(spec, **hp), spec)
+    def build(spec, head_size=None, div_value=4.0, **hp):
+        model = builder(spec, **hp)
+        V = spec["vocab_size"]
+        cutoffs = None if head_size is None else ([head_size, V // 2] if head_size < V // 2 else [head_size])
+        return with_adaptive_head(model, spec, cutoffs=cutoffs, div_value=div_value)
 
     return build
 
