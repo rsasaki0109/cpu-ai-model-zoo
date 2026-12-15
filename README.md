@@ -52,6 +52,7 @@ Bold = CPU-oriented or recent architectures/methods that are the zoo's focus:
 | `gated_retnet` | Retention with Mamba-2/SSD-style *input-dependent* per-head decay | Same parallel training / O(1) recurrent generation as `retnet`; the decay gate lets it choose what to forget |
 | `mamba` | Mamba-1-style selective SSM (Gu & Dao, 2023): input-dependent decay per channel *and* state dimension, depthwise conv, SiLU gate | Fused C scan for training (`cpuzoo/kernels/scan.c`, 2.2x faster steps than PyTorch), O(1) recurrent generation; d_state=4 keeps the scan cheap |
 | `rwkv7` | RWKV-7-style generalised delta rule: per-channel decay plus an in-context "replace what this key stored" update | Fused C delta-rule kernel for training (vectorised over state rows; a chunk-parallel WY form is the PyTorch fallback); fixed matrix state at inference |
+| `*_adaptive` | `gpt_nano`, `mamba`, `gated_retnet`, `rwkv7` with an adaptive-softmax output layer (Grave et al., 2017): frequent tokens in a full-width head, rarer ones in clusters with 4x / 16x narrower projections; exact normalised probabilities | Training loss computed without full (B, T, V) logits: at 4096 tokens a step costs 25-34% less |
 | `*_bitnet` | BitNet b1.58 ternary weights, 8-bit activations (QAT) | Matmuls become additions with packed kernels (bitnet.cpp) |
 | `tdmpc_wm` | Task-centric latent model (TD-MPC2-style): trained only by predicting the task signal (agent→ball displacement) and latent consistency; no pixels in the loss | Planning is a GRU/MLP update per step, no decoding: ~18x cheaper MPC than the transformer world model |
 | `jepa_wm` | Predicts next-state *embeddings* (JEPA / LeWorldModel-style) with VICReg anti-collapse | No pixel decoder in the training loop; imagination runs in latent space |
@@ -75,7 +76,7 @@ model trained from scratch within the stated wall-clock budget. Latency = batch 
 | TinyShakespeare (300 s, 3 seeds) | `rwkv7` **2.150 ± 0.002** | `gpt_nano` 2.160 ± 0.006 | `lstm` 2.161, `mamba` 2.174, `gated_retnet` 2.178, `mingru` 2.181 (O(1) state); `looped_gpt` 2.203 with 1/4 of the params; `ngram` 2.288 in 0.1 s |
 | TinyStories (300 s, 3 seeds / 1800 s, 1 seed) | `mamba` **1.272 ± 0.009** / **1.090** | `gated_retnet` 1.296 ± 0.003, `gpt_nano` 1.321 ± 0.017 / `rwkv7` 1.094, `gpt_nano` 1.118, `mingru` 1.121 | `mamba` leads with fewer steps (1,665 vs 2,880 for `gpt_nano`); `rwkv7` 1.322, `mingru` 1.326, `retnet` 1.332; `lstm` last at both (1.484 ± 0.041 / 1.188), behind `ngram` 1.458 at 300 s |
 | TinyStories, BPE-1024, bits/byte (300 s, 3 seeds) | `mamba` **0.979 ± 0.002** | `gpt_nano` 0.992 ± 0.009 | `looped_gpt` 1.014, `ngram` 1.017 fitted in 4 s, `mingru` 1.019, `gated_retnet` 1.026, `rwkv7` 1.029; every model gains 0.25-0.44 bpc over byte level |
-| TinyStories, BPE-4096, bits/byte (300 s, 3 seeds) | `gpt_nano` **0.939 ± 0.002** | `mamba` 0.963 ± 0.001 | `gated_retnet` 0.970 ± 0.005, `rwkv7` 0.993 ± 0.009, `ngram` 1.076; every neural model beats its BPE-1024 score, attention gains the most |
+| TinyStories, BPE-4096, bits/byte (300 s, 3 seeds) | `gpt_nano_adaptive` **0.928 ± 0.002** | `gpt_nano` 0.939 ± 0.002 | `mamba` 0.963 ± 0.001, `gated_retnet` 0.970 ± 0.005, `rwkv7_adaptive` 0.981 (0.993 with a full softmax), `ngram` 1.076; every neural model beats its BPE-1024 score, attention gains the most |
 | Fused-kernel effect (300 s, 3 seeds; Shakespeare / Stories / BPE) | `mamba` 2.186 / 1.389 / 1.083 → **2.174 / 1.272 / 0.979** | `rwkv7` 2.215 / 1.409 / 1.083 → **2.150 / 1.322 / 1.029** | same models, same budget: only the C scan kernel (`cpuzoo/kernels/scan.c`) changed, 2.2x / 1.5x faster steps |
 | Fused-kernel effect, second pair (same setup) | `gated_retnet` 2.173 / 1.327 / 1.043 → 2.178 / **1.296** / **1.026** | `mingru` 2.171 / 1.393 / 1.072 → 2.181 / **1.326** / **1.019** | linear-scan and retention kernels; +20-43% steps on TinyStories, within noise on TinyShakespeare |
 | Addition, OOD lengths 9-16 (180 s) | `gru_algo` **1.000** | `transformer_algo` 0.891 | `trm_algo` 0.645 |
@@ -258,6 +259,20 @@ model trained from scratch within the stated wall-clock budget. Latency = batch 
    margin over the per-head gate (`gated_retnet`) shrinks from 0.055 to 0.024 bpc: about half
    of finding 13's gap was kernel, not architecture.
 
+16. **A cheaper output layer buys steps, not always bits.** At 4096 tokens the softmax head
+   (fwd + bwd + cross-entropy) costs ~70 ms per step on every backbone (12.6 ms at 1024).
+   The `*_adaptive` variants replace it with an adaptive softmax (head of 512 frequent tokens
+   + 2 clusters; 73.9% of tokens fall in the top 256) whose training loss never forms the
+   full logits: 11.5 ms. Steps in 300 s rise 30-61% (`gpt_nano` 1,643 → 2,651, `mamba`
+   1,166 → 1,554, `gated_retnet` 1,553 → 2,007, `rwkv7` 1,103 → 1,581), and the
+   probabilities stay exact, so bits/byte are comparable. Over 3 seeds the effect splits:
+   `gpt_nano` 0.939 → **0.928 ± 0.002** (new best on BPE-4096) and `rwkv7` 0.993 → 0.981 ±
+   0.003 gain, but `mamba` 0.963 → 0.967 ± 0.002 and `gated_retnet` 0.970 → 0.979 ± 0.003
+   lose despite more steps. The narrow tail projections (dim/4, dim/16) cost rare-token
+   quality, which only pays when the extra steps are worth more than that; the two models
+   that lose already had the lowest loss per step. On CPU the output layer is a real
+   speed/quality knob for large vocabularies, not a free win.
+
 ## How the benchmark works
 
 * **Equal wall-clock budget.** Every model trains for the same number of seconds on a
@@ -319,7 +334,7 @@ Details, benchmark rules and what a submission shares: [CONTRIBUTING.md](CONTRIB
 
 * Lookup-table ternary kernels (bitnet.cpp TL1/TL2) for CPUs without int8 dot-product
   instructions; Apple-silicon numbers for the NEON path (`i8mm` / `smmla` tiles).
-* 3-seed 1800 s runs and BPE-8K; a cheaper output layer for large vocabularies.
+* 3-seed 1800 s runs and BPE-8K (where the adaptive output layer should matter more); tuning the adaptive-softmax cutoffs per backbone.
 * TD-MPC2-style latent world models trained for planning (the MPC benchmark is in).
 * More machines in [COMMUNITY.md](COMMUNITY.md) (x86 AVX-512/AMX, Apple M-series, ARM servers).
 

@@ -1,0 +1,223 @@
+{
+ "task": "tinystories_bpe4k",
+ "model": "gpt_nano_adaptive",
+ "family": "transformer",
+ "tags": [
+  "adaptive-softmax"
+ ],
+ "budget_s": 300.0,
+ "seed": 1,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 0.9252569594990022,
+ "metrics": {
+  "val_loss": 2.5328868627548218,
+  "val_bpc": 0.9252569594990022,
+  "val_bits_per_token": 3.654183316029186,
+  "bytes_per_token": 3.949371337890625,
+  "sample": "Once upon a time, there was a little boy named Timmy. Timmy loved to play outside and play in the park. He saw a big, smart dog who wanted to play with him.\nOne day, Timmy's friend, a squirrel named Max, found a big brown cat. The mouse was red and had wings. The mouse wanted to help, but the mouse didn't know what to do. Timmy decided to take a snack and rest.\nBeep knew Tim was going to fight. He pressed the sweet quit! He drove the cat inside and met a little mouse named Cemy."
+ },
+ "params": 1452416,
+ "model_size_mb": 5.63427734375,
+ "train_time_s": 300.024087708,
+ "steps": 2653,
+ "samples_per_s": 282.96394682358124,
+ "train_logs": {
+  "train_time_s": 300.024087708,
+  "steps": 2653,
+  "samples": 84896,
+  "samples_per_s": 282.96394682358124,
+  "final_train_loss": 2.4551388388798934,
+  "train_peak_rss_mb": 859.75
+ },
+ "history": [
+  {
+   "t": 10.07,
+   "step": 93,
+   "loss": 4.68591
+  },
+  {
+   "t": 20.09,
+   "step": 182,
+   "loss": 3.78681
+  },
+  {
+   "t": 30.16,
+   "step": 273,
+   "loss": 3.44317
+  },
+  {
+   "t": 40.27,
+   "step": 361,
+   "loss": 3.29621
+  },
+  {
+   "t": 50.33,
+   "step": 451,
+   "loss": 3.16798
+  },
+  {
+   "t": 60.42,
+   "step": 539,
+   "loss": 3.11141
+  },
+  {
+   "t": 70.5,
+   "step": 633,
+   "loss": 3.001
+  },
+  {
+   "t": 80.53,
+   "step": 723,
+   "loss": 2.96308
+  },
+  {
+   "t": 90.64,
+   "step": 808,
+   "loss": 2.9238
+  },
+  {
+   "t": 100.71,
+   "step": 899,
+   "loss": 2.90431
+  },
+  {
+   "t": 110.71,
+   "step": 989,
+   "loss": 2.84315
+  },
+  {
+   "t": 120.74,
+   "step": 1074,
+   "loss": 2.78692
+  },
+  {
+   "t": 130.82,
+   "step": 1157,
+   "loss": 2.78002
+  },
+  {
+   "t": 140.9,
+   "step": 1243,
+   "loss": 2.73225
+  },
+  {
+   "t": 150.9,
+   "step": 1328,
+   "loss": 2.70685
+  },
+  {
+   "t": 160.96,
+   "step": 1412,
+   "loss": 2.68264
+  },
+  {
+   "t": 170.98,
+   "step": 1501,
+   "loss": 2.65019
+  },
+  {
+   "t": 181.01,
+   "step": 1603,
+   "loss": 2.60614
+  },
+  {
+   "t": 191.09,
+   "step": 1696,
+   "loss": 2.60655
+  },
+  {
+   "t": 201.15,
+   "step": 1781,
+   "loss": 2.59246
+  },
+  {
+   "t": 211.22,
+   "step": 1863,
+   "loss": 2.58462
+  },
+  {
+   "t": 221.27,
+   "step": 1951,
+   "loss": 2.55023
+  },
+  {
+   "t": 231.34,
+   "step": 2038,
+   "loss": 2.52722
+  },
+  {
+   "t": 241.44,
+   "step": 2129,
+   "loss": 2.51261
+  },
+  {
+   "t": 251.49,
+   "step": 2223,
+   "loss": 2.49633
+  },
+  {
+   "t": 261.58,
+   "step": 2319,
+   "loss": 2.48312
+  },
+  {
+   "t": 271.68,
+   "step": 2403,
+   "loss": 2.45475
+  },
+  {
+   "t": 281.73,
+   "step": 2491,
+   "loss": 2.48073
+  },
+  {
+   "t": 291.81,
+   "step": 2578,
+   "loss": 2.4636
+  }
+ ],
+ "eval_time_s": 0.9528240160000223,
+ "train_mem_mb": 463.07421875,
+ "data_rss_mb": 396.67578125,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 1
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "7bfc8ed",
+ "timestamp": "2026-12-15T10:40:35+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "arch": "x86_64",
+  "isa": [
+   "avx2",
+   "fma",
+   "avx512f",
+   "avx512_vnni",
+   "avx_vnni",
+   "avx512_bf16",
+   "amx_tile"
+  ],
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1782-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 270860288,
+ "latency_bs1_1t_ms": 5.878349999989041,
+ "latency_bs1_ms": 2.9958220000594338,
+ "throughput_bs64": 386.3067232042903,
+ "infer_mem_mb": 335.8046875,
+ "gen_ms_per_token": 0.8834254531233654
+}

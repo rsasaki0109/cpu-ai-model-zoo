@@ -1,0 +1,223 @@
+{
+ "task": "tinystories_bpe4k",
+ "model": "mamba_adaptive",
+ "family": "rnn",
+ "tags": [
+  "adaptive-softmax"
+ ],
+ "budget_s": 300.0,
+ "seed": 0,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 0.9670528268236557,
+ "metrics": {
+  "val_loss": 2.6473028659820557,
+  "val_bpc": 0.9670528268236557,
+  "val_bits_per_token": 3.819250716483452,
+  "bytes_per_token": 3.949371337890625,
+  "sample": "Once upon a time, there was a little boy named Jack. He loved to play with his toys and his friends. He had a red leaf that he could scream. One day, he decided he wanted to play with his frog.\n\"Mommy, can you cool it to me?\" he said. \"Me too!\"\nHe climbed the tree and opened it. The bug used his toy car to make a station. He was so excited!\nThe boat was so happy. He ran to the river and smiled. He could not find it. His friends saw him and tried to help him, but he didn"
+ },
+ "params": 1619328,
+ "model_size_mb": 6.20849609375,
+ "train_time_s": 300.08866111399993,
+ "steps": 1523,
+ "samples_per_s": 162.4053365398095,
+ "train_logs": {
+  "train_time_s": 300.08866111399993,
+  "steps": 1523,
+  "samples": 48736,
+  "samples_per_s": 162.4053365398095,
+  "final_train_loss": 2.5901180849344474,
+  "train_peak_rss_mb": 1011.65234375
+ },
+ "history": [
+  {
+   "t": 10.05,
+   "step": 51,
+   "loss": 5.47987
+  },
+  {
+   "t": 20.2,
+   "step": 106,
+   "loss": 4.14396
+  },
+  {
+   "t": 30.21,
+   "step": 156,
+   "loss": 3.75082
+  },
+  {
+   "t": 40.33,
+   "step": 207,
+   "loss": 3.50935
+  },
+  {
+   "t": 50.5,
+   "step": 258,
+   "loss": 3.39632
+  },
+  {
+   "t": 60.55,
+   "step": 307,
+   "loss": 3.28309
+  },
+  {
+   "t": 70.73,
+   "step": 356,
+   "loss": 3.19772
+  },
+  {
+   "t": 80.82,
+   "step": 408,
+   "loss": 3.14299
+  },
+  {
+   "t": 90.84,
+   "step": 457,
+   "loss": 3.04976
+  },
+  {
+   "t": 100.87,
+   "step": 505,
+   "loss": 3.01302
+  },
+  {
+   "t": 110.89,
+   "step": 556,
+   "loss": 2.99561
+  },
+  {
+   "t": 120.96,
+   "step": 608,
+   "loss": 2.93912
+  },
+  {
+   "t": 130.99,
+   "step": 660,
+   "loss": 2.9026
+  },
+  {
+   "t": 141.12,
+   "step": 713,
+   "loss": 2.85694
+  },
+  {
+   "t": 151.31,
+   "step": 765,
+   "loss": 2.83805
+  },
+  {
+   "t": 161.39,
+   "step": 811,
+   "loss": 2.79527
+  },
+  {
+   "t": 171.52,
+   "step": 860,
+   "loss": 2.76956
+  },
+  {
+   "t": 181.71,
+   "step": 911,
+   "loss": 2.73222
+  },
+  {
+   "t": 191.78,
+   "step": 965,
+   "loss": 2.73128
+  },
+  {
+   "t": 201.91,
+   "step": 1018,
+   "loss": 2.70161
+  },
+  {
+   "t": 212.05,
+   "step": 1070,
+   "loss": 2.67446
+  },
+  {
+   "t": 222.14,
+   "step": 1122,
+   "loss": 2.63992
+  },
+  {
+   "t": 232.25,
+   "step": 1174,
+   "loss": 2.64123
+  },
+  {
+   "t": 242.39,
+   "step": 1229,
+   "loss": 2.63031
+  },
+  {
+   "t": 252.41,
+   "step": 1284,
+   "loss": 2.62366
+  },
+  {
+   "t": 262.5,
+   "step": 1334,
+   "loss": 2.60345
+  },
+  {
+   "t": 272.67,
+   "step": 1383,
+   "loss": 2.61081
+  },
+  {
+   "t": 282.86,
+   "step": 1433,
+   "loss": 2.59441
+  },
+  {
+   "t": 292.86,
+   "step": 1483,
+   "loss": 2.60925
+  }
+ ],
+ "eval_time_s": 1.1108057189999272,
+ "train_mem_mb": 614.7890625,
+ "data_rss_mb": 396.86328125,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 0
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "7bfc8ed",
+ "timestamp": "2026-12-15T11:06:14+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "arch": "x86_64",
+  "isa": [
+   "avx2",
+   "fma",
+   "avx512f",
+   "avx512_vnni",
+   "avx_vnni",
+   "avx512_bf16",
+   "amx_tile"
+  ],
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1782-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 278224896,
+ "latency_bs1_1t_ms": 9.076231999870288,
+ "latency_bs1_ms": 6.31176900014907,
+ "throughput_bs64": 280.2241099322638,
+ "infer_mem_mb": 271.80078125,
+ "gen_ms_per_token": 1.1778867656246916
+}

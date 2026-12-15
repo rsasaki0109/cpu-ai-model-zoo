@@ -197,17 +197,21 @@ Each model is trained from scratch for the *same wall-clock budget* on the task,
 
 | # | model | family | **val_bpc** ↓ | val nats | gen ms/token (1T) | params | FLOPs | steps | train samples/s | train mem MB | lat bs1 1T ms | lat bs1 ms | thrpt bs64 /s | infer mem MB |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | `gpt_nano` | transformer | **0.9388** ± 0.0024 | 2.577 | 1.26 | 1.84M | 370.1M | 1,643 | 175 | 637 | 4.95 | 3.10 | 647 | 128 |
-| 2 | `mamba` | rnn | **0.9631** ± 0.0012 | 2.640 | 0.87 | 2.01M | 377.5M | 1,166 | 124 | 771 | 6.21 | 4.21 | 526 | 128 |
-| 3 | `gated_retnet` | rnn | **0.9699** ± 0.0055 | 2.672 | 1.20 | 1.91M | 353.9M | 1,553 | 166 | 737 | 5.25 | 3.39 | 659 | 128 |
-| 4 | `rwkv7` | rnn | **0.9931** ± 0.0087 | 2.727 | 1.56 | 1.95M | 361.8M | 1,103 | 118 | 962 | 6.16 | 3.91 | 524 | 85 |
-| 5 | `ngram` | count-based | **1.0759** ± 0.0000 | 2.945 | 5.82 | 92.53M | - | 1 | - | 1,828 | 301.06 | 291.82 | 2 | 4,640 |
+| 1 | `gpt_nano_adaptive` | transformer | **0.9275** ± 0.0021 | 2.544 | 0.90 | 1.45M | 270.9M | 2,651 | 283 | 465 | 6.23 | 3.22 | 367 | 336 |
+| 2 | `gpt_nano` | transformer | **0.9388** ± 0.0024 | 2.577 | 1.26 | 1.84M | 370.1M | 1,643 | 175 | 637 | 4.95 | 3.10 | 647 | 128 |
+| 3 | `mamba` | rnn | **0.9631** ± 0.0012 | 2.640 | 0.87 | 2.01M | 377.5M | 1,166 | 124 | 771 | 6.21 | 4.21 | 526 | 128 |
+| 4 | `mamba_adaptive` | rnn | **0.9673** ± 0.0018 | 2.643 | 0.86 | 1.62M | 278.2M | 1,554 | 166 | 610 | 8.34 | 5.21 | 288 | 314 |
+| 5 | `gated_retnet` | rnn | **0.9699** ± 0.0055 | 2.672 | 1.20 | 1.91M | 353.9M | 1,553 | 166 | 737 | 5.25 | 3.39 | 659 | 128 |
+| 6 | `gated_retnet_adaptive` | rnn | **0.9790** ± 0.0033 | 2.680 | 1.35 | 1.52M | 254.6M | 2,007 | 214 | 564 | 8.10 | 4.69 | 313 | 314 |
+| 7 | `rwkv7_adaptive` | rnn | **0.9806** ± 0.0033 | 2.675 | 1.23 | 1.56M | 262.5M | 1,581 | 169 | 796 | 8.11 | 4.92 | 313 | 256 |
+| 8 | `rwkv7` | rnn | **0.9931** ± 0.0087 | 2.727 | 1.56 | 1.95M | 361.8M | 1,103 | 118 | 962 | 6.16 | 3.91 | 524 | 85 |
+| 9 | `ngram` | count-based | **1.0759** ± 0.0000 | 2.945 | 5.82 | 92.53M | - | 1 | - | 1,828 | 301.06 | 291.82 | 2 | 4,640 |
 
-<details><summary>Sample from <code>gpt_nano</code></summary>
+<details><summary>Sample from <code>gpt_nano_adaptive</code></summary>
 
-> Once upon a time, there was a little boy named Timmy. Timmy loved to play outside and play in the park. He would kick the flowers and run around the park.
-> One day, Timmy stumbled upon a bird. The bird flew to the nest and found cool clothes. The bird picked the bird and flew to the tree. Timmy wanted to try it but he said no. But the bird was too late. 
-> Timmy was sad. He wished he could have no choice. He wanted to help him, so he quitated. His mom saw him and Timmy decided to get a tube
+> Once upon a time, there was a little boy named Tim. He loved to play outside. One day, Tim and his friends decided to go on a race. They washed the rocket and making the forest look fun. 
+> The end.
+> Tom went and Tim found a big tree. He ate it and said he felt like a horn. His friends were happy, and they played a summer day. When the sun was ready, Tim and his friend woke up again. Tim was very happy to be home and collect the sweet treats. At the end of the day, Tim decided to get a tiff.
 
 </details>
 

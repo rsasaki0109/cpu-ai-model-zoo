@@ -1,0 +1,223 @@
+{
+ "task": "tinystories_bpe4k",
+ "model": "gpt_nano_adaptive",
+ "family": "transformer",
+ "tags": [
+  "adaptive-softmax"
+ ],
+ "budget_s": 300.0,
+ "seed": 0,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 0.927855639087092,
+ "metrics": {
+  "val_loss": 2.5400007367134094,
+  "val_bpc": 0.927855639087092,
+  "val_bits_per_token": 3.6644464667107495,
+  "bytes_per_token": 3.949371337890625,
+  "sample": "Once upon a time, there was a little boy named Tim. He loved to play with his toys and his friends. He had a red car that he could sit on.\nOne day, Tim and his toy store owner went to the store. Tim wanted to play, but he saw a big box. He said he could buy a toy. Tim was very happy, but he wanted a car too. He asked his mom if they could play with it.\nTim's mom came to the store. She saw the new toy was neat. Tim thought it was a plan. He decided to make a big"
+ },
+ "params": 1452416,
+ "model_size_mb": 5.63427734375,
+ "train_time_s": 300.029326207,
+ "steps": 2621,
+ "samples_per_s": 279.54600658648275,
+ "train_logs": {
+  "train_time_s": 300.029326207,
+  "steps": 2621,
+  "samples": 83872,
+  "samples_per_s": 279.54600658648275,
+  "final_train_loss": 2.4939897027667497,
+  "train_peak_rss_mb": 863.1640625
+ },
+ "history": [
+  {
+   "t": 10.04,
+   "step": 82,
+   "loss": 4.88735
+  },
+  {
+   "t": 20.17,
+   "step": 165,
+   "loss": 3.84776
+  },
+  {
+   "t": 30.22,
+   "step": 250,
+   "loss": 3.51554
+  },
+  {
+   "t": 40.3,
+   "step": 340,
+   "loss": 3.31147
+  },
+  {
+   "t": 50.34,
+   "step": 423,
+   "loss": 3.19341
+  },
+  {
+   "t": 60.41,
+   "step": 508,
+   "loss": 3.12521
+  },
+  {
+   "t": 70.42,
+   "step": 599,
+   "loss": 3.04664
+  },
+  {
+   "t": 80.52,
+   "step": 691,
+   "loss": 2.99118
+  },
+  {
+   "t": 90.56,
+   "step": 782,
+   "loss": 2.93964
+  },
+  {
+   "t": 100.61,
+   "step": 866,
+   "loss": 2.89725
+  },
+  {
+   "t": 110.67,
+   "step": 949,
+   "loss": 2.86231
+  },
+  {
+   "t": 120.69,
+   "step": 1035,
+   "loss": 2.83538
+  },
+  {
+   "t": 130.75,
+   "step": 1125,
+   "loss": 2.77695
+  },
+  {
+   "t": 140.81,
+   "step": 1215,
+   "loss": 2.76705
+  },
+  {
+   "t": 150.87,
+   "step": 1300,
+   "loss": 2.72481
+  },
+  {
+   "t": 160.88,
+   "step": 1391,
+   "loss": 2.68327
+  },
+  {
+   "t": 170.9,
+   "step": 1483,
+   "loss": 2.67893
+  },
+  {
+   "t": 180.99,
+   "step": 1576,
+   "loss": 2.63146
+  },
+  {
+   "t": 191.01,
+   "step": 1668,
+   "loss": 2.61873
+  },
+  {
+   "t": 201.03,
+   "step": 1753,
+   "loss": 2.58808
+  },
+  {
+   "t": 211.13,
+   "step": 1842,
+   "loss": 2.57858
+  },
+  {
+   "t": 221.22,
+   "step": 1927,
+   "loss": 2.54585
+  },
+  {
+   "t": 231.24,
+   "step": 2016,
+   "loss": 2.53373
+  },
+  {
+   "t": 241.3,
+   "step": 2102,
+   "loss": 2.51231
+  },
+  {
+   "t": 251.32,
+   "step": 2188,
+   "loss": 2.52185
+  },
+  {
+   "t": 261.37,
+   "step": 2274,
+   "loss": 2.48162
+  },
+  {
+   "t": 271.38,
+   "step": 2358,
+   "loss": 2.46076
+  },
+  {
+   "t": 281.46,
+   "step": 2450,
+   "loss": 2.47715
+  },
+  {
+   "t": 291.55,
+   "step": 2544,
+   "loss": 2.47157
+  }
+ ],
+ "eval_time_s": 1.0593781750000062,
+ "train_mem_mb": 466.46484375,
+ "data_rss_mb": 396.69921875,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 0
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "7bfc8ed",
+ "timestamp": "2026-12-15T10:35:29+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "arch": "x86_64",
+  "isa": [
+   "avx2",
+   "fma",
+   "avx512f",
+   "avx512_vnni",
+   "avx_vnni",
+   "avx512_bf16",
+   "amx_tile"
+  ],
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1782-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 270860288,
+ "latency_bs1_1t_ms": 6.832319500006179,
+ "latency_bs1_ms": 3.389679000065371,
+ "throughput_bs64": 369.7717969243784,
+ "infer_mem_mb": 335.7265625,
+ "gen_ms_per_token": 0.836436140627228
+}

@@ -1,0 +1,223 @@
+{
+ "task": "tinystories_bpe4k",
+ "model": "mamba_adaptive",
+ "family": "rnn",
+ "tags": [
+  "adaptive-softmax"
+ ],
+ "budget_s": 300.0,
+ "seed": 1,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 0.9691367827356772,
+ "metrics": {
+  "val_loss": 2.653007686138153,
+  "val_bpc": 0.9691367827356772,
+  "val_bits_per_token": 3.827481032231817,
+  "bytes_per_token": 3.949371337890625,
+  "sample": "Once upon a time, there was a little boy named Tim. He loved to play with his toys and his friends. He would pretend that he was having fun and wanted to play in his beach.\nOne day, Tim's friend, Spot, named Max, came to play. Tom was very happy and said he felt sorry for Tim.\n\"What?\" said Tim.\nTim said, \"I want to play with you too!\"\nHis mom smiled and said, \"I know, Spot. Maybe we can use your doll! You must be more careful next time.\"\nTom was happy to find"
+ },
+ "params": 1619328,
+ "model_size_mb": 6.20849609375,
+ "train_time_s": 300.0167276110001,
+ "steps": 1545,
+ "samples_per_s": 164.7908114780307,
+ "train_logs": {
+  "train_time_s": 300.0167276110001,
+  "steps": 1545,
+  "samples": 49440,
+  "samples_per_s": 164.7908114780307,
+  "final_train_loss": 2.630149651322979,
+  "train_peak_rss_mb": 1002.4921875
+ },
+ "history": [
+  {
+   "t": 10.08,
+   "step": 53,
+   "loss": 5.46658
+  },
+  {
+   "t": 20.23,
+   "step": 105,
+   "loss": 4.16328
+  },
+  {
+   "t": 30.28,
+   "step": 157,
+   "loss": 3.74155
+  },
+  {
+   "t": 40.33,
+   "step": 214,
+   "loss": 3.50511
+  },
+  {
+   "t": 50.39,
+   "step": 270,
+   "loss": 3.36328
+  },
+  {
+   "t": 60.49,
+   "step": 326,
+   "loss": 3.24209
+  },
+  {
+   "t": 70.56,
+   "step": 380,
+   "loss": 3.19764
+  },
+  {
+   "t": 80.58,
+   "step": 431,
+   "loss": 3.13442
+  },
+  {
+   "t": 90.61,
+   "step": 485,
+   "loss": 3.04982
+  },
+  {
+   "t": 100.61,
+   "step": 540,
+   "loss": 3.01797
+  },
+  {
+   "t": 110.66,
+   "step": 589,
+   "loss": 2.9799
+  },
+  {
+   "t": 120.67,
+   "step": 640,
+   "loss": 2.90308
+  },
+  {
+   "t": 130.79,
+   "step": 689,
+   "loss": 2.86492
+  },
+  {
+   "t": 140.95,
+   "step": 740,
+   "loss": 2.83876
+  },
+  {
+   "t": 151.1,
+   "step": 788,
+   "loss": 2.81195
+  },
+  {
+   "t": 161.25,
+   "step": 839,
+   "loss": 2.80153
+  },
+  {
+   "t": 171.4,
+   "step": 888,
+   "loss": 2.79205
+  },
+  {
+   "t": 181.47,
+   "step": 937,
+   "loss": 2.74044
+  },
+  {
+   "t": 191.5,
+   "step": 988,
+   "loss": 2.72889
+  },
+  {
+   "t": 201.69,
+   "step": 1042,
+   "loss": 2.70373
+  },
+  {
+   "t": 211.7,
+   "step": 1093,
+   "loss": 2.66759
+  },
+  {
+   "t": 221.93,
+   "step": 1143,
+   "loss": 2.67398
+  },
+  {
+   "t": 232.09,
+   "step": 1193,
+   "loss": 2.65526
+  },
+  {
+   "t": 242.27,
+   "step": 1243,
+   "loss": 2.6268
+  },
+  {
+   "t": 252.38,
+   "step": 1296,
+   "loss": 2.62597
+  },
+  {
+   "t": 262.48,
+   "step": 1344,
+   "loss": 2.6363
+  },
+  {
+   "t": 272.62,
+   "step": 1397,
+   "loss": 2.60598
+  },
+  {
+   "t": 282.78,
+   "step": 1453,
+   "loss": 2.58803
+  },
+  {
+   "t": 292.93,
+   "step": 1507,
+   "loss": 2.60408
+  }
+ ],
+ "eval_time_s": 1.1947018810001282,
+ "train_mem_mb": 605.8515625,
+ "data_rss_mb": 396.640625,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 1
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "7bfc8ed",
+ "timestamp": "2026-12-15T11:11:23+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "arch": "x86_64",
+  "isa": [
+   "avx2",
+   "fma",
+   "avx512f",
+   "avx512_vnni",
+   "avx_vnni",
+   "avx512_bf16",
+   "amx_tile"
+  ],
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1782-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 278224896,
+ "latency_bs1_1t_ms": 8.076192000089577,
+ "latency_bs1_ms": 4.4782349996239645,
+ "throughput_bs64": 316.0893769972096,
+ "infer_mem_mb": 335.65625,
+ "gen_ms_per_token": 0.8497260312481103
+}
