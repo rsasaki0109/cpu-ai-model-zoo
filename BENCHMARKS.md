@@ -81,13 +81,13 @@ Each model is trained from scratch for the *same wall-clock budget* on the task,
 
 | # | model | family | **val_bpc** ↓ | val nats | gen ms/token (1T) | params | FLOPs | steps | train samples/s | train mem MB | lat bs1 1T ms | lat bs1 ms | thrpt bs64 /s | infer mem MB |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | `gpt_nano` | transformer | **2.1599** ± 0.0056 | 1.493 | 0.74 | 808K | 238.1M | 2,962 | 316 | 433 | 3.53 | 2.16 | 1,079 | 0 |
-| 2 | `lstm` | rnn | **2.1610** ± 0.0087 | 1.495 | 0.78 | 877K | 4.3M | 3,803 | 406 | 216 | 4.62 | 2.65 | 1,851 | 9 |
-| 3 | `mingru` | rnn | **2.1707** ± 0.0121 | 1.495 | 0.48 | 939K | 238.1M | 2,279 | 243 | 636 | 4.30 | 3.38 | 936 | 0 |
-| 4 | `gated_retnet` | rnn | **2.1733** ± 0.0083 | 1.502 | 0.84 | 876K | 255.4M | 2,239 | 239 | 657 | 4.71 | 3.32 | 760 | 0 |
-| 5 | `mamba` | rnn | **2.1864** ± 0.0104 | 1.523 | 0.57 | 975K | 245.4M | 775 | 83 | 1,504 | 9.45 | 5.92 | 307 | 0 |
-| 6 | `looped_gpt` | looped | **2.2025** ± 0.0103 | 1.518 | 0.66 | 215K | 238.1M | 2,958 | 315 | 426 | 3.79 | 2.47 | 1,033 | 0 |
-| 7 | `rwkv7` | rnn | **2.2153** ± 0.0116 | 1.527 | 1.42 | 913K | 305.2M | 1,100 | 117 | 1,179 | 8.24 | 8.46 | 357 | 0 |
+| 1 | `rwkv7` | rnn | **2.1498** ± 0.0018 | 1.490 | 1.11 | 913K | 229.7M | 1,922 | 205 | 763 | 4.68 | 3.38 | 933 | 0 |
+| 2 | `gpt_nano` | transformer | **2.1599** ± 0.0056 | 1.493 | 0.74 | 808K | 238.1M | 2,962 | 316 | 433 | 3.53 | 2.16 | 1,079 | 0 |
+| 3 | `lstm` | rnn | **2.1610** ± 0.0087 | 1.495 | 0.78 | 877K | 4.3M | 3,803 | 406 | 216 | 4.62 | 2.65 | 1,851 | 9 |
+| 4 | `mingru` | rnn | **2.1707** ± 0.0121 | 1.495 | 0.48 | 939K | 238.1M | 2,279 | 243 | 636 | 4.30 | 3.38 | 936 | 0 |
+| 5 | `gated_retnet` | rnn | **2.1733** ± 0.0083 | 1.502 | 0.84 | 876K | 255.4M | 2,239 | 239 | 657 | 4.71 | 3.32 | 760 | 0 |
+| 6 | `mamba` | rnn | **2.1741** ± 0.0042 | 1.510 | 0.68 | 975K | 245.4M | 1,723 | 184 | 579 | 5.40 | 4.34 | 791 | 0 |
+| 7 | `looped_gpt` | looped | **2.2025** ± 0.0103 | 1.518 | 0.66 | 215K | 238.1M | 2,958 | 315 | 426 | 3.79 | 2.47 | 1,033 | 0 |
 | 8 | `gpt_nano_bitnet` | transformer | **2.2242** | 1.542 | 1.40 | 811K | 238.1M | 1,917 | 204 | 619 | 5.64 | 4.19 | 624 | 0 |
 | 9 | `retnet` | rnn | **2.2468** ± 0.0075 | 1.560 | 0.74 | 874K | 254.8M | 2,505 | 267 | 613 | 5.12 | 3.38 | 761 | 0 |
 | 10 | `ngram` | count-based | **2.2881** | 1.586 | 0.24 | 1.31M | - | 1 | - | 42 | 2.35 | 2.34 | 255 | 54 |
@@ -98,12 +98,17 @@ Each model is trained from scratch for the *same wall-clock budget* on the task,
 |---|---|---|---|---|---|
 | val_bpc / ms | 4.0501 / 0.93 | 2.6366 / 1.85 | 2.1906 / 3.54 | 2.2599 / 5.34 | 2.3933 / 6.38 |
 
-<details><summary>Sample from <code>gpt_nano</code></summary>
+<details><summary>Sample from <code>rwkv7</code></summary>
 
 > ROMEO:
-> Thou must know soldier of your ancient woels.
-> But come with the bear? he hath been even
-> To see his father's reign, and c
+> Thou must know the fire of mercy.
+> 
+> PAULINA:
+> Sir, you are gone.
+> 
+> HENRY BOLINGBROKE:
+> Why, so I have that of your love
+> Than
 
 </details>
 
@@ -113,13 +118,13 @@ Each model is trained from scratch for the *same wall-clock budget* on the task,
 
 | # | model | family | **val_bpc** ↓ | val nats | gen ms/token (1T) | params | FLOPs | steps | train samples/s | train mem MB | lat bs1 1T ms | lat bs1 ms | thrpt bs64 /s | infer mem MB |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | `gpt_nano` | transformer | **1.3210** ± 0.0172 | 0.905 | 0.72 | 820K | 239.5M | 2,880 | 307 | 433 | 3.25 | 2.19 | 1,046 | 0 |
-| 2 | `gated_retnet` | rnn | **1.3266** ± 0.0197 | 0.905 | 0.74 | 888K | 256.8M | 2,014 | 215 | 654 | 5.38 | 3.44 | 772 | 0 |
-| 3 | `retnet` | rnn | **1.3503** ± 0.0178 | 0.926 | 0.90 | 886K | 256.3M | 2,184 | 233 | 600 | 5.03 | 3.79 | 670 | 0 |
-| 4 | `looped_gpt` | looped | **1.3724** ± 0.0029 | 0.951 | 0.56 | 226K | 239.5M | 2,976 | 317 | 425 | 3.36 | 2.19 | 1,005 | 0 |
-| 5 | `mamba` | rnn | **1.3893** ± 0.0063 | 0.963 | 0.69 | 987K | 246.9M | 786 | 84 | 1,508 | 11.23 | 6.82 | 288 | 0 |
-| 6 | `mingru` | rnn | **1.3928** ± 0.0159 | 0.957 | 0.59 | 951K | 239.5M | 1,948 | 208 | 646 | 4.91 | 3.56 | 722 | 0 |
-| 7 | `rwkv7` | rnn | **1.4086** ± 0.0057 | 0.972 | 1.01 | 925K | 306.6M | 1,071 | 114 | 1,173 | 7.87 | 7.39 | 409 | 0 |
+| 1 | `mamba` | rnn | **1.2716** ± 0.0087 | 0.888 | 0.62 | 987K | 246.9M | 1,666 | 178 | 575 | 5.52 | 4.24 | 714 | 0 |
+| 2 | `gpt_nano` | transformer | **1.3210** ± 0.0172 | 0.905 | 0.72 | 820K | 239.5M | 2,880 | 307 | 433 | 3.25 | 2.19 | 1,046 | 0 |
+| 3 | `rwkv7` | rnn | **1.3219** ± 0.0090 | 0.920 | 0.97 | 925K | 231.1M | 1,597 | 170 | 763 | 4.71 | 3.44 | 725 | 0 |
+| 4 | `gated_retnet` | rnn | **1.3266** ± 0.0197 | 0.905 | 0.74 | 888K | 256.8M | 2,014 | 215 | 654 | 5.38 | 3.44 | 772 | 0 |
+| 5 | `retnet` | rnn | **1.3503** ± 0.0178 | 0.926 | 0.90 | 886K | 256.3M | 2,184 | 233 | 600 | 5.03 | 3.79 | 670 | 0 |
+| 6 | `looped_gpt` | looped | **1.3724** ± 0.0029 | 0.951 | 0.56 | 226K | 239.5M | 2,976 | 317 | 425 | 3.36 | 2.19 | 1,005 | 0 |
+| 7 | `mingru` | rnn | **1.3928** ± 0.0159 | 0.957 | 0.59 | 951K | 239.5M | 1,948 | 208 | 646 | 4.91 | 3.56 | 722 | 0 |
 | 8 | `gpt_nano_bitnet` | transformer | **1.4369** ± 0.0057 | 0.993 | 1.37 | 823K | 239.5M | 1,885 | 201 | 613 | 5.93 | 4.42 | 608 | 0 |
 | 9 | `ngram` | count-based | **1.4577** ± 0.0000 | 1.010 | 0.29 | 2.93M | - | 1 | - | 2,056 | 3.42 | 3.44 | 162 | 109 |
 | 10 | `lstm` | rnn | **1.4836** ± 0.0408 | 1.059 | 0.63 | 891K | 7.2M | 3,406 | 363 | 219 | 4.60 | 2.94 | 1,594 | 8 |
@@ -130,10 +135,9 @@ Each model is trained from scratch for the *same wall-clock budget* on the task,
 |---|---|---|---|---|---|
 | val_bpc / ms | 3.2842 / 0.82 | 1.8461 / 1.55 | 1.3720 / 3.27 | 1.4471 / 4.90 | 1.6039 / 5.97 |
 
-<details><summary>Sample from <code>gpt_nano</code></summary>
+<details><summary>Sample from <code>mamba</code></summary>
 
-> Once upon a time, there was a bear who was strong to complete the sand. He wondered what he had won.
-> After a while, Mommy thought she wo
+> Once upon a time, there was a boy named Smarfe. He was always sad and sad. He wanted to go home, but he could find the hill. He said, "Y
 
 </details>
 
@@ -160,14 +164,14 @@ Each model is trained from scratch for the *same wall-clock budget* on the task,
 
 | # | model | family | **val_bpc** ↓ | val nats | gen ms/token (1T) | params | FLOPs | steps | train samples/s | train mem MB | lat bs1 1T ms | lat bs1 ms | thrpt bs64 /s | infer mem MB |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | `gpt_nano` | transformer | **0.9916** ± 0.0091 | 2.078 | 0.72 | 1.05M | 269.5M | 2,407 | 257 | 495 | 4.50 | 2.86 | 910 | 0 |
-| 2 | `looped_gpt` | looped | **1.0135** ± 0.0053 | 2.149 | 0.76 | 460K | 269.5M | 2,550 | 272 | 489 | 3.92 | 2.42 | 975 | 0 |
-| 3 | `ngram` | count-based | **1.0170** ± 0.0000 | 2.154 | 1.69 | 81.70M | - | 1 | - | 1,762 | 57.16 | 61.98 | 8 | 1,152 |
-| 4 | `gated_retnet` | rnn | **1.0426** ± 0.0060 | 2.199 | 0.93 | 1.12M | 286.8M | 1,751 | 187 | 711 | 5.64 | 3.65 | 607 | 0 |
-| 5 | `retnet` | rnn | **1.0671** ± 0.0042 | 2.256 | 0.86 | 1.12M | 286.3M | 1,883 | 201 | 659 | 5.80 | 3.44 | 635 | 0 |
-| 6 | `mingru` | rnn | **1.0724** ± 0.0073 | 2.260 | 0.56 | 1.18M | 269.5M | 1,713 | 183 | 701 | 5.29 | 3.93 | 612 | 0 |
-| 7 | `rwkv7` | rnn | **1.0830** ± 0.0007 | 2.294 | 1.14 | 1.16M | 336.6M | 1,016 | 108 | 1,202 | 9.51 | 9.19 | 359 | 0 |
-| 8 | `mamba` | rnn | **1.0831** ± 0.0049 | 2.298 | 0.90 | 1.22M | 276.8M | 781 | 83 | 1,521 | 10.42 | 6.80 | 283 | 0 |
+| 1 | `mamba` | rnn | **0.9787** ± 0.0017 | 2.076 | 0.71 | 1.22M | 276.8M | 2,019 | 215 | 631 | 4.73 | 3.51 | 1,001 | 0 |
+| 2 | `gpt_nano` | transformer | **0.9916** ± 0.0091 | 2.078 | 0.72 | 1.05M | 269.5M | 2,407 | 257 | 495 | 4.50 | 2.86 | 910 | 0 |
+| 3 | `looped_gpt` | looped | **1.0135** ± 0.0053 | 2.149 | 0.76 | 460K | 269.5M | 2,550 | 272 | 489 | 3.92 | 2.42 | 975 | 0 |
+| 4 | `ngram` | count-based | **1.0170** ± 0.0000 | 2.154 | 1.69 | 81.70M | - | 1 | - | 1,762 | 57.16 | 61.98 | 8 | 1,152 |
+| 5 | `rwkv7` | rnn | **1.0288** ± 0.0045 | 2.170 | 1.08 | 1.16M | 261.1M | 1,524 | 163 | 808 | 5.45 | 4.46 | 668 | 0 |
+| 6 | `gated_retnet` | rnn | **1.0426** ± 0.0060 | 2.199 | 0.93 | 1.12M | 286.8M | 1,751 | 187 | 711 | 5.64 | 3.65 | 607 | 0 |
+| 7 | `retnet` | rnn | **1.0671** ± 0.0042 | 2.256 | 0.86 | 1.12M | 286.3M | 1,883 | 201 | 659 | 5.80 | 3.44 | 635 | 0 |
+| 8 | `mingru` | rnn | **1.0724** ± 0.0073 | 2.260 | 0.56 | 1.18M | 269.5M | 1,713 | 183 | 701 | 5.29 | 3.93 | 612 | 0 |
 | 9 | `gpt_nano_bitnet` | transformer | **1.1193** ± 0.0101 | 2.372 | 1.15 | 1.06M | 269.5M | 1,746 | 186 | 659 | 5.58 | 4.46 | 549 | 0 |
 | 10 | `lstm` | rnn | **1.2391** ± 0.0115 | 2.596 | 1.27 | 1.18M | 67.1M | 2,538 | 271 | 255 | 5.80 | 3.22 | 1,052 | 32 |
 
@@ -177,11 +181,11 @@ Each model is trained from scratch for the *same wall-clock budget* on the task,
 |---|---|---|---|---|---|
 | val_bpc / ms | 1.3589 / 1.22 | 1.0944 / 2.13 | 1.0147 / 3.92 | 1.0241 / 5.71 | 1.0461 / 7.54 |
 
-<details><summary>Sample from <code>gpt_nano</code></summary>
+<details><summary>Sample from <code>mamba</code></summary>
 
-> Once upon a time, there was a little girl named Lily who loved to play with her toys. One day, she found a shiny coin on the side of her room. She was very sad and wanted to help a friendly man.
-> Lily didn't like it because it was too tall and she wanted to play with it. 
-> Lily's friends took Timmy to the store and put a big stick on the table. The bull was bouncing the rock, setting drinks on it. Lily was happy to be home and
+> Once upon a time, there was a little girl named Lily who loved to play outside. One day, she went to the park to play with her friends.
+> As they were walking, Lily saw a big tree. She looked up and saw a big tree with a big piece of water that he trusted. The man saw Lily crying and asked her what was wrong. Lily said no, but Miss Sue was too busy for her.
+> Susie was so sad and she hugged Lily's hand. She felt very sad and sad. She felt
 
 </details>
 
