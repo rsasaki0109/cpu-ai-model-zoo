@@ -28,12 +28,19 @@
 #define NMAX 16
 #define LA_MIN (-10.0f)
 
+/* Sums over channels are accumulated in per-lane arrays and reduced afterwards (hsum) instead of
+ * with `omp simd reduction`: GCC 13 miscompiles such reductions for SVE (-mcpu=neoverse-v2)
+ * inside an OpenMP parallel region (wrong dB/dC; reproduced under qemu). */
+static inline float hsum(const float *x, int n) {
+    float s = 0.0f;
+    for (int i = 0; i < n; i++) s += x[i];
+    return s;
+}
+
 #if defined(_OPENMP)
 #define SIMD _Pragma("omp simd")
-#define SIMD_RED_SB_SC _Pragma("omp simd reduction(+:sb,sc)")
 #else
 #define SIMD
-#define SIMD_RED_SB_SC
 #endif
 
 /* exp(x) for x in [-88, 0]; relative error ~2e-7 (Cephes expf). Branch-free so it vectorises. */
@@ -164,11 +171,11 @@ int selective_scan_bwd(const float *u, const float *dt, const float *At, const f
                     const float *An = Ab[n];
                     const float *Ht = H + ((size_t)(t + 1) * N + n) * EB, *Hp = H + ((size_t)t * N + n) * EB;
                     float *gn = g[n], *dAn = dAl[n];
-                    float sb = 0.0f, sc = 0.0f;
-                    SIMD_RED_SB_SC for (int e = 0; e < EB; e++) {
+                    float sb[EB], sc[EB];
+                    SIMD for (int e = 0; e < EB; e++) {
                         const float gg = gn[e] + gyl[e] * cn;  /* dL/dh_t */
-                        sc += gyl[e] * Ht[e];
-                        sb += gg * dtl[e] * ul[e];
+                        sc[e] = gyl[e] * Ht[e];
+                        sb[e] = gg * dtl[e] * ul[e];
                         dx[e] += gg * bn;
                         const float la = dtl[e] * An[e];
                         const float keep = (float)(la >= LA_MIN);
@@ -178,8 +185,8 @@ int selective_scan_bwd(const float *u, const float *dt, const float *At, const f
                         dAn[e] += dla * dtl[e];
                         gn[e] = a * gg;                      /* carried to h_{t-1} */
                     }
-                    dBp[(size_t)t * N + n] = sb;
-                    dCp[(size_t)t * N + n] = sc;
+                    dBp[(size_t)t * N + n] = hsum(sb, EB);
+                    dCp[(size_t)t * N + n] = hsum(sc, EB);
                 }
                 for (int e = 0; e < ne; e++) {
                     du[o + e] = dx[e] * dtl[e];
@@ -282,37 +289,31 @@ int delta_rule_bwd(const float *r, const float *w, const float *k, const float *
                     const float rj = r[o + j], kj = k[o + j], bj = be[o + j];
                     const float *Scj = Sc + (size_t)j * S, *Spj = Sp + (size_t)j * S;
                     float *Gj = G + (size_t)j * S;
-                    float drj = 0.0f, dkj = 0.0f, dwj = 0.0f, dbj = 0.0f;
-#if defined(_OPENMP)
-#pragma omp simd reduction(+:drj, dkj, dwj, dbj)
-#endif
-                    for (int i = 0; i < S; i++) {
+                    float drj[SMAX], dkj[SMAX], dwj[SMAX], dbj[SMAX];
+                    SIMD for (int i = 0; i < S; i++) {
                         const float gg = Gj[i] + gyt[i] * rj;   /* dL/dS_t[i, j] */
                         Gj[i] = gg;
-                        drj += gyt[i] * Scj[i];
+                        drj[i] = gyt[i] * Scj[i];
                         dvv[i] += gg * kj;
-                        dkj += vt[i] * gg;
-                        dwj += gg * Spj[i];
-                        dbj += p[i] * gg;
+                        dkj[i] = vt[i] * gg;
+                        dwj[i] = gg * Spj[i];
+                        dbj[i] = p[i] * gg;
                         dp[i] += gg * bj;
                     }
-                    dr[o + j] = drj;
-                    dk[o + j] = dkj;
-                    dw[o + j] = dwj;
-                    dbe[o + j] = dbj;
+                    dr[o + j] = hsum(drj, S);
+                    dk[o + j] = hsum(dkj, S);
+                    dw[o + j] = hsum(dwj, S);
+                    dbe[o + j] = hsum(dbj, S);
                 }
                 for (int j = 0; j < S; j++) {
                     const float wj = w[o + j], aj = al[o + j], *Spj = Sp + (size_t)j * S;
                     float *Gj = G + (size_t)j * S;
-                    float daj = 0.0f;
-#if defined(_OPENMP)
-#pragma omp simd reduction(+:daj)
-#endif
-                    for (int i = 0; i < S; i++) {
-                        daj += dp[i] * Spj[i];
+                    float daj[SMAX];
+                    SIMD for (int i = 0; i < S; i++) {
+                        daj[i] = dp[i] * Spj[i];
                         Gj[i] = Gj[i] * wj + dp[i] * aj;       /* carried to S_{t-1} */
                     }
-                    dal[o + j] = daj;
+                    dal[o + j] = hsum(daj, S);
                 }
                 memcpy(dv + o, dvv, sizeof(float) * S);
             }

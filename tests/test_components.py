@@ -274,6 +274,31 @@ def test_packed_ternary_kernel_neon_via_qemu(march):
     assert r.stdout.startswith("simd=4" if "dotprod" in march else "simd=5"), r.stdout
 
 
+@pytest.mark.parametrize("flag", ["-march=armv8-a", "-march=armv8.2-a+dotprod", "-mcpu=neoverse-v2"])
+def test_scan_kernels_arm_via_qemu(flag):
+    """scan.c on AArch64 (NEON, and SVE via neoverse-v2), cross-compiled and run under qemu-user:
+    forward vs a double-precision reference and gradients vs central differences. The SVE build
+    guards against a GCC 13 miscompile of `omp simd reduction` that once broke dB/dC on ARM CI."""
+    import os
+    import shutil
+    import subprocess
+
+    cc, qemu = shutil.which("aarch64-linux-gnu-gcc"), shutil.which("qemu-aarch64")
+    if not (cc and qemu and os.path.isdir("/usr/aarch64-linux-gnu")):
+        pytest.skip("needs aarch64-linux-gnu-gcc and qemu-aarch64")
+    here = os.path.dirname(os.path.abspath(__file__))
+    tag = flag.strip("-").replace("=", "_").replace("+", "_")
+    exe = os.path.join(os.environ.get("TMPDIR", "/tmp"), f"scan_harness_{tag}_{os.getpid()}")
+    subprocess.run([cc, "-O3", flag, "-fopenmp", "-std=gnu99", os.path.join(here, "kernels", "scan_harness.c"),
+                    os.path.join(here, "..", "cpuzoo", "kernels", "scan.c"), "-o", exe, "-lm"], check=True)
+    try:
+        r = subprocess.run([qemu, "-cpu", "max", "-L", "/usr/aarch64-linux-gnu", exe], capture_output=True,
+                           text=True, timeout=300)
+    finally:
+        os.unlink(exe)
+    assert r.returncode == 0 and "FAIL" not in r.stdout, r.stdout
+
+
 @pytest.mark.parametrize("name", ["mamba", "rwkv7"])
 def test_mixer_parallel_matches_recurrent(name):
     """Training-time parallel/chunked form == O(1)-state recurrent generation path."""
