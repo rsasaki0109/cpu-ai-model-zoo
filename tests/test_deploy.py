@@ -6,6 +6,7 @@ pytest.importorskip("onnx")
 
 from cpuzoo.deploy import evaluate_backends  # noqa: E402
 from cpuzoo.registry import build_model, get_model_entry, get_task, resolve_recipe  # noqa: E402
+from cpuzoo.utils import cpu_isa  # noqa: E402
 
 
 @pytest.mark.parametrize("name,task,kw", [
@@ -22,4 +23,5 @@ def test_backends_agree_with_eager(name, task, kw):
         assert "score" in res[b], res[b]
         # fp32 ORT must reproduce eager; int8 within a loose tolerance
         tol = 1e-4 if b == "ort" else 0.1
-        assert abs(res[b]["score"] - res["eager"]["score"]) <= tol * max(1.0, abs(res["eager"]["score"]))
+        assert abs(res[b]["score"] - res["eager"]["score"]) <= tol * max(1.0, abs(res["eager"]["score"])), (
+            b, res[b]["score"], res["eager"]["score"], cpu_isa())
