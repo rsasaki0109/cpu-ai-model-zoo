@@ -47,6 +47,25 @@ class _ORTModule:
         return torch.from_numpy(self.sess.run(None, {self.name: x.numpy()})[0])
 
 
+def _int8_divergence(model, session, x, max_rel=0.5):
+    """None if the int8 session tracks the fp32 model on x, else an error message.
+
+    onnxruntime <= 1.24.4 returns wrong, run-to-run varying outputs from dynamically quantised
+    MatMuls on some x86 CPUs (seen on Xeons with AVX-512 VNNI / AMX; fixed in 1.25.0, which has
+    no Python 3.10 wheels). Normal int8 error is ~1% of the output range; the bug gives 10-10^4x.
+    """
+    import onnxruntime as ort
+
+    with torch.no_grad():
+        ref = model(x).float()
+    y = session(x).float()
+    rel = ((y - ref).abs().max() / ref.abs().max().clamp_min(1e-6)).item()
+    if rel <= max_rel:
+        return None
+    return (f"int8 output diverges from fp32 (max rel err {rel:.3g}) with onnxruntime {ort.__version__}; "
+            "known onnxruntime bug on some x86 CPUs, fixed in 1.25")
+
+
 def _export_onnx(model, example, path):
     """Export with the torch.export-based (dynamo) exporter, falling back to the TorchScript one."""
     import contextlib
@@ -188,7 +207,11 @@ def evaluate_backends(task, model, recipe, threads=None, backends=("eager", "tor
                 finally:
                     logging.disable(logging.NOTSET)
             s1, smt = _ORTModule(qpath, 1), _ORTModule(qpath, threads)
-            measure("ort_int8", s1, smt, os.path.getsize(qpath) / 2**20, smt)
+            bad = _int8_divergence(model, s1, x64)
+            if bad:
+                out["ort_int8"] = {"error": bad}
+            else:
+                measure("ort_int8", s1, smt, os.path.getsize(qpath) / 2**20, smt)
         except Exception as e:  # noqa: BLE001
             out["ort_int8"] = {"error": f"{type(e).__name__}: {str(e)[:200]}"}
     bit = [m for m in model.modules() if type(m).__name__ == "BitLinear"]

@@ -20,6 +20,13 @@ def test_backends_agree_with_eager(name, task, kw):
     res = evaluate_backends(t, m, resolve_recipe(get_model_entry(name), t), threads=1)
     assert "score" in res["eager"]
     for b in ("torch_int8", "ort", "ort_int8"):
+        if b == "ort_int8" and "diverges from fp32" in res[b].get("error", ""):
+            # onnxruntime <= 1.24 int8 bug on some x86 CPUs (the newest release for Python 3.10):
+            # the guard must catch it there, and only there
+            import onnxruntime
+
+            assert tuple(int(p) for p in onnxruntime.__version__.split(".")[:2]) < (1, 25), res[b]
+            continue
         assert "score" in res[b], res[b]
         # fp32 ORT must reproduce eager; int8 within a loose tolerance
         tol = 1e-4 if b == "ort" else 0.1
