@@ -8,7 +8,16 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from ..kernels.scan import delta_kernel_usable, delta_rule, kernel_usable, selective_scan
+from ..kernels.scan import (
+    delta_kernel_usable,
+    delta_rule,
+    kernel_usable,
+    linear_kernel_usable,
+    linear_scan,
+    retention,
+    retention_kernel_usable,
+    selective_scan,
+)
 from ..registry import register_model
 from .layers import Block, RMSNorm, SwiGLU, apply_rope, init_weights, rope_cache, scale_residual_init
 
@@ -215,14 +224,16 @@ def log_space_scan(log_a, log_b):
 class MinGRU(nn.Module):
     """minGRU (Feng et al., 2024): h_t = (1 - z_t) * h_{t-1} + z_t * g(W_h x_t), z_t = sigmoid(W_z x_t).
 
-    Gates depend only on the input, so training uses a parallel scan (here a chunked
-    cumsum scan, see :func:`chunked_scan`) -- O(T) work, no per-token loop -- while
+    Gates depend only on the input, so training needs no per-token Python loop: a fused C
+    scan (:func:`cpuzoo.kernels.scan.linear_scan`) or, without a compiler, a chunked cumsum
+    scan (:func:`chunked_scan`) -- O(T) work either way -- while
     inference is a plain recurrence with an O(1) state per token: ideal for streaming
     on a CPU.
     """
 
     CHUNK = 8
     LOG_A_MIN = 10.0  # 8 steps * 10 = 80 < log(fp32 max) = 88
+    use_kernel = True  # fused C scan (cpuzoo/kernels/scan.c) when it builds; else chunked PyTorch scan
 
     def __init__(self, dim, hidden):
         super().__init__()
@@ -234,6 +245,8 @@ class MinGRU(nn.Module):
         k, hx = self.to_zh(x).chunk(2, -1)
         log_a = (-F.softplus(k)).clamp_min(-self.LOG_A_MIN)  # log(1 - z), clamped so chunks stay in fp32 range
         b = torch.sigmoid(k) * _g(hx)
+        if self.use_kernel and linear_kernel_usable(b):
+            return self.out(linear_scan(log_a, b))
         return self.out(chunked_scan(log_a, b, self.CHUNK))
 
     def step(self, x_t, h):
@@ -317,7 +330,12 @@ class Retention(nn.Module):
     and step): a_t = exp(-softplus(w.x_t + b) * exp(A_log)). The parallel form then uses
     D[t, s] = exp(sum_{s<r<=t} log a_r), computed from a cumulative sum (every entry <= 1,
     so it is numerically safe in fp32 without chunking).
+
+    Training uses the recurrent form in a fused C kernel (:func:`cpuzoo.kernels.scan.retention`,
+    O(T d^2) instead of O(T^2 d), no (T, T) decay matrix) when it builds; else the parallel form.
     """
+
+    use_kernel = True
 
     def __init__(self, dim, heads=4, max_len=8192, gated=False):
         super().__init__()
@@ -361,8 +379,12 @@ class Retention(nn.Module):
         return -(F.softplus(self.dt(x)) * self.A_log.exp()).transpose(1, 2)
 
     def forward(self, x):
-        T = x.shape[1]
+        B, T, _ = x.shape
         q, k, v, g = self._proj(x)
+        if self.use_kernel and retention_kernel_usable(self.dk, x):
+            flat = lambda t: t.transpose(1, 2).reshape(B, T, self.h * self.dk)  # noqa: E731
+            y = retention(flat(q), flat(k), flat(v), self.log_decay(x).transpose(1, 2), self.h)
+            return self._finish(y.view(B, T, self.h, self.dk).transpose(1, 2), g)
         cum = self.log_decay(x).cumsum(-1)  # (B, H, T)
         diff = cum[..., :, None] - cum[..., None, :]  # sum of log a over (s, t]  (<= 0 for t >= s)
         causal = torch.ones(T, T, dtype=torch.bool).tril()

@@ -140,7 +140,12 @@ def test_generation_lengths():
 
 
 def test_planning_runs_and_oracle_beats_random():
-    from cpuzoo.planning import evaluate_planning, oracle_policy, random_policy, run_episodes
+    from cpuzoo.planning import (
+        evaluate_planning,
+        oracle_policy,
+        random_policy,
+        run_episodes,
+    )
     from cpuzoo.registry import MODELS, build_model, get_task
 
     task = get_task("ballroom", n_train=8, n_test=8).setup()
@@ -181,11 +186,10 @@ def test_packed_ternary_kernel_isa_variants(flags, omp):
     """Every code path of ternary.c (scalar / AVX2 maddubs / VNNI / 512-bit / NEON, with and without
     OpenMP) gives the same result."""
     import os
+    import platform
     import shutil
     import subprocess
     import sys
-
-    import platform
 
     if shutil.which("cc") is None and shutil.which("gcc") is None:
         pytest.skip("no C compiler")
@@ -374,7 +378,12 @@ def test_selective_scan_kernel_matches_reference(shape):
 def test_delta_rule_kernel_matches_reference(shape):
     import torch.nn.functional as F
 
-    from cpuzoo.kernels.scan import _DeltaRule, delta_rule_reference, scan_error, scan_lib
+    from cpuzoo.kernels.scan import (
+        _DeltaRule,
+        delta_rule_reference,
+        scan_error,
+        scan_lib,
+    )
 
     if scan_lib() is None:
         pytest.skip(f"scan kernel unavailable: {scan_error()}")
@@ -390,7 +399,44 @@ def test_delta_rule_kernel_matches_reference(shape):
     assert _max_rel_err(_grads(fk, ins), _grads(fr, ins)) < 1e-5
 
 
-@pytest.mark.parametrize("name", ["mamba", "rwkv7"])
+@pytest.mark.parametrize("shape", [(3, 37, 70), (2, 16, 128), (1, 5, 3)])
+def test_linear_scan_kernel_matches_reference(shape):
+    from cpuzoo.kernels.scan import (
+        _LinearScan,
+        linear_scan_reference,
+        scan_error,
+        scan_lib,
+    )
+
+    if scan_lib() is None:
+        pytest.skip(f"scan kernel unavailable: {scan_error()}")
+    torch.manual_seed(0)
+    ins = [(-torch.rand(shape) * 4).requires_grad_(), torch.randn(shape).requires_grad_()]
+    assert _max_rel_err(_grads(_LinearScan.apply, ins), _grads(linear_scan_reference, ins)) < 1e-5
+
+
+@pytest.mark.parametrize("shape", [(2, 37, 3, 32), (1, 9, 2, 7), (2, 5, 1, 64)])
+def test_retention_kernel_matches_reference(shape):
+    """Scalar-decay retention kernel (checkpointed backward; T not a multiple of the chunk)."""
+    from cpuzoo.kernels.scan import (
+        _Retention,
+        retention_reference,
+        scan_error,
+        scan_lib,
+    )
+
+    if scan_lib() is None:
+        pytest.skip(f"scan kernel unavailable: {scan_error()}")
+    B, T, H, S = shape
+    torch.manual_seed(0)
+    ins = [torch.randn(B, T, H * S) * 0.3 for _ in range(3)] + [-torch.rand(B, T, H) * 2]
+    ins = [t.requires_grad_() for t in ins]
+    fk = lambda *a: _Retention.apply(*a, H)  # noqa: E731
+    fr = lambda *a: retention_reference(*a, H)  # noqa: E731
+    assert _max_rel_err(_grads(fk, ins), _grads(fr, ins)) < 1e-5
+
+
+@pytest.mark.parametrize("name", ["mamba", "rwkv7", "mingru", "retnet", "gated_retnet"])
 def test_recurrent_kernels_match_pytorch_path(name, monkeypatch):
     """Whole model, forward and parameter gradients: fused kernel == PyTorch training path."""
     from cpuzoo.kernels.scan import scan_lib
@@ -398,7 +444,7 @@ def test_recurrent_kernels_match_pytorch_path(name, monkeypatch):
 
     if scan_lib() is None:
         pytest.skip("scan kernel unavailable")
-    cls = S.SelectiveSSM if name == "mamba" else S.RWKV7Mixer
+    cls = {"mamba": S.SelectiveSSM, "rwkv7": S.RWKV7Mixer, "mingru": S.MinGRU}.get(name, S.Retention)
     torch.manual_seed(0)
     m = getattr(S, name)({"vocab_size": 20, "seq_len": 64, "task": "x"})
     with torch.no_grad():
@@ -433,6 +479,8 @@ def test_scan_kernels_isa_variants(flags, omp):
     code = ("import tests.test_components as t; "
             "[t.test_selective_scan_kernel_matches_reference(s) for s in [(3, 37, 70, 5), (1, 5, 7, 1)]]; "
             "[t.test_delta_rule_kernel_matches_reference(s) for s in [(2, 23, 3, 32), (1, 9, 2, 7)]]; "
+            "[t.test_linear_scan_kernel_matches_reference(s) for s in [(3, 37, 70), (1, 5, 3)]]; "
+            "[t.test_retention_kernel_matches_reference(s) for s in [(2, 37, 3, 32), (1, 9, 2, 7)]]; "
             "from cpuzoo.kernels.scan import scan_lib; assert scan_lib().scan_has_openmp() == int(%r)" % omp)
     r = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True,
                        cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))

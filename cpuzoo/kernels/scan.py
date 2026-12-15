@@ -1,5 +1,6 @@
 """Fused recurrent kernels (``scan.c``) as differentiable PyTorch ops: the Mamba-1 selective
-scan and the RWKV-7 generalised delta rule (:func:`delta_rule`, end of file).
+scan, the RWKV-7 generalised delta rule (:func:`delta_rule`), the minGRU linear scan
+(:func:`linear_scan`) and scalar-decay retention (:func:`retention`).
 
 ``selective_scan(u, dt, A, Bm, Cm)`` computes, for every batch b, channel e and state n,
 
@@ -47,6 +48,14 @@ def scan_lib():
                 lib.delta_rule_fwd.restype = None
                 lib.delta_rule_bwd.argtypes = [p] * 13 + [i] * 4
                 lib.delta_rule_bwd.restype = i
+                lib.linear_scan_fwd.argtypes = [p] * 3 + [i] * 3
+                lib.linear_scan_fwd.restype = None
+                lib.linear_scan_bwd.argtypes = [p] * 5 + [i] * 3
+                lib.linear_scan_bwd.restype = None
+                lib.retention_fwd.argtypes = [p] * 5 + [i] * 4
+                lib.retention_fwd.restype = None
+                lib.retention_bwd.argtypes = [p] * 9 + [i] * 4
+                lib.retention_bwd.restype = i
                 for name in ("scan_block", "scan_max_state", "scan_has_openmp", "delta_max_head"):
                     getattr(lib, name).restype = i
                 _lib = lib
@@ -167,3 +176,92 @@ def delta_rule(r, w, k, v, alpha, beta, H):
     if delta_kernel_usable(r.shape[-1] // H) and r.dtype == torch.float32 and not r.is_cuda:
         return _DeltaRule.apply(r, w, k, v, alpha, beta, H)
     return delta_rule_reference(r, w, k, v, alpha, beta, H)
+
+
+# --------------------------------------------------------------------------- linear scan (minGRU)
+class _LinearScan(torch.autograd.Function):
+    @staticmethod
+    def forward(ctx, log_a, b):
+        lib = scan_lib()
+        la, bx = (t.detach().float().contiguous() for t in (log_a, b))
+        B, T, D = la.shape
+        h = torch.empty_like(la)
+        lib.linear_scan_fwd(_ptr(la), _ptr(bx), _ptr(h), B, T, D)
+        ctx.save_for_backward(la, h)
+        return h
+
+    @staticmethod
+    def backward(ctx, gh):
+        lib = scan_lib()
+        la, h = ctx.saved_tensors
+        gh = gh.float().contiguous()
+        dla, db = torch.empty_like(la), torch.empty_like(la)
+        lib.linear_scan_bwd(_ptr(la), _ptr(h), _ptr(gh), _ptr(dla), _ptr(db), *la.shape)
+        return dla, db
+
+
+def linear_scan_reference(log_a, b):
+    """h_t = exp(log_a_t) h_{t-1} + b_t over dim 1 (h_0 = 0), sequential; used in tests."""
+    h, hs = torch.zeros_like(b[:, 0]), []
+    for a_t, b_t in zip(log_a.clamp_min(LA_MIN).exp().unbind(1), b.unbind(1)):
+        h = a_t * h + b_t
+        hs.append(h)
+    return torch.stack(hs, 1)
+
+
+def linear_kernel_usable(x) -> bool:
+    return scan_lib() is not None and x.dtype == torch.float32 and not x.is_cuda
+
+
+def linear_scan(log_a, b):
+    """Fused kernel for (B, T, D) inputs with log_a in [-10, 0]; callers fall back themselves."""
+    return _LinearScan.apply(log_a, b)
+
+
+# --------------------------------------------------------------------------- scalar-decay retention
+class _Retention(torch.autograd.Function):
+    @staticmethod
+    def forward(ctx, q, k, v, log_a, H):
+        lib = scan_lib()
+        ts = [t.detach().float().contiguous() for t in (q, k, v, log_a)]
+        B, T, D = ts[0].shape
+        y = torch.empty_like(ts[0])
+        lib.retention_fwd(*map(_ptr, ts), _ptr(y), B, T, H, D // H)
+        ctx.save_for_backward(*ts)
+        ctx.H = H
+        return y
+
+    @staticmethod
+    def backward(ctx, gy):
+        lib = scan_lib()
+        q, k, v, la = ctx.saved_tensors
+        gy = gy.float().contiguous()
+        B, T, D = gy.shape
+        dq, dk, dv, dla = (torch.empty_like(t) for t in (q, k, v, la))
+        rc = lib.retention_bwd(_ptr(q), _ptr(k), _ptr(v), _ptr(la), _ptr(gy),
+                               _ptr(dq), _ptr(dk), _ptr(dv), _ptr(dla), B, T, ctx.H, D // ctx.H)
+        if rc != 0:
+            raise MemoryError("retention_bwd: scratch allocation failed")
+        return dq, dk, dv, dla, None
+
+
+def retention_reference(q, k, v, log_a, H):
+    """S_t = exp(log_a_t) S_{t-1} + v_t^T k_t, y_t = S_t q_t; q, k, v (B, T, H*S), log_a (B, T, H)."""
+    B, T, D = q.shape
+    q, k, v = (t.view(B, T, H, D // H) for t in (q, k, v))
+    a = log_a.exp()
+    S = q.new_zeros(B, H, D // H, D // H)
+    ys = []
+    for t in range(T):
+        S = a[:, t, :, None, None] * S + v[:, t, :, :, None] * k[:, t, :, None, :]
+        ys.append((S @ q[:, t, :, :, None])[..., 0])
+    return torch.stack(ys, 1).reshape(B, T, D)
+
+
+def retention_kernel_usable(head_size: int, x) -> bool:
+    return delta_kernel_usable(head_size) and x.dtype == torch.float32 and not x.is_cuda
+
+
+def retention(q, k, v, log_a, H):
+    """Fused kernel; callers check :func:`retention_kernel_usable` and fall back themselves."""
+    return _Retention.apply(q, k, v, log_a, H)
