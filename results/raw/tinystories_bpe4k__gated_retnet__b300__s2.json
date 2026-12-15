@@ -10,177 +10,177 @@
  "threads": 4,
  "metric": "val_bpc",
  "higher_is_better": false,
- "score": 0.9883953737459367,
+ "score": 0.9760569856340477,
  "metrics": {
-  "val_loss": 2.705727994441986,
-  "val_bpc": 0.9883953737459367,
-  "val_bits_per_token": 3.9035403595758944,
+  "val_loss": 2.671951711177826,
+  "val_bpc": 0.9760569856340477,
+  "val_bits_per_token": 3.8548114832110296,
   "bytes_per_token": 3.949371337890625,
-  "sample": "Once upon a time, there was a little boy named Timmy. Timmy loved to play outside and play in the park. He saw blue water that even made the log shiny. Timmy was having like a toy, but he couldn't have it. \nSuddenly, Timmy's mom came over and accidentally knocked on the treasure. Timmy was worried and asked him to leave. Timmy was a boy and he could get up to the park. Timmy felt happy and excited. The moral of the story is that sometimes things are not for you, Timmy. \n<|endoftext|>\nOnce upon a time, there was"
+  "sample": "Once upon a time, there was a little boy named Timmy. Timmy loved to play outside and play in the park. He saw a big leaf on the swings and wanted to watch it.\nOne day, Timmy's friend Timmy came to sleep. He found a big orange toy and picked it up. Lily's mom filled a blanket with a sharp arm to make a beautiful dress! Timmy was excited to get out, but then she realized that he would cut it up from the table. \nAfter playing with the sweet quit! Timmy was so excited that he started to run inside, but he didn"
  },
  "params": 1908000,
  "model_size_mb": 11.27850341796875,
- "train_time_s": 300.09744531900014,
- "steps": 1392,
- "samples_per_s": 148.43178672397642,
+ "train_time_s": 300.17331972600005,
+ "steps": 1529,
+ "samples_per_s": 162.99916343218567,
  "train_logs": {
-  "train_time_s": 300.09744531900014,
-  "steps": 1392,
-  "samples": 44544,
-  "samples_per_s": 148.43178672397642,
-  "final_train_loss": 2.6514882377463427,
-  "train_peak_rss_mb": 1279.0078125
+  "train_time_s": 300.17331972600005,
+  "steps": 1529,
+  "samples": 48928,
+  "samples_per_s": 162.99916343218567,
+  "final_train_loss": 2.6039622081396794,
+  "train_peak_rss_mb": 1129.18359375
  },
  "history": [
   {
-   "t": 10.2,
-   "step": 50,
-   "loss": 6.02466
+   "t": 10.03,
+   "step": 51,
+   "loss": 5.92965
   },
   {
-   "t": 20.39,
-   "step": 95,
-   "loss": 4.37357
+   "t": 20.2,
+   "step": 104,
+   "loss": 4.23876
   },
   {
-   "t": 30.57,
-   "step": 140,
-   "loss": 3.90967
+   "t": 30.32,
+   "step": 157,
+   "loss": 3.80116
   },
   {
-   "t": 40.8,
-   "step": 185,
-   "loss": 3.68447
+   "t": 40.45,
+   "step": 209,
+   "loss": 3.59142
   },
   {
-   "t": 50.96,
-   "step": 232,
-   "loss": 3.52486
+   "t": 50.63,
+   "step": 262,
+   "loss": 3.45504
   },
   {
-   "t": 61.17,
-   "step": 279,
-   "loss": 3.39018
+   "t": 60.65,
+   "step": 313,
+   "loss": 3.34308
   },
   {
-   "t": 71.29,
-   "step": 326,
-   "loss": 3.30945
+   "t": 70.69,
+   "step": 364,
+   "loss": 3.25918
   },
   {
-   "t": 81.31,
-   "step": 374,
-   "loss": 3.22171
+   "t": 80.82,
+   "step": 415,
+   "loss": 3.19692
   },
   {
-   "t": 91.4,
-   "step": 420,
-   "loss": 3.18262
-  },
-  {
-   "t": 101.46,
+   "t": 90.98,
    "step": 466,
-   "loss": 3.12764
+   "loss": 3.13189
   },
   {
-   "t": 111.61,
+   "t": 101.15,
    "step": 519,
-   "loss": 3.04405
+   "loss": 3.04619
   },
   {
-   "t": 121.66,
-   "step": 566,
-   "loss": 3.00373
+   "t": 111.31,
+   "step": 571,
+   "loss": 3.0044
   },
   {
-   "t": 131.68,
-   "step": 612,
-   "loss": 2.94353
+   "t": 121.49,
+   "step": 624,
+   "loss": 2.9416
   },
   {
-   "t": 141.79,
-   "step": 658,
-   "loss": 2.92422
+   "t": 131.52,
+   "step": 675,
+   "loss": 2.93758
   },
   {
-   "t": 151.96,
-   "step": 705,
-   "loss": 2.91926
+   "t": 141.6,
+   "step": 727,
+   "loss": 2.91949
   },
   {
-   "t": 161.98,
-   "step": 752,
-   "loss": 2.85896
+   "t": 151.62,
+   "step": 777,
+   "loss": 2.86167
   },
   {
-   "t": 172.16,
-   "step": 801,
-   "loss": 2.83673
+   "t": 161.67,
+   "step": 828,
+   "loss": 2.81805
   },
   {
-   "t": 182.2,
-   "step": 850,
-   "loss": 2.8163
+   "t": 171.78,
+   "step": 880,
+   "loss": 2.80059
   },
   {
-   "t": 192.21,
-   "step": 896,
-   "loss": 2.78298
+   "t": 181.82,
+   "step": 931,
+   "loss": 2.74803
   },
   {
-   "t": 202.22,
-   "step": 940,
-   "loss": 2.74106
+   "t": 191.99,
+   "step": 984,
+   "loss": 2.75138
   },
   {
-   "t": 212.4,
-   "step": 987,
-   "loss": 2.7445
+   "t": 202.15,
+   "step": 1038,
+   "loss": 2.73392
   },
   {
-   "t": 222.42,
-   "step": 1032,
-   "loss": 2.73417
+   "t": 212.18,
+   "step": 1089,
+   "loss": 2.69473
   },
   {
-   "t": 232.44,
-   "step": 1078,
-   "loss": 2.71024
+   "t": 222.25,
+   "step": 1141,
+   "loss": 2.66409
   },
   {
-   "t": 242.59,
-   "step": 1127,
-   "loss": 2.67132
+   "t": 232.3,
+   "step": 1191,
+   "loss": 2.66314
   },
   {
-   "t": 252.77,
-   "step": 1177,
-   "loss": 2.65574
+   "t": 242.32,
+   "step": 1241,
+   "loss": 2.65894
   },
   {
-   "t": 262.84,
-   "step": 1227,
-   "loss": 2.67174
+   "t": 252.38,
+   "step": 1287,
+   "loss": 2.63199
   },
   {
-   "t": 272.9,
-   "step": 1274,
-   "loss": 2.6549
+   "t": 262.56,
+   "step": 1337,
+   "loss": 2.62456
   },
   {
-   "t": 283.04,
-   "step": 1320,
-   "loss": 2.63836
+   "t": 272.67,
+   "step": 1388,
+   "loss": 2.62417
   },
   {
-   "t": 293.09,
-   "step": 1362,
-   "loss": 2.65933
+   "t": 282.74,
+   "step": 1440,
+   "loss": 2.62822
+  },
+  {
+   "t": 292.85,
+   "step": 1491,
+   "loss": 2.6348
   }
  ],
- "eval_time_s": 0.7831317729996954,
- "train_mem_mb": 882.8984375,
- "data_rss_mb": 396.109375,
+ "eval_time_s": 0.5810821169998235,
+ "train_mem_mb": 732.234375,
+ "data_rss_mb": 396.94921875,
  "recipe": {
   "optimizer": "adamw",
   "lr": 0.003,
@@ -193,8 +193,8 @@
  "hparams": {},
  "task_kwargs": {},
  "version": "0.1.0",
- "git": "9862980",
- "timestamp": "2026-12-15T03:53:30+00:00",
+ "git": "2208fb1",
+ "timestamp": "2026-12-15T09:13:43+00:00",
  "hardware": {
   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
   "arch": "x86_64",
@@ -214,10 +214,10 @@
   "torch": "2.15.0+cpu",
   "platform": "Linux-6.18.44-fc-v1782-x86_64-with-glibc2.39"
  },
- "flops_per_sample": 387448832,
- "latency_bs1_1t_ms": 7.8954219998195185,
- "latency_bs1_ms": 3.5545509999792557,
- "throughput_bs64": 532.3621804963823,
- "infer_mem_mb": 127.5234375,
- "gen_ms_per_token": 0.9884922500020821
+ "flops_per_sample": 353894400,
+ "latency_bs1_1t_ms": 4.797962999873562,
+ "latency_bs1_ms": 3.1383840014314046,
+ "throughput_bs64": 617.263547819384,
+ "infer_mem_mb": 127.5859375,
+ "gen_ms_per_token": 1.1957839375043022
 }

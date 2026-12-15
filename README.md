@@ -47,8 +47,8 @@ Bold = CPU-oriented or recent architectures/methods that are the zoo's focus:
 | `airnet` | Frozen patch-whitening stem, BN, Nesterov SGD, label smoothing, TTA (airbench ideas) | Fewer epochs to accuracy — epochs are what a CPU lacks |
 | `kmeans_ridge` | k-means patch features + closed-form ridge (Coates & Ng 2011), budget-aware | No backprop: a few GEMMs + one eigendecomposition |
 | `ngram` | Interpolated Kneser-Ney, vectorised numpy | "Trains" in under a second |
-| `mingru` | minGRU (Feng et al., 2024) with a CPU-fast chunked scan | Parallel training, O(1)-state streaming inference |
-| `retnet` | Multi-scale retention (Sun et al., 2023): attention with per-head exponential decay, no softmax | Trains in parallel like attention; generates recurrently with a fixed (d×d) matrix state per head |
+| `mingru` | minGRU (Feng et al., 2024) with a fused C linear scan (chunked PyTorch scan as fallback) | Parallel training, O(1)-state streaming inference |
+| `retnet` | Multi-scale retention (Sun et al., 2023): attention with per-head exponential decay, no softmax | Trains with a fused C kernel of its recurrent form (parallel attention-like form as fallback); generates with a fixed (d×d) matrix state per head |
 | `gated_retnet` | Retention with Mamba-2/SSD-style *input-dependent* per-head decay | Same parallel training / O(1) recurrent generation as `retnet`; the decay gate lets it choose what to forget |
 | `mamba` | Mamba-1-style selective SSM (Gu & Dao, 2023): input-dependent decay per channel *and* state dimension, depthwise conv, SiLU gate | Fused C scan for training (`cpuzoo/kernels/scan.c`, 2.2x faster steps than PyTorch), O(1) recurrent generation; d_state=4 keeps the scan cheap |
 | `rwkv7` | RWKV-7-style generalised delta rule: per-channel decay plus an in-context "replace what this key stored" update | Fused C delta-rule kernel for training (vectorised over state rows; a chunk-parallel WY form is the PyTorch fallback); fixed matrix state at inference |
@@ -72,11 +72,12 @@ model trained from scratch within the stated wall-clock budget. Latency = batch 
 | Fashion-MNIST (60 s) | `airnet` **93.00%** | `lenet5` 91.00% | `kmeans_ridge` 89.55% without backprop |
 | CIFAR-10 (180 s) | `airnet` **89.75%** | `mobilenetv2_tiny` 80.69% | `kmeans_ridge` 73.84%, no backprop, beats ViT (66.4%) |
 | Tiny ImageNet 32 px (300 s, 3 seeds / 1800 s, 1 seed) | `airnet` **28.0 ± 1.8%** / **45.7%** | `mobilenetv2_tiny` 27.6 ± 0.4% / 42.8% | `kmeans_ridge` 24.5 ± 0.2% in ~2.5 min, no backprop, but does not improve with more budget (24.8%) |
-| TinyShakespeare (300 s, 3 seeds) | `rwkv7` **2.150 ± 0.002** | `gpt_nano` 2.160 ± 0.006 | `lstm` 2.161, `mingru` 2.171, `gated_retnet` 2.173, `mamba` 2.174 (O(1) state); `looped_gpt` 2.203 with 1/4 of the params; `ngram` 2.288 in 0.1 s |
-| TinyStories (300 s, 3 seeds / 1800 s, 1 seed) | `mamba` **1.272 ± 0.009** / **1.090** | `gpt_nano` 1.321 ± 0.017, `rwkv7` 1.322 ± 0.009 / `rwkv7` 1.094, `gpt_nano` 1.118, `mingru` 1.121 | `mamba` leads by 0.05 bpc with fewer steps (1,665 vs 2,880); `lstm` last at both (1.484 ± 0.041 / 1.188), behind `ngram` 1.458 at 300 s |
-| TinyStories, BPE-1024, bits/byte (300 s, 3 seeds) | `mamba` **0.979 ± 0.002** | `gpt_nano` 0.992 ± 0.009 | `looped_gpt` 1.014, `ngram` 1.017 fitted in 4 s, `rwkv7` 1.029; every model gains 0.25-0.44 bpc over byte level |
-| TinyStories, BPE-4096, bits/byte (300 s, 3 seeds) | `gpt_nano` **0.939 ± 0.002** | `mamba` 0.963 ± 0.001 | `gated_retnet` 0.988, `rwkv7` 0.993 ± 0.009, `ngram` 1.076; every neural model beats its BPE-1024 score, attention gains the most |
+| TinyShakespeare (300 s, 3 seeds) | `rwkv7` **2.150 ± 0.002** | `gpt_nano` 2.160 ± 0.006 | `lstm` 2.161, `mamba` 2.174, `gated_retnet` 2.178, `mingru` 2.181 (O(1) state); `looped_gpt` 2.203 with 1/4 of the params; `ngram` 2.288 in 0.1 s |
+| TinyStories (300 s, 3 seeds / 1800 s, 1 seed) | `mamba` **1.272 ± 0.009** / **1.090** | `gated_retnet` 1.296 ± 0.003, `gpt_nano` 1.321 ± 0.017 / `rwkv7` 1.094, `gpt_nano` 1.118, `mingru` 1.121 | `mamba` leads with fewer steps (1,665 vs 2,880 for `gpt_nano`); `rwkv7` 1.322, `mingru` 1.326, `retnet` 1.332; `lstm` last at both (1.484 ± 0.041 / 1.188), behind `ngram` 1.458 at 300 s |
+| TinyStories, BPE-1024, bits/byte (300 s, 3 seeds) | `mamba` **0.979 ± 0.002** | `gpt_nano` 0.992 ± 0.009 | `looped_gpt` 1.014, `ngram` 1.017 fitted in 4 s, `mingru` 1.019, `gated_retnet` 1.026, `rwkv7` 1.029; every model gains 0.25-0.44 bpc over byte level |
+| TinyStories, BPE-4096, bits/byte (300 s, 3 seeds) | `gpt_nano` **0.939 ± 0.002** | `mamba` 0.963 ± 0.001 | `gated_retnet` 0.970 ± 0.005, `rwkv7` 0.993 ± 0.009, `ngram` 1.076; every neural model beats its BPE-1024 score, attention gains the most |
 | Fused-kernel effect (300 s, 3 seeds; Shakespeare / Stories / BPE) | `mamba` 2.186 / 1.389 / 1.083 → **2.174 / 1.272 / 0.979** | `rwkv7` 2.215 / 1.409 / 1.083 → **2.150 / 1.322 / 1.029** | same models, same budget: only the C scan kernel (`cpuzoo/kernels/scan.c`) changed, 2.2x / 1.5x faster steps |
+| Fused-kernel effect, second pair (same setup) | `gated_retnet` 2.173 / 1.327 / 1.043 → 2.178 / **1.296** / **1.026** | `mingru` 2.171 / 1.393 / 1.072 → 2.181 / **1.326** / **1.019** | linear-scan and retention kernels; +20-43% steps on TinyStories, within noise on TinyShakespeare |
 | Addition, OOD lengths 9-16 (180 s) | `gru_algo` **1.000** | `transformer_algo` 0.891 | `trm_algo` 0.645 |
 | Parity, OOD lengths 9-16 (60 s) | `gru_algo` **1.000** | `looped_transformer_algo` 0.399 | fixed transformer 0.277 |
 | BallRoom world model (180 s, 3 seeds) | MPC catch rate: `tdmpc_wm` **0.94 ± 0.01** at 3 ms/step | `transformer_wm` 0.93 ± 0.01 at 57 ms/step (best pos. acc 0.88) | `tdmpc_wm` has the *worst* pixel score (0.30) yet plans best; `jepa_wm` 0.35 < model-free chaser 0.66 |
@@ -238,12 +239,24 @@ model trained from scratch within the stated wall-clock budget. Latency = batch 
    1800 s leaders `gpt_nano` 1.118 and `mingru` 1.121, with ~10,000 steps each. With a
    4096-token BPE (`tinystories_bpe4k`, 3.93 bytes/token vs 3.07) every neural model improves
    over BPE-1024 at the same 300 s, but unevenly: `gpt_nano` 0.992 → **0.939 ± 0.002**, `mamba`
-   0.979 → 0.963 ± 0.001, `gated_retnet` 1.043 → 0.988, `rwkv7` 1.029 → 0.993 ± 0.009, and the
+   0.979 → 0.963 ± 0.001, `gated_retnet` 1.043 → 0.988 (0.970 with its kernel, finding 15), `rwkv7` 1.029 → 0.993 ± 0.009, and the
    order at the top flips. The larger embedding and output layer cost every model steps, the
    recurrent ones more (`mamba` 2,020 → 1,166 steps, -42%; `gpt_nano` 2,407 → 1,643, -32%), and
    with each token covering more text the 128-token attention window spans more bytes. `ngram`
    gets worse (1.017 → 1.076): a 6-gram over 4K tokens is too sparse for 64 MB. Which LM is
    "best on CPU" depends on the tokeniser as much as on the budget.
+
+15. **With every recurrence fused, finer selectivity still leads, by less.** Kernels for the
+   minGRU linear scan and for scalar-decay retention (`retnet`, `gated_retnet`: trained in
+   recurrent form, state checkpointed every 16 steps) close the last speed gap in the zoo:
+   steps of 113 vs ~150 ms (`mingru`) and 126 vs ~144 ms (`gated_retnet`). Re-run with nothing
+   else changed (3 seeds; a `gpt_nano` control run showed ~6% host drift), TinyStories improves
+   the most: `gated_retnet` 1.327 → **1.296 ± 0.003**, now second behind `mamba` 1.272 and ahead
+   of `gpt_nano` 1.321; `mingru` 1.393 → 1.326; BPE-1024 `mingru` 1.072 → 1.019, `gated_retnet`
+   1.043 → 1.026; BPE-4096 `gated_retnet` 0.988 → 0.970. On TinyShakespeare the scores moved
+   within noise (2.178 / 2.181). `mamba` keeps the lead on TinyStories and BPE-1024, but its
+   margin over the per-head gate (`gated_retnet`) shrinks from 0.055 to 0.024 bpc: about half
+   of finding 13's gap was kernel, not architecture.
 
 ## How the benchmark works
 
@@ -306,7 +319,7 @@ Details, benchmark rules and what a submission shares: [CONTRIBUTING.md](CONTRIB
 
 * Lookup-table ternary kernels (bitnet.cpp TL1/TL2) for CPUs without int8 dot-product
   instructions; Apple-silicon numbers for the NEON path (`i8mm` / `smmla` tiles).
-* A fused kernel for `gated_retnet` / `mingru` to keep the comparison fair; 3-seed 1800 s runs and BPE-8K.
+* 3-seed 1800 s runs and BPE-8K; a cheaper output layer for large vocabularies.
 * TD-MPC2-style latent world models trained for planning (the MPC benchmark is in).
 * More machines in [COMMUNITY.md](COMMUNITY.md) (x86 AVX-512/AMX, Apple M-series, ARM servers).
 

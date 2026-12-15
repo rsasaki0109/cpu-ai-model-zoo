@@ -10,177 +10,177 @@
  "threads": 4,
  "metric": "val_bpc",
  "higher_is_better": false,
- "score": 1.0642587000112953,
+ "score": 1.0499709100898964,
  "metrics": {
-  "val_loss": 2.2540138959884644,
-  "val_bpc": 1.0642587000112953,
-  "val_bits_per_token": 3.2518546698373694,
+  "val_loss": 2.22375351190567,
+  "val_bpc": 1.0499709100898964,
+  "val_bits_per_token": 3.208198163785727,
   "bytes_per_token": 3.055511474609375,
-  "sample": "Once upon a time, there was a little girl named Lily who loved to play outside. One day, she found a shiny bow and wanted to find something special. The bunny was very sad, but she didn't notice the fake microscope.\nLily asked her mom if she could not touch the badnet. She took her letter and went on a bed. Mandy snug was not afraid of trying to investry a little girl. Lily tried to pick it up and get into her bike."
+  "sample": "Once upon a time, there was a little girl named Lily who lived in a big, difference. One day, Lily saw a little rabbit bumped in the window. She asked her mom, \"Mommy, that's a penny!\" \nHer mom said, \"I saw an ignorant flag and it's making a young bicy for your mom. How about trying to help you?\" \nLily was also sad. She asked her mom for taking her to the mark"
  },
  "params": 1119488,
  "model_size_mb": 8.27056884765625,
- "train_time_s": 300.04832830999976,
- "steps": 1918,
- "samples_per_s": 204.55371421562594,
+ "train_time_s": 300.11069483200026,
+ "steps": 2157,
+ "samples_per_s": 229.99513575695502,
  "train_logs": {
-  "train_time_s": 300.04832830999976,
-  "steps": 1918,
-  "samples": 61376,
-  "samples_per_s": 204.55371421562594,
-  "final_train_loss": 2.2680892325669775,
-  "train_peak_rss_mb": 1103.5859375
+  "train_time_s": 300.11069483200026,
+  "steps": 2157,
+  "samples": 69024,
+  "samples_per_s": 229.99513575695502,
+  "final_train_loss": 2.2235717333241793,
+  "train_peak_rss_mb": 1016.76171875
  },
  "history": [
   {
-   "t": 10.02,
-   "step": 58,
-   "loss": 4.958
+   "t": 10.04,
+   "step": 72,
+   "loss": 4.62763
   },
   {
-   "t": 20.04,
-   "step": 121,
-   "loss": 3.68212
+   "t": 20.16,
+   "step": 145,
+   "loss": 3.57196
   },
   {
-   "t": 30.11,
-   "step": 185,
-   "loss": 3.34958
+   "t": 30.2,
+   "step": 218,
+   "loss": 3.27552
   },
   {
-   "t": 40.23,
-   "step": 252,
-   "loss": 3.15644
+   "t": 40.26,
+   "step": 291,
+   "loss": 3.12926
   },
   {
-   "t": 50.35,
-   "step": 312,
-   "loss": 3.04084
+   "t": 50.31,
+   "step": 362,
+   "loss": 2.98108
   },
   {
-   "t": 60.45,
-   "step": 374,
-   "loss": 2.94326
+   "t": 60.42,
+   "step": 435,
+   "loss": 2.8752
   },
   {
-   "t": 70.57,
-   "step": 438,
-   "loss": 2.85612
+   "t": 70.52,
+   "step": 507,
+   "loss": 2.80865
   },
   {
-   "t": 80.69,
-   "step": 505,
-   "loss": 2.79481
+   "t": 80.64,
+   "step": 578,
+   "loss": 2.75597
   },
   {
-   "t": 90.78,
-   "step": 574,
-   "loss": 2.73541
+   "t": 90.76,
+   "step": 650,
+   "loss": 2.69893
   },
   {
-   "t": 100.82,
-   "step": 637,
-   "loss": 2.67677
+   "t": 100.77,
+   "step": 719,
+   "loss": 2.65331
   },
   {
-   "t": 110.92,
-   "step": 704,
-   "loss": 2.63786
+   "t": 110.79,
+   "step": 790,
+   "loss": 2.60426
   },
   {
-   "t": 121.04,
-   "step": 772,
-   "loss": 2.59498
+   "t": 120.8,
+   "step": 857,
+   "loss": 2.58918
   },
   {
-   "t": 131.06,
-   "step": 833,
-   "loss": 2.58611
+   "t": 130.82,
+   "step": 928,
+   "loss": 2.53301
   },
   {
-   "t": 141.17,
-   "step": 899,
-   "loss": 2.52242
+   "t": 140.84,
+   "step": 993,
+   "loss": 2.50213
   },
   {
-   "t": 151.26,
-   "step": 964,
-   "loss": 2.48099
+   "t": 150.85,
+   "step": 1061,
+   "loss": 2.4696
   },
   {
-   "t": 161.37,
-   "step": 1029,
-   "loss": 2.45901
+   "t": 160.98,
+   "step": 1137,
+   "loss": 2.44099
   },
   {
-   "t": 171.51,
-   "step": 1089,
-   "loss": 2.43759
+   "t": 171.09,
+   "step": 1213,
+   "loss": 2.40475
   },
   {
-   "t": 181.57,
-   "step": 1155,
-   "loss": 2.41539
+   "t": 181.14,
+   "step": 1287,
+   "loss": 2.38869
   },
   {
-   "t": 191.65,
-   "step": 1225,
-   "loss": 2.38163
-  },
-  {
-   "t": 201.73,
-   "step": 1295,
-   "loss": 2.36065
-  },
-  {
-   "t": 211.78,
+   "t": 191.19,
    "step": 1363,
-   "loss": 2.3331
+   "loss": 2.34981
   },
   {
-   "t": 221.93,
-   "step": 1435,
-   "loss": 2.31318
+   "t": 201.24,
+   "step": 1440,
+   "loss": 2.32766
   },
   {
-   "t": 232.0,
-   "step": 1498,
-   "loss": 2.32277
+   "t": 211.29,
+   "step": 1514,
+   "loss": 2.32004
   },
   {
-   "t": 242.16,
-   "step": 1566,
-   "loss": 2.29666
+   "t": 221.35,
+   "step": 1586,
+   "loss": 2.29646
   },
   {
-   "t": 252.31,
-   "step": 1632,
-   "loss": 2.28767
+   "t": 231.38,
+   "step": 1658,
+   "loss": 2.29169
   },
   {
-   "t": 262.36,
-   "step": 1690,
-   "loss": 2.27872
+   "t": 241.38,
+   "step": 1731,
+   "loss": 2.26046
   },
   {
-   "t": 272.42,
-   "step": 1751,
-   "loss": 2.25574
+   "t": 251.38,
+   "step": 1805,
+   "loss": 2.25011
   },
   {
-   "t": 282.45,
-   "step": 1816,
-   "loss": 2.25005
+   "t": 261.44,
+   "step": 1878,
+   "loss": 2.25378
   },
   {
-   "t": 292.63,
-   "step": 1875,
-   "loss": 2.26612
+   "t": 271.55,
+   "step": 1952,
+   "loss": 2.23418
+  },
+  {
+   "t": 281.65,
+   "step": 2023,
+   "loss": 2.24278
+  },
+  {
+   "t": 291.71,
+   "step": 2096,
+   "loss": 2.23608
   }
  ],
- "eval_time_s": 0.5296616149998954,
- "train_mem_mb": 660.671875,
- "data_rss_mb": 442.9140625,
+ "eval_time_s": 0.40689629099961167,
+ "train_mem_mb": 573.2734375,
+ "data_rss_mb": 443.48828125,
  "recipe": {
   "optimizer": "adamw",
   "lr": 0.003,
@@ -193,21 +193,31 @@
  "hparams": {},
  "task_kwargs": {},
  "version": "0.1.0",
- "git": "11af47c",
- "timestamp": "2026-12-14T02:08:44+00:00",
+ "git": "2208fb1",
+ "timestamp": "2026-12-15T08:37:53+00:00",
  "hardware": {
   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "arch": "x86_64",
+  "isa": [
+   "avx2",
+   "fma",
+   "avx512f",
+   "avx512_vnni",
+   "avx_vnni",
+   "avx512_bf16",
+   "amx_tile"
+  ],
   "logical_cores": 4,
   "torch_threads": 4,
   "mem_gb": 15.7,
   "python": "3.13.18",
   "torch": "2.15.0+cpu",
-  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+  "platform": "Linux-6.18.44-fc-v1782-x86_64-with-glibc2.39"
  },
- "flops_per_sample": 286261248,
- "latency_bs1_1t_ms": 5.375347000153852,
- "latency_bs1_ms": 3.4168780002801213,
- "throughput_bs64": 621.8569080626656,
+ "flops_per_sample": 252706816,
+ "latency_bs1_1t_ms": 4.430468000009569,
+ "latency_bs1_ms": 3.015180999682343,
+ "throughput_bs64": 882.9313646952401,
  "infer_mem_mb": 0.0,
- "gen_ms_per_token": 0.8504825156308016
+ "gen_ms_per_token": 0.8548669218839677
 }

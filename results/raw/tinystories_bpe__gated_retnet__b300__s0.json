@@ -10,177 +10,177 @@
  "threads": 4,
  "metric": "val_bpc",
  "higher_is_better": false,
- "score": 1.04944320029186,
+ "score": 1.0257798722973943,
  "metrics": {
-  "val_loss": 2.222635865211487,
-  "val_bpc": 1.04944320029186,
-  "val_bits_per_token": 3.206585740442563,
+  "val_loss": 2.1725188493728638,
+  "val_bpc": 1.0257798722973943,
+  "val_bits_per_token": 3.1342821702280275,
   "bytes_per_token": 3.055511474609375,
-  "sample": "Once upon a time, there was a little girl named Lily who loved to play with her toys. One day, she found a shiny coin on the sidepirworn. She asked her mom, \"What's that?\"\nLily replied, \"Yes, you can use the soft path. And you shouldn't ping.\" \nLily went for a walk with her mom and said, \"Lily, the messy piles are even more careful with you.\" Lily felt proud of herself for taking her.\n<|endoftext"
+  "sample": "Once upon a time, there was a little girl named Lily who loved to play outside. One day, she found a shiny mean animal in her bed.\nLily asked her mum what was wrong and it was too far away. Her mommy told her that the penny was visiting for comforting. Lily didn't come to promise to be kind and kind to her friends.\nLily's mom said to the princess, \"It's okay, Lily. You are my friend.\"\nLater that day, Lily'"
  },
  "params": 1121568,
  "model_size_mb": 8.27850341796875,
- "train_time_s": 300.1542810409999,
- "steps": 1684,
- "samples_per_s": 179.5343375183748,
+ "train_time_s": 300.07548259599935,
+ "steps": 2113,
+ "samples_per_s": 225.3299716959331,
  "train_logs": {
-  "train_time_s": 300.1542810409999,
-  "steps": 1684,
-  "samples": 53888,
-  "samples_per_s": 179.5343375183748,
-  "final_train_loss": 2.235946900456437,
-  "train_peak_rss_mb": 1153.65625
+  "train_time_s": 300.07548259599935,
+  "steps": 2113,
+  "samples": 67616,
+  "samples_per_s": 225.3299716959331,
+  "final_train_loss": 2.1866666756761584,
+  "train_peak_rss_mb": 1019.10546875
  },
  "history": [
   {
-   "t": 10.12,
-   "step": 59,
-   "loss": 4.96831
+   "t": 10.13,
+   "step": 70,
+   "loss": 4.68898
   },
   {
-   "t": 20.17,
-   "step": 124,
-   "loss": 3.64132
+   "t": 20.16,
+   "step": 140,
+   "loss": 3.57767
   },
   {
-   "t": 30.2,
-   "step": 188,
-   "loss": 3.26217
+   "t": 30.24,
+   "step": 212,
+   "loss": 3.21388
   },
   {
-   "t": 40.38,
-   "step": 254,
-   "loss": 3.04523
+   "t": 40.37,
+   "step": 281,
+   "loss": 3.00838
   },
   {
-   "t": 50.51,
-   "step": 312,
-   "loss": 2.94984
+   "t": 50.49,
+   "step": 349,
+   "loss": 2.89604
   },
   {
    "t": 60.59,
-   "step": 364,
-   "loss": 2.85357
+   "step": 415,
+   "loss": 2.79218
   },
   {
-   "t": 70.61,
-   "step": 419,
-   "loss": 2.78331
+   "t": 70.69,
+   "step": 486,
+   "loss": 2.73441
   },
   {
-   "t": 80.71,
-   "step": 473,
-   "loss": 2.73705
+   "t": 80.73,
+   "step": 555,
+   "loss": 2.68926
   },
   {
-   "t": 90.72,
-   "step": 527,
-   "loss": 2.66569
+   "t": 90.77,
+   "step": 625,
+   "loss": 2.61277
   },
   {
    "t": 100.82,
-   "step": 574,
-   "loss": 2.63732
+   "step": 698,
+   "loss": 2.60429
   },
   {
-   "t": 110.86,
-   "step": 626,
-   "loss": 2.58012
+   "t": 110.93,
+   "step": 771,
+   "loss": 2.54884
   },
   {
-   "t": 120.96,
-   "step": 680,
-   "loss": 2.55858
+   "t": 121.01,
+   "step": 841,
+   "loss": 2.48902
   },
   {
-   "t": 131.11,
-   "step": 730,
-   "loss": 2.52103
+   "t": 131.13,
+   "step": 910,
+   "loss": 2.47825
   },
   {
-   "t": 141.17,
-   "step": 784,
-   "loss": 2.50076
+   "t": 141.28,
+   "step": 980,
+   "loss": 2.44894
   },
   {
-   "t": 151.23,
-   "step": 838,
-   "loss": 2.45368
+   "t": 151.38,
+   "step": 1046,
+   "loss": 2.42382
   },
   {
-   "t": 161.32,
-   "step": 893,
-   "loss": 2.42293
+   "t": 161.43,
+   "step": 1117,
+   "loss": 2.40342
   },
   {
-   "t": 171.42,
-   "step": 958,
-   "loss": 2.41088
+   "t": 171.46,
+   "step": 1186,
+   "loss": 2.36162
   },
   {
-   "t": 181.52,
-   "step": 1017,
-   "loss": 2.38355
+   "t": 181.53,
+   "step": 1257,
+   "loss": 2.3585
   },
   {
-   "t": 191.68,
-   "step": 1070,
-   "loss": 2.36655
+   "t": 191.63,
+   "step": 1328,
+   "loss": 2.3185
   },
   {
    "t": 201.73,
-   "step": 1125,
-   "loss": 2.34609
+   "step": 1399,
+   "loss": 2.30408
   },
   {
-   "t": 211.82,
-   "step": 1182,
-   "loss": 2.31186
+   "t": 211.77,
+   "step": 1473,
+   "loss": 2.25873
   },
   {
-   "t": 222.0,
-   "step": 1247,
-   "loss": 2.30944
+   "t": 221.83,
+   "step": 1546,
+   "loss": 2.24112
   },
   {
-   "t": 232.16,
-   "step": 1304,
-   "loss": 2.28759
+   "t": 231.96,
+   "step": 1619,
+   "loss": 2.23558
   },
   {
-   "t": 242.17,
-   "step": 1357,
-   "loss": 2.27385
+   "t": 241.98,
+   "step": 1691,
+   "loss": 2.22192
   },
   {
-   "t": 252.27,
-   "step": 1411,
-   "loss": 2.26243
+   "t": 252.04,
+   "step": 1762,
+   "loss": 2.18744
   },
   {
-   "t": 262.32,
-   "step": 1468,
-   "loss": 2.22535
+   "t": 262.14,
+   "step": 1833,
+   "loss": 2.20565
   },
   {
-   "t": 272.37,
-   "step": 1527,
-   "loss": 2.23963
+   "t": 272.22,
+   "step": 1906,
+   "loss": 2.16322
   },
   {
-   "t": 282.37,
-   "step": 1582,
-   "loss": 2.22228
+   "t": 282.32,
+   "step": 1980,
+   "loss": 2.19351
   },
   {
-   "t": 292.51,
-   "step": 1636,
-   "loss": 2.23664
+   "t": 292.39,
+   "step": 2054,
+   "loss": 2.17827
   }
  ],
- "eval_time_s": 0.5265786449999723,
- "train_mem_mb": 710.71484375,
- "data_rss_mb": 442.94140625,
+ "eval_time_s": 0.3825918479997199,
+ "train_mem_mb": 575.6875,
+ "data_rss_mb": 443.41796875,
  "recipe": {
   "optimizer": "adamw",
   "lr": 0.003,
@@ -193,21 +193,31 @@
  "hparams": {},
  "task_kwargs": {},
  "version": "0.1.0",
- "git": "d1ac77c",
- "timestamp": "2026-12-14T01:25:02+00:00",
+ "git": "2208fb1",
+ "timestamp": "2026-12-15T08:48:06+00:00",
  "hardware": {
   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "arch": "x86_64",
+  "isa": [
+   "avx2",
+   "fma",
+   "avx512f",
+   "avx512_vnni",
+   "avx_vnni",
+   "avx512_bf16",
+   "amx_tile"
+  ],
   "logical_cores": 4,
   "torch_threads": 4,
   "mem_gb": 15.7,
   "python": "3.13.18",
   "torch": "2.15.0+cpu",
-  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+  "platform": "Linux-6.18.44-fc-v1782-x86_64-with-glibc2.39"
  },
- "flops_per_sample": 286785536,
- "latency_bs1_1t_ms": 5.165193000038926,
- "latency_bs1_ms": 3.2752934999962235,
- "throughput_bs64": 631.5089578954431,
+ "flops_per_sample": 253231104,
+ "latency_bs1_1t_ms": 4.10703099987586,
+ "latency_bs1_ms": 2.7298534996589296,
+ "throughput_bs64": 910.4348480039108,
  "infer_mem_mb": 0.0,
- "gen_ms_per_token": 0.7164155156260676
+ "gen_ms_per_token": 0.9175006406110242
 }

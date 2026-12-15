@@ -54,18 +54,30 @@ latency bs1 1T: 3.53 ms
 params: 808,320
 train steps in budget: 2962.3333333333335</title><circle class="d1" cx="386.3" cy="120.7" r="5"/><circle class="hit" cx="386.3" cy="120.7" r="12"/></g>
 <text class="lab" x="395.3" y="124.7" text-anchor="start">gpt_nano</text>
+<g><title>mingru (rnn)
+val_bpc: 2.1812
+latency bs1 1T: 3.76 ms
+params: 939,392
+train steps in budget: 2370.6666666666665</title><circle class="d2" cx="413.8" cy="161.6" r="5"/><circle class="hit" cx="413.8" cy="161.6" r="12"/></g>
+<text class="lab" x="404.8" y="165.6" text-anchor="end">mingru</text>
 <g><title>looped_gpt (looped)
 val_bpc: 2.2025
 latency bs1 1T: 3.79 ms
 params: 214,656
 train steps in budget: 2957.6666666666665</title><circle class="d2" cx="417.3" cy="202.4" r="5"/><circle class="hit" cx="417.3" cy="202.4" r="12"/></g>
 <text class="lab" x="426.3" y="206.4" text-anchor="start">looped_gpt</text>
-<g><title>mingru (rnn)
-val_bpc: 2.1707
-latency bs1 1T: 4.30 ms
-params: 939,392
-train steps in budget: 2279</title><circle class="d2" cx="471.2" cy="141.4" r="5"/><circle class="hit" cx="471.2" cy="141.4" r="12"/></g>
-<text class="lab" x="462.2" y="145.4" text-anchor="end">mingru</text>
+<g><title>gated_retnet (rnn)
+val_bpc: 2.1783
+latency bs1 1T: 4.10 ms
+params: 876,064
+train steps in budget: 2368.3333333333335</title><circle class="d2" cx="450.6" cy="155.9" r="5"/><circle class="hit" cx="450.6" cy="155.9" r="12"/></g>
+<text class="lab" x="459.6" y="159.9" text-anchor="start">gated_retnet</text>
+<g><title>retnet (rnn)
+val_bpc: 2.2552
+latency bs1 1T: 4.35 ms
+params: 873,984
+train steps in budget: 2220.6666666666665</title><circle class="d2" cx="476.0" cy="303.7" r="5"/><circle class="hit" cx="476.0" cy="303.7" r="12"/></g>
+<text class="lab" x="485.0" y="307.7" text-anchor="start">retnet</text>
 <g><title>lstm (rnn)
 val_bpc: 2.1610
 latency bs1 1T: 4.62 ms
@@ -78,18 +90,6 @@ latency bs1 1T: 4.68 ms
 params: 913,280
 train steps in budget: 1922</title><circle class="d2" cx="507.8" cy="101.2" r="5"/><circle class="hit" cx="507.8" cy="101.2" r="12"/></g>
 <text class="lab" x="516.8" y="105.2" text-anchor="start">rwkv7</text>
-<g><title>gated_retnet (rnn)
-val_bpc: 2.1733
-latency bs1 1T: 4.71 ms
-params: 876,064
-train steps in budget: 2238.6666666666665</title><circle class="d2" cx="510.1" cy="146.3" r="5"/><circle class="hit" cx="510.1" cy="146.3" r="12"/></g>
-<text class="lab" x="510.1" y="164.3" text-anchor="middle">gated_retnet</text>
-<g><title>retnet (rnn)
-val_bpc: 2.2468
-latency bs1 1T: 5.12 ms
-params: 873,984
-train steps in budget: 2505.3333333333335</title><circle class="d2" cx="546.1" cy="287.4" r="5"/><circle class="hit" cx="546.1" cy="287.4" r="12"/></g>
-<text class="lab" x="555.1" y="291.4" text-anchor="start">retnet</text>
 <g><title>mamba (rnn)
 val_bpc: 2.1741
 latency bs1 1T: 5.40 ms
