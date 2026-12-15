@@ -26,7 +26,7 @@ class CharLM(Task):
         if self.name == "tinystories":
             self.corpus = ByteCorpus(*load_tinystories())
         elif self.name.startswith("tinystories_bpe"):
-            default = 4096 if self.name == "tinystories_bpe4k" else 1024
+            default = {"tinystories_bpe4k": 4096, "tinystories_bpe8k": 8192}.get(self.name, 1024)
             self.corpus = BPECorpus(*load_tinystories(), vocab_size=self.kwargs.get("vocab_size", default))
         else:
             text = load_tinyshakespeare() if self.name == "tinyshakespeare" else make_synthetic_text(seed=self.seed)
@@ -133,3 +133,4 @@ class _TinyStoriesBPE(CharLM):
 
 register_task("tinystories_bpe")(type("Task_tinystories_bpe", (_TinyStoriesBPE,), {}))
 register_task("tinystories_bpe4k")(type("Task_tinystories_bpe4k", (_TinyStoriesBPE,), {}))
+register_task("tinystories_bpe8k")(type("Task_tinystories_bpe8k", (_TinyStoriesBPE,), {}))
