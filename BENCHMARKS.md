@@ -205,7 +205,7 @@ Each model is trained from scratch for the *same wall-clock budget* on the task,
 | 6 | `gated_retnet_adaptive` | rnn | **0.9790** ± 0.0033 | 2.680 | 1.35 | 1.52M | 254.6M | 2,007 | 214 | 564 | 8.10 | 4.69 | 313 | 314 |
 | 7 | `rwkv7_adaptive` | rnn | **0.9806** ± 0.0033 | 2.675 | 1.23 | 1.56M | 262.5M | 1,581 | 169 | 796 | 8.11 | 4.92 | 313 | 256 |
 | 8 | `rwkv7` | rnn | **0.9931** ± 0.0087 | 2.727 | 1.56 | 1.95M | 361.8M | 1,103 | 118 | 962 | 6.16 | 3.91 | 524 | 85 |
-| 9 | `ngram` | count-based | **1.0759** ± 0.0000 | 2.945 | 5.82 | 92.53M | - | 1 | - | 1,828 | 301.06 | 291.82 | 2 | 4,640 |
+| 9 | `ngram` | count-based | **1.0180** ± 0.0000 | 2.787 | 3.69 | 53.91M | - | 1 | - | 1,280 | 250.52 | 244.53 | 3 | 4,384 |
 
 <details><summary>Sample from <code>gpt_nano_adaptive</code></summary>
 
@@ -305,6 +305,30 @@ Each model is trained from scratch for the *same wall-clock budget* on the task,
 **MPC catch-the-ball** (random-shooting planner, 64 candidates x 8 steps, 12 env steps, 128 episodes; reference policies without a learned model: oracle simulator 0.977, greedy chase of the last seen ball 0.672, random 0.266).
 
 **Value-function ablation** (`tdmpc_wm`): MPC catch rate with horizon 8 0.930; horizon 2 + distance heuristic 0.859; horizon 2 + learned Q value 0.906 (2.62 ms/step); greedy w.r.t. Q, no planning 0.891.
+
+## tinystories_bpe8k - budget 300 s
+
+![tinystories_bpe8k quality vs latency](results/plots/tinystories_bpe8k_b300.svg)
+
+| # | model | family | **val_bpc** ↓ | params | FLOPs | steps | train samples/s | train mem MB | lat bs1 1T ms | lat bs1 ms | thrpt bs64 /s | infer mem MB |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | `gpt_nano_adaptive` | transformer | **0.8731** ± 0.0054 | 2.11M | 304.4M | 2,414 | 257 | 516 | 9.04 | 4.62 | 194 | 640 |
+| 2 | `mamba_adaptive` | rnn | **0.9175** ± 0.0019 | 2.27M | 311.8M | 1,553 | 166 | 675 | 12.19 | 6.13 | 167 | 640 |
+| 3 | `gated_retnet_adaptive` | rnn | **0.9256** ± 0.0036 | 2.18M | 288.2M | 1,925 | 205 | 611 | 11.14 | 5.14 | 182 | 640 |
+| 4 | `rwkv7_adaptive` | rnn | **0.9268** ± 0.0056 | 2.21M | 296.0M | 1,498 | 160 | 842 | 11.31 | 6.01 | 164 | 640 |
+| 5 | `gpt_nano` | transformer | **0.9497** ± 0.0021 | 2.89M | 504.4M | 1,133 | 121 | 843 | 6.05 | 3.09 | 514 | 257 |
+| 6 | `mamba` | rnn | **0.9647** ± 0.0045 | 3.06M | 511.7M | 904 | 96 | 990 | 7.69 | 4.97 | 418 | 256 |
+| 7 | `gated_retnet` | rnn | **0.9811** ± 0.0050 | 2.96M | 488.1M | 1,024 | 109 | 938 | 6.27 | 3.78 | 442 | 257 |
+| 8 | `rwkv7` | rnn | **0.9889** ± 0.0018 | 2.99M | 496.0M | 880 | 94 | 1,184 | 7.72 | 4.71 | 420 | 257 |
+| 9 | `ngram` | count-based | **1.0172** ± 0.0000 | 24.74M | - | 1 | - | 780 | 277.84 | 272.20 | 2 | 8,320 |
+
+<details><summary>Sample from <code>gpt_nano_adaptive</code></summary>
+
+> Once upon a time, there was a little boy called Max. He was blue, because he was very hungry. Every day, Max would not pull his tiny feet and he started to dig.
+> One day, Max decided to take a break. He ran to the meadow and was very graceful. He found a big rock and put it in the bush. He grabbed a stick and started to climb it. The rock started to spin faster than Spot.
+> Max was so happy. He forgot all about the rock and even gave it to everyone. He used it to spring up the tear and then set it. Max
+
+</details>
 
 
 # Deployment backends

@@ -1,0 +1,223 @@
+{
+ "task": "tinystories_bpe8k",
+ "model": "gpt_nano_adaptive",
+ "family": "transformer",
+ "tags": [
+  "adaptive-softmax"
+ ],
+ "budget_s": 300.0,
+ "seed": 1,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 0.8773496435475968,
+ "metrics": {
+  "val_loss": 2.4800400733947754,
+  "val_bpc": 0.8773496435475968,
+  "val_bits_per_token": 3.5779415150925433,
+  "bytes_per_token": 4.078125,
+  "sample": "Once upon a time, there was a big truck that lived in a beautiful house. Every night one day, the truck would have to go and count to grow.\nOne day the truck started to rain! The truck was wet and small. The truck was very wet and sweet. The truck stopped and looked at the big house. The truck saw lots of them and she saw them smiling. The truck driver and shouted, \"Hey, that's not treasure!\"\nThe truck driver was sad and started to cry. He ran away and ran away from the car, but the truck just looked beautiful with other toys"
+ },
+ "params": 2107776,
+ "model_size_mb": 8.16552734375,
+ "train_time_s": 300.0177367850006,
+ "steps": 2322,
+ "samples_per_s": 247.66535737601376,
+ "train_logs": {
+  "train_time_s": 300.0177367850006,
+  "steps": 2322,
+  "samples": 74304,
+  "samples_per_s": 247.66535737601376,
+  "final_train_loss": 2.4610085295627737,
+  "train_peak_rss_mb": 915.58203125
+ },
+ "history": [
+  {
+   "t": 10.07,
+   "step": 78,
+   "loss": 4.85466
+  },
+  {
+   "t": 20.18,
+   "step": 154,
+   "loss": 3.80111
+  },
+  {
+   "t": 30.28,
+   "step": 238,
+   "loss": 3.47028
+  },
+  {
+   "t": 40.37,
+   "step": 326,
+   "loss": 3.29651
+  },
+  {
+   "t": 50.48,
+   "step": 411,
+   "loss": 3.18184
+  },
+  {
+   "t": 60.55,
+   "step": 487,
+   "loss": 3.11102
+  },
+  {
+   "t": 70.59,
+   "step": 567,
+   "loss": 3.02816
+  },
+  {
+   "t": 80.69,
+   "step": 650,
+   "loss": 2.9718
+  },
+  {
+   "t": 90.75,
+   "step": 731,
+   "loss": 2.91844
+  },
+  {
+   "t": 100.78,
+   "step": 814,
+   "loss": 2.87108
+  },
+  {
+   "t": 110.82,
+   "step": 894,
+   "loss": 2.84079
+  },
+  {
+   "t": 120.92,
+   "step": 980,
+   "loss": 2.78776
+  },
+  {
+   "t": 130.99,
+   "step": 1054,
+   "loss": 2.76364
+  },
+  {
+   "t": 141.07,
+   "step": 1124,
+   "loss": 2.74628
+  },
+  {
+   "t": 151.09,
+   "step": 1199,
+   "loss": 2.72106
+  },
+  {
+   "t": 161.1,
+   "step": 1275,
+   "loss": 2.67797
+  },
+  {
+   "t": 171.12,
+   "step": 1347,
+   "loss": 2.67187
+  },
+  {
+   "t": 181.14,
+   "step": 1428,
+   "loss": 2.63158
+  },
+  {
+   "t": 191.14,
+   "step": 1510,
+   "loss": 2.59716
+  },
+  {
+   "t": 201.25,
+   "step": 1584,
+   "loss": 2.60042
+  },
+  {
+   "t": 211.33,
+   "step": 1659,
+   "loss": 2.5699
+  },
+  {
+   "t": 221.4,
+   "step": 1728,
+   "loss": 2.53767
+  },
+  {
+   "t": 231.5,
+   "step": 1802,
+   "loss": 2.52486
+  },
+  {
+   "t": 241.59,
+   "step": 1880,
+   "loss": 2.50935
+  },
+  {
+   "t": 251.61,
+   "step": 1953,
+   "loss": 2.48785
+  },
+  {
+   "t": 261.65,
+   "step": 2029,
+   "loss": 2.50505
+  },
+  {
+   "t": 271.72,
+   "step": 2100,
+   "loss": 2.47418
+  },
+  {
+   "t": 281.78,
+   "step": 2181,
+   "loss": 2.47334
+  },
+  {
+   "t": 291.88,
+   "step": 2259,
+   "loss": 2.478
+  }
+ ],
+ "eval_time_s": 1.659458110999367,
+ "train_mem_mb": 524.35546875,
+ "data_rss_mb": 391.2265625,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 1
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "805a6a9",
+ "timestamp": "2026-12-15T12:52:04+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "arch": "x86_64",
+  "isa": [
+   "avx2",
+   "fma",
+   "avx512f",
+   "avx512_vnni",
+   "avx_vnni",
+   "avx512_bf16",
+   "amx_tile"
+  ],
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1782-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 304414720,
+ "latency_bs1_1t_ms": 9.124266000071657,
+ "latency_bs1_ms": 4.643334000320465,
+ "throughput_bs64": 213.60882677354607,
+ "infer_mem_mb": 639.76953125,
+ "gen_ms_per_token": 1.133279921873509
+}

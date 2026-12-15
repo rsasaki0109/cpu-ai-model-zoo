@@ -1,0 +1,223 @@
+{
+ "task": "tinystories_bpe8k",
+ "model": "gated_retnet_adaptive",
+ "family": "rnn",
+ "tags": [
+  "adaptive-softmax"
+ ],
+ "budget_s": 300.0,
+ "seed": 1,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 0.9225990301781917,
+ "metrics": {
+  "val_loss": 2.607948362827301,
+  "val_bpc": 0.9225990301781917,
+  "val_bits_per_token": 3.7624741699454383,
+  "bytes_per_token": 4.078125,
+  "sample": "Once upon a time, there was a big field. It was a beautiful blue leaf. It was beautiful like this toy. It was soft and clean.\nBut when the train came to the pond, a big, wide tree lived far away from Tim. Tim thought of a plan. He wanted to see what was inside the field. He thought it was a smooth nest.\nSuddenly, a bird flew into a tree. The bird was very scared and he started to whistle. Tim was sad because he liked the bird. He wanted to be alert and hungry.\nHe ran to the bird and grabbed the ball"
+ },
+ "params": 2175520,
+ "model_size_mb": 12.36151123046875,
+ "train_time_s": 300.16344543299965,
+ "steps": 1903,
+ "samples_per_s": 202.87613607364716,
+ "train_logs": {
+  "train_time_s": 300.16344543299965,
+  "steps": 1903,
+  "samples": 60896,
+  "samples_per_s": 202.87613607364716,
+  "final_train_loss": 2.6245734550756916,
+  "train_peak_rss_mb": 997.55078125
+ },
+ "history": [
+  {
+   "t": 10.14,
+   "step": 62,
+   "loss": 5.169
+  },
+  {
+   "t": 20.29,
+   "step": 123,
+   "loss": 4.00142
+  },
+  {
+   "t": 30.43,
+   "step": 184,
+   "loss": 3.66095
+  },
+  {
+   "t": 40.44,
+   "step": 252,
+   "loss": 3.47455
+  },
+  {
+   "t": 50.5,
+   "step": 316,
+   "loss": 3.35673
+  },
+  {
+   "t": 60.65,
+   "step": 383,
+   "loss": 3.24916
+  },
+  {
+   "t": 70.71,
+   "step": 444,
+   "loss": 3.12639
+  },
+  {
+   "t": 80.79,
+   "step": 505,
+   "loss": 3.10986
+  },
+  {
+   "t": 90.83,
+   "step": 574,
+   "loss": 3.08271
+  },
+  {
+   "t": 100.83,
+   "step": 639,
+   "loss": 3.01684
+  },
+  {
+   "t": 110.91,
+   "step": 700,
+   "loss": 2.95743
+  },
+  {
+   "t": 120.98,
+   "step": 762,
+   "loss": 2.94404
+  },
+  {
+   "t": 130.99,
+   "step": 818,
+   "loss": 2.91707
+  },
+  {
+   "t": 141.11,
+   "step": 876,
+   "loss": 2.84932
+  },
+  {
+   "t": 151.22,
+   "step": 939,
+   "loss": 2.89189
+  },
+  {
+   "t": 161.3,
+   "step": 999,
+   "loss": 2.80872
+  },
+  {
+   "t": 171.34,
+   "step": 1058,
+   "loss": 2.7892
+  },
+  {
+   "t": 181.47,
+   "step": 1120,
+   "loss": 2.76955
+  },
+  {
+   "t": 191.51,
+   "step": 1185,
+   "loss": 2.76312
+  },
+  {
+   "t": 201.59,
+   "step": 1253,
+   "loss": 2.71908
+  },
+  {
+   "t": 211.68,
+   "step": 1320,
+   "loss": 2.68343
+  },
+  {
+   "t": 221.81,
+   "step": 1385,
+   "loss": 2.70519
+  },
+  {
+   "t": 231.88,
+   "step": 1449,
+   "loss": 2.64578
+  },
+  {
+   "t": 242.01,
+   "step": 1511,
+   "loss": 2.6433
+  },
+  {
+   "t": 252.08,
+   "step": 1577,
+   "loss": 2.65436
+  },
+  {
+   "t": 262.16,
+   "step": 1644,
+   "loss": 2.63993
+  },
+  {
+   "t": 272.27,
+   "step": 1712,
+   "loss": 2.62356
+  },
+  {
+   "t": 282.38,
+   "step": 1783,
+   "loss": 2.6196
+  },
+  {
+   "t": 292.42,
+   "step": 1856,
+   "loss": 2.63091
+  }
+ ],
+ "eval_time_s": 1.8949627290003264,
+ "train_mem_mb": 606.171875,
+ "data_rss_mb": 391.37890625,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 1
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "805a6a9",
+ "timestamp": "2026-12-15T13:07:33+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "arch": "x86_64",
+  "isa": [
+   "avx2",
+   "fma",
+   "avx512f",
+   "avx512_vnni",
+   "avx_vnni",
+   "avx512_bf16",
+   "amx_tile"
+  ],
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1782-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 288161792,
+ "latency_bs1_1t_ms": 13.043068499428045,
+ "latency_bs1_ms": 5.1874239998142,
+ "throughput_bs64": 175.82582588225304,
+ "infer_mem_mb": 639.61328125,
+ "gen_ms_per_token": 1.0178616562512843
+}

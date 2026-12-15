@@ -10,29 +10,29 @@
  "threads": 4,
  "metric": "val_bpc",
  "higher_is_better": false,
- "score": 1.075933547341421,
+ "score": 1.0180006655566551,
  "metrics": {
-  "val_loss": 2.9453633601782356,
-  "val_bpc": 1.075933547341421,
-  "val_bits_per_token": 4.249261113345194,
+  "val_loss": 2.7867723507427424,
+  "val_bpc": 1.0180006655566551,
+  "val_bits_per_token": 4.020462650503034,
   "bytes_per_token": 3.949371337890625,
-  "sample": "Once upon a time, but he couldn't wait for a long time ago. They are not bad, just bored. They wanted to go on the log, but something was wrong with it. She said that some frogs, and the spirit.\nOne day as he saw the brave little ant decided to crawl inside.\nLily was a lonely folder, a wizard.\nThe knight was very messy.\nHe raced towards it.\nBut before they reached the house, so they decided to try and escape, so that no one would find another barber, one day, the fairy came"
+  "sample": "Once upon a time, there was a little boy named Tim. He loved to play with his toys and his friends. He saw a big, yummy waffle. They have fun. They said, \"We love you\" with a stern face and cool, Max!\" Max felt happy and started to play with the train.\nThe little girl was so happy and gave Max a big hug and a kiss. He said, \"Hello, Mr. Monkey from the hot iron. She was very brave and would not let her go.\nThe next day, Timmy went to the park with"
  },
- "params": 92529812,
- "model_size_mb": 835.7539978027344,
- "train_time_s": 4.717371485000058,
+ "params": 53911970,
+ "model_size_mb": 478.77001190185547,
+ "train_time_s": 3.6881904849997227,
  "steps": 1,
  "samples_per_s": null,
  "train_logs": {
   "steps": 1,
   "samples": 17105627,
-  "fit_time_s": 4.715386022000075,
-  "train_time_s": 4.717371485000058
+  "fit_time_s": 3.686101420000341,
+  "train_time_s": 3.6881904849997227
  },
  "history": [],
- "eval_time_s": 0.8051230959999884,
- "train_mem_mb": 1828.328125,
- "data_rss_mb": 396.31640625,
+ "eval_time_s": 0.545255392999934,
+ "train_mem_mb": 1280.4375,
+ "data_rss_mb": 396.28125,
  "recipe": {
   "optimizer": "adamw",
   "lr": 0.003,
@@ -45,8 +45,8 @@
  "hparams": {},
  "task_kwargs": {},
  "version": "0.1.0",
- "git": "9862980",
- "timestamp": "2026-12-15T03:10:05+00:00",
+ "git": "805a6a9",
+ "timestamp": "2026-12-15T13:44:06+00:00",
  "hardware": {
   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
   "arch": "x86_64",
@@ -67,9 +67,9 @@
   "platform": "Linux-6.18.44-fc-v1782-x86_64-with-glibc2.39"
  },
  "flops_per_sample": null,
- "latency_bs1_1t_ms": 311.42197999997734,
- "latency_bs1_ms": 313.977297999827,
- "throughput_bs64": 2.0386318515674327,
- "infer_mem_mb": 4639.67578125,
- "gen_ms_per_token": 5.561030750001805
+ "latency_bs1_1t_ms": 259.6013080001285,
+ "latency_bs1_ms": 223.18578099930164,
+ "throughput_bs64": 2.440008062570501,
+ "infer_mem_mb": 4383.79296875,
+ "gen_ms_per_token": 3.587827250015607
 }

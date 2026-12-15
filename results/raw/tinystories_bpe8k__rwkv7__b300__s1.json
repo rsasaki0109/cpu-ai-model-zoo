@@ -1,0 +1,223 @@
+{
+ "task": "tinystories_bpe8k",
+ "model": "rwkv7",
+ "family": "rnn",
+ "tags": [
+  "modern-rnn"
+ ],
+ "budget_s": 300.0,
+ "seed": 1,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 0.9886912486166713,
+ "metrics": {
+  "val_loss": 2.7947739362716675,
+  "val_bpc": 0.9886912486166713,
+  "val_bits_per_token": 4.032006498264862,
+  "bytes_per_token": 4.078125,
+  "sample": "Once upon a time, there was a cat named Spot. Max loved to play outside in the park. One day, Tim and Max were playing, but Tom stopped fighting- through the floor. They used a big, soft eyes and a stick. Tim was excited to collect some more.\nBut his sister, Tom, caught up with his wings and turned them. she saw a big castle with lots of people who were happy. He wanted to go up and see what was inside. He wanted to take some cookies, but he did not listen. He made the toys that the boats were dry. Tom did not"
+ },
+ "params": 2993792,
+ "model_size_mb": 11.42041015625,
+ "train_time_s": 300.1504245870001,
+ "steps": 866,
+ "samples_per_s": 92.32703914422596,
+ "train_logs": {
+  "train_time_s": 300.1504245870001,
+  "steps": 866,
+  "samples": 27712,
+  "samples_per_s": 92.32703914422596,
+  "final_train_loss": 2.7679379703370954,
+  "train_peak_rss_mb": 1567.82421875
+ },
+ "history": [
+  {
+   "t": 10.12,
+   "step": 30,
+   "loss": 7.56961
+  },
+  {
+   "t": 20.36,
+   "step": 62,
+   "loss": 5.2477
+  },
+  {
+   "t": 30.36,
+   "step": 91,
+   "loss": 4.34312
+  },
+  {
+   "t": 40.49,
+   "step": 120,
+   "loss": 3.92657
+  },
+  {
+   "t": 50.66,
+   "step": 149,
+   "loss": 3.7199
+  },
+  {
+   "t": 60.81,
+   "step": 179,
+   "loss": 3.59545
+  },
+  {
+   "t": 70.9,
+   "step": 208,
+   "loss": 3.4994
+  },
+  {
+   "t": 81.14,
+   "step": 236,
+   "loss": 3.41795
+  },
+  {
+   "t": 91.47,
+   "step": 265,
+   "loss": 3.34416
+  },
+  {
+   "t": 101.84,
+   "step": 296,
+   "loss": 3.27579
+  },
+  {
+   "t": 112.19,
+   "step": 325,
+   "loss": 3.23289
+  },
+  {
+   "t": 122.2,
+   "step": 350,
+   "loss": 3.16618
+  },
+  {
+   "t": 132.22,
+   "step": 379,
+   "loss": 3.14271
+  },
+  {
+   "t": 142.3,
+   "step": 407,
+   "loss": 3.10279
+  },
+  {
+   "t": 152.32,
+   "step": 435,
+   "loss": 3.04022
+  },
+  {
+   "t": 162.51,
+   "step": 463,
+   "loss": 3.0213
+  },
+  {
+   "t": 172.85,
+   "step": 493,
+   "loss": 3.00589
+  },
+  {
+   "t": 183.07,
+   "step": 521,
+   "loss": 2.96132
+  },
+  {
+   "t": 193.33,
+   "step": 552,
+   "loss": 2.9141
+  },
+  {
+   "t": 203.57,
+   "step": 584,
+   "loss": 2.9189
+  },
+  {
+   "t": 213.64,
+   "step": 614,
+   "loss": 2.89485
+  },
+  {
+   "t": 223.77,
+   "step": 641,
+   "loss": 2.87198
+  },
+  {
+   "t": 233.93,
+   "step": 669,
+   "loss": 2.84633
+  },
+  {
+   "t": 244.03,
+   "step": 699,
+   "loss": 2.81835
+  },
+  {
+   "t": 254.11,
+   "step": 731,
+   "loss": 2.82183
+  },
+  {
+   "t": 264.25,
+   "step": 762,
+   "loss": 2.81321
+  },
+  {
+   "t": 274.48,
+   "step": 793,
+   "loss": 2.81049
+  },
+  {
+   "t": 284.64,
+   "step": 822,
+   "loss": 2.80474
+  },
+  {
+   "t": 294.98,
+   "step": 851,
+   "loss": 2.78281
+  }
+ ],
+ "eval_time_s": 1.0135429050001221,
+ "train_mem_mb": 1176.53125,
+ "data_rss_mb": 391.29296875,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 1
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "805a6a9",
+ "timestamp": "2026-12-15T12:36:37+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "arch": "x86_64",
+  "isa": [
+   "avx2",
+   "fma",
+   "avx512f",
+   "avx512_vnni",
+   "avx_vnni",
+   "avx512_bf16",
+   "amx_tile"
+  ],
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1782-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 495976448,
+ "latency_bs1_1t_ms": 6.511196000246855,
+ "latency_bs1_ms": 4.006764499763449,
+ "throughput_bs64": 439.16485638730677,
+ "infer_mem_mb": 258.26953125,
+ "gen_ms_per_token": 1.7087825624955144
+}

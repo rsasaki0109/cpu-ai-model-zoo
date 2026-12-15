@@ -1,0 +1,223 @@
+{
+ "task": "tinystories_bpe8k",
+ "model": "gpt_nano_adaptive",
+ "family": "transformer",
+ "tags": [
+  "adaptive-softmax"
+ ],
+ "budget_s": 300.0,
+ "seed": 0,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 0.874792734646291,
+ "metrics": {
+  "val_loss": 2.4728123545646667,
+  "val_bpc": 0.874792734646291,
+  "val_bits_per_token": 3.5675141209794057,
+  "bytes_per_token": 4.078125,
+  "sample": "Once upon a time, there was a big truck that was very playful. The truck was very strong and needed help to get care of it. One day, a little bee came to a cute little boy. The boy was very curious and he didn't want to share.\nThe boy wanted to help, so he decided to carry the bin carefully and see if she could strike his helmet. But the little boy was happy to have his mom's treasure.\nThe boy loved the idea and he helped the man find the gun. He held the little boy's hand and said, \"Don't"
+ },
+ "params": 2107776,
+ "model_size_mb": 8.16552734375,
+ "train_time_s": 300.04849727500005,
+ "steps": 2442,
+ "samples_per_s": 260.4378982387623,
+ "train_logs": {
+  "train_time_s": 300.04849727500005,
+  "steps": 2442,
+  "samples": 78144,
+  "samples_per_s": 260.4378982387623,
+  "final_train_loss": 2.457004106834667,
+  "train_peak_rss_mb": 903.55859375
+ },
+ "history": [
+  {
+   "t": 10.11,
+   "step": 79,
+   "loss": 4.79794
+  },
+  {
+   "t": 20.18,
+   "step": 156,
+   "loss": 3.77656
+  },
+  {
+   "t": 30.25,
+   "step": 233,
+   "loss": 3.47575
+  },
+  {
+   "t": 40.36,
+   "step": 311,
+   "loss": 3.29879
+  },
+  {
+   "t": 50.44,
+   "step": 395,
+   "loss": 3.18508
+  },
+  {
+   "t": 60.54,
+   "step": 477,
+   "loss": 3.08741
+  },
+  {
+   "t": 70.57,
+   "step": 560,
+   "loss": 3.022
+  },
+  {
+   "t": 80.57,
+   "step": 649,
+   "loss": 2.95905
+  },
+  {
+   "t": 90.66,
+   "step": 731,
+   "loss": 2.91308
+  },
+  {
+   "t": 100.72,
+   "step": 812,
+   "loss": 2.87553
+  },
+  {
+   "t": 110.79,
+   "step": 898,
+   "loss": 2.86299
+  },
+  {
+   "t": 120.83,
+   "step": 982,
+   "loss": 2.78936
+  },
+  {
+   "t": 130.86,
+   "step": 1059,
+   "loss": 2.77298
+  },
+  {
+   "t": 140.95,
+   "step": 1135,
+   "loss": 2.75389
+  },
+  {
+   "t": 151.03,
+   "step": 1217,
+   "loss": 2.72965
+  },
+  {
+   "t": 161.1,
+   "step": 1308,
+   "loss": 2.67054
+  },
+  {
+   "t": 171.18,
+   "step": 1405,
+   "loss": 2.67029
+  },
+  {
+   "t": 181.27,
+   "step": 1490,
+   "loss": 2.63
+  },
+  {
+   "t": 191.32,
+   "step": 1567,
+   "loss": 2.57242
+  },
+  {
+   "t": 201.37,
+   "step": 1644,
+   "loss": 2.56064
+  },
+  {
+   "t": 211.42,
+   "step": 1726,
+   "loss": 2.53741
+  },
+  {
+   "t": 221.52,
+   "step": 1805,
+   "loss": 2.5468
+  },
+  {
+   "t": 231.61,
+   "step": 1894,
+   "loss": 2.49265
+  },
+  {
+   "t": 241.65,
+   "step": 1979,
+   "loss": 2.50006
+  },
+  {
+   "t": 251.72,
+   "step": 2060,
+   "loss": 2.45744
+  },
+  {
+   "t": 261.73,
+   "step": 2144,
+   "loss": 2.45759
+  },
+  {
+   "t": 271.79,
+   "step": 2220,
+   "loss": 2.45585
+  },
+  {
+   "t": 281.8,
+   "step": 2302,
+   "loss": 2.48414
+  },
+  {
+   "t": 291.84,
+   "step": 2378,
+   "loss": 2.4545
+  }
+ ],
+ "eval_time_s": 1.733387539999967,
+ "train_mem_mb": 512.28515625,
+ "data_rss_mb": 391.2734375,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 0
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "805a6a9",
+ "timestamp": "2026-12-15T12:46:54+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "arch": "x86_64",
+  "isa": [
+   "avx2",
+   "fma",
+   "avx512f",
+   "avx512_vnni",
+   "avx_vnni",
+   "avx512_bf16",
+   "amx_tile"
+  ],
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1782-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 304414720,
+ "latency_bs1_1t_ms": 9.464992000175698,
+ "latency_bs1_ms": 5.092797000088467,
+ "throughput_bs64": 174.76606572235883,
+ "infer_mem_mb": 639.60546875,
+ "gen_ms_per_token": 1.3232301406276292
+}

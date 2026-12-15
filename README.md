@@ -33,7 +33,7 @@ cpuzoo bench --suite smoke                               # 2-minute sanity check
 | Task (kind) | Models | Metric |
 |---|---|---|
 | **Image classification** — MNIST, Fashion-MNIST, CIFAR-10, Tiny ImageNet (200 classes, 32 px) | `mlp`, `lenet5`, `resnet8`, `mobilenetv2_tiny`, `convmixer_tiny`, **`looped_convmixer`**, **`airnet`**, `vit_tiny`, **`vit_tiny_bitnet`**, **`kmeans_ridge`** | test accuracy |
-| **Character language modelling** — TinyShakespeare, TinyStories (byte level and 1024-token BPE, 64 MB slice) | **`ngram`** (Kneser-Ney), `lstm`, **`mingru`**, **`retnet`**, **`gated_retnet`**, **`mamba`**, **`rwkv7`**, `gpt_nano`, **`looped_gpt`**, **`gpt_nano_bitnet`** | validation bits/char |
+| **Character language modelling** — TinyShakespeare, TinyStories (byte level and 1K / 4K / 8K-token BPE, 64 MB slice) | **`ngram`** (Kneser-Ney), `lstm`, **`mingru`**, **`retnet`**, **`gated_retnet`**, **`mamba`**, **`rwkv7`**, `gpt_nano`, **`looped_gpt`**, **`gpt_nano_bitnet`** | validation bits/char |
 | **Algorithmic reasoning / length generalisation** — addition, parity (train ≤ 8, test 9–16) | `gru_algo`, `transformer_algo`, **`looped_transformer_algo`**, **`trm_algo`** | OOD exact-match accuracy |
 | **World models** — BallRoom (procedural, action-conditioned, 12-step open-loop imagination) | `conv_wm`, `rssm_wm`, `transformer_wm`, **`jepa_wm`**, **`tdmpc_wm`** | object-position accuracy + MPC catch rate |
 
@@ -76,7 +76,8 @@ model trained from scratch within the stated wall-clock budget. Latency = batch 
 | TinyShakespeare (300 s, 3 seeds) | `rwkv7` **2.150 ± 0.002** | `gpt_nano` 2.160 ± 0.006 | `lstm` 2.161, `mamba` 2.174, `gated_retnet` 2.178, `mingru` 2.181 (O(1) state); `looped_gpt` 2.203 with 1/4 of the params; `ngram` 2.288 in 0.1 s |
 | TinyStories (300 s, 3 seeds / 1800 s, 1 seed) | `mamba` **1.272 ± 0.009** / **1.090** | `gated_retnet` 1.296 ± 0.003, `gpt_nano` 1.321 ± 0.017 / `rwkv7` 1.094, `gpt_nano` 1.118, `mingru` 1.121 | `mamba` leads with fewer steps (1,665 vs 2,880 for `gpt_nano`); `rwkv7` 1.322, `mingru` 1.326, `retnet` 1.332; `lstm` last at both (1.484 ± 0.041 / 1.188), behind `ngram` 1.458 at 300 s |
 | TinyStories, BPE-1024, bits/byte (300 s, 3 seeds) | `mamba` **0.979 ± 0.002** | `gpt_nano` 0.992 ± 0.009 | `looped_gpt` 1.014, `ngram` 1.017 fitted in 4 s, `mingru` 1.019, `gated_retnet` 1.026, `rwkv7` 1.029; every model gains 0.25-0.44 bpc over byte level |
-| TinyStories, BPE-4096, bits/byte (300 s, 3 seeds) | `gpt_nano_adaptive` **0.928 ± 0.002** | `gpt_nano` 0.939 ± 0.002 | `mamba` 0.963 ± 0.001, `gated_retnet` 0.970 ± 0.005, `rwkv7_adaptive` 0.981 (0.993 with a full softmax), `ngram` 1.076; every neural model beats its BPE-1024 score, attention gains the most |
+| TinyStories, BPE-4096, bits/byte (300 s, 3 seeds) | `gpt_nano_adaptive` **0.928 ± 0.002** | `gpt_nano` 0.939 ± 0.002 | `mamba` 0.963 ± 0.001, `gated_retnet` 0.970 ± 0.005, `rwkv7_adaptive` 0.981 (0.993 with a full softmax), `ngram` 1.018 (5-gram); every neural model beats its BPE-1024 score, attention gains the most |
+| TinyStories, BPE-8192, bits/byte (300 s, 3 seeds) | `gpt_nano_adaptive` **0.873 ± 0.005** | `mamba_adaptive` 0.918 ± 0.002 | `gated_retnet_adaptive` 0.926, `rwkv7_adaptive` 0.927; with a full softmax every model is *worse* than at 4096 (`gpt_nano` 0.950, `mamba` 0.965, `gated_retnet` 0.981, `rwkv7` 0.989); `ngram` 1.017 (4-gram) |
 | Fused-kernel effect (300 s, 3 seeds; Shakespeare / Stories / BPE) | `mamba` 2.186 / 1.389 / 1.083 → **2.174 / 1.272 / 0.979** | `rwkv7` 2.215 / 1.409 / 1.083 → **2.150 / 1.322 / 1.029** | same models, same budget: only the C scan kernel (`cpuzoo/kernels/scan.c`) changed, 2.2x / 1.5x faster steps |
 | Fused-kernel effect, second pair (same setup) | `gated_retnet` 2.173 / 1.327 / 1.043 → 2.178 / **1.296** / **1.026** | `mingru` 2.171 / 1.393 / 1.072 → 2.181 / **1.326** / **1.019** | linear-scan and retention kernels; +20-43% steps on TinyStories, within noise on TinyShakespeare |
 | Addition, OOD lengths 9-16 (180 s) | `gru_algo` **1.000** | `transformer_algo` 0.891 | `trm_algo` 0.645 |
@@ -244,7 +245,8 @@ model trained from scratch within the stated wall-clock budget. Latency = batch 
    order at the top flips. The larger embedding and output layer cost every model steps, the
    recurrent ones more (`mamba` 2,020 → 1,166 steps, -42%; `gpt_nano` 2,407 → 1,643, -32%), and
    with each token covering more text the 128-token attention window spans more bytes. `ngram`
-   gets worse (1.017 → 1.076): a 6-gram over 4K tokens is too sparse for 64 MB. Which LM is
+   stays flat (1.017 → 1.018; an earlier 1.076 came from 6-gram codes overflowing int64, now
+   capped at 5-grams for 4K tokens and 4-grams for 8K). Which LM is
    "best on CPU" depends on the tokeniser as much as on the budget.
 
 15. **With every recurrence fused, finer selectivity still leads, by less.** Kernels for the
@@ -272,6 +274,18 @@ model trained from scratch within the stated wall-clock budget. Latency = batch 
    quality, which only pays when the extra steps are worth more than that; the two models
    that lose already had the lowest loss per step. On CPU the output layer is a real
    speed/quality knob for large vocabularies, not a free win.
+
+17. **At 8K tokens the output layer decides the ranking.** With a 8192-token BPE (4.08
+   bytes/token) and a full softmax every model gets *worse* than at 4096 (`gpt_nano` 0.939 →
+   0.950, `gated_retnet` 0.970 → 0.981; `mamba` 0.965, `rwkv7` 0.989): the head eats another
+   23-31% of the steps (`gpt_nano` 1,133, `mamba` 904). The adaptive head (1,024 frequent
+   tokens in a full-width head covering 90.7% of tokens, clusters of 3,072 and 4,096) keeps
+   almost the step count it had at 4K (`gpt_nano_adaptive` 2,414 vs 2,651) and now wins for
+   every backbone, by 0.05-0.08 bpc (3 seeds): `gpt_nano` 0.950 → **0.873 ± 0.005**, the best
+   LM in the zoo; `mamba` 0.965 → 0.918, `gated_retnet` 0.981 → 0.926, `rwkv7` 0.989 → 0.927.
+   Larger vocabularies help only if the output layer scales with them. The 4K mixed result
+   (finding 16) may mean its 512-token head was too small rather than that the idea fails
+   for recurrent models; the cutoffs are untuned. `ngram` (4-gram) 1.017.
 
 ## How the benchmark works
 
@@ -334,7 +348,7 @@ Details, benchmark rules and what a submission shares: [CONTRIBUTING.md](CONTRIB
 
 * Lookup-table ternary kernels (bitnet.cpp TL1/TL2) for CPUs without int8 dot-product
   instructions; Apple-silicon numbers for the NEON path (`i8mm` / `smmla` tiles).
-* 3-seed 1800 s runs and BPE-8K (where the adaptive output layer should matter more); tuning the adaptive-softmax cutoffs per backbone.
+* 3-seed 1800 s runs; tuning the adaptive-softmax cutoffs (head size) per vocabulary and backbone; BPE-16K.
 * TD-MPC2-style latent world models trained for planning (the MPC benchmark is in).
 * More machines in [COMMUNITY.md](COMMUNITY.md) (x86 AVX-512/AMX, Apple M-series, ARM servers).
 

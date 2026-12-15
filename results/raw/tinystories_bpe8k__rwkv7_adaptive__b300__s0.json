@@ -1,0 +1,223 @@
+{
+ "task": "tinystories_bpe8k",
+ "model": "rwkv7_adaptive",
+ "family": "rnn",
+ "tags": [
+  "adaptive-softmax"
+ ],
+ "budget_s": 300.0,
+ "seed": 0,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 0.922098786020758,
+ "metrics": {
+  "val_loss": 2.6065343022346497,
+  "val_bpc": 0.922098786020758,
+  "val_bits_per_token": 3.7604341117409037,
+  "bytes_per_token": 4.078125,
+  "sample": "Once upon a time, there was a big truck that lived in a castle. The truck was so beautiful that it could fit. One day, it was so big and he started to zip down the slide! The truck was so fast that the truck was hot. It tried to spin its boat so far away from the water. \nSuddenly, there was a big she in the field. The boat was very angry and closer to the boat. The boat was sad because it didn't fly away. But the water was too small and needed to go away.\nThe boat was sad. It wanted to go"
+ },
+ "params": 2212736,
+ "model_size_mb": 8.50341796875,
+ "train_time_s": 300.1548646320007,
+ "steps": 1530,
+ "samples_per_s": 163.1157971070251,
+ "train_logs": {
+  "train_time_s": 300.1548646320007,
+  "steps": 1530,
+  "samples": 48960,
+  "samples_per_s": 163.1157971070251,
+  "final_train_loss": 2.6235995152976557,
+  "train_peak_rss_mb": 1236.125
+ },
+ "history": [
+  {
+   "t": 10.12,
+   "step": 53,
+   "loss": 5.6176
+  },
+  {
+   "t": 20.21,
+   "step": 109,
+   "loss": 4.10295
+  },
+  {
+   "t": 30.33,
+   "step": 161,
+   "loss": 3.72487
+  },
+  {
+   "t": 40.49,
+   "step": 212,
+   "loss": 3.53048
+  },
+  {
+   "t": 50.54,
+   "step": 260,
+   "loss": 3.37622
+  },
+  {
+   "t": 60.62,
+   "step": 317,
+   "loss": 3.26761
+  },
+  {
+   "t": 70.7,
+   "step": 376,
+   "loss": 3.18828
+  },
+  {
+   "t": 80.84,
+   "step": 430,
+   "loss": 3.13008
+  },
+  {
+   "t": 91.04,
+   "step": 479,
+   "loss": 3.07581
+  },
+  {
+   "t": 101.09,
+   "step": 532,
+   "loss": 3.0324
+  },
+  {
+   "t": 111.3,
+   "step": 581,
+   "loss": 2.98898
+  },
+  {
+   "t": 121.44,
+   "step": 632,
+   "loss": 2.94496
+  },
+  {
+   "t": 131.59,
+   "step": 685,
+   "loss": 2.90669
+  },
+  {
+   "t": 141.78,
+   "step": 738,
+   "loss": 2.88609
+  },
+  {
+   "t": 151.87,
+   "step": 790,
+   "loss": 2.83356
+  },
+  {
+   "t": 161.9,
+   "step": 844,
+   "loss": 2.81636
+  },
+  {
+   "t": 171.92,
+   "step": 896,
+   "loss": 2.81267
+  },
+  {
+   "t": 182.12,
+   "step": 944,
+   "loss": 2.77632
+  },
+  {
+   "t": 192.22,
+   "step": 994,
+   "loss": 2.75739
+  },
+  {
+   "t": 202.27,
+   "step": 1046,
+   "loss": 2.7243
+  },
+  {
+   "t": 212.4,
+   "step": 1098,
+   "loss": 2.67473
+  },
+  {
+   "t": 222.48,
+   "step": 1151,
+   "loss": 2.69766
+  },
+  {
+   "t": 232.57,
+   "step": 1202,
+   "loss": 2.68327
+  },
+  {
+   "t": 242.67,
+   "step": 1252,
+   "loss": 2.64829
+  },
+  {
+   "t": 252.81,
+   "step": 1302,
+   "loss": 2.63365
+  },
+  {
+   "t": 262.85,
+   "step": 1352,
+   "loss": 2.62257
+  },
+  {
+   "t": 272.92,
+   "step": 1402,
+   "loss": 2.64169
+  },
+  {
+   "t": 283.11,
+   "step": 1450,
+   "loss": 2.61297
+  },
+  {
+   "t": 293.23,
+   "step": 1499,
+   "loss": 2.61271
+  }
+ ],
+ "eval_time_s": 2.008780600999671,
+ "train_mem_mb": 844.93359375,
+ "data_rss_mb": 391.19140625,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 0
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "805a6a9",
+ "timestamp": "2026-12-15T13:33:24+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "arch": "x86_64",
+  "isa": [
+   "avx2",
+   "fma",
+   "avx512f",
+   "avx512_vnni",
+   "avx_vnni",
+   "avx512_bf16",
+   "amx_tile"
+  ],
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1782-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 296026112,
+ "latency_bs1_1t_ms": 10.543257000790618,
+ "latency_bs1_ms": 5.400882999310852,
+ "throughput_bs64": 178.29742165117642,
+ "infer_mem_mb": 639.75,
+ "gen_ms_per_token": 1.399644984374504
+}

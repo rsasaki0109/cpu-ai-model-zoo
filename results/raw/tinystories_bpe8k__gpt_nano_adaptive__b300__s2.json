@@ -1,0 +1,223 @@
+{
+ "task": "tinystories_bpe8k",
+ "model": "gpt_nano_adaptive",
+ "family": "transformer",
+ "tags": [
+  "adaptive-softmax"
+ ],
+ "budget_s": 300.0,
+ "seed": 2,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 0.8670386550021303,
+ "metrics": {
+  "val_loss": 2.4508935809135437,
+  "val_bpc": 0.8670386550021303,
+  "val_bits_per_token": 3.535892014930563,
+  "bytes_per_token": 4.078125,
+  "sample": "Once upon a time, there was a little boy called Max. He was blue, because he was very hungry. Every day, Max would not pull his tiny feet and he started to dig.\nOne day, Max decided to take a break. He ran to the meadow and was very graceful. He found a big rock and put it in the bush. He grabbed a stick and started to climb it. The rock started to spin faster than Spot.\nMax was so happy. He forgot all about the rock and even gave it to everyone. He used it to spring up the tear and then set it. Max"
+ },
+ "params": 2107776,
+ "model_size_mb": 8.16552734375,
+ "train_time_s": 300.08525952499986,
+ "steps": 2479,
+ "samples_per_s": 264.35153837801636,
+ "train_logs": {
+  "train_time_s": 300.08525952499986,
+  "steps": 2479,
+  "samples": 79328,
+  "samples_per_s": 264.35153837801636,
+  "final_train_loss": 2.430858427999679,
+  "train_peak_rss_mb": 903.16796875
+ },
+ "history": [
+  {
+   "t": 10.11,
+   "step": 78,
+   "loss": 4.84597
+  },
+  {
+   "t": 20.12,
+   "step": 161,
+   "loss": 3.76685
+  },
+  {
+   "t": 30.22,
+   "step": 242,
+   "loss": 3.44517
+  },
+  {
+   "t": 40.29,
+   "step": 324,
+   "loss": 3.26733
+  },
+  {
+   "t": 50.38,
+   "step": 406,
+   "loss": 3.13756
+  },
+  {
+   "t": 60.42,
+   "step": 492,
+   "loss": 3.06818
+  },
+  {
+   "t": 70.44,
+   "step": 580,
+   "loss": 2.98591
+  },
+  {
+   "t": 80.51,
+   "step": 668,
+   "loss": 2.95903
+  },
+  {
+   "t": 90.52,
+   "step": 748,
+   "loss": 2.90678
+  },
+  {
+   "t": 100.6,
+   "step": 840,
+   "loss": 2.86074
+  },
+  {
+   "t": 110.62,
+   "step": 931,
+   "loss": 2.83654
+  },
+  {
+   "t": 120.73,
+   "step": 1015,
+   "loss": 2.77505
+  },
+  {
+   "t": 130.74,
+   "step": 1094,
+   "loss": 2.75186
+  },
+  {
+   "t": 140.78,
+   "step": 1178,
+   "loss": 2.73625
+  },
+  {
+   "t": 150.83,
+   "step": 1255,
+   "loss": 2.68315
+  },
+  {
+   "t": 160.88,
+   "step": 1340,
+   "loss": 2.67692
+  },
+  {
+   "t": 170.94,
+   "step": 1415,
+   "loss": 2.63661
+  },
+  {
+   "t": 180.94,
+   "step": 1491,
+   "loss": 2.60627
+  },
+  {
+   "t": 191.03,
+   "step": 1567,
+   "loss": 2.57484
+  },
+  {
+   "t": 201.12,
+   "step": 1643,
+   "loss": 2.55208
+  },
+  {
+   "t": 211.18,
+   "step": 1721,
+   "loss": 2.54028
+  },
+  {
+   "t": 221.21,
+   "step": 1805,
+   "loss": 2.49616
+  },
+  {
+   "t": 231.26,
+   "step": 1892,
+   "loss": 2.50114
+  },
+  {
+   "t": 241.34,
+   "step": 1979,
+   "loss": 2.46813
+  },
+  {
+   "t": 251.45,
+   "step": 2061,
+   "loss": 2.50714
+  },
+  {
+   "t": 261.48,
+   "step": 2149,
+   "loss": 2.48788
+  },
+  {
+   "t": 271.53,
+   "step": 2235,
+   "loss": 2.46427
+  },
+  {
+   "t": 281.62,
+   "step": 2328,
+   "loss": 2.42361
+  },
+  {
+   "t": 291.74,
+   "step": 2411,
+   "loss": 2.46141
+  }
+ ],
+ "eval_time_s": 1.6692710170000282,
+ "train_mem_mb": 511.9765625,
+ "data_rss_mb": 391.19140625,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 2
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "805a6a9",
+ "timestamp": "2026-12-15T12:57:13+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "arch": "x86_64",
+  "isa": [
+   "avx2",
+   "fma",
+   "avx512f",
+   "avx512_vnni",
+   "avx_vnni",
+   "avx512_bf16",
+   "amx_tile"
+  ],
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1782-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 304414720,
+ "latency_bs1_1t_ms": 8.523438000338501,
+ "latency_bs1_ms": 4.123701999560581,
+ "throughput_bs64": 193.98635450862042,
+ "infer_mem_mb": 641.7734375,
+ "gen_ms_per_token": 0.9762418281269447
+}

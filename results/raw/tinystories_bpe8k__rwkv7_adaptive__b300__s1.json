@@ -1,0 +1,223 @@
+{
+ "task": "tinystories_bpe8k",
+ "model": "rwkv7_adaptive",
+ "family": "rnn",
+ "tags": [
+  "adaptive-softmax"
+ ],
+ "budget_s": 300.0,
+ "seed": 1,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 0.9252521755629964,
+ "metrics": {
+  "val_loss": 2.6154481172561646,
+  "val_bpc": 0.9252521755629964,
+  "val_bits_per_token": 3.773294028467845,
+  "bytes_per_token": 4.078125,
+  "sample": "Once upon a time, there was a big tree. One day, a little bird saw the tree and decided to fly. The squirrel wanted to pull the bird, but he was too quick. The bird kept running around the tree for a while, but the bird was very sweet. The bird became all good friends, having fun and playing all day long.\nThe bird saw a bird in the nest. The bird was happy to have found the friend and promised all the white bird would come back with the bird. They played together until it was time for the beauty of the bird. From then on, the bird"
+ },
+ "params": 2212736,
+ "model_size_mb": 8.50341796875,
+ "train_time_s": 300.24536573099977,
+ "steps": 1541,
+ "samples_per_s": 164.2390045886015,
+ "train_logs": {
+  "train_time_s": 300.24536573099977,
+  "steps": 1541,
+  "samples": 49312,
+  "samples_per_s": 164.2390045886015,
+  "final_train_loss": 2.623147745357187,
+  "train_peak_rss_mb": 1233.125
+ },
+ "history": [
+  {
+   "t": 10.14,
+   "step": 48,
+   "loss": 5.88315
+  },
+  {
+   "t": 20.34,
+   "step": 99,
+   "loss": 4.23533
+  },
+  {
+   "t": 30.5,
+   "step": 150,
+   "loss": 3.74792
+  },
+  {
+   "t": 40.52,
+   "step": 200,
+   "loss": 3.53078
+  },
+  {
+   "t": 50.7,
+   "step": 249,
+   "loss": 3.40194
+  },
+  {
+   "t": 60.79,
+   "step": 302,
+   "loss": 3.30261
+  },
+  {
+   "t": 70.93,
+   "step": 359,
+   "loss": 3.1864
+  },
+  {
+   "t": 80.98,
+   "step": 416,
+   "loss": 3.13043
+  },
+  {
+   "t": 91.13,
+   "step": 471,
+   "loss": 3.08878
+  },
+  {
+   "t": 101.2,
+   "step": 524,
+   "loss": 3.02953
+  },
+  {
+   "t": 111.25,
+   "step": 576,
+   "loss": 3.01698
+  },
+  {
+   "t": 121.42,
+   "step": 627,
+   "loss": 2.94253
+  },
+  {
+   "t": 131.43,
+   "step": 674,
+   "loss": 2.90431
+  },
+  {
+   "t": 141.61,
+   "step": 728,
+   "loss": 2.88266
+  },
+  {
+   "t": 151.78,
+   "step": 782,
+   "loss": 2.8484
+  },
+  {
+   "t": 161.85,
+   "step": 836,
+   "loss": 2.81692
+  },
+  {
+   "t": 171.98,
+   "step": 891,
+   "loss": 2.77271
+  },
+  {
+   "t": 182.1,
+   "step": 942,
+   "loss": 2.80354
+  },
+  {
+   "t": 192.26,
+   "step": 990,
+   "loss": 2.73464
+  },
+  {
+   "t": 202.43,
+   "step": 1038,
+   "loss": 2.70708
+  },
+  {
+   "t": 212.59,
+   "step": 1089,
+   "loss": 2.71243
+  },
+  {
+   "t": 222.78,
+   "step": 1142,
+   "loss": 2.68736
+  },
+  {
+   "t": 232.95,
+   "step": 1194,
+   "loss": 2.67333
+  },
+  {
+   "t": 243.06,
+   "step": 1248,
+   "loss": 2.65856
+  },
+  {
+   "t": 253.16,
+   "step": 1302,
+   "loss": 2.62504
+  },
+  {
+   "t": 263.22,
+   "step": 1359,
+   "loss": 2.63621
+  },
+  {
+   "t": 273.32,
+   "step": 1415,
+   "loss": 2.62595
+  },
+  {
+   "t": 283.4,
+   "step": 1465,
+   "loss": 2.62548
+  },
+  {
+   "t": 293.41,
+   "step": 1509,
+   "loss": 2.6108
+  }
+ ],
+ "eval_time_s": 1.9571267810006248,
+ "train_mem_mb": 841.8046875,
+ "data_rss_mb": 391.3203125,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 1
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "805a6a9",
+ "timestamp": "2026-12-15T13:38:35+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "arch": "x86_64",
+  "isa": [
+   "avx2",
+   "fma",
+   "avx512f",
+   "avx512_vnni",
+   "avx_vnni",
+   "avx512_bf16",
+   "amx_tile"
+  ],
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1782-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 296026112,
+ "latency_bs1_1t_ms": 12.61992099989584,
+ "latency_bs1_ms": 7.143155999983719,
+ "throughput_bs64": 149.19686569563163,
+ "infer_mem_mb": 639.65234375,
+ "gen_ms_per_token": 1.422707078134522
+}

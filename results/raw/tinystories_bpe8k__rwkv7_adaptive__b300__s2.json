@@ -1,0 +1,223 @@
+{
+ "task": "tinystories_bpe8k",
+ "model": "rwkv7_adaptive",
+ "family": "rnn",
+ "tags": [
+  "adaptive-softmax"
+ ],
+ "budget_s": 300.0,
+ "seed": 2,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 0.9329695444889776,
+ "metrics": {
+  "val_loss": 2.6372631192207336,
+  "val_bpc": 0.9329695444889776,
+  "val_bits_per_token": 3.8047664236191117,
+  "bytes_per_token": 4.078125,
+  "sample": "Once upon a time, there was a little boy called Max. He was blue and loved to play in the forest. One day, he found a big tree with many patterns. He started to run around a big lake near the forest.\nSuddenly, he heard a loud noise. He saw a big pond sitting there. His mom said she couldn't see if she could strike his helmet. Max thought and shouted, \"I'm so scared you!\"\nTim looked at the window and saw a big, red tree. He said, \"Are you alright, Max?\"\nLily said, \"I don"
+ },
+ "params": 2212736,
+ "model_size_mb": 8.50341796875,
+ "train_time_s": 300.0845165949995,
+ "steps": 1424,
+ "samples_per_s": 151.8505536941766,
+ "train_logs": {
+  "train_time_s": 300.0845165949995,
+  "steps": 1424,
+  "samples": 45568,
+  "samples_per_s": 151.8505536941766,
+  "final_train_loss": 2.6283526356341795,
+  "train_peak_rss_mb": 1229.00390625
+ },
+ "history": [
+  {
+   "t": 10.11,
+   "step": 48,
+   "loss": 5.87753
+  },
+  {
+   "t": 20.3,
+   "step": 85,
+   "loss": 4.53876
+  },
+  {
+   "t": 30.37,
+   "step": 128,
+   "loss": 3.9214
+  },
+  {
+   "t": 40.38,
+   "step": 162,
+   "loss": 3.72324
+  },
+  {
+   "t": 50.57,
+   "step": 205,
+   "loss": 3.53623
+  },
+  {
+   "t": 60.65,
+   "step": 251,
+   "loss": 3.44254
+  },
+  {
+   "t": 70.76,
+   "step": 296,
+   "loss": 3.32416
+  },
+  {
+   "t": 80.89,
+   "step": 340,
+   "loss": 3.24377
+  },
+  {
+   "t": 90.93,
+   "step": 386,
+   "loss": 3.1485
+  },
+  {
+   "t": 100.99,
+   "step": 441,
+   "loss": 3.08385
+  },
+  {
+   "t": 111.04,
+   "step": 494,
+   "loss": 3.05286
+  },
+  {
+   "t": 121.22,
+   "step": 540,
+   "loss": 3.03646
+  },
+  {
+   "t": 131.36,
+   "step": 585,
+   "loss": 2.97677
+  },
+  {
+   "t": 141.53,
+   "step": 635,
+   "loss": 2.93781
+  },
+  {
+   "t": 151.62,
+   "step": 682,
+   "loss": 2.91491
+  },
+  {
+   "t": 161.64,
+   "step": 728,
+   "loss": 2.8564
+  },
+  {
+   "t": 171.77,
+   "step": 777,
+   "loss": 2.8321
+  },
+  {
+   "t": 181.85,
+   "step": 829,
+   "loss": 2.80459
+  },
+  {
+   "t": 192.03,
+   "step": 876,
+   "loss": 2.78806
+  },
+  {
+   "t": 202.17,
+   "step": 931,
+   "loss": 2.78113
+  },
+  {
+   "t": 212.31,
+   "step": 984,
+   "loss": 2.7266
+  },
+  {
+   "t": 222.35,
+   "step": 1035,
+   "loss": 2.71162
+  },
+  {
+   "t": 232.5,
+   "step": 1089,
+   "loss": 2.70225
+  },
+  {
+   "t": 242.51,
+   "step": 1137,
+   "loss": 2.65229
+  },
+  {
+   "t": 252.67,
+   "step": 1188,
+   "loss": 2.68584
+  },
+  {
+   "t": 262.76,
+   "step": 1240,
+   "loss": 2.66354
+  },
+  {
+   "t": 272.77,
+   "step": 1292,
+   "loss": 2.65207
+  },
+  {
+   "t": 282.78,
+   "step": 1340,
+   "loss": 2.66995
+  },
+  {
+   "t": 292.88,
+   "step": 1388,
+   "loss": 2.62742
+  }
+ ],
+ "eval_time_s": 1.9942501120003726,
+ "train_mem_mb": 837.8515625,
+ "data_rss_mb": 391.15234375,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 2
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "805a6a9",
+ "timestamp": "2026-12-15T13:43:46+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "arch": "x86_64",
+  "isa": [
+   "avx2",
+   "fma",
+   "avx512f",
+   "avx512_vnni",
+   "avx_vnni",
+   "avx512_bf16",
+   "amx_tile"
+  ],
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1782-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 296026112,
+ "latency_bs1_1t_ms": 10.779459999866958,
+ "latency_bs1_ms": 5.480205500134616,
+ "throughput_bs64": 164.68182990566606,
+ "infer_mem_mb": 639.7109375,
+ "gen_ms_per_token": 1.8832353593722928
+}
