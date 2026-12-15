@@ -8,6 +8,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
+from ..kernels.scan import delta_kernel_usable, delta_rule, kernel_usable, selective_scan
 from ..registry import register_model
 from .layers import Block, RMSNorm, SwiGLU, apply_rope, init_weights, rope_cache, scale_residual_init
 
@@ -510,11 +511,13 @@ class SelectiveSSM(nn.Module):
     B_t, C_t (shared over channels); diagonal state h[e, n]:
         h_t = exp(Delta_t[e] A[e, n]) h_{t-1} + Delta_t[e] B_t[n] u_t[e],   y_t[e] = C_t . h_t[e] + D[e] u_t[e]
     output y * SiLU(z). Unlike Mamba-2/SSD (``gated_retnet``) the decay differs per channel *and*
-    state dimension. Training runs the E*N independent recurrences through the same chunked
-    cumsum scan as minGRU (no custom kernel); generation carries (conv window, h)."""
+    state dimension. Training runs the E*N independent recurrences through a fused C kernel
+    (:mod:`cpuzoo.kernels.scan`; falls back to the chunked cumsum scan of minGRU without a
+    compiler); generation carries (conv window, h)."""
 
     CHUNK = 8
     LOG_A_MIN = 10.0
+    use_kernel = True  # fused C scan (cpuzoo/kernels/scan.c) when it builds; else chunked PyTorch scan
 
     def __init__(self, dim, expand=2, d_state=4, d_conv=4, dt_rank=8):
         super().__init__()
@@ -550,6 +553,11 @@ class SelectiveSSM(nn.Module):
         Bsz, T, _ = x.shape
         u, z = self.inp(x).chunk(2, -1)
         u = F.silu(self.conv(u.transpose(1, 2))[..., :T].transpose(1, 2))
+        if self.use_kernel and kernel_usable(self.N) and x.dtype == torch.float32:
+            dt, Bm, Cm = self.x_proj(u).split([self.R, self.N, self.N], -1)
+            dt = F.softplus(self.dt_proj(dt))
+            y = selective_scan(u, dt, -self.A_log.exp(), Bm, Cm) + self.D * u
+            return self.out(y * F.silu(z))
         log_a, b, Cm = self._ssm_inputs(u)
         h = chunked_scan(log_a.reshape(Bsz, T, -1), b.reshape(Bsz, T, -1), self.CHUNK).view(Bsz, T, self.E, self.N)
         y = (h * Cm[:, :, None, :]).sum(-1) + self.D * u
@@ -579,8 +587,9 @@ class RWKV7Mixer(nn.Module):
     what is stored under a key, which plain linear attention / RetNet cannot. Kept from RWKV-7:
     token shift, LoRA decay/ICL-rate, the k-mixing by a, the "bonus" (r.k) v term, per-head
     GroupNorm and an output gate. Dropped: value residual across layers and the ReLU^2 channel
-    mix (the shell's SwiGLU is used for comparability). Training uses a chunk-parallel form
-    (WY-style triangular solve per chunk, see :meth:`_chunked`)."""
+    mix (the shell's SwiGLU is used for comparability). Training uses a fused C kernel
+    (:func:`cpuzoo.kernels.scan.delta_rule`) or, without a compiler, a chunk-parallel PyTorch
+    form (WY-style triangular solve per chunk, see :meth:`_chunked`)."""
 
     def __init__(self, dim, head_size=32, lora=16):
         super().__init__()
@@ -642,13 +651,17 @@ class RWKV7Mixer(nn.Module):
         sa = (S @ (-kk)[..., None]) @ (kk * a)[..., None, :]  # S kappa^T (a kappa)
         return S * w[..., None, :] + sa + v[..., :, None] * k[..., None, :]
 
+    use_kernel = True  # fused C recurrence (cpuzoo/kernels/scan.c) when it builds; else chunked PyTorch form
     CHUNK = 64  # w >= 0.545 -> 1/prod(w) <= 0.545^-C inside a chunk (C=64: 7e16), far from fp32 overflow
 
     def forward(self, x):
         B, T, D = x.shape
         x_prev = F.pad(x, (0, 0, 1, -1))
         r, w, k, v, a, kk, g = self._proj(x, x_prev)
-        y = self._chunked(r, w, k, v, -kk, a * kk)
+        if self.use_kernel and delta_kernel_usable(self.S) and x.dtype == torch.float32:
+            y = delta_rule(r, w, k, v, -kk, a * kk, self.H)
+        else:
+            y = self._chunked(r, w, k, v, -kk, a * kk)
         return self._finish(y, r, k, v, g)
 
     def _chunked(self, r, w, k, v, alpha, beta):

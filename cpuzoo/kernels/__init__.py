@@ -23,7 +23,8 @@ _lib = None
 _err = None
 
 
-def _build():
+def _compile(src_path: Path):
+    """Compile ``src_path`` into a cached shared library and load it (OpenMP if possible)."""
     from ..utils import data_root
 
     cc = os.environ.get("CC") or shutil.which("cc") or shutil.which("gcc") or shutil.which("clang")
@@ -34,28 +35,30 @@ def _build():
     base = ["-O3", *isa, "-shared", "-fPIC", "-std=gnu99"]
     # OpenMP is optional (Apple clang has none): try with it, then without. CPUZOO_KERNEL_OMP=0 skips it.
     variants = ([["-fopenmp"]] if os.environ.get("CPUZOO_KERNEL_OMP", "1") != "0" else []) + [[]]
-    src = _SRC.read_bytes()
+    src = src_path.read_bytes()
     err = None
     for extra in variants:
         flags = base + extra
         tag = hashlib.sha1(src + " ".join([cc, *flags, platform.machine(), platform.node()]).encode()).hexdigest()[:12]
-        out = Path(data_root()) / "kernels" / f"ternary_{tag}.so"
+        out = Path(data_root()) / "kernels" / f"{src_path.stem}_{tag}.so"
         if not out.exists():
             out.parent.mkdir(parents=True, exist_ok=True)
             tmp = out.with_suffix(f".{os.getpid()}.tmp")
-            r = subprocess.run([cc, *flags, str(_SRC), "-o", str(tmp), "-lm"], capture_output=True, text=True)
+            r = subprocess.run([cc, *flags, str(src_path), "-o", str(tmp), "-lm"], capture_output=True, text=True)
             if r.returncode != 0:
                 err = r.stderr[-500:]
                 tmp.unlink(missing_ok=True)
                 continue
             tmp.replace(out)
         try:
-            lib = ctypes.CDLL(str(out))
-            break
+            return ctypes.CDLL(str(out))
         except OSError as e:  # e.g. libgomp missing at load time
             err = str(e)
-    else:
-        raise RuntimeError(f"kernel build failed: {err}")
+    raise RuntimeError(f"kernel build failed: {err}")
+
+
+def _build():
+    lib = _compile(_SRC)
     p, i, f = ctypes.c_void_p, ctypes.c_int, ctypes.c_float
     lib.ternary_linear.argtypes = [p, i, i, i, p, i, f, p, p, p, p, f, p, p, p, i]
     lib.ternary_has_openmp.restype = i

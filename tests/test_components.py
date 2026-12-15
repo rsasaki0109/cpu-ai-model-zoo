@@ -298,9 +298,11 @@ def test_mixer_parallel_matches_recurrent(name):
     assert (full - torch.stack(outs, 1)).abs().max() < 1e-4
 
 
-def test_rwkv7_chunked_matches_sequential():
+@pytest.mark.parametrize("use_kernel", [False, True])
+def test_rwkv7_chunked_matches_sequential(use_kernel, monkeypatch):
     from cpuzoo.models.sequence import RWKV7Mixer
 
+    monkeypatch.setattr(RWKV7Mixer, "use_kernel", use_kernel)
     torch.manual_seed(0)
     mx = RWKV7Mixer(64, head_size=16)
     mx.reset_parameters()
@@ -311,7 +313,102 @@ def test_rwkv7_chunked_matches_sequential():
         x = torch.randn(2, T, 64)
         with torch.no_grad():
             assert (mx(x) - mx.forward_sequential(x)).abs().max() < 1e-5
-    # gradients flow through the triangular solves
+    # gradients flow through the triangular solves / the kernel
     x = torch.randn(2, 40, 64, requires_grad=True)
     mx(x).square().sum().backward()
     assert torch.isfinite(x.grad).all() and mx.w1.weight.grad.abs().sum() > 0
+
+
+def _grads(fn, ins, seed=1):
+    y = fn(*ins)
+    g = torch.randn(y.shape, generator=torch.Generator().manual_seed(seed))
+    return [y] + list(torch.autograd.grad(y, ins, g))
+
+
+def _max_rel_err(a, b):
+    return max(((x - y).abs().max() / y.abs().max().clamp_min(1e-12)).item() for x, y in zip(a, b))
+
+
+@pytest.mark.parametrize("shape", [(3, 37, 70, 5), (2, 16, 32, 16), (1, 5, 7, 1)])
+def test_selective_scan_kernel_matches_reference(shape):
+    """Fused C selective scan (forward + backward) == sequential PyTorch definition, including
+    channel counts that are not a multiple of the kernel's block and clamped log-decays."""
+    from cpuzoo.kernels.scan import _SelectiveScan, reference_scan, scan_error, scan_lib
+
+    if scan_lib() is None:
+        pytest.skip(f"scan kernel unavailable: {scan_error()}")
+    B, T, E, N = shape
+    torch.manual_seed(0)
+    ins = [torch.randn(B, T, E), torch.rand(B, T, E) * 3, -torch.rand(E, N) * 8 - 0.1,  # dt*A < -10 happens
+           torch.randn(B, T, N), torch.randn(B, T, N)]
+    ins = [t.requires_grad_() for t in ins]
+    assert _max_rel_err(_grads(_SelectiveScan.apply, ins), _grads(reference_scan, ins)) < 2e-5
+
+
+@pytest.mark.parametrize("shape", [(2, 23, 3, 32), (1, 9, 2, 7), (2, 5, 1, 64)])
+def test_delta_rule_kernel_matches_reference(shape):
+    import torch.nn.functional as F
+
+    from cpuzoo.kernels.scan import _DeltaRule, delta_rule_reference, scan_error, scan_lib
+
+    if scan_lib() is None:
+        pytest.skip(f"scan kernel unavailable: {scan_error()}")
+    B, T, H, S = shape
+    D = H * S
+    torch.manual_seed(0)
+    kk = F.normalize(torch.randn(B, T, H, S), dim=-1).view(B, T, D)
+    ins = [torch.randn(B, T, D), 0.55 + 0.45 * torch.rand(B, T, D), torch.randn(B, T, D), torch.randn(B, T, D),
+           -kk, torch.rand(B, T, D) * kk]
+    ins = [t.requires_grad_() for t in ins]
+    fk = lambda *a: _DeltaRule.apply(*a, H)  # noqa: E731
+    fr = lambda *a: delta_rule_reference(*a, H)  # noqa: E731
+    assert _max_rel_err(_grads(fk, ins), _grads(fr, ins)) < 1e-5
+
+
+@pytest.mark.parametrize("name", ["mamba", "rwkv7"])
+def test_recurrent_kernels_match_pytorch_path(name, monkeypatch):
+    """Whole model, forward and parameter gradients: fused kernel == PyTorch training path."""
+    from cpuzoo.kernels.scan import scan_lib
+    from cpuzoo.models import sequence as S
+
+    if scan_lib() is None:
+        pytest.skip("scan kernel unavailable")
+    cls = S.SelectiveSSM if name == "mamba" else S.RWKV7Mixer
+    torch.manual_seed(0)
+    m = getattr(S, name)({"vocab_size": 20, "seq_len": 64, "task": "x"})
+    with torch.no_grad():
+        for p in m.parameters():
+            p.add_(torch.randn_like(p) * 0.05)
+    x = torch.randint(0, 20, (2, 70))
+    out = {}
+    for k in (True, False):
+        monkeypatch.setattr(cls, "use_kernel", k)
+        m.zero_grad()
+        y = m(x)
+        y.square().mean().backward()
+        out[k] = [y.detach()] + [p.grad.clone() for p in m.parameters() if p.grad is not None]
+    assert len(out[True]) == len(out[False]) > 10
+    assert _max_rel_err(out[True], out[False]) < 1e-3
+
+
+@pytest.mark.parametrize("flags,omp", [("-march=native", "1"), ("-march=native", "0"), ("-march=x86-64", "1")])
+def test_scan_kernels_isa_variants(flags, omp):
+    """Scalar / native-SIMD and with / without OpenMP builds of scan.c all match the reference."""
+    import os
+    import platform
+    import shutil
+    import subprocess
+    import sys
+
+    if shutil.which("cc") is None and shutil.which("gcc") is None:
+        pytest.skip("no C compiler")
+    if platform.machine().lower() not in ("x86_64", "amd64") and "native" not in flags:
+        pytest.skip(f"{flags} is x86-only")
+    env = dict(os.environ, CPUZOO_KERNEL_FLAGS=flags, CPUZOO_KERNEL_OMP=omp)
+    code = ("import tests.test_components as t; "
+            "[t.test_selective_scan_kernel_matches_reference(s) for s in [(3, 37, 70, 5), (1, 5, 7, 1)]]; "
+            "[t.test_delta_rule_kernel_matches_reference(s) for s in [(2, 23, 3, 32), (1, 9, 2, 7)]]; "
+            "from cpuzoo.kernels.scan import scan_lib; assert scan_lib().scan_has_openmp() == int(%r)" % omp)
+    r = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True,
+                       cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    assert r.returncode == 0, r.stderr[-2000:]
