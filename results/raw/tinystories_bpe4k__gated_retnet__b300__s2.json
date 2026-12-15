@@ -1,0 +1,223 @@
+{
+ "task": "tinystories_bpe4k",
+ "model": "gated_retnet",
+ "family": "rnn",
+ "tags": [
+  "modern-rnn"
+ ],
+ "budget_s": 300.0,
+ "seed": 2,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 0.9883953737459367,
+ "metrics": {
+  "val_loss": 2.705727994441986,
+  "val_bpc": 0.9883953737459367,
+  "val_bits_per_token": 3.9035403595758944,
+  "bytes_per_token": 3.949371337890625,
+  "sample": "Once upon a time, there was a little boy named Timmy. Timmy loved to play outside and play in the park. He saw blue water that even made the log shiny. Timmy was having like a toy, but he couldn't have it. \nSuddenly, Timmy's mom came over and accidentally knocked on the treasure. Timmy was worried and asked him to leave. Timmy was a boy and he could get up to the park. Timmy felt happy and excited. The moral of the story is that sometimes things are not for you, Timmy. \n<|endoftext|>\nOnce upon a time, there was"
+ },
+ "params": 1908000,
+ "model_size_mb": 11.27850341796875,
+ "train_time_s": 300.09744531900014,
+ "steps": 1392,
+ "samples_per_s": 148.43178672397642,
+ "train_logs": {
+  "train_time_s": 300.09744531900014,
+  "steps": 1392,
+  "samples": 44544,
+  "samples_per_s": 148.43178672397642,
+  "final_train_loss": 2.6514882377463427,
+  "train_peak_rss_mb": 1279.0078125
+ },
+ "history": [
+  {
+   "t": 10.2,
+   "step": 50,
+   "loss": 6.02466
+  },
+  {
+   "t": 20.39,
+   "step": 95,
+   "loss": 4.37357
+  },
+  {
+   "t": 30.57,
+   "step": 140,
+   "loss": 3.90967
+  },
+  {
+   "t": 40.8,
+   "step": 185,
+   "loss": 3.68447
+  },
+  {
+   "t": 50.96,
+   "step": 232,
+   "loss": 3.52486
+  },
+  {
+   "t": 61.17,
+   "step": 279,
+   "loss": 3.39018
+  },
+  {
+   "t": 71.29,
+   "step": 326,
+   "loss": 3.30945
+  },
+  {
+   "t": 81.31,
+   "step": 374,
+   "loss": 3.22171
+  },
+  {
+   "t": 91.4,
+   "step": 420,
+   "loss": 3.18262
+  },
+  {
+   "t": 101.46,
+   "step": 466,
+   "loss": 3.12764
+  },
+  {
+   "t": 111.61,
+   "step": 519,
+   "loss": 3.04405
+  },
+  {
+   "t": 121.66,
+   "step": 566,
+   "loss": 3.00373
+  },
+  {
+   "t": 131.68,
+   "step": 612,
+   "loss": 2.94353
+  },
+  {
+   "t": 141.79,
+   "step": 658,
+   "loss": 2.92422
+  },
+  {
+   "t": 151.96,
+   "step": 705,
+   "loss": 2.91926
+  },
+  {
+   "t": 161.98,
+   "step": 752,
+   "loss": 2.85896
+  },
+  {
+   "t": 172.16,
+   "step": 801,
+   "loss": 2.83673
+  },
+  {
+   "t": 182.2,
+   "step": 850,
+   "loss": 2.8163
+  },
+  {
+   "t": 192.21,
+   "step": 896,
+   "loss": 2.78298
+  },
+  {
+   "t": 202.22,
+   "step": 940,
+   "loss": 2.74106
+  },
+  {
+   "t": 212.4,
+   "step": 987,
+   "loss": 2.7445
+  },
+  {
+   "t": 222.42,
+   "step": 1032,
+   "loss": 2.73417
+  },
+  {
+   "t": 232.44,
+   "step": 1078,
+   "loss": 2.71024
+  },
+  {
+   "t": 242.59,
+   "step": 1127,
+   "loss": 2.67132
+  },
+  {
+   "t": 252.77,
+   "step": 1177,
+   "loss": 2.65574
+  },
+  {
+   "t": 262.84,
+   "step": 1227,
+   "loss": 2.67174
+  },
+  {
+   "t": 272.9,
+   "step": 1274,
+   "loss": 2.6549
+  },
+  {
+   "t": 283.04,
+   "step": 1320,
+   "loss": 2.63836
+  },
+  {
+   "t": 293.09,
+   "step": 1362,
+   "loss": 2.65933
+  }
+ ],
+ "eval_time_s": 0.7831317729996954,
+ "train_mem_mb": 882.8984375,
+ "data_rss_mb": 396.109375,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 2
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "9862980",
+ "timestamp": "2026-12-15T03:53:30+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "arch": "x86_64",
+  "isa": [
+   "avx2",
+   "fma",
+   "avx512f",
+   "avx512_vnni",
+   "avx_vnni",
+   "avx512_bf16",
+   "amx_tile"
+  ],
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1782-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 387448832,
+ "latency_bs1_1t_ms": 7.8954219998195185,
+ "latency_bs1_ms": 3.5545509999792557,
+ "throughput_bs64": 532.3621804963823,
+ "infer_mem_mb": 127.5234375,
+ "gen_ms_per_token": 0.9884922500020821
+}

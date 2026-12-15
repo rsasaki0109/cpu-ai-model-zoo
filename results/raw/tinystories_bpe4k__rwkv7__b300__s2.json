@@ -1,0 +1,223 @@
+{
+ "task": "tinystories_bpe4k",
+ "model": "rwkv7",
+ "family": "rnn",
+ "tags": [
+  "modern-rnn"
+ ],
+ "budget_s": 300.0,
+ "seed": 2,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 0.9959865899374154,
+ "metrics": {
+  "val_loss": 2.726508915424347,
+  "val_bpc": 0.9959865899374154,
+  "val_bits_per_token": 3.9335208912222517,
+  "bytes_per_token": 3.949371337890625,
+  "sample": "Once upon a time, there was a little boy named Timmy. Timmy loved to play outside and play in the park. He saw a big, smart boy who wanted to play.\nSam asked his mommy, \"What is that big, old dog?\" His cat replied, \"I didn't know it's very treasure, Timmy. I want to play with you.\" But Timmy didn't want to get hurt, but he didn't want to know what was wrong. Timmy said, \"Drix to the man, let's pour some juice to make a good noise.\" Timmy went to"
+ },
+ "params": 1945216,
+ "model_size_mb": 7.42041015625,
+ "train_time_s": 300.01541399100006,
+ "steps": 1072,
+ "samples_per_s": 114.34079184021212,
+ "train_logs": {
+  "train_time_s": 300.01541399100006,
+  "steps": 1072,
+  "samples": 34304,
+  "samples_per_s": 114.34079184021212,
+  "final_train_loss": 2.6622677329824094,
+  "train_peak_rss_mb": 1358.65625
+ },
+ "history": [
+  {
+   "t": 10.01,
+   "step": 35,
+   "loss": 6.8812
+  },
+  {
+   "t": 20.21,
+   "step": 72,
+   "loss": 4.93575
+  },
+  {
+   "t": 30.39,
+   "step": 109,
+   "loss": 4.13216
+  },
+  {
+   "t": 40.46,
+   "step": 145,
+   "loss": 3.82201
+  },
+  {
+   "t": 50.71,
+   "step": 179,
+   "loss": 3.65738
+  },
+  {
+   "t": 60.99,
+   "step": 213,
+   "loss": 3.52163
+  },
+  {
+   "t": 71.23,
+   "step": 249,
+   "loss": 3.41676
+  },
+  {
+   "t": 81.42,
+   "step": 286,
+   "loss": 3.30917
+  },
+  {
+   "t": 91.51,
+   "step": 322,
+   "loss": 3.26471
+  },
+  {
+   "t": 101.53,
+   "step": 358,
+   "loss": 3.18315
+  },
+  {
+   "t": 111.66,
+   "step": 397,
+   "loss": 3.12227
+  },
+  {
+   "t": 121.82,
+   "step": 434,
+   "loss": 3.0784
+  },
+  {
+   "t": 131.89,
+   "step": 468,
+   "loss": 3.04733
+  },
+  {
+   "t": 141.93,
+   "step": 502,
+   "loss": 3.00602
+  },
+  {
+   "t": 151.99,
+   "step": 540,
+   "loss": 2.94602
+  },
+  {
+   "t": 162.22,
+   "step": 581,
+   "loss": 2.88537
+  },
+  {
+   "t": 172.38,
+   "step": 619,
+   "loss": 2.83887
+  },
+  {
+   "t": 182.49,
+   "step": 656,
+   "loss": 2.83666
+  },
+  {
+   "t": 192.52,
+   "step": 693,
+   "loss": 2.83977
+  },
+  {
+   "t": 202.76,
+   "step": 729,
+   "loss": 2.81789
+  },
+  {
+   "t": 212.95,
+   "step": 767,
+   "loss": 2.76054
+  },
+  {
+   "t": 223.09,
+   "step": 805,
+   "loss": 2.74107
+  },
+  {
+   "t": 233.37,
+   "step": 844,
+   "loss": 2.7242
+  },
+  {
+   "t": 243.54,
+   "step": 880,
+   "loss": 2.70333
+  },
+  {
+   "t": 253.58,
+   "step": 914,
+   "loss": 2.67448
+  },
+  {
+   "t": 263.63,
+   "step": 947,
+   "loss": 2.67318
+  },
+  {
+   "t": 273.67,
+   "step": 983,
+   "loss": 2.67518
+  },
+  {
+   "t": 283.85,
+   "step": 1016,
+   "loss": 2.67058
+  },
+  {
+   "t": 294.09,
+   "step": 1052,
+   "loss": 2.68051
+  }
+ ],
+ "eval_time_s": 0.780663567999909,
+ "train_mem_mb": 962.5078125,
+ "data_rss_mb": 396.1484375,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 2
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "9862980",
+ "timestamp": "2026-12-15T04:24:15+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "arch": "x86_64",
+  "isa": [
+   "avx2",
+   "fma",
+   "avx512f",
+   "avx512_vnni",
+   "avx_vnni",
+   "avx512_bf16",
+   "amx_tile"
+  ],
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1782-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 361758720,
+ "latency_bs1_1t_ms": 6.113726999501523,
+ "latency_bs1_ms": 3.7368244998106093,
+ "throughput_bs64": 562.7870268786845,
+ "infer_mem_mb": 0.0,
+ "gen_ms_per_token": 1.5621662968783312
+}

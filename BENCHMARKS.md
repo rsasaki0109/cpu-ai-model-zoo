@@ -147,14 +147,16 @@ Each model is trained from scratch for the *same wall-clock budget* on the task,
 
 | # | model | family | **val_bpc** ↓ | val nats | gen ms/token (1T) | params | FLOPs | steps | train samples/s | train mem MB | lat bs1 1T ms | lat bs1 ms | thrpt bs64 /s | infer mem MB |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | `gpt_nano` | transformer | **1.1180** | 0.775 | 0.84 | 820K | 239.5M | 15,337 | 273 | 444 | 3.53 | 2.16 | 947 | 0 |
-| 2 | `mingru` | rnn | **1.1210** | 0.777 | 0.55 | 951K | 239.5M | 10,936 | 194 | 645 | 4.82 | 3.67 | 774 | 0 |
-| 3 | `gated_retnet` | rnn | **1.1362** | 0.788 | 1.02 | 888K | 256.8M | 10,171 | 181 | 652 | 5.52 | 3.72 | 517 | 0 |
-| 4 | `lstm` | rnn | **1.1875** | 0.823 | 0.93 | 891K | 7.2M | 20,453 | 364 | 222 | 5.04 | 2.79 | 1,429 | 11 |
+| 1 | `mamba` | rnn | **1.0903** | 0.756 | 0.62 | 987K | 246.9M | 10,271 | 183 | 577 | 4.88 | 3.43 | 962 | 0 |
+| 2 | `rwkv7` | rnn | **1.0940** | 0.758 | 1.31 | 925K | 231.1M | 10,036 | 178 | 751 | 5.12 | 3.87 | 783 | 0 |
+| 3 | `gpt_nano` | transformer | **1.1180** | 0.775 | 0.84 | 820K | 239.5M | 15,337 | 273 | 444 | 3.53 | 2.16 | 947 | 0 |
+| 4 | `mingru` | rnn | **1.1210** | 0.777 | 0.55 | 951K | 239.5M | 10,936 | 194 | 645 | 4.82 | 3.67 | 774 | 0 |
+| 5 | `gated_retnet` | rnn | **1.1362** | 0.788 | 1.02 | 888K | 256.8M | 10,171 | 181 | 652 | 5.52 | 3.72 | 517 | 0 |
+| 6 | `lstm` | rnn | **1.1875** | 0.823 | 0.93 | 891K | 7.2M | 20,453 | 364 | 222 | 5.04 | 2.79 | 1,429 | 11 |
 
-<details><summary>Sample from <code>gpt_nano</code></summary>
+<details><summary>Sample from <code>mamba</code></summary>
 
-> Once upon a time, there was a boy named Spark. He was very dizzy and was a wonderful day in the woods. One day, he went for a walk with 
+> Once upon a time, there was a boy named Timmy. Timmy loved dinosaurs very much. One day, Timmy's mommy took him to the house. Timmy was 
 
 </details>
 
@@ -186,6 +188,26 @@ Each model is trained from scratch for the *same wall-clock budget* on the task,
 > Once upon a time, there was a little girl named Lily who loved to play outside. One day, she went to the park to play with her friends.
 > As they were walking, Lily saw a big tree. She looked up and saw a big tree with a big piece of water that he trusted. The man saw Lily crying and asked her what was wrong. Lily said no, but Miss Sue was too busy for her.
 > Susie was so sad and she hugged Lily's hand. She felt very sad and sad. She felt
+
+</details>
+
+## TinyStories with a 4096-token BPE (bits per byte; larger vocabulary = shorter sequences but a bigger embedding/head) - budget 300 s
+
+![tinystories_bpe4k quality vs latency](results/plots/tinystories_bpe4k_b300.svg)
+
+| # | model | family | **val_bpc** ↓ | val nats | gen ms/token (1T) | params | FLOPs | steps | train samples/s | train mem MB | lat bs1 1T ms | lat bs1 ms | thrpt bs64 /s | infer mem MB |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | `gpt_nano` | transformer | **0.9388** ± 0.0024 | 2.577 | 1.26 | 1.84M | 370.1M | 1,643 | 175 | 637 | 4.95 | 3.10 | 647 | 128 |
+| 2 | `mamba` | rnn | **0.9631** ± 0.0012 | 2.640 | 0.87 | 2.01M | 377.5M | 1,166 | 124 | 771 | 6.21 | 4.21 | 526 | 128 |
+| 3 | `gated_retnet` | rnn | **0.9879** ± 0.0010 | 2.706 | 0.99 | 1.91M | 387.4M | 1,355 | 144 | 878 | 7.34 | 3.94 | 508 | 85 |
+| 4 | `rwkv7` | rnn | **0.9931** ± 0.0087 | 2.727 | 1.56 | 1.95M | 361.8M | 1,103 | 118 | 962 | 6.16 | 3.91 | 524 | 85 |
+| 5 | `ngram` | count-based | **1.0759** ± 0.0000 | 2.945 | 5.82 | 92.53M | - | 1 | - | 1,828 | 301.06 | 291.82 | 2 | 4,640 |
+
+<details><summary>Sample from <code>gpt_nano</code></summary>
+
+> Once upon a time, there was a little boy named Timmy. Timmy loved to play outside and play in the park. He would kick the flowers and run around the park.
+> One day, Timmy stumbled upon a bird. The bird flew to the nest and found cool clothes. The bird picked the bird and flew to the tree. Timmy wanted to try it but he said no. But the bird was too late. 
+> Timmy was sad. He wished he could have no choice. He wanted to help him, so he quitated. His mom saw him and Timmy decided to get a tube
 
 </details>
 

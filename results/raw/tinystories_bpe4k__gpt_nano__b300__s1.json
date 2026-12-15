@@ -1,0 +1,221 @@
+{
+ "task": "tinystories_bpe4k",
+ "model": "gpt_nano",
+ "family": "transformer",
+ "tags": [],
+ "budget_s": 300.0,
+ "seed": 1,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 0.9379447457001411,
+ "metrics": {
+  "val_loss": 2.5676196217536926,
+  "val_bpc": 0.9379447457001411,
+  "val_bits_per_token": 3.7042920951932485,
+  "bytes_per_token": 3.949371337890625,
+  "sample": "Once upon a time, there was a little boy named Tim. Tim loved to play outside in the sun. One day, Tim saw a big rock on the ground. The rock was big and strong. Tim wanted to eat it, so it started to rain and cool.\nTim saw the rock and it felt like he felt like a horn. His name was Lily, a boy named Tim. Tim loved playing with his toy gun, but he loved it.\nTim knew Tim was going to the river to play with his friends. He went outside and saw a big building. The pond was so high! Tim"
+ },
+ "params": 1840256,
+ "model_size_mb": 7.08251953125,
+ "train_time_s": 300.0893061699999,
+ "steps": 1670,
+ "samples_per_s": 178.08032109523546,
+ "train_logs": {
+  "train_time_s": 300.0893061699999,
+  "steps": 1670,
+  "samples": 53440,
+  "samples_per_s": 178.08032109523546,
+  "final_train_loss": 2.500462005270916,
+  "train_peak_rss_mb": 1032.77734375
+ },
+ "history": [
+  {
+   "t": 10.06,
+   "step": 55,
+   "loss": 5.81768
+  },
+  {
+   "t": 20.08,
+   "step": 108,
+   "loss": 4.17958
+  },
+  {
+   "t": 30.14,
+   "step": 162,
+   "loss": 3.69024
+  },
+  {
+   "t": 40.24,
+   "step": 219,
+   "loss": 3.4359
+  },
+  {
+   "t": 50.41,
+   "step": 282,
+   "loss": 3.27704
+  },
+  {
+   "t": 60.44,
+   "step": 334,
+   "loss": 3.17627
+  },
+  {
+   "t": 70.6,
+   "step": 388,
+   "loss": 3.11428
+  },
+  {
+   "t": 80.62,
+   "step": 442,
+   "loss": 3.05611
+  },
+  {
+   "t": 90.8,
+   "step": 499,
+   "loss": 3.00737
+  },
+  {
+   "t": 100.99,
+   "step": 552,
+   "loss": 2.93467
+  },
+  {
+   "t": 111.07,
+   "step": 607,
+   "loss": 2.89338
+  },
+  {
+   "t": 121.21,
+   "step": 662,
+   "loss": 2.85778
+  },
+  {
+   "t": 131.34,
+   "step": 716,
+   "loss": 2.81573
+  },
+  {
+   "t": 141.42,
+   "step": 773,
+   "loss": 2.77915
+  },
+  {
+   "t": 151.53,
+   "step": 827,
+   "loss": 2.77148
+  },
+  {
+   "t": 161.67,
+   "step": 885,
+   "loss": 2.75053
+  },
+  {
+   "t": 171.75,
+   "step": 947,
+   "loss": 2.69974
+  },
+  {
+   "t": 181.91,
+   "step": 1006,
+   "loss": 2.67653
+  },
+  {
+   "t": 191.93,
+   "step": 1070,
+   "loss": 2.63443
+  },
+  {
+   "t": 202.0,
+   "step": 1131,
+   "loss": 2.61836
+  },
+  {
+   "t": 212.12,
+   "step": 1185,
+   "loss": 2.60048
+  },
+  {
+   "t": 222.22,
+   "step": 1238,
+   "loss": 2.57318
+  },
+  {
+   "t": 232.37,
+   "step": 1292,
+   "loss": 2.56725
+  },
+  {
+   "t": 242.48,
+   "step": 1346,
+   "loss": 2.56242
+  },
+  {
+   "t": 252.53,
+   "step": 1404,
+   "loss": 2.51919
+  },
+  {
+   "t": 262.6,
+   "step": 1459,
+   "loss": 2.5174
+  },
+  {
+   "t": 272.72,
+   "step": 1520,
+   "loss": 2.54162
+  },
+  {
+   "t": 282.8,
+   "step": 1579,
+   "loss": 2.48805
+  },
+  {
+   "t": 292.9,
+   "step": 1632,
+   "loss": 2.52494
+  }
+ ],
+ "eval_time_s": 0.5837170900003912,
+ "train_mem_mb": 636.6875,
+ "data_rss_mb": 396.08984375,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 1
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "9862980",
+ "timestamp": "2026-12-15T03:33:01+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "arch": "x86_64",
+  "isa": [
+   "avx2",
+   "fma",
+   "avx512f",
+   "avx512_vnni",
+   "avx_vnni",
+   "avx512_bf16",
+   "amx_tile"
+  ],
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1782-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 370147328,
+ "latency_bs1_1t_ms": 4.749411500597489,
+ "latency_bs1_ms": 3.1069890001163003,
+ "throughput_bs64": 632.8608423956574,
+ "infer_mem_mb": 127.6953125,
+ "gen_ms_per_token": 1.2323708281201107
+}

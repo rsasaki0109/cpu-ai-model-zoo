@@ -1,0 +1,223 @@
+{
+ "task": "tinystories_bpe4k",
+ "model": "mamba",
+ "family": "rnn",
+ "tags": [
+  "modern-rnn"
+ ],
+ "budget_s": 300.0,
+ "seed": 0,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 0.9623502033229255,
+ "metrics": {
+  "val_loss": 2.634429454803467,
+  "val_bpc": 0.9623502033229255,
+  "val_bits_per_token": 3.800678310016777,
+  "bytes_per_token": 3.949371337890625,
+  "sample": "Once upon a time, there was a little boy named Jack. He loved to play with his toys in the park. He would run and jump and run around the river.\nOne day, he heard a loud voice. It was a drain! The fire was very loud. The tiny fish stopped their problem and looked around.\n\"Please, what is to do?\" Sally asked.\nHe ran to the door and saw a man who was sitting on a branch. Tim was anxious because he had to open the door for his house!\nTim took a deep breath and a little bit, the car started"
+ },
+ "params": 2007168,
+ "model_size_mb": 7.65673828125,
+ "train_time_s": 300.14416991300004,
+ "steps": 1177,
+ "samples_per_s": 125.4863621402918,
+ "train_logs": {
+  "train_time_s": 300.14416991300004,
+  "steps": 1177,
+  "samples": 37664,
+  "samples_per_s": 125.4863621402918,
+  "final_train_loss": 2.5743045037224817,
+  "train_peak_rss_mb": 1171.84765625
+ },
+ "history": [
+  {
+   "t": 10.2,
+   "step": 44,
+   "loss": 6.25218
+  },
+  {
+   "t": 20.21,
+   "step": 84,
+   "loss": 4.39723
+  },
+  {
+   "t": 30.3,
+   "step": 126,
+   "loss": 3.81827
+  },
+  {
+   "t": 40.41,
+   "step": 166,
+   "loss": 3.57627
+  },
+  {
+   "t": 50.65,
+   "step": 208,
+   "loss": 3.39065
+  },
+  {
+   "t": 60.86,
+   "step": 250,
+   "loss": 3.28838
+  },
+  {
+   "t": 70.91,
+   "step": 292,
+   "loss": 3.19367
+  },
+  {
+   "t": 81.11,
+   "step": 330,
+   "loss": 3.09482
+  },
+  {
+   "t": 91.16,
+   "step": 369,
+   "loss": 3.05775
+  },
+  {
+   "t": 101.27,
+   "step": 407,
+   "loss": 3.01461
+  },
+  {
+   "t": 111.55,
+   "step": 445,
+   "loss": 2.9534
+  },
+  {
+   "t": 121.73,
+   "step": 483,
+   "loss": 2.91841
+  },
+  {
+   "t": 131.84,
+   "step": 523,
+   "loss": 2.86427
+  },
+  {
+   "t": 141.93,
+   "step": 561,
+   "loss": 2.84385
+  },
+  {
+   "t": 152.12,
+   "step": 599,
+   "loss": 2.80854
+  },
+  {
+   "t": 162.15,
+   "step": 637,
+   "loss": 2.78438
+  },
+  {
+   "t": 172.32,
+   "step": 676,
+   "loss": 2.73893
+  },
+  {
+   "t": 182.42,
+   "step": 714,
+   "loss": 2.72505
+  },
+  {
+   "t": 192.62,
+   "step": 752,
+   "loss": 2.72612
+  },
+  {
+   "t": 202.63,
+   "step": 791,
+   "loss": 2.67766
+  },
+  {
+   "t": 212.86,
+   "step": 835,
+   "loss": 2.65152
+  },
+  {
+   "t": 223.1,
+   "step": 875,
+   "loss": 2.63736
+  },
+  {
+   "t": 233.16,
+   "step": 915,
+   "loss": 2.61403
+  },
+  {
+   "t": 243.4,
+   "step": 956,
+   "loss": 2.6205
+  },
+  {
+   "t": 253.49,
+   "step": 996,
+   "loss": 2.59174
+  },
+  {
+   "t": 263.57,
+   "step": 1034,
+   "loss": 2.59206
+  },
+  {
+   "t": 273.61,
+   "step": 1073,
+   "loss": 2.58717
+  },
+  {
+   "t": 283.76,
+   "step": 1114,
+   "loss": 2.56454
+  },
+  {
+   "t": 293.86,
+   "step": 1153,
+   "loss": 2.57496
+  }
+ ],
+ "eval_time_s": 0.6337760790001994,
+ "train_mem_mb": 775.61328125,
+ "data_rss_mb": 396.234375,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 0
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "9862980",
+ "timestamp": "2026-12-15T03:58:37+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "arch": "x86_64",
+  "isa": [
+   "avx2",
+   "fma",
+   "avx512f",
+   "avx512_vnni",
+   "avx_vnni",
+   "avx512_bf16",
+   "amx_tile"
+  ],
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1782-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 377511936,
+ "latency_bs1_1t_ms": 5.995231500037335,
+ "latency_bs1_ms": 3.8629974997093086,
+ "throughput_bs64": 579.9452538932396,
+ "infer_mem_mb": 127.51953125,
+ "gen_ms_per_token": 1.2083018906281495
+}

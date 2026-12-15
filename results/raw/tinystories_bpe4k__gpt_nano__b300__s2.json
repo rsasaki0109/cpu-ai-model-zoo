@@ -1,0 +1,221 @@
+{
+ "task": "tinystories_bpe4k",
+ "model": "gpt_nano",
+ "family": "transformer",
+ "tags": [],
+ "budget_s": 300.0,
+ "seed": 2,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 0.9415114062724516,
+ "metrics": {
+  "val_loss": 2.57738333940506,
+  "val_bpc": 0.9415114062724516,
+  "val_bits_per_token": 3.718378162229516,
+  "bytes_per_token": 3.949371337890625,
+  "sample": "Once upon a time, there was a little boy named Timmy. Timmy loved to play outside and play in the park. He would kick the flowers and run around the park.\nOne day, Timmy stumbled upon a bird. The bird flew to the nest and found cool clothes. The bird picked the bird and flew to the tree. Timmy wanted to try it but he said no. But the bird was too late. \nTimmy was sad. He wished he could have no choice. He wanted to help him, so he quitated. His mom saw him and Timmy decided to get a tube"
+ },
+ "params": 1840256,
+ "model_size_mb": 7.08251953125,
+ "train_time_s": 300.13404292199994,
+ "steps": 1608,
+ "samples_per_s": 171.44339742017402,
+ "train_logs": {
+  "train_time_s": 300.13404292199994,
+  "steps": 1608,
+  "samples": 51456,
+  "samples_per_s": 171.44339742017402,
+  "final_train_loss": 2.521486849658401,
+  "train_peak_rss_mb": 1036.515625
+ },
+ "history": [
+  {
+   "t": 10.09,
+   "step": 56,
+   "loss": 5.77341
+  },
+  {
+   "t": 20.2,
+   "step": 110,
+   "loss": 4.1585
+  },
+  {
+   "t": 30.23,
+   "step": 163,
+   "loss": 3.70777
+  },
+  {
+   "t": 40.39,
+   "step": 219,
+   "loss": 3.49176
+  },
+  {
+   "t": 50.52,
+   "step": 274,
+   "loss": 3.34946
+  },
+  {
+   "t": 60.68,
+   "step": 328,
+   "loss": 3.23579
+  },
+  {
+   "t": 70.75,
+   "step": 381,
+   "loss": 3.15842
+  },
+  {
+   "t": 80.92,
+   "step": 436,
+   "loss": 3.08729
+  },
+  {
+   "t": 90.96,
+   "step": 490,
+   "loss": 3.01706
+  },
+  {
+   "t": 100.99,
+   "step": 545,
+   "loss": 2.96358
+  },
+  {
+   "t": 111.13,
+   "step": 600,
+   "loss": 2.90654
+  },
+  {
+   "t": 121.27,
+   "step": 656,
+   "loss": 2.86661
+  },
+  {
+   "t": 131.4,
+   "step": 709,
+   "loss": 2.85708
+  },
+  {
+   "t": 141.41,
+   "step": 762,
+   "loss": 2.8034
+  },
+  {
+   "t": 151.53,
+   "step": 817,
+   "loss": 2.75137
+  },
+  {
+   "t": 161.71,
+   "step": 873,
+   "loss": 2.72749
+  },
+  {
+   "t": 171.71,
+   "step": 928,
+   "loss": 2.68304
+  },
+  {
+   "t": 181.83,
+   "step": 983,
+   "loss": 2.67931
+  },
+  {
+   "t": 191.92,
+   "step": 1037,
+   "loss": 2.66781
+  },
+  {
+   "t": 202.1,
+   "step": 1093,
+   "loss": 2.6255
+  },
+  {
+   "t": 212.17,
+   "step": 1146,
+   "loss": 2.61613
+  },
+  {
+   "t": 222.21,
+   "step": 1197,
+   "loss": 2.59035
+  },
+  {
+   "t": 232.37,
+   "step": 1248,
+   "loss": 2.56924
+  },
+  {
+   "t": 242.51,
+   "step": 1302,
+   "loss": 2.54698
+  },
+  {
+   "t": 252.65,
+   "step": 1356,
+   "loss": 2.53796
+  },
+  {
+   "t": 262.72,
+   "step": 1412,
+   "loss": 2.55431
+  },
+  {
+   "t": 272.84,
+   "step": 1464,
+   "loss": 2.55586
+  },
+  {
+   "t": 283.0,
+   "step": 1517,
+   "loss": 2.52166
+  },
+  {
+   "t": 293.07,
+   "step": 1572,
+   "loss": 2.5095
+  }
+ ],
+ "eval_time_s": 0.6399853639995854,
+ "train_mem_mb": 640.40625,
+ "data_rss_mb": 396.109375,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 2
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "9862980",
+ "timestamp": "2026-12-15T03:38:08+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "arch": "x86_64",
+  "isa": [
+   "avx2",
+   "fma",
+   "avx512f",
+   "avx512_vnni",
+   "avx_vnni",
+   "avx512_bf16",
+   "amx_tile"
+  ],
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1782-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 370147328,
+ "latency_bs1_1t_ms": 5.379238000386977,
+ "latency_bs1_ms": 3.511046999847167,
+ "throughput_bs64": 618.6319722422894,
+ "infer_mem_mb": 127.68359375,
+ "gen_ms_per_token": 1.2587174687439528
+}

@@ -1,0 +1,221 @@
+{
+ "task": "tinystories_bpe4k",
+ "model": "gpt_nano",
+ "family": "transformer",
+ "tags": [],
+ "budget_s": 300.0,
+ "seed": 0,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 0.9370664058908095,
+ "metrics": {
+  "val_loss": 2.5652151703834534,
+  "val_bpc": 0.9370664058908095,
+  "val_bits_per_token": 3.700823205125346,
+  "bytes_per_token": 3.949371337890625,
+  "sample": "Once upon a time, there was a little boy named Tim. Tim loved to play with his toys in the park. He had a red ball that he could scream. Tim wanted to play with the ball, but he was too big for it.\nAt the cool, Tim was so excited that he started to cry. \"I'm okay, Tim. I'm glad you didn't have a haircut.\"\nTim took his friend to the store and Tim was very happy. They were best friends. The end. At the end of the day, and the little girl played together every day"
+ },
+ "params": 1840256,
+ "model_size_mb": 7.08251953125,
+ "train_time_s": 300.08755534600004,
+ "steps": 1652,
+ "samples_per_s": 176.16192027372801,
+ "train_logs": {
+  "train_time_s": 300.08755534600004,
+  "steps": 1652,
+  "samples": 52864,
+  "samples_per_s": 176.16192027372801,
+  "final_train_loss": 2.526215840688572,
+  "train_peak_rss_mb": 1030.234375
+ },
+ "history": [
+  {
+   "t": 10.06,
+   "step": 53,
+   "loss": 5.91757
+  },
+  {
+   "t": 20.1,
+   "step": 110,
+   "loss": 4.16074
+  },
+  {
+   "t": 30.12,
+   "step": 169,
+   "loss": 3.66521
+  },
+  {
+   "t": 40.17,
+   "step": 223,
+   "loss": 3.45061
+  },
+  {
+   "t": 50.3,
+   "step": 277,
+   "loss": 3.30988
+  },
+  {
+   "t": 60.38,
+   "step": 330,
+   "loss": 3.18194
+  },
+  {
+   "t": 70.49,
+   "step": 383,
+   "loss": 3.14694
+  },
+  {
+   "t": 80.53,
+   "step": 436,
+   "loss": 3.05497
+  },
+  {
+   "t": 90.58,
+   "step": 490,
+   "loss": 2.99825
+  },
+  {
+   "t": 100.7,
+   "step": 543,
+   "loss": 2.97451
+  },
+  {
+   "t": 110.84,
+   "step": 599,
+   "loss": 2.90635
+  },
+  {
+   "t": 120.87,
+   "step": 653,
+   "loss": 2.88199
+  },
+  {
+   "t": 130.89,
+   "step": 711,
+   "loss": 2.82669
+  },
+  {
+   "t": 140.92,
+   "step": 768,
+   "loss": 2.80532
+  },
+  {
+   "t": 151.1,
+   "step": 823,
+   "loss": 2.75315
+  },
+  {
+   "t": 161.14,
+   "step": 879,
+   "loss": 2.73829
+  },
+  {
+   "t": 171.23,
+   "step": 937,
+   "loss": 2.70602
+  },
+  {
+   "t": 181.4,
+   "step": 995,
+   "loss": 2.68635
+  },
+  {
+   "t": 191.55,
+   "step": 1052,
+   "loss": 2.64982
+  },
+  {
+   "t": 201.61,
+   "step": 1108,
+   "loss": 2.62399
+  },
+  {
+   "t": 211.72,
+   "step": 1160,
+   "loss": 2.60401
+  },
+  {
+   "t": 221.85,
+   "step": 1212,
+   "loss": 2.58792
+  },
+  {
+   "t": 231.89,
+   "step": 1264,
+   "loss": 2.55498
+  },
+  {
+   "t": 241.97,
+   "step": 1320,
+   "loss": 2.55879
+  },
+  {
+   "t": 252.06,
+   "step": 1379,
+   "loss": 2.54734
+  },
+  {
+   "t": 262.18,
+   "step": 1436,
+   "loss": 2.52092
+  },
+  {
+   "t": 272.19,
+   "step": 1491,
+   "loss": 2.55101
+  },
+  {
+   "t": 282.19,
+   "step": 1549,
+   "loss": 2.52801
+  },
+  {
+   "t": 292.25,
+   "step": 1609,
+   "loss": 2.52095
+  }
+ ],
+ "eval_time_s": 0.6105117939996489,
+ "train_mem_mb": 634.09375,
+ "data_rss_mb": 396.140625,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 0
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "9862980",
+ "timestamp": "2026-12-15T03:27:54+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "arch": "x86_64",
+  "isa": [
+   "avx2",
+   "fma",
+   "avx512f",
+   "avx512_vnni",
+   "avx_vnni",
+   "avx512_bf16",
+   "amx_tile"
+  ],
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1782-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 370147328,
+ "latency_bs1_1t_ms": 4.714370999863604,
+ "latency_bs1_ms": 2.693366999665159,
+ "throughput_bs64": 688.0155971453543,
+ "infer_mem_mb": 127.66796875,
+ "gen_ms_per_token": 1.079274078122694
+}
