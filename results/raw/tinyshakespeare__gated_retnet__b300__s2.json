@@ -10,175 +10,175 @@
  "threads": 4,
  "metric": "val_bpc",
  "higher_is_better": false,
- "score": 2.1664093865746192,
+ "score": 2.159356421058398,
  "metrics": {
-  "val_loss": 1.5016405582427979,
-  "val_bpc": 2.1664093865746192,
-  "sample": "ROMEO:\nThou makest Romeo?\n\nWARWICK:\nThat would helse, go cousin, how to her? hear me\nThe helps of service, and I postily wear.\n"
+  "val_loss": 1.4967518150806427,
+  "val_bpc": 2.159356421058398,
+  "sample": "ROMEO:\nThou must know sell me on meeting woman!\n\nLADY ANNE:\nDiscontent me to his head so hell!\nTherefore that's your waking and"
  },
  "params": 876064,
  "model_size_mb": 7.34197998046875,
- "train_time_s": 300.0793077610001,
- "steps": 2217,
- "samples_per_s": 236.41750085781908,
+ "train_time_s": 300.0170918079998,
+ "steps": 2422,
+ "samples_per_s": 258.3319487997697,
  "train_logs": {
-  "train_time_s": 300.0793077610001,
-  "steps": 2217,
-  "samples": 70944,
-  "samples_per_s": 236.41750085781908,
-  "final_train_loss": 1.2156598994944867,
-  "train_peak_rss_mb": 896.50390625
+  "train_time_s": 300.0170918079998,
+  "steps": 2422,
+  "samples": 77504,
+  "samples_per_s": 258.3319487997697,
+  "final_train_loss": 1.1968673333114244,
+  "train_peak_rss_mb": 756.77734375
  },
  "history": [
   {
-   "t": 10.08,
-   "step": 76,
-   "loss": 2.41286
+   "t": 10.05,
+   "step": 84,
+   "loss": 2.31812
   },
   {
-   "t": 20.09,
-   "step": 150,
-   "loss": 1.91118
+   "t": 20.13,
+   "step": 168,
+   "loss": 1.85875
   },
   {
-   "t": 30.18,
-   "step": 225,
-   "loss": 1.74115
+   "t": 30.21,
+   "step": 257,
+   "loss": 1.69859
   },
   {
-   "t": 40.2,
-   "step": 301,
-   "loss": 1.65675
+   "t": 40.23,
+   "step": 339,
+   "loss": 1.62165
   },
   {
-   "t": 50.27,
-   "step": 378,
-   "loss": 1.60243
+   "t": 50.29,
+   "step": 420,
+   "loss": 1.57658
   },
   {
    "t": 60.32,
-   "step": 451,
-   "loss": 1.555
+   "step": 499,
+   "loss": 1.52868
   },
   {
-   "t": 70.4,
-   "step": 528,
-   "loss": 1.51444
+   "t": 70.32,
+   "step": 574,
+   "loss": 1.49888
   },
   {
-   "t": 80.41,
-   "step": 603,
-   "loss": 1.49921
+   "t": 80.43,
+   "step": 654,
+   "loss": 1.48285
   },
   {
-   "t": 90.45,
-   "step": 677,
-   "loss": 1.46787
+   "t": 90.54,
+   "step": 735,
+   "loss": 1.44753
   },
   {
-   "t": 100.5,
-   "step": 753,
-   "loss": 1.44203
+   "t": 100.56,
+   "step": 813,
+   "loss": 1.43386
   },
   {
-   "t": 110.58,
-   "step": 829,
-   "loss": 1.42216
+   "t": 110.67,
+   "step": 890,
+   "loss": 1.40672
   },
   {
-   "t": 120.68,
-   "step": 906,
-   "loss": 1.40576
+   "t": 120.8,
+   "step": 970,
+   "loss": 1.39697
   },
   {
-   "t": 130.69,
-   "step": 981,
-   "loss": 1.39425
+   "t": 130.82,
+   "step": 1049,
+   "loss": 1.38162
   },
   {
-   "t": 140.72,
-   "step": 1053,
-   "loss": 1.37671
+   "t": 140.82,
+   "step": 1128,
+   "loss": 1.36303
   },
   {
-   "t": 150.83,
-   "step": 1126,
-   "loss": 1.36059
+   "t": 150.86,
+   "step": 1209,
+   "loss": 1.34039
   },
   {
-   "t": 160.94,
-   "step": 1200,
-   "loss": 1.33815
+   "t": 160.91,
+   "step": 1291,
+   "loss": 1.33049
   },
   {
-   "t": 171.03,
-   "step": 1274,
-   "loss": 1.32735
+   "t": 170.99,
+   "step": 1378,
+   "loss": 1.31729
   },
   {
    "t": 181.08,
-   "step": 1348,
-   "loss": 1.31286
+   "step": 1458,
+   "loss": 1.30204
   },
   {
-   "t": 191.17,
-   "step": 1426,
-   "loss": 1.30463
+   "t": 191.13,
+   "step": 1543,
+   "loss": 1.29018
   },
   {
-   "t": 201.29,
-   "step": 1500,
-   "loss": 1.28158
+   "t": 201.15,
+   "step": 1625,
+   "loss": 1.26925
   },
   {
-   "t": 211.34,
-   "step": 1572,
-   "loss": 1.27444
+   "t": 211.17,
+   "step": 1705,
+   "loss": 1.25135
   },
   {
-   "t": 221.48,
-   "step": 1645,
-   "loss": 1.25795
+   "t": 221.28,
+   "step": 1786,
+   "loss": 1.25018
   },
   {
-   "t": 231.61,
-   "step": 1718,
-   "loss": 1.2447
+   "t": 231.29,
+   "step": 1867,
+   "loss": 1.23373
   },
   {
-   "t": 241.61,
-   "step": 1792,
-   "loss": 1.23872
+   "t": 241.35,
+   "step": 1947,
+   "loss": 1.22407
   },
   {
-   "t": 251.72,
-   "step": 1865,
-   "loss": 1.22994
+   "t": 251.45,
+   "step": 2030,
+   "loss": 1.21969
   },
   {
-   "t": 261.83,
-   "step": 1938,
-   "loss": 1.22095
+   "t": 261.51,
+   "step": 2113,
+   "loss": 1.21273
   },
   {
-   "t": 271.9,
-   "step": 2009,
-   "loss": 1.22025
+   "t": 271.53,
+   "step": 2193,
+   "loss": 1.19956
   },
   {
-   "t": 281.97,
-   "step": 2081,
-   "loss": 1.22118
+   "t": 281.62,
+   "step": 2275,
+   "loss": 1.20562
   },
   {
-   "t": 291.98,
-   "step": 2156,
-   "loss": 1.21494
+   "t": 291.63,
+   "step": 2356,
+   "loss": 1.19612
   }
  ],
- "eval_time_s": 0.48560626100015725,
- "train_mem_mb": 660.99609375,
- "data_rss_mb": 235.5078125,
+ "eval_time_s": 0.40750242999956754,
+ "train_mem_mb": 520.44140625,
+ "data_rss_mb": 236.3359375,
  "recipe": {
   "optimizer": "adamw",
   "lr": 0.003,
@@ -191,21 +191,31 @@
  "hparams": {},
  "task_kwargs": {},
  "version": "0.1.0",
- "git": "0ba9fea",
- "timestamp": "2026-12-13T09:10:20+00:00",
+ "git": "9c61ed9",
+ "timestamp": "2026-12-15T07:25:22+00:00",
  "hardware": {
   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "arch": "x86_64",
+  "isa": [
+   "avx2",
+   "fma",
+   "avx512f",
+   "avx512_vnni",
+   "avx_vnni",
+   "avx512_bf16",
+   "amx_tile"
+  ],
   "logical_cores": 4,
   "torch_threads": 4,
   "mem_gb": 15.7,
   "python": "3.13.18",
   "torch": "2.15.0+cpu",
-  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+  "platform": "Linux-6.18.44-fc-v1782-x86_64-with-glibc2.39"
  },
- "flops_per_sample": 255361024,
- "latency_bs1_1t_ms": 5.315863999840076,
- "latency_bs1_ms": 3.5470279999572085,
- "throughput_bs64": 745.9131216096716,
+ "flops_per_sample": 221806592,
+ "latency_bs1_1t_ms": 4.0470594999533205,
+ "latency_bs1_ms": 2.785114000289468,
+ "throughput_bs64": 982.5787784682256,
  "infer_mem_mb": 0.0,
- "gen_ms_per_token": 0.8430879999963281
+ "gen_ms_per_token": 0.7605922187465808
 }

@@ -10,175 +10,175 @@
  "threads": 4,
  "metric": "val_bpc",
  "higher_is_better": false,
- "score": 1.3366053714232728,
+ "score": 1.329590930020845,
  "metrics": {
-  "val_loss": 0.92646424472332,
-  "val_bpc": 1.3366053714232728,
-  "sample": "Once upon a time, there was a bear who was strong to go to hidden with a big nice. His friends, who liked his friend, he butted he was o"
+  "val_loss": 0.9216022044420242,
+  "val_bpc": 1.329590930020845,
+  "sample": "Once upon a time, there was a bear who was very sniffing and the two friends. They wanted to make the forest and shared about the sky.\n<"
  },
  "params": 885504,
  "model_size_mb": 7.37799072265625,
- "train_time_s": 300.0777157319999,
- "steps": 2305,
- "samples_per_s": 245.80299080214016,
+ "train_time_s": 300.0609487920001,
+ "steps": 2498,
+ "samples_per_s": 266.3992109663394,
  "train_logs": {
-  "train_time_s": 300.0777157319999,
-  "steps": 2305,
-  "samples": 73760,
-  "samples_per_s": 245.80299080214016,
-  "final_train_loss": 0.9191331028823494,
-  "train_peak_rss_mb": 1482.06640625
+  "train_time_s": 300.0609487920001,
+  "steps": 2498,
+  "samples": 79936,
+  "samples_per_s": 266.3992109663394,
+  "final_train_loss": 0.9128598253183785,
+  "train_peak_rss_mb": 1424.375
  },
  "history": [
   {
-   "t": 10.07,
-   "step": 80,
-   "loss": 2.21431
+   "t": 10.06,
+   "step": 87,
+   "loss": 2.12233
   },
   {
-   "t": 20.14,
-   "step": 162,
-   "loss": 1.65873
+   "t": 20.06,
+   "step": 170,
+   "loss": 1.63896
   },
   {
-   "t": 30.24,
-   "step": 246,
-   "loss": 1.46567
+   "t": 30.15,
+   "step": 251,
+   "loss": 1.46148
   },
   {
-   "t": 40.35,
-   "step": 328,
-   "loss": 1.36925
+   "t": 40.24,
+   "step": 334,
+   "loss": 1.37533
   },
   {
-   "t": 50.52,
-   "step": 403,
-   "loss": 1.31987
+   "t": 50.3,
+   "step": 417,
+   "loss": 1.31637
   },
   {
-   "t": 60.54,
-   "step": 476,
-   "loss": 1.27265
+   "t": 60.35,
+   "step": 500,
+   "loss": 1.26148
   },
   {
-   "t": 70.57,
-   "step": 553,
-   "loss": 1.22907
+   "t": 70.39,
+   "step": 584,
+   "loss": 1.22816
   },
   {
-   "t": 80.65,
-   "step": 636,
-   "loss": 1.19356
+   "t": 80.45,
+   "step": 670,
+   "loss": 1.20123
   },
   {
-   "t": 90.65,
-   "step": 716,
-   "loss": 1.16177
+   "t": 90.57,
+   "step": 753,
+   "loss": 1.15374
   },
   {
-   "t": 100.75,
-   "step": 801,
-   "loss": 1.13621
+   "t": 100.64,
+   "step": 833,
+   "loss": 1.14487
   },
   {
-   "t": 110.77,
-   "step": 876,
-   "loss": 1.12144
+   "t": 110.67,
+   "step": 917,
+   "loss": 1.12913
   },
   {
-   "t": 120.79,
-   "step": 950,
-   "loss": 1.10604
+   "t": 120.71,
+   "step": 999,
+   "loss": 1.103
   },
   {
-   "t": 130.81,
-   "step": 1024,
-   "loss": 1.08086
+   "t": 130.79,
+   "step": 1083,
+   "loss": 1.07766
   },
   {
-   "t": 140.83,
-   "step": 1097,
-   "loss": 1.06724
+   "t": 140.85,
+   "step": 1167,
+   "loss": 1.06369
   },
   {
-   "t": 150.85,
-   "step": 1172,
-   "loss": 1.05229
+   "t": 150.92,
+   "step": 1251,
+   "loss": 1.03773
   },
   {
-   "t": 160.98,
-   "step": 1244,
-   "loss": 1.03103
+   "t": 160.99,
+   "step": 1335,
+   "loss": 1.02543
   },
   {
-   "t": 171.05,
-   "step": 1322,
-   "loss": 1.01957
+   "t": 171.01,
+   "step": 1419,
+   "loss": 1.00057
   },
   {
-   "t": 181.07,
-   "step": 1399,
-   "loss": 1.00092
+   "t": 181.11,
+   "step": 1502,
+   "loss": 0.99678
   },
   {
-   "t": 191.17,
-   "step": 1478,
-   "loss": 0.99293
+   "t": 191.16,
+   "step": 1585,
+   "loss": 0.98265
   },
   {
-   "t": 201.2,
-   "step": 1555,
-   "loss": 0.97592
+   "t": 201.27,
+   "step": 1669,
+   "loss": 0.97295
   },
   {
-   "t": 211.31,
-   "step": 1632,
-   "loss": 0.96468
+   "t": 211.37,
+   "step": 1754,
+   "loss": 0.95922
   },
   {
-   "t": 221.41,
-   "step": 1712,
-   "loss": 0.96152
+   "t": 221.39,
+   "step": 1838,
+   "loss": 0.96047
   },
   {
    "t": 231.47,
-   "step": 1791,
-   "loss": 0.95746
+   "step": 1923,
+   "loss": 0.9325
   },
   {
-   "t": 241.55,
-   "step": 1866,
-   "loss": 0.93832
+   "t": 241.58,
+   "step": 2007,
+   "loss": 0.93487
   },
   {
-   "t": 251.67,
-   "step": 1944,
-   "loss": 0.92719
+   "t": 251.68,
+   "step": 2092,
+   "loss": 0.92157
   },
   {
-   "t": 261.69,
-   "step": 2022,
-   "loss": 0.92715
+   "t": 261.73,
+   "step": 2175,
+   "loss": 0.91421
   },
   {
-   "t": 271.77,
-   "step": 2101,
-   "loss": 0.9189
+   "t": 271.85,
+   "step": 2258,
+   "loss": 0.91063
   },
   {
-   "t": 281.86,
-   "step": 2180,
-   "loss": 0.91736
+   "t": 281.95,
+   "step": 2341,
+   "loss": 0.91861
   },
   {
-   "t": 291.91,
-   "step": 2246,
-   "loss": 0.91769
+   "t": 292.02,
+   "step": 2428,
+   "loss": 0.90765
   }
  ],
- "eval_time_s": 0.5366566900001999,
- "train_mem_mb": 595.99609375,
- "data_rss_mb": 886.0703125,
+ "eval_time_s": 0.3186460859997169,
+ "train_mem_mb": 536.96875,
+ "data_rss_mb": 887.40625,
  "recipe": {
   "optimizer": "adamw",
   "lr": 0.003,
@@ -191,21 +191,31 @@
  "hparams": {},
  "task_kwargs": {},
  "version": "0.1.0",
- "git": "dc56754",
- "timestamp": "2026-12-13T14:44:15+00:00",
+ "git": "9c61ed9",
+ "timestamp": "2026-12-15T07:56:04+00:00",
  "hardware": {
   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "arch": "x86_64",
+  "isa": [
+   "avx2",
+   "fma",
+   "avx512f",
+   "avx512_vnni",
+   "avx_vnni",
+   "avx512_bf16",
+   "amx_tile"
+  ],
   "logical_cores": 4,
   "torch_threads": 4,
   "mem_gb": 15.7,
   "python": "3.13.18",
   "torch": "2.15.0+cpu",
-  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+  "platform": "Linux-6.18.44-fc-v1782-x86_64-with-glibc2.39"
  },
- "flops_per_sample": 256311296,
- "latency_bs1_1t_ms": 5.193902999963029,
- "latency_bs1_ms": 4.089802499947837,
- "throughput_bs64": 660.5076188874773,
+ "flops_per_sample": 222756864,
+ "latency_bs1_1t_ms": 3.697208499943372,
+ "latency_bs1_ms": 2.6180804998148233,
+ "throughput_bs64": 1088.8711633533783,
  "infer_mem_mb": 0.0,
- "gen_ms_per_token": 0.9040394375006144
+ "gen_ms_per_token": 0.7865525468702117
 }

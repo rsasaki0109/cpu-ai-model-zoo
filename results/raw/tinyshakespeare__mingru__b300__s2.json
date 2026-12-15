@@ -10,175 +10,175 @@
  "threads": 4,
  "metric": "val_bpc",
  "higher_is_better": false,
- "score": 2.156775305434249,
+ "score": 2.1746273625677848,
  "metrics": {
-  "val_loss": 1.4949627220630646,
-  "val_bpc": 2.156775305434249,
-  "sample": "ROMEO:\nThou must know the field a meaner wounds,\nThe true of thy hours bear chastisement,\nWhich good in strange the gilt of all"
+  "val_loss": 1.50733682513237,
+  "val_bpc": 2.1746273625677848,
+  "sample": "ROMEO:\nThou must know the field a meanary,\nAnd gelse than of thy house;\nThe changelo of the sense of your watchful reigns\nFrom "
  },
  "params": 939392,
  "model_size_mb": 3.58349609375,
- "train_time_s": 300.0987628409998,
- "steps": 2289,
- "samples_per_s": 244.0796466688825,
+ "train_time_s": 300.10149522999995,
+ "steps": 2519,
+ "samples_per_s": 268.60246043833087,
  "train_logs": {
-  "train_time_s": 300.0987628409998,
-  "steps": 2289,
-  "samples": 73248,
-  "samples_per_s": 244.0796466688825,
-  "final_train_loss": 1.2550399481977919,
-  "train_peak_rss_mb": 875.7109375
+  "train_time_s": 300.10149522999995,
+  "steps": 2519,
+  "samples": 80608,
+  "samples_per_s": 268.60246043833087,
+  "final_train_loss": 1.2383613577266541,
+  "train_peak_rss_mb": 757.015625
  },
  "history": [
   {
-   "t": 10.09,
-   "step": 80,
-   "loss": 2.62502
+   "t": 10.02,
+   "step": 84,
+   "loss": 2.59297
   },
   {
-   "t": 20.17,
-   "step": 157,
-   "loss": 2.12451
+   "t": 20.08,
+   "step": 165,
+   "loss": 2.10198
   },
   {
-   "t": 30.28,
-   "step": 240,
-   "loss": 1.886
+   "t": 30.18,
+   "step": 251,
+   "loss": 1.86384
   },
   {
-   "t": 40.31,
-   "step": 318,
-   "loss": 1.75356
+   "t": 40.2,
+   "step": 337,
+   "loss": 1.73045
   },
   {
-   "t": 50.38,
-   "step": 397,
-   "loss": 1.66376
+   "t": 50.31,
+   "step": 424,
+   "loss": 1.63729
   },
   {
-   "t": 60.49,
-   "step": 474,
-   "loss": 1.61341
+   "t": 60.32,
+   "step": 504,
+   "loss": 1.57736
   },
   {
-   "t": 70.51,
-   "step": 549,
-   "loss": 1.56241
+   "t": 70.45,
+   "step": 583,
+   "loss": 1.55244
   },
   {
-   "t": 80.55,
-   "step": 628,
-   "loss": 1.53267
+   "t": 80.53,
+   "step": 670,
+   "loss": 1.50911
   },
   {
-   "t": 90.59,
-   "step": 704,
-   "loss": 1.50604
+   "t": 90.6,
+   "step": 763,
+   "loss": 1.48123
   },
   {
-   "t": 100.62,
-   "step": 777,
-   "loss": 1.48463
+   "t": 100.69,
+   "step": 849,
+   "loss": 1.45227
   },
   {
-   "t": 110.7,
-   "step": 851,
-   "loss": 1.45843
+   "t": 110.74,
+   "step": 918,
+   "loss": 1.43537
   },
   {
-   "t": 120.83,
-   "step": 929,
-   "loss": 1.43016
+   "t": 120.8,
+   "step": 997,
+   "loss": 1.41685
   },
   {
-   "t": 130.88,
-   "step": 1005,
-   "loss": 1.42229
+   "t": 130.84,
+   "step": 1086,
+   "loss": 1.40536
   },
   {
-   "t": 140.89,
-   "step": 1080,
-   "loss": 1.40868
+   "t": 140.85,
+   "step": 1174,
+   "loss": 1.3735
   },
   {
-   "t": 151.01,
-   "step": 1155,
-   "loss": 1.37868
+   "t": 150.94,
+   "step": 1264,
+   "loss": 1.36849
   },
   {
-   "t": 161.06,
-   "step": 1233,
-   "loss": 1.37314
+   "t": 160.97,
+   "step": 1354,
+   "loss": 1.34674
   },
   {
-   "t": 171.08,
-   "step": 1308,
-   "loss": 1.35788
+   "t": 171.0,
+   "step": 1441,
+   "loss": 1.33729
   },
   {
-   "t": 181.14,
-   "step": 1387,
-   "loss": 1.35108
+   "t": 181.03,
+   "step": 1526,
+   "loss": 1.31858
   },
   {
-   "t": 191.24,
-   "step": 1467,
-   "loss": 1.33255
+   "t": 191.1,
+   "step": 1606,
+   "loss": 1.30092
   },
   {
-   "t": 201.36,
-   "step": 1546,
-   "loss": 1.31839
+   "t": 201.13,
+   "step": 1691,
+   "loss": 1.29406
   },
   {
-   "t": 211.41,
-   "step": 1624,
-   "loss": 1.29924
+   "t": 211.18,
+   "step": 1779,
+   "loss": 1.28517
   },
   {
-   "t": 221.47,
-   "step": 1700,
-   "loss": 1.28663
+   "t": 221.24,
+   "step": 1867,
+   "loss": 1.27374
   },
   {
-   "t": 231.6,
-   "step": 1777,
-   "loss": 1.28412
+   "t": 231.26,
+   "step": 1950,
+   "loss": 1.26496
   },
   {
-   "t": 241.66,
-   "step": 1852,
-   "loss": 1.28418
+   "t": 241.3,
+   "step": 2035,
+   "loss": 1.25821
   },
   {
-   "t": 251.74,
-   "step": 1926,
-   "loss": 1.26475
+   "t": 251.31,
+   "step": 2119,
+   "loss": 1.25658
   },
   {
-   "t": 261.85,
-   "step": 2002,
-   "loss": 1.26441
+   "t": 261.4,
+   "step": 2193,
+   "loss": 1.23655
   },
   {
-   "t": 271.97,
-   "step": 2077,
-   "loss": 1.25634
+   "t": 271.45,
+   "step": 2279,
+   "loss": 1.23601
   },
   {
-   "t": 282.08,
-   "step": 2153,
-   "loss": 1.25371
+   "t": 281.54,
+   "step": 2359,
+   "loss": 1.23256
   },
   {
-   "t": 292.17,
-   "step": 2230,
-   "loss": 1.24707
+   "t": 291.55,
+   "step": 2442,
+   "loss": 1.23036
   }
  ],
- "eval_time_s": 0.3405146230002174,
- "train_mem_mb": 640.29296875,
- "data_rss_mb": 235.41796875,
+ "eval_time_s": 0.28735669299999245,
+ "train_mem_mb": 520.5234375,
+ "data_rss_mb": 236.4921875,
  "recipe": {
   "optimizer": "adamw",
   "lr": 0.003,
@@ -191,21 +191,31 @@
  "hparams": {},
  "task_kwargs": {},
  "version": "0.1.0",
- "git": "0ba9fea",
- "timestamp": "2026-12-13T08:49:54+00:00",
+ "git": "9c61ed9",
+ "timestamp": "2026-12-15T06:54:42+00:00",
  "hardware": {
   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "arch": "x86_64",
+  "isa": [
+   "avx2",
+   "fma",
+   "avx512f",
+   "avx512_vnni",
+   "avx_vnni",
+   "avx512_bf16",
+   "amx_tile"
+  ],
   "logical_cores": 4,
   "torch_threads": 4,
   "mem_gb": 15.7,
   "python": "3.13.18",
   "torch": "2.15.0+cpu",
-  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+  "platform": "Linux-6.18.44-fc-v1782-x86_64-with-glibc2.39"
  },
  "flops_per_sample": 238059520,
- "latency_bs1_1t_ms": 4.474074499967173,
- "latency_bs1_ms": 3.4463274998870475,
- "throughput_bs64": 966.6451026790426,
+ "latency_bs1_1t_ms": 3.5989660000268486,
+ "latency_bs1_ms": 2.5053280000975064,
+ "throughput_bs64": 1017.7025785693097,
  "infer_mem_mb": 0.0,
- "gen_ms_per_token": 0.4769324531181951
+ "gen_ms_per_token": 0.4390648281287213
 }
