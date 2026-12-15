@@ -17,7 +17,12 @@ from ..registry import register_model
 class NGramLM:
     def __init__(self, spec, order=6):
         self.V = spec["vocab_size"]
-        self.order = order  # max n (context length order-1)
+        # (order)-gram codes are exact base-V integers in int64: cap the order so V**order fits
+        # (6 for bytes and BPE-1024, 5 for BPE-4096, 4 for BPE-8192)
+        fit = 1
+        while self.V ** (fit + 1) < 2 ** 63:
+            fit += 1
+        self.order = min(order, fit)  # max n (context length order-1)
         self.tables = []  # per context length k: (full_codes, counts, ctx_codes, ctx_tot, ctx_types, D)
         self.unigram = None
         self.max_len = spec["seq_len"]

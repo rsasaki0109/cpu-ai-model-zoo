@@ -1,0 +1,223 @@
+{
+ "task": "tinystories_bpe8k",
+ "model": "gated_retnet",
+ "family": "rnn",
+ "tags": [
+  "modern-rnn"
+ ],
+ "budget_s": 300.0,
+ "seed": 0,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 0.9868109260532334,
+ "metrics": {
+  "val_loss": 2.789458751678467,
+  "val_bpc": 0.9868109260532334,
+  "val_bits_per_token": 4.024338307810843,
+  "bytes_per_token": 4.078125,
+  "sample": "Once upon a time, there was a little boy called Max. Jack was very good at the park in the forest. He was very hungry and he was so happy.\nOne day, Bill saw a toy in his backyard. He wanted to get it. He thought it was a surprise for him and he ran to the butterfly. He wanted to help him fix it. He thought his friend took him to his toy car.\nHis friend, a kind of cat has white hair. He wanted to take it back home. He took it to the farmer and tried to destroy the fence. He showed it to Max"
+ },
+ "params": 2956576,
+ "model_size_mb": 15.27850341796875,
+ "train_time_s": 300.0394280659999,
+ "steps": 999,
+ "samples_per_s": 106.54599699132866,
+ "train_logs": {
+  "train_time_s": 300.0394280659999,
+  "steps": 999,
+  "samples": 31968,
+  "samples_per_s": 106.54599699132866,
+  "final_train_loss": 2.797141903624862,
+  "train_peak_rss_mb": 1333.0078125
+ },
+ "history": [
+  {
+   "t": 10.15,
+   "step": 34,
+   "loss": 7.28478
+  },
+  {
+   "t": 20.45,
+   "step": 67,
+   "loss": 4.98262
+  },
+  {
+   "t": 30.63,
+   "step": 99,
+   "loss": 4.22929
+  },
+  {
+   "t": 40.9,
+   "step": 132,
+   "loss": 3.8739
+  },
+  {
+   "t": 51.1,
+   "step": 164,
+   "loss": 3.72633
+  },
+  {
+   "t": 61.41,
+   "step": 199,
+   "loss": 3.56402
+  },
+  {
+   "t": 71.67,
+   "step": 233,
+   "loss": 3.49007
+  },
+  {
+   "t": 81.77,
+   "step": 267,
+   "loss": 3.3987
+  },
+  {
+   "t": 92.02,
+   "step": 302,
+   "loss": 3.34563
+  },
+  {
+   "t": 102.25,
+   "step": 337,
+   "loss": 3.26563
+  },
+  {
+   "t": 112.53,
+   "step": 371,
+   "loss": 3.2095
+  },
+  {
+   "t": 122.59,
+   "step": 402,
+   "loss": 3.16465
+  },
+  {
+   "t": 132.64,
+   "step": 436,
+   "loss": 3.12121
+  },
+  {
+   "t": 142.81,
+   "step": 468,
+   "loss": 3.09441
+  },
+  {
+   "t": 152.84,
+   "step": 501,
+   "loss": 3.04728
+  },
+  {
+   "t": 162.95,
+   "step": 535,
+   "loss": 3.0111
+  },
+  {
+   "t": 173.13,
+   "step": 571,
+   "loss": 2.98499
+  },
+  {
+   "t": 183.26,
+   "step": 604,
+   "loss": 2.9304
+  },
+  {
+   "t": 193.53,
+   "step": 637,
+   "loss": 2.91631
+  },
+  {
+   "t": 203.72,
+   "step": 670,
+   "loss": 2.89224
+  },
+  {
+   "t": 213.76,
+   "step": 704,
+   "loss": 2.88689
+  },
+  {
+   "t": 223.98,
+   "step": 738,
+   "loss": 2.86782
+  },
+  {
+   "t": 234.1,
+   "step": 772,
+   "loss": 2.85313
+  },
+  {
+   "t": 244.34,
+   "step": 807,
+   "loss": 2.82563
+  },
+  {
+   "t": 254.56,
+   "step": 843,
+   "loss": 2.81397
+  },
+  {
+   "t": 264.81,
+   "step": 877,
+   "loss": 2.81273
+  },
+  {
+   "t": 274.9,
+   "step": 912,
+   "loss": 2.82291
+  },
+  {
+   "t": 285.18,
+   "step": 946,
+   "loss": 2.80375
+  },
+  {
+   "t": 295.37,
+   "step": 983,
+   "loss": 2.78889
+  }
+ ],
+ "eval_time_s": 0.9887672140000632,
+ "train_mem_mb": 942.1953125,
+ "data_rss_mb": 390.8125,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 0
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "9b167a2",
+ "timestamp": "2026-12-15T12:00:32+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "arch": "x86_64",
+  "isa": [
+   "avx2",
+   "fma",
+   "avx512f",
+   "avx512_vnni",
+   "avx_vnni",
+   "avx512_bf16",
+   "amx_tile"
+  ],
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1782-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 488112128,
+ "latency_bs1_1t_ms": 5.770255000015823,
+ "latency_bs1_ms": 3.5745070001667045,
+ "throughput_bs64": 455.95382726596046,
+ "infer_mem_mb": 255.703125,
+ "gen_ms_per_token": 1.161053749999752
+}

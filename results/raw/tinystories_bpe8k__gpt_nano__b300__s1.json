@@ -1,0 +1,221 @@
+{
+ "task": "tinystories_bpe8k",
+ "model": "gpt_nano",
+ "family": "transformer",
+ "tags": [],
+ "budget_s": 300.0,
+ "seed": 1,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 0.9500602920841628,
+ "metrics": {
+  "val_loss": 2.685574233531952,
+  "val_bpc": 0.9500602920841628,
+  "val_bits_per_token": 3.874464628655726,
+  "bytes_per_token": 4.078125,
+  "sample": "Once upon a time, there was a big field. The sun was shining blue, blue, and beautiful flowers. Every day, it would not count to grow.\nOne day, a cute little boy named Tim saw a big, small cabin. Tim was excited to collect some of its beauty. He looked around and saw a big, dark sun. Tim was walking she saw a big castle. \"Why are you scared?\"\nHis dad said, \"I don't like it. I'm stuck in the sky!\"\nTim and Sam went to the park to play. They saw a big dog named"
+ },
+ "params": 2888832,
+ "model_size_mb": 11.08251953125,
+ "train_time_s": 300.25436305100004,
+ "steps": 1136,
+ "samples_per_s": 121.07068030790077,
+ "train_logs": {
+  "train_time_s": 300.25436305100004,
+  "steps": 1136,
+  "samples": 36352,
+  "samples_per_s": 121.07068030790077,
+  "final_train_loss": 2.6833212219380402,
+  "train_peak_rss_mb": 1229.21484375
+ },
+ "history": [
+  {
+   "t": 10.24,
+   "step": 41,
+   "loss": 6.8351
+  },
+  {
+   "t": 20.44,
+   "step": 78,
+   "loss": 4.76425
+  },
+  {
+   "t": 30.48,
+   "step": 119,
+   "loss": 3.97356
+  },
+  {
+   "t": 40.69,
+   "step": 160,
+   "loss": 3.66957
+  },
+  {
+   "t": 50.72,
+   "step": 198,
+   "loss": 3.52184
+  },
+  {
+   "t": 60.88,
+   "step": 238,
+   "loss": 3.41519
+  },
+  {
+   "t": 70.92,
+   "step": 276,
+   "loss": 3.33138
+  },
+  {
+   "t": 81.03,
+   "step": 315,
+   "loss": 3.26382
+  },
+  {
+   "t": 91.25,
+   "step": 355,
+   "loss": 3.17216
+  },
+  {
+   "t": 101.31,
+   "step": 395,
+   "loss": 3.15236
+  },
+  {
+   "t": 111.32,
+   "step": 433,
+   "loss": 3.06015
+  },
+  {
+   "t": 121.35,
+   "step": 472,
+   "loss": 3.05257
+  },
+  {
+   "t": 131.38,
+   "step": 511,
+   "loss": 3.00381
+  },
+  {
+   "t": 141.42,
+   "step": 551,
+   "loss": 2.94683
+  },
+  {
+   "t": 151.64,
+   "step": 588,
+   "loss": 2.94261
+  },
+  {
+   "t": 161.67,
+   "step": 625,
+   "loss": 2.89149
+  },
+  {
+   "t": 171.85,
+   "step": 662,
+   "loss": 2.87671
+  },
+  {
+   "t": 182.07,
+   "step": 700,
+   "loss": 2.82445
+  },
+  {
+   "t": 192.3,
+   "step": 737,
+   "loss": 2.80479
+  },
+  {
+   "t": 202.35,
+   "step": 770,
+   "loss": 2.79689
+  },
+  {
+   "t": 212.59,
+   "step": 810,
+   "loss": 2.77601
+  },
+  {
+   "t": 222.7,
+   "step": 849,
+   "loss": 2.74645
+  },
+  {
+   "t": 232.72,
+   "step": 888,
+   "loss": 2.71505
+  },
+  {
+   "t": 242.83,
+   "step": 925,
+   "loss": 2.76209
+  },
+  {
+   "t": 252.95,
+   "step": 961,
+   "loss": 2.71417
+  },
+  {
+   "t": 263.06,
+   "step": 998,
+   "loss": 2.69847
+  },
+  {
+   "t": 273.16,
+   "step": 1034,
+   "loss": 2.69607
+  },
+  {
+   "t": 283.38,
+   "step": 1075,
+   "loss": 2.68942
+  },
+  {
+   "t": 293.65,
+   "step": 1112,
+   "loss": 2.69777
+  }
+ ],
+ "eval_time_s": 0.9109742580000102,
+ "train_mem_mb": 838.55078125,
+ "data_rss_mb": 390.6640625,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 1
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "9b167a2",
+ "timestamp": "2026-12-15T11:50:18+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "arch": "x86_64",
+  "isa": [
+   "avx2",
+   "fma",
+   "avx512f",
+   "avx512_vnni",
+   "avx_vnni",
+   "avx512_bf16",
+   "amx_tile"
+  ],
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1782-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 504365056,
+ "latency_bs1_1t_ms": 6.590144000028886,
+ "latency_bs1_ms": 3.3720000000130312,
+ "throughput_bs64": 521.0307805931355,
+ "infer_mem_mb": 258.71875,
+ "gen_ms_per_token": 1.0937758281261978
+}

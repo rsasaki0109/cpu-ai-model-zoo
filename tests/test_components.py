@@ -115,6 +115,25 @@ def test_ngram_probabilities_normalise():
     assert np.isfinite(m.eval_nll(T.corpus.val[:33][None]))
 
 
+def test_ngram_large_vocab_codes_fit_int64():
+    V = 8192  # 8192**6 would overflow int64 context codes: the order is capped instead
+
+    class C:
+        train = torch.randint(0, 64, (5_000,)) * 128 + 7  # sparse ids near the top of the vocabulary
+        val = torch.randint(0, 64, (200,)) * 128 + 7
+
+    class T:
+        corpus = C
+
+    m = NGramLM({"vocab_size": V, "seq_len": 16}, order=6)
+    assert m.order == 4
+    m.fit(T, {}, 1)
+    for fu, *_ in m.tables:
+        assert (fu >= 0).all()  # no silent wrap-around
+    total = m(C.val[:16][None]).exp().sum(-1)
+    assert torch.allclose(total, torch.ones_like(total), atol=1e-4)
+
+
 def test_kv_cache_matches_full_forward():
     from cpuzoo.models.sequence import GPT, LoopedGPT
 

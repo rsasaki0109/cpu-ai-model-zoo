@@ -1,0 +1,221 @@
+{
+ "task": "tinystories_bpe8k",
+ "model": "gpt_nano",
+ "family": "transformer",
+ "tags": [],
+ "budget_s": 300.0,
+ "seed": 2,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 0.9515964912009086,
+ "metrics": {
+  "val_loss": 2.689916670322418,
+  "val_bpc": 0.9515964912009086,
+  "val_bits_per_token": 3.8807294406787056,
+  "bytes_per_token": 4.078125,
+  "sample": "Once upon a time, there was a big house. It was a beautiful blue cat. The cat was very tall and loved to drink. One day, the cat decided to try something to fly away. \nThe little boy was so excited. He ran to the meadow and was very graceful. He shouted, \"Look, I am the best little birdie ever!\" she turned off on the grass and smiled. \nThe little boy was very grateful and promised all the white child to make her with the ornament. They both ran until it was time for her.\nThe little boy saw the beautiful song. He"
+ },
+ "params": 2888832,
+ "model_size_mb": 11.08251953125,
+ "train_time_s": 300.103723544,
+ "steps": 1103,
+ "samples_per_s": 117.61266932372814,
+ "train_logs": {
+  "train_time_s": 300.103723544,
+  "steps": 1103,
+  "samples": 35296,
+  "samples_per_s": 117.61266932372814,
+  "final_train_loss": 2.6935810929801547,
+  "train_peak_rss_mb": 1244.2265625
+ },
+ "history": [
+  {
+   "t": 10.2,
+   "step": 38,
+   "loss": 7.00935
+  },
+  {
+   "t": 20.36,
+   "step": 76,
+   "loss": 4.75187
+  },
+  {
+   "t": 30.45,
+   "step": 112,
+   "loss": 4.01754
+  },
+  {
+   "t": 40.56,
+   "step": 149,
+   "loss": 3.72006
+  },
+  {
+   "t": 50.66,
+   "step": 188,
+   "loss": 3.53711
+  },
+  {
+   "t": 60.74,
+   "step": 225,
+   "loss": 3.40702
+  },
+  {
+   "t": 70.97,
+   "step": 264,
+   "loss": 3.354
+  },
+  {
+   "t": 81.02,
+   "step": 299,
+   "loss": 3.27138
+  },
+  {
+   "t": 91.11,
+   "step": 336,
+   "loss": 3.20801
+  },
+  {
+   "t": 101.24,
+   "step": 375,
+   "loss": 3.12378
+  },
+  {
+   "t": 111.25,
+   "step": 412,
+   "loss": 3.07629
+  },
+  {
+   "t": 121.27,
+   "step": 449,
+   "loss": 3.04776
+  },
+  {
+   "t": 131.31,
+   "step": 487,
+   "loss": 3.0086
+  },
+  {
+   "t": 141.58,
+   "step": 525,
+   "loss": 2.98646
+  },
+  {
+   "t": 151.68,
+   "step": 562,
+   "loss": 2.92906
+  },
+  {
+   "t": 161.88,
+   "step": 598,
+   "loss": 2.90686
+  },
+  {
+   "t": 172.13,
+   "step": 634,
+   "loss": 2.87796
+  },
+  {
+   "t": 182.28,
+   "step": 670,
+   "loss": 2.85689
+  },
+  {
+   "t": 192.35,
+   "step": 705,
+   "loss": 2.81057
+  },
+  {
+   "t": 202.55,
+   "step": 742,
+   "loss": 2.80624
+  },
+  {
+   "t": 212.79,
+   "step": 778,
+   "loss": 2.76915
+  },
+  {
+   "t": 222.84,
+   "step": 815,
+   "loss": 2.78065
+  },
+  {
+   "t": 233.06,
+   "step": 853,
+   "loss": 2.76225
+  },
+  {
+   "t": 243.26,
+   "step": 893,
+   "loss": 2.73076
+  },
+  {
+   "t": 253.27,
+   "step": 930,
+   "loss": 2.74038
+  },
+  {
+   "t": 263.38,
+   "step": 966,
+   "loss": 2.69207
+  },
+  {
+   "t": 273.47,
+   "step": 1004,
+   "loss": 2.69022
+  },
+  {
+   "t": 283.66,
+   "step": 1042,
+   "loss": 2.67716
+  },
+  {
+   "t": 293.85,
+   "step": 1080,
+   "loss": 2.69576
+  }
+ ],
+ "eval_time_s": 0.8356340999999929,
+ "train_mem_mb": 853.5703125,
+ "data_rss_mb": 390.65625,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 2
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "9b167a2",
+ "timestamp": "2026-12-15T11:55:25+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "arch": "x86_64",
+  "isa": [
+   "avx2",
+   "fma",
+   "avx512f",
+   "avx512_vnni",
+   "avx_vnni",
+   "avx512_bf16",
+   "amx_tile"
+  ],
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1782-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 504365056,
+ "latency_bs1_1t_ms": 5.25782900001559,
+ "latency_bs1_ms": 3.0373770000551303,
+ "throughput_bs64": 524.8453334106342,
+ "infer_mem_mb": 255.62890625,
+ "gen_ms_per_token": 1.065962796873876
+}

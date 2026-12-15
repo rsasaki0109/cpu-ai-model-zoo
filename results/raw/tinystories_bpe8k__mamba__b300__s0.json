@@ -1,0 +1,223 @@
+{
+ "task": "tinystories_bpe8k",
+ "model": "mamba",
+ "family": "rnn",
+ "tags": [
+  "modern-rnn"
+ ],
+ "budget_s": 300.0,
+ "seed": 0,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 0.962903961722096,
+ "metrics": {
+  "val_loss": 2.7218799591064453,
+  "val_bpc": 0.962903961722096,
+  "val_bits_per_token": 3.926842718897923,
+  "bytes_per_token": 4.078125,
+  "sample": "Once upon a time, there was a big pile of water. It was blue and could never go out like again. \nOne day, it was so happy and he started to bake. He used a big, soft label back at the store. But then, he heard a loud noise. It was a big rock. The lion was scared and tried to steal she.\nThe animals quickly heard them and shouted as they stopped. The little boy said he was a white child. He wanted to take a nap, so he went outside to play. But the bunny was still very strong.\nThe other mouse"
+ },
+ "params": 3055744,
+ "model_size_mb": 11.65673828125,
+ "train_time_s": 300.1139062070001,
+ "steps": 915,
+ "samples_per_s": 97.56295657890793,
+ "train_logs": {
+  "train_time_s": 300.1139062070001,
+  "steps": 915,
+  "samples": 29280,
+  "samples_per_s": 97.56295657890793,
+  "final_train_loss": 2.7403266427051958,
+  "train_peak_rss_mb": 1384.46484375
+ },
+ "history": [
+  {
+   "t": 10.3,
+   "step": 30,
+   "loss": 7.46808
+  },
+  {
+   "t": 20.53,
+   "step": 59,
+   "loss": 5.10401
+  },
+  {
+   "t": 30.59,
+   "step": 88,
+   "loss": 4.17923
+  },
+  {
+   "t": 40.75,
+   "step": 120,
+   "loss": 3.77001
+  },
+  {
+   "t": 50.97,
+   "step": 151,
+   "loss": 3.59008
+  },
+  {
+   "t": 61.26,
+   "step": 183,
+   "loss": 3.46193
+  },
+  {
+   "t": 71.4,
+   "step": 214,
+   "loss": 3.37061
+  },
+  {
+   "t": 81.51,
+   "step": 244,
+   "loss": 3.30357
+  },
+  {
+   "t": 91.74,
+   "step": 277,
+   "loss": 3.22259
+  },
+  {
+   "t": 101.74,
+   "step": 308,
+   "loss": 3.15943
+  },
+  {
+   "t": 111.84,
+   "step": 340,
+   "loss": 3.10208
+  },
+  {
+   "t": 121.85,
+   "step": 369,
+   "loss": 3.0727
+  },
+  {
+   "t": 131.93,
+   "step": 399,
+   "loss": 3.03063
+  },
+  {
+   "t": 141.99,
+   "step": 428,
+   "loss": 2.99037
+  },
+  {
+   "t": 152.23,
+   "step": 459,
+   "loss": 2.95808
+  },
+  {
+   "t": 162.49,
+   "step": 489,
+   "loss": 2.93037
+  },
+  {
+   "t": 172.65,
+   "step": 521,
+   "loss": 2.88552
+  },
+  {
+   "t": 182.67,
+   "step": 552,
+   "loss": 2.85542
+  },
+  {
+   "t": 192.82,
+   "step": 584,
+   "loss": 2.84614
+  },
+  {
+   "t": 202.82,
+   "step": 620,
+   "loss": 2.7927
+  },
+  {
+   "t": 213.05,
+   "step": 652,
+   "loss": 2.80553
+  },
+  {
+   "t": 223.26,
+   "step": 683,
+   "loss": 2.78063
+  },
+  {
+   "t": 233.45,
+   "step": 713,
+   "loss": 2.77297
+  },
+  {
+   "t": 243.62,
+   "step": 744,
+   "loss": 2.77366
+  },
+  {
+   "t": 253.84,
+   "step": 776,
+   "loss": 2.72928
+  },
+  {
+   "t": 264.05,
+   "step": 808,
+   "loss": 2.7272
+  },
+  {
+   "t": 274.3,
+   "step": 839,
+   "loss": 2.72199
+  },
+  {
+   "t": 284.6,
+   "step": 869,
+   "loss": 2.73317
+  },
+  {
+   "t": 294.84,
+   "step": 899,
+   "loss": 2.75202
+  }
+ ],
+ "eval_time_s": 0.988539431999925,
+ "train_mem_mb": 993.63671875,
+ "data_rss_mb": 390.828125,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 0
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "9b167a2",
+ "timestamp": "2026-12-15T12:15:55+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "arch": "x86_64",
+  "isa": [
+   "avx2",
+   "fma",
+   "avx512f",
+   "avx512_vnni",
+   "avx_vnni",
+   "avx512_bf16",
+   "amx_tile"
+  ],
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1782-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 511729664,
+ "latency_bs1_1t_ms": 8.713904999922306,
+ "latency_bs1_ms": 5.214193500023612,
+ "throughput_bs64": 412.6749526601397,
+ "infer_mem_mb": 256.109375,
+ "gen_ms_per_token": 1.2802165468812632
+}

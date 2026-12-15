@@ -1,0 +1,223 @@
+{
+ "task": "tinystories_bpe8k",
+ "model": "gated_retnet",
+ "family": "rnn",
+ "tags": [
+  "modern-rnn"
+ ],
+ "budget_s": 300.0,
+ "seed": 2,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 0.977488280289222,
+ "metrics": {
+  "val_loss": 2.763106048107147,
+  "val_bpc": 0.977488280289222,
+  "val_bits_per_token": 3.986319393054483,
+  "bytes_per_token": 4.078125,
+  "sample": "Once upon a time, there was a little boy called Timmy. Timmy was very good at the park and he loved to learn new things.\nOne day, Timmy's mommy came to play with him. His mom was very excited because she didn't want to share. Lily was sad and wanted to help her.\n\"Lily, can we have them if she know how to be a good leave and learn to try it together?\" \nLily said, \"Yes, let's race out of the water and go inside. It's not beauty, but we should just show you how to keep"
+ },
+ "params": 2956576,
+ "model_size_mb": 15.27850341796875,
+ "train_time_s": 300.0027378739999,
+ "steps": 1059,
+ "samples_per_s": 112.95896910858475,
+ "train_logs": {
+  "train_time_s": 300.0027378739999,
+  "steps": 1059,
+  "samples": 33888,
+  "samples_per_s": 112.95896910858475,
+  "final_train_loss": 2.7576819496703013,
+  "train_peak_rss_mb": 1321.109375
+ },
+ "history": [
+  {
+   "t": 10.09,
+   "step": 35,
+   "loss": 7.18195
+  },
+  {
+   "t": 20.19,
+   "step": 71,
+   "loss": 4.88262
+  },
+  {
+   "t": 30.38,
+   "step": 105,
+   "loss": 4.16702
+  },
+  {
+   "t": 40.53,
+   "step": 138,
+   "loss": 3.85878
+  },
+  {
+   "t": 50.53,
+   "step": 171,
+   "loss": 3.67615
+  },
+  {
+   "t": 60.61,
+   "step": 206,
+   "loss": 3.53867
+  },
+  {
+   "t": 70.88,
+   "step": 240,
+   "loss": 3.44979
+  },
+  {
+   "t": 81.15,
+   "step": 276,
+   "loss": 3.37864
+  },
+  {
+   "t": 91.28,
+   "step": 314,
+   "loss": 3.31017
+  },
+  {
+   "t": 101.4,
+   "step": 350,
+   "loss": 3.24483
+  },
+  {
+   "t": 111.43,
+   "step": 385,
+   "loss": 3.16568
+  },
+  {
+   "t": 121.52,
+   "step": 421,
+   "loss": 3.13706
+  },
+  {
+   "t": 131.69,
+   "step": 456,
+   "loss": 3.0791
+  },
+  {
+   "t": 141.98,
+   "step": 492,
+   "loss": 3.04559
+  },
+  {
+   "t": 152.26,
+   "step": 526,
+   "loss": 3.0335
+  },
+  {
+   "t": 162.49,
+   "step": 561,
+   "loss": 2.98663
+  },
+  {
+   "t": 172.69,
+   "step": 599,
+   "loss": 2.94905
+  },
+  {
+   "t": 182.84,
+   "step": 636,
+   "loss": 2.93302
+  },
+  {
+   "t": 193.1,
+   "step": 673,
+   "loss": 2.91547
+  },
+  {
+   "t": 203.15,
+   "step": 714,
+   "loss": 2.85941
+  },
+  {
+   "t": 213.15,
+   "step": 754,
+   "loss": 2.8651
+  },
+  {
+   "t": 223.33,
+   "step": 792,
+   "loss": 2.83406
+  },
+  {
+   "t": 233.51,
+   "step": 828,
+   "loss": 2.80681
+  },
+  {
+   "t": 243.52,
+   "step": 863,
+   "loss": 2.81245
+  },
+  {
+   "t": 253.6,
+   "step": 899,
+   "loss": 2.80299
+  },
+  {
+   "t": 263.75,
+   "step": 934,
+   "loss": 2.80667
+  },
+  {
+   "t": 273.99,
+   "step": 970,
+   "loss": 2.7739
+  },
+  {
+   "t": 284.03,
+   "step": 1004,
+   "loss": 2.76479
+  },
+  {
+   "t": 294.32,
+   "step": 1040,
+   "loss": 2.75748
+  }
+ ],
+ "eval_time_s": 0.872898277999866,
+ "train_mem_mb": 930.30078125,
+ "data_rss_mb": 390.80859375,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 2
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "9b167a2",
+ "timestamp": "2026-12-15T12:10:48+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "arch": "x86_64",
+  "isa": [
+   "avx2",
+   "fma",
+   "avx512f",
+   "avx512_vnni",
+   "avx_vnni",
+   "avx512_bf16",
+   "amx_tile"
+  ],
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1782-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 488112128,
+ "latency_bs1_1t_ms": 7.295540499967501,
+ "latency_bs1_ms": 4.2861359997914406,
+ "throughput_bs64": 431.8883902149031,
+ "infer_mem_mb": 258.375,
+ "gen_ms_per_token": 1.3702924218783608
+}
