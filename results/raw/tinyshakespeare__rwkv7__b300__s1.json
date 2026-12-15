@@ -10,175 +10,175 @@
  "threads": 4,
  "metric": "val_bpc",
  "higher_is_better": false,
- "score": 2.226636335045568,
+ "score": 2.148072252374325,
  "metrics": {
-  "val_loss": 1.543386697769165,
-  "val_bpc": 2.226636335045568,
-  "sample": "ROMEO:\nThou makest sweet treads and good words gels from honour,\nOr name and his head seements of the contrate,\nAnd yielded and"
+  "val_loss": 1.4889302253723145,
+  "val_bpc": 2.148072252374325,
+  "sample": "ROMEO:\nThou must keep solemnio, a meaning, in the strength\nAnd yet for me receive this being sorrow.\n\nRICHMOND:\nHe did keep and"
  },
  "params": 913280,
  "model_size_mb": 3.48388671875,
- "train_time_s": 300.20652941000003,
- "steps": 1103,
- "samples_per_s": 117.57239281026868,
+ "train_time_s": 300.0772376770001,
+ "steps": 1928,
+ "samples_per_s": 205.60039967579584,
  "train_logs": {
-  "train_time_s": 300.20652941000003,
-  "steps": 1103,
-  "samples": 35296,
-  "samples_per_s": 117.57239281026868,
-  "final_train_loss": 1.313950969897881,
-  "train_peak_rss_mb": 1398.85546875
+  "train_time_s": 300.0772376770001,
+  "steps": 1928,
+  "samples": 61696,
+  "samples_per_s": 205.60039967579584,
+  "final_train_loss": 1.1979627944586302,
+  "train_peak_rss_mb": 1008.6640625
  },
  "history": [
   {
-   "t": 10.27,
-   "step": 33,
-   "loss": 3.12091
+   "t": 10.14,
+   "step": 65,
+   "loss": 2.4714
   },
   {
-   "t": 20.36,
-   "step": 70,
-   "loss": 2.32161
+   "t": 20.26,
+   "step": 134,
+   "loss": 1.96001
   },
   {
-   "t": 30.41,
-   "step": 104,
-   "loss": 2.04214
+   "t": 30.29,
+   "step": 203,
+   "loss": 1.75899
   },
   {
-   "t": 40.51,
-   "step": 144,
-   "loss": 1.88148
+   "t": 40.42,
+   "step": 272,
+   "loss": 1.66629
   },
   {
-   "t": 50.61,
-   "step": 182,
-   "loss": 1.7913
+   "t": 50.44,
+   "step": 340,
+   "loss": 1.59399
   },
   {
-   "t": 60.69,
-   "step": 218,
-   "loss": 1.72129
+   "t": 60.49,
+   "step": 409,
+   "loss": 1.54914
   },
   {
-   "t": 70.86,
-   "step": 257,
-   "loss": 1.67938
+   "t": 70.55,
+   "step": 478,
+   "loss": 1.52442
   },
   {
-   "t": 80.98,
-   "step": 295,
-   "loss": 1.63983
+   "t": 80.61,
+   "step": 544,
+   "loss": 1.48954
   },
   {
-   "t": 91.13,
-   "step": 329,
-   "loss": 1.60004
+   "t": 90.63,
+   "step": 604,
+   "loss": 1.46205
   },
   {
-   "t": 101.2,
-   "step": 364,
-   "loss": 1.56393
+   "t": 100.71,
+   "step": 666,
+   "loss": 1.44219
   },
   {
-   "t": 111.28,
-   "step": 399,
-   "loss": 1.5427
+   "t": 110.8,
+   "step": 729,
+   "loss": 1.42258
   },
   {
-   "t": 121.37,
-   "step": 437,
-   "loss": 1.53285
+   "t": 120.85,
+   "step": 794,
+   "loss": 1.40362
   },
   {
-   "t": 131.49,
-   "step": 476,
-   "loss": 1.51234
-  },
-  {
-   "t": 141.72,
-   "step": 512,
-   "loss": 1.49546
-  },
-  {
-   "t": 151.78,
-   "step": 552,
-   "loss": 1.46903
-  },
-  {
-   "t": 161.84,
-   "step": 594,
-   "loss": 1.44408
-  },
-  {
-   "t": 172.07,
-   "step": 638,
-   "loss": 1.42321
-  },
-  {
-   "t": 182.23,
-   "step": 671,
-   "loss": 1.41822
-  },
-  {
-   "t": 192.32,
-   "step": 708,
-   "loss": 1.40007
-  },
-  {
-   "t": 202.65,
-   "step": 749,
-   "loss": 1.38972
-  },
-  {
-   "t": 212.87,
-   "step": 783,
-   "loss": 1.36746
-  },
-  {
-   "t": 223.03,
-   "step": 820,
-   "loss": 1.36104
-  },
-  {
-   "t": 233.04,
+   "t": 130.91,
    "step": 859,
-   "loss": 1.34415
+   "loss": 1.37892
   },
   {
-   "t": 243.18,
-   "step": 893,
-   "loss": 1.33705
+   "t": 141.04,
+   "step": 924,
+   "loss": 1.36361
   },
   {
-   "t": 253.31,
-   "step": 931,
-   "loss": 1.32298
+   "t": 151.05,
+   "step": 984,
+   "loss": 1.34758
   },
   {
-   "t": 263.6,
-   "step": 967,
-   "loss": 1.32051
+   "t": 161.12,
+   "step": 1043,
+   "loss": 1.3426
   },
   {
-   "t": 273.7,
-   "step": 1001,
-   "loss": 1.31815
+   "t": 171.24,
+   "step": 1104,
+   "loss": 1.32643
   },
   {
-   "t": 283.91,
-   "step": 1039,
-   "loss": 1.31387
+   "t": 181.35,
+   "step": 1161,
+   "loss": 1.30296
   },
   {
-   "t": 293.96,
-   "step": 1077,
-   "loss": 1.31663
+   "t": 191.44,
+   "step": 1221,
+   "loss": 1.29439
+  },
+  {
+   "t": 201.46,
+   "step": 1282,
+   "loss": 1.27547
+  },
+  {
+   "t": 211.49,
+   "step": 1345,
+   "loss": 1.2564
+  },
+  {
+   "t": 221.65,
+   "step": 1410,
+   "loss": 1.25211
+  },
+  {
+   "t": 231.77,
+   "step": 1476,
+   "loss": 1.23748
+  },
+  {
+   "t": 241.88,
+   "step": 1545,
+   "loss": 1.22843
+  },
+  {
+   "t": 251.98,
+   "step": 1612,
+   "loss": 1.21239
+  },
+  {
+   "t": 262.02,
+   "step": 1679,
+   "loss": 1.21426
+  },
+  {
+   "t": 272.12,
+   "step": 1746,
+   "loss": 1.21048
+  },
+  {
+   "t": 282.18,
+   "step": 1813,
+   "loss": 1.20634
+  },
+  {
+   "t": 292.23,
+   "step": 1877,
+   "loss": 1.20267
   }
  ],
- "eval_time_s": 0.7249002690000452,
- "train_mem_mb": 1162.41015625,
- "data_rss_mb": 236.4453125,
+ "eval_time_s": 0.4481107020001218,
+ "train_mem_mb": 772.328125,
+ "data_rss_mb": 236.3359375,
  "recipe": {
   "optimizer": "adamw",
   "lr": 0.003,
@@ -191,10 +191,10 @@
  "hparams": {},
  "task_kwargs": {},
  "version": "0.1.0",
- "git": "8e999d0",
- "timestamp": "2026-12-14T22:22:31+00:00",
+ "git": "6b18629",
+ "timestamp": "2026-12-15T00:34:51+00:00",
  "hardware": {
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
   "arch": "x86_64",
   "isa": [
    "avx2",
@@ -212,10 +212,10 @@
   "torch": "2.15.0+cpu",
   "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
  },
- "flops_per_sample": 305168384,
- "latency_bs1_1t_ms": 7.5987129998793534,
- "latency_bs1_ms": 9.544685500145533,
- "throughput_bs64": 342.3066224245734,
+ "flops_per_sample": 229670912,
+ "latency_bs1_1t_ms": 4.775986500021645,
+ "latency_bs1_ms": 3.5271620001822157,
+ "throughput_bs64": 948.3114263020677,
  "infer_mem_mb": 0.0,
- "gen_ms_per_token": 1.1058742656224751
+ "gen_ms_per_token": 1.137528000000998
 }

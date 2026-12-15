@@ -10,175 +10,175 @@
  "threads": 4,
  "metric": "val_bpc",
  "higher_is_better": false,
- "score": 2.1767051279685212,
+ "score": 2.170357979251441,
  "metrics": {
-  "val_loss": 1.5087770223617554,
-  "val_bpc": 2.1767051279685212,
-  "sample": "ROMEO:\nThou makest sweetly death, means your from strength\nAs we have weeping strange she haste.\nTo help that of the way we are"
+  "val_loss": 1.5043775141239166,
+  "val_bpc": 2.170357979251441,
+  "sample": "ROMEO:\nThou makest as some made a gentleman.\n\nISABELLA:\nNot unwief that here he hath been ever.\n\nGRUMIO:\nNay, go to, it shall c"
  },
  "params": 975232,
  "model_size_mb": 3.72021484375,
- "train_time_s": 300.30228685000003,
- "steps": 757,
- "samples_per_s": 80.66538638148901,
+ "train_time_s": 300.160379048,
+ "steps": 1859,
+ "samples_per_s": 198.18738298730295,
  "train_logs": {
-  "train_time_s": 300.30228685000003,
-  "steps": 757,
-  "samples": 24224,
-  "samples_per_s": 80.66538638148901,
-  "final_train_loss": 1.2885137182320983,
-  "train_peak_rss_mb": 1733.8828125
+  "train_time_s": 300.160379048,
+  "steps": 1859,
+  "samples": 59488,
+  "samples_per_s": 198.18738298730295,
+  "final_train_loss": 1.130916232658385,
+  "train_peak_rss_mb": 818.25
  },
  "history": [
   {
-   "t": 10.31,
-   "step": 30,
-   "loss": 3.18127
+   "t": 10.14,
+   "step": 62,
+   "loss": 2.42782
   },
   {
-   "t": 20.44,
-   "step": 58,
-   "loss": 2.34207
+   "t": 20.2,
+   "step": 124,
+   "loss": 1.7814
   },
   {
-   "t": 30.63,
-   "step": 82,
-   "loss": 1.99324
+   "t": 30.3,
+   "step": 189,
+   "loss": 1.60388
   },
   {
-   "t": 40.91,
-   "step": 107,
-   "loss": 1.81022
+   "t": 40.43,
+   "step": 253,
+   "loss": 1.52736
   },
   {
-   "t": 51.09,
-   "step": 133,
-   "loss": 1.7025
+   "t": 50.46,
+   "step": 319,
+   "loss": 1.47359
   },
   {
-   "t": 61.31,
-   "step": 160,
-   "loss": 1.63146
+   "t": 60.6,
+   "step": 387,
+   "loss": 1.44096
   },
   {
-   "t": 71.68,
-   "step": 185,
-   "loss": 1.59044
+   "t": 70.66,
+   "step": 454,
+   "loss": 1.41991
   },
   {
-   "t": 81.69,
-   "step": 209,
-   "loss": 1.56379
+   "t": 80.66,
+   "step": 520,
+   "loss": 1.39034
   },
   {
-   "t": 91.76,
-   "step": 235,
-   "loss": 1.52252
+   "t": 90.73,
+   "step": 588,
+   "loss": 1.36978
   },
   {
-   "t": 101.92,
-   "step": 259,
-   "loss": 1.50678
+   "t": 100.85,
+   "step": 654,
+   "loss": 1.35037
   },
   {
-   "t": 112.33,
-   "step": 284,
-   "loss": 1.47649
+   "t": 110.85,
+   "step": 717,
+   "loss": 1.34372
   },
   {
-   "t": 122.45,
-   "step": 312,
-   "loss": 1.45906
+   "t": 120.97,
+   "step": 781,
+   "loss": 1.31457
   },
   {
-   "t": 132.76,
-   "step": 339,
-   "loss": 1.43489
+   "t": 131.04,
+   "step": 844,
+   "loss": 1.29616
   },
   {
-   "t": 142.97,
-   "step": 367,
-   "loss": 1.41818
+   "t": 141.14,
+   "step": 908,
+   "loss": 1.29025
   },
   {
-   "t": 153.01,
-   "step": 392,
-   "loss": 1.41651
+   "t": 151.19,
+   "step": 972,
+   "loss": 1.2661
   },
   {
-   "t": 163.02,
-   "step": 416,
-   "loss": 1.40716
+   "t": 161.32,
+   "step": 1034,
+   "loss": 1.26102
   },
   {
-   "t": 173.34,
-   "step": 441,
-   "loss": 1.38712
+   "t": 171.37,
+   "step": 1097,
+   "loss": 1.2455
   },
   {
-   "t": 183.49,
-   "step": 465,
-   "loss": 1.37383
+   "t": 181.42,
+   "step": 1155,
+   "loss": 1.23314
   },
   {
-   "t": 193.66,
-   "step": 490,
-   "loss": 1.35883
+   "t": 191.48,
+   "step": 1210,
+   "loss": 1.22437
   },
   {
-   "t": 203.66,
-   "step": 516,
-   "loss": 1.34716
+   "t": 201.6,
+   "step": 1268,
+   "loss": 1.20589
   },
   {
-   "t": 213.91,
-   "step": 541,
-   "loss": 1.33223
+   "t": 211.62,
+   "step": 1328,
+   "loss": 1.19995
   },
   {
-   "t": 224.2,
-   "step": 566,
-   "loss": 1.32442
+   "t": 221.72,
+   "step": 1388,
+   "loss": 1.17738
   },
   {
-   "t": 234.39,
-   "step": 591,
-   "loss": 1.31205
+   "t": 231.81,
+   "step": 1447,
+   "loss": 1.17195
   },
   {
-   "t": 244.55,
-   "step": 616,
-   "loss": 1.29263
+   "t": 241.82,
+   "step": 1505,
+   "loss": 1.15455
   },
   {
-   "t": 254.86,
-   "step": 641,
-   "loss": 1.29438
+   "t": 251.89,
+   "step": 1569,
+   "loss": 1.15089
   },
   {
-   "t": 265.0,
-   "step": 669,
-   "loss": 1.28503
+   "t": 261.94,
+   "step": 1634,
+   "loss": 1.13747
   },
   {
-   "t": 275.24,
-   "step": 694,
-   "loss": 1.28749
+   "t": 271.96,
+   "step": 1688,
+   "loss": 1.13589
   },
   {
-   "t": 285.48,
-   "step": 719,
-   "loss": 1.29059
+   "t": 282.09,
+   "step": 1748,
+   "loss": 1.13223
   },
   {
-   "t": 295.63,
-   "step": 744,
-   "loss": 1.29229
+   "t": 292.13,
+   "step": 1809,
+   "loss": 1.13436
   }
  ],
- "eval_time_s": 0.9148874660000956,
- "train_mem_mb": 1497.3203125,
- "data_rss_mb": 236.5625,
+ "eval_time_s": 0.413883573000021,
+ "train_mem_mb": 581.73828125,
+ "data_rss_mb": 236.51171875,
  "recipe": {
   "optimizer": "adamw",
   "lr": 0.003,
@@ -191,10 +191,10 @@
  "hparams": {},
  "task_kwargs": {},
  "version": "0.1.0",
- "git": "8e999d0",
- "timestamp": "2026-12-14T22:01:59+00:00",
+ "git": "6b18629",
+ "timestamp": "2026-12-15T00:14:23+00:00",
  "hardware": {
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
   "arch": "x86_64",
   "isa": [
    "avx2",
@@ -213,9 +213,9 @@
   "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
  },
  "flops_per_sample": 245424128,
- "latency_bs1_1t_ms": 8.51375900003859,
- "latency_bs1_ms": 5.716005999943263,
- "throughput_bs64": 295.0677598213742,
+ "latency_bs1_1t_ms": 5.116708000059589,
+ "latency_bs1_ms": 4.053515999999036,
+ "throughput_bs64": 821.0420347356333,
  "infer_mem_mb": 0.0,
- "gen_ms_per_token": 0.759076859376151
+ "gen_ms_per_token": 0.8106779687508947
 }

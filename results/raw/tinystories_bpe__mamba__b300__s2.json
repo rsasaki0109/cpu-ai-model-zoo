@@ -10,177 +10,177 @@
  "threads": 4,
  "metric": "val_bpc",
  "higher_is_better": false,
- "score": 1.0851224446459788,
+ "score": 0.9801706160586298,
  "metrics": {
-  "val_loss": 2.298201620578766,
-  "val_bpc": 1.0851224446459788,
-  "val_bits_per_token": 3.3156040809719647,
+  "val_loss": 2.075922131538391,
+  "val_bpc": 0.9801706160586298,
+  "val_bits_per_token": 2.994922564442083,
   "bytes_per_token": 3.055511474609375,
-  "sample": "Once upon a time, there was a little girl named Lily who loved to play with the duck. One day, Lily's mom smiled and said, \"What do you want to play with me?\" \nSo, Benny smiled and said, \"I'm own the view!\" \nAs they walked, Max fell asleep and sent the stones and scolded off the table. The bull was really good to innuane a little onion, but the mouse was too hot as she came back to"
+  "sample": "Once upon a time, there was a little girl named Lily who loved to play outside. One day, she went to the park to play with her friends.\nAs they were walking, Lily saw a big tree. She looked up and saw a big tree with a big piece of water that he trusted. The man saw Lily crying and asked her what was wrong. Lily said no, but Miss Sue was too busy for her.\nSusie was so sad and she hugged Lily's hand. She felt very sad and sad. She felt"
  },
  "params": 1220736,
  "model_size_mb": 4.65673828125,
- "train_time_s": 300.27171094100004,
- "steps": 781,
- "samples_per_s": 83.23128383183138,
+ "train_time_s": 300.03314398199973,
+ "steps": 2090,
+ "samples_per_s": 222.9087063928258,
  "train_logs": {
-  "train_time_s": 300.27171094100004,
-  "steps": 781,
-  "samples": 24992,
-  "samples_per_s": 83.23128383183138,
-  "final_train_loss": 2.309174022602676,
-  "train_peak_rss_mb": 1954.3359375
+  "train_time_s": 300.03314398199973,
+  "steps": 2090,
+  "samples": 66880,
+  "samples_per_s": 222.9087063928258,
+  "final_train_loss": 2.0665859287959414,
+  "train_peak_rss_mb": 1076.6171875
  },
  "history": [
   {
-   "t": 10.15,
-   "step": 26,
-   "loss": 6.15247
+   "t": 10.09,
+   "step": 68,
+   "loss": 4.5985
   },
   {
-   "t": 20.27,
-   "step": 52,
-   "loss": 4.63561
+   "t": 20.18,
+   "step": 137,
+   "loss": 3.30681
   },
   {
-   "t": 30.39,
-   "step": 77,
-   "loss": 3.85525
+   "t": 30.23,
+   "step": 206,
+   "loss": 2.96371
   },
   {
-   "t": 40.54,
-   "step": 104,
-   "loss": 3.43228
+   "t": 40.33,
+   "step": 273,
+   "loss": 2.80911
   },
   {
-   "t": 50.81,
-   "step": 134,
-   "loss": 3.16897
+   "t": 50.41,
+   "step": 341,
+   "loss": 2.70752
   },
   {
-   "t": 61.2,
-   "step": 160,
-   "loss": 3.0395
+   "t": 60.44,
+   "step": 410,
+   "loss": 2.60011
   },
   {
-   "t": 71.57,
-   "step": 186,
-   "loss": 2.94418
+   "t": 70.51,
+   "step": 479,
+   "loss": 2.53127
   },
   {
-   "t": 81.6,
-   "step": 213,
-   "loss": 2.87052
+   "t": 80.63,
+   "step": 550,
+   "loss": 2.48548
   },
   {
-   "t": 91.66,
-   "step": 239,
-   "loss": 2.80647
+   "t": 90.76,
+   "step": 620,
+   "loss": 2.45429
   },
   {
-   "t": 102.06,
-   "step": 266,
-   "loss": 2.74515
+   "t": 100.79,
+   "step": 689,
+   "loss": 2.42673
   },
   {
-   "t": 112.35,
-   "step": 292,
-   "loss": 2.69777
+   "t": 110.81,
+   "step": 757,
+   "loss": 2.38219
   },
   {
-   "t": 122.52,
-   "step": 320,
-   "loss": 2.64317
+   "t": 120.82,
+   "step": 826,
+   "loss": 2.35337
   },
   {
-   "t": 132.8,
-   "step": 345,
-   "loss": 2.63747
+   "t": 130.83,
+   "step": 894,
+   "loss": 2.31236
   },
   {
-   "t": 142.96,
-   "step": 370,
-   "loss": 2.60094
+   "t": 140.92,
+   "step": 965,
+   "loss": 2.31162
   },
   {
-   "t": 153.2,
-   "step": 395,
-   "loss": 2.54064
+   "t": 151.07,
+   "step": 1035,
+   "loss": 2.26785
   },
   {
-   "t": 163.25,
-   "step": 421,
-   "loss": 2.52116
+   "t": 161.13,
+   "step": 1104,
+   "loss": 2.22772
   },
   {
-   "t": 173.51,
-   "step": 448,
-   "loss": 2.48732
+   "t": 171.16,
+   "step": 1174,
+   "loss": 2.21369
   },
   {
-   "t": 183.86,
-   "step": 477,
-   "loss": 2.44722
+   "t": 181.25,
+   "step": 1245,
+   "loss": 2.20472
   },
   {
-   "t": 193.92,
-   "step": 507,
-   "loss": 2.4297
+   "t": 191.32,
+   "step": 1317,
+   "loss": 2.19362
   },
   {
-   "t": 204.19,
-   "step": 534,
-   "loss": 2.40902
+   "t": 201.33,
+   "step": 1388,
+   "loss": 2.16292
   },
   {
-   "t": 214.39,
-   "step": 560,
-   "loss": 2.39113
+   "t": 211.37,
+   "step": 1459,
+   "loss": 2.13915
   },
   {
-   "t": 224.42,
-   "step": 585,
-   "loss": 2.3737
+   "t": 221.41,
+   "step": 1530,
+   "loss": 2.13377
   },
   {
-   "t": 234.73,
-   "step": 612,
-   "loss": 2.34484
+   "t": 231.48,
+   "step": 1602,
+   "loss": 2.11886
   },
   {
-   "t": 245.03,
-   "step": 638,
-   "loss": 2.3403
+   "t": 241.52,
+   "step": 1673,
+   "loss": 2.08927
   },
   {
-   "t": 255.35,
-   "step": 664,
-   "loss": 2.32879
+   "t": 251.57,
+   "step": 1745,
+   "loss": 2.08154
   },
   {
-   "t": 265.66,
-   "step": 691,
-   "loss": 2.32736
+   "t": 261.61,
+   "step": 1816,
+   "loss": 2.07666
   },
   {
-   "t": 276.06,
-   "step": 719,
-   "loss": 2.3126
+   "t": 271.75,
+   "step": 1888,
+   "loss": 2.08184
   },
   {
-   "t": 286.23,
-   "step": 746,
-   "loss": 2.32233
+   "t": 281.86,
+   "step": 1960,
+   "loss": 2.07237
   },
   {
-   "t": 296.51,
-   "step": 771,
-   "loss": 2.29785
+   "t": 291.99,
+   "step": 2032,
+   "loss": 2.07683
   }
  ],
- "eval_time_s": 0.9063666100000773,
- "train_mem_mb": 1511.0390625,
- "data_rss_mb": 443.296875,
+ "eval_time_s": 0.3516998830000375,
+ "train_mem_mb": 633.16015625,
+ "data_rss_mb": 443.45703125,
  "recipe": {
   "optimizer": "adamw",
   "lr": 0.003,
@@ -193,10 +193,10 @@
  "hparams": {},
  "task_kwargs": {},
  "version": "0.1.0",
- "git": "8e999d0",
- "timestamp": "2026-12-14T22:43:07+00:00",
+ "git": "6b18629",
+ "timestamp": "2026-12-15T00:55:22+00:00",
  "hardware": {
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
   "arch": "x86_64",
   "isa": [
    "avx2",
@@ -215,9 +215,9 @@
   "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
  },
  "flops_per_sample": 276848640,
- "latency_bs1_1t_ms": 8.752296999773534,
- "latency_bs1_ms": 6.897062999996706,
- "throughput_bs64": 286.52194887767337,
+ "latency_bs1_1t_ms": 4.309035500227765,
+ "latency_bs1_ms": 3.435536000324646,
+ "throughput_bs64": 1032.4727022647878,
  "infer_mem_mb": 0.0,
- "gen_ms_per_token": 0.9038412031259213
+ "gen_ms_per_token": 0.7100269062476627
 }
