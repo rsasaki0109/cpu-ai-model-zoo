@@ -41,7 +41,10 @@ class CharLM(Task):
         return self
 
     def spec(self):
-        return {"vocab_size": self.corpus.vocab_size, "seq_len": self.seq_len, "task": self.name}
+        if not hasattr(self, "_counts"):  # training token frequencies (adaptive softmax heads)
+            self._counts = torch.bincount(self.corpus.train.long(), minlength=self.corpus.vocab_size)
+        return {"vocab_size": self.corpus.vocab_size, "seq_len": self.seq_len, "task": self.name,
+                "token_counts": self._counts}
 
     def sample_batch(self, batch_size, gen, train=True):
         data = self.corpus.train if train else self.corpus.val
@@ -54,6 +57,10 @@ class CharLM(Task):
         if hasattr(model, "loss"):
             return model.loss(batch, recipe)
         x, y = batch
+        head = getattr(model, "head", None)
+        if getattr(head, "fused_loss", False):  # e.g. AdaptiveHead: the head returns the loss itself
+            with head.targets(y):
+                return model(x), {}
         logits = model(x)
         return F.cross_entropy(logits.reshape(-1, logits.size(-1)), y.reshape(-1)), {}
 

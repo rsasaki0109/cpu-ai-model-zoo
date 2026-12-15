@@ -485,3 +485,34 @@ def test_scan_kernels_isa_variants(flags, omp):
     r = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True,
                        cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     assert r.returncode == 0, r.stderr[-2000:]
+
+
+def test_adaptive_head_is_exact_and_fused_loss_matches():
+    """Adaptive softmax: normalised log-probs in token-id order; the fused training loss equals
+    cross-entropy on those log-probs; generation and evaluation work through the usual path."""
+    import torch.nn.functional as F
+
+    from cpuzoo.models.heads import AdaptiveHead
+    from cpuzoo.registry import build_model, get_task
+
+    torch.manual_seed(0)
+    counts = torch.randint(0, 1000, (300,))
+    head = AdaptiveHead(16, counts, cutoffs=[20, 100])
+    h, y = torch.randn(2, 7, 16), torch.randint(0, 300, (2, 7))
+    lp = head(h)
+    assert lp.shape == (2, 7, 300)
+    assert (lp.exp().sum(-1) - 1).abs().max() < 1e-5
+    with head.targets(y):
+        loss = head(h)
+    assert torch.allclose(loss, F.cross_entropy(lp.flatten(0, 1), y.flatten()), atol=1e-5)
+    # the most frequent id is served by the head cluster (rank 0)
+    assert head.rank[counts.argmax()] == 0
+
+    t = get_task("synthetic_text", seq_len=32, n_eval_windows=4).setup()
+    m = build_model("gpt_nano_adaptive", t)
+    x, yb = t.sample_batch(3, torch.Generator().manual_seed(0))
+    loss, _ = t.loss(m, (x, yb), {})
+    loss.backward()
+    assert torch.isfinite(loss) and m.head.asl.head.weight.grad is not None
+    assert m.generate(x[:1, :4], 5).shape == (1, 9)
+    assert t.evaluate(m, {})["val_bpc"] > 0

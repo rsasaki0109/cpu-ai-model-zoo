@@ -19,6 +19,7 @@ from ..kernels.scan import (
     selective_scan,
 )
 from ..registry import register_model
+from .heads import with_adaptive_head
 from .layers import Block, RMSNorm, SwiGLU, apply_rope, init_weights, rope_cache, scale_residual_init
 
 LM = ("lm",)
@@ -776,3 +777,20 @@ def mamba(spec, dim=128, depth=4, expand=2, d_state=4):
                 tags=("modern-rnn",))
 def rwkv7(spec, dim=128, depth=4, head_size=32):
     return MixerLM(spec, lambda d: RWKV7Mixer(d, head_size), dim, depth)
+
+
+# ----------------------------------------------------------------------------- adaptive-softmax variants
+def _register_adaptive(base):
+    builder = globals()[base]
+
+    @register_model(f"{base}_adaptive", family="rnn" if base != "gpt_nano" else "transformer", kinds=LM,
+                    description=f"`{base}` with an adaptive-softmax output layer (Grave et al. 2017) for large vocabularies",
+                    reference="Grave et al. 2017 'Efficient softmax approximation for GPUs'", tags=("adaptive-softmax",))
+    def build(spec, **hp):
+        return with_adaptive_head(builder(spec, **hp), spec)
+
+    return build
+
+
+for _base in ("gpt_nano", "mamba", "gated_retnet", "rwkv7"):
+    _register_adaptive(_base)

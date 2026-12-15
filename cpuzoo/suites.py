@@ -40,7 +40,9 @@ SUITES = {
     "tinystories": _runs("tinystories", LMS, 300),
     "tinystories_bpe": _runs("tinystories_bpe", LMS, 300),
     # vocabulary scaling: the strongest models of each family at a 4096-token BPE
-    "tinystories_bpe4k": _runs("tinystories_bpe4k", ["ngram", "gpt_nano", "gated_retnet", "mamba", "rwkv7"], 300),
+    "tinystories_bpe4k": _runs("tinystories_bpe4k", ["ngram", "gpt_nano", "gated_retnet", "mamba", "rwkv7",
+                                                     "gpt_nano_adaptive", "gated_retnet_adaptive", "mamba_adaptive",
+                                                     "rwkv7_adaptive"], 300),
     "tiny_imagenet": _runs("tiny_imagenet", VISION, 300),
     "addition": _runs("addition", ALGO, 180),
     "parity": _runs("parity", ALGO, 60),
