@@ -1,0 +1,225 @@
+{
+ "task": "tinystories_bpe4k",
+ "model": "mamba_adaptive",
+ "family": "rnn",
+ "tags": [
+  "adaptive-softmax"
+ ],
+ "budget_s": 300.0,
+ "seed": 0,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 0.9666470573470393,
+ "metrics": {
+  "val_loss": 2.6461920738220215,
+  "val_bpc": 0.9666470573470393,
+  "val_bits_per_token": 3.817648182142712,
+  "bytes_per_token": 3.949371337890625,
+  "sample": "Once upon a time, there was a little boy named Tim. He loved to play with his toys and his friends. One day, the cat was on the side of the park and he saw a big, soft bird. The cat was very scared because he was cool, but he didn't know it was going to be filled with the bird.\nThen, the dog saw that a boy in the park was near the window, but the dog stopped fighting. Lily knew Tim was anxious to help. She wanted to try some carrots, so she drove the cat inside. The cat was angry, but he didn"
+ },
+ "params": 1668480,
+ "model_size_mb": 6.39599609375,
+ "train_time_s": 300.101172262,
+ "steps": 1454,
+ "samples_per_s": 155.0410471551882,
+ "train_logs": {
+  "train_time_s": 300.101172262,
+  "steps": 1454,
+  "samples": 46528,
+  "samples_per_s": 155.0410471551882,
+  "final_train_loss": 2.591429214875597,
+  "train_peak_rss_mb": 1057.6328125
+ },
+ "history": [
+  {
+   "t": 10.1,
+   "step": 42,
+   "loss": 5.86487
+  },
+  {
+   "t": 20.16,
+   "step": 92,
+   "loss": 4.22174
+  },
+  {
+   "t": 30.46,
+   "step": 142,
+   "loss": 3.74709
+  },
+  {
+   "t": 40.57,
+   "step": 192,
+   "loss": 3.5406
+  },
+  {
+   "t": 50.58,
+   "step": 242,
+   "loss": 3.37009
+  },
+  {
+   "t": 60.74,
+   "step": 293,
+   "loss": 3.26571
+  },
+  {
+   "t": 70.82,
+   "step": 342,
+   "loss": 3.15896
+  },
+  {
+   "t": 80.87,
+   "step": 389,
+   "loss": 3.11712
+  },
+  {
+   "t": 90.97,
+   "step": 437,
+   "loss": 3.03854
+  },
+  {
+   "t": 101.08,
+   "step": 484,
+   "loss": 3.00442
+  },
+  {
+   "t": 111.14,
+   "step": 538,
+   "loss": 2.96665
+  },
+  {
+   "t": 121.23,
+   "step": 587,
+   "loss": 2.93698
+  },
+  {
+   "t": 131.34,
+   "step": 635,
+   "loss": 2.90511
+  },
+  {
+   "t": 141.34,
+   "step": 685,
+   "loss": 2.85299
+  },
+  {
+   "t": 151.37,
+   "step": 732,
+   "loss": 2.81927
+  },
+  {
+   "t": 161.38,
+   "step": 779,
+   "loss": 2.8044
+  },
+  {
+   "t": 171.71,
+   "step": 828,
+   "loss": 2.75804
+  },
+  {
+   "t": 181.73,
+   "step": 871,
+   "loss": 2.73916
+  },
+  {
+   "t": 191.91,
+   "step": 915,
+   "loss": 2.71265
+  },
+  {
+   "t": 201.94,
+   "step": 961,
+   "loss": 2.71416
+  },
+  {
+   "t": 212.0,
+   "step": 1005,
+   "loss": 2.67364
+  },
+  {
+   "t": 222.19,
+   "step": 1051,
+   "loss": 2.65538
+  },
+  {
+   "t": 232.39,
+   "step": 1102,
+   "loss": 2.63886
+  },
+  {
+   "t": 242.44,
+   "step": 1154,
+   "loss": 2.62899
+  },
+  {
+   "t": 252.47,
+   "step": 1210,
+   "loss": 2.61661
+  },
+  {
+   "t": 262.59,
+   "step": 1264,
+   "loss": 2.5966
+  },
+  {
+   "t": 272.64,
+   "step": 1314,
+   "loss": 2.6028
+  },
+  {
+   "t": 282.77,
+   "step": 1368,
+   "loss": 2.59268
+  },
+  {
+   "t": 292.95,
+   "step": 1419,
+   "loss": 2.58536
+  }
+ ],
+ "eval_time_s": 1.2639615279999816,
+ "train_mem_mb": 663.71484375,
+ "data_rss_mb": 393.91796875,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 0
+ },
+ "hparams": {
+  "head_size": 1024
+ },
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "f35d044",
+ "timestamp": "2026-12-15T14:26:40+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "arch": "x86_64",
+  "isa": [
+   "avx2",
+   "fma",
+   "avx512f",
+   "avx512_vnni",
+   "avx_vnni",
+   "avx512_bf16",
+   "amx_tile"
+  ],
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v1782-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 290807808,
+ "latency_bs1_1t_ms": 8.202809000010802,
+ "latency_bs1_ms": 6.542797000008704,
+ "throughput_bs64": 289.4324211679258,
+ "infer_mem_mb": 255.71484375,
+ "gen_ms_per_token": 1.4398973281259941
+}

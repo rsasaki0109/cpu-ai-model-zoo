@@ -284,8 +284,11 @@ model trained from scratch within the stated wall-clock budget. Latency = batch 
    every backbone, by 0.05-0.08 bpc (3 seeds): `gpt_nano` 0.950 → **0.873 ± 0.005**, the best
    LM in the zoo; `mamba` 0.965 → 0.918, `gated_retnet` 0.981 → 0.926, `rwkv7` 0.989 → 0.927.
    Larger vocabularies help only if the output layer scales with them. The 4K mixed result
-   (finding 16) may mean its 512-token head was too small rather than that the idea fails
-   for recurrent models; the cutoffs are untuned. `ngram` (4-gram) 1.017.
+   (finding 16) is *not* a too-small head: giving the 4K head 1,024 tokens (90% coverage, as
+   at 8K; 3 seeds, `results/adaptive_head1k/`) costs 7-16% of the steps and leaves `mamba`
+   (0.969) and `gated_retnet` (0.981) where they were, helps `rwkv7` (0.981 → 0.973) and hurts
+   `gpt_nano` (0.928 → 0.939). At 4K the full softmax is simply not expensive enough for
+   models that learn the most per step; at 8K it is for everyone. `ngram` (4-gram) 1.017.
 
 ## How the benchmark works
 
@@ -348,7 +351,7 @@ Details, benchmark rules and what a submission shares: [CONTRIBUTING.md](CONTRIB
 
 * Lookup-table ternary kernels (bitnet.cpp TL1/TL2) for CPUs without int8 dot-product
   instructions; Apple-silicon numbers for the NEON path (`i8mm` / `smmla` tiles).
-* 3-seed 1800 s runs; tuning the adaptive-softmax cutoffs (head size) per vocabulary and backbone; BPE-16K.
+* 3-seed 1800 s runs; BPE-16K; adaptive-softmax tail width (`div_value`) for recurrent backbones.
 * TD-MPC2-style latent world models trained for planning (the MPC benchmark is in).
 * More machines in [COMMUNITY.md](COMMUNITY.md) (x86 AVX-512/AMX, Apple M-series, ARM servers).
 
