@@ -330,6 +330,26 @@ Each model is trained from scratch for the *same wall-clock budget* on the task,
 
 </details>
 
+## tinystories_bpe8k - budget 1800 s
+
+![tinystories_bpe8k quality vs latency](results/plots/tinystories_bpe8k_b1800.svg)
+
+| # | model | family | **val_bpc** ↓ | params | FLOPs | steps | train samples/s | train mem MB | lat bs1 1T ms | lat bs1 ms | thrpt bs64 /s | infer mem MB |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | `gpt_nano_adaptive` | transformer | **0.7530** ± 0.0070 | 2.11M | 304.4M | 13,000 | 231 | 527 | 12.06 | 5.75 | 140 | 640 |
+| 2 | `mamba_adaptive` | rnn | **0.7539** ± 0.0057 | 2.27M | 311.8M | 8,954 | 159 | 673 | 13.78 | 7.41 | 145 | 650 |
+| 3 | `gpt_nano` | transformer | **0.7660** ± 0.0046 | 2.89M | 504.4M | 6,956 | 124 | 847 | 5.53 | 3.00 | 520 | 257 |
+
+<details><summary>Sample from <code>gpt_nano_adaptive</code></summary>
+
+> Once upon a time, there was a big truck. The truck was very heavy. It was thick and strong. Every day, it would event itdate to help people.
+> One day, a 3 year old boy came to the town. He was excited to collect some balloons. He wanted to show everyone how big it looked. He thought carefully and thought.
+> He asked his friend, "Is it a balloon!", it said. 
+> The little boy smiled and said, "You can have this one?" 
+> The kid smiled and said, "You can keep it. I'll take you
+
+</details>
+
 
 # Deployment backends
 

@@ -78,6 +78,7 @@ model trained from scratch within the stated wall-clock budget. Latency = batch 
 | TinyStories, BPE-1024, bits/byte (300 s, 3 seeds) | `mamba` **0.979 ± 0.002** | `gpt_nano` 0.992 ± 0.009 | `looped_gpt` 1.014, `ngram` 1.017 fitted in 4 s, `mingru` 1.019, `gated_retnet` 1.026, `rwkv7` 1.029; every model gains 0.25-0.44 bpc over byte level |
 | TinyStories, BPE-4096, bits/byte (300 s, 3 seeds) | `gpt_nano_adaptive` **0.928 ± 0.002** | `gpt_nano` 0.939 ± 0.002 | `mamba` 0.963 ± 0.001, `gated_retnet` 0.970 ± 0.005, `rwkv7_adaptive` 0.981 (0.993 with a full softmax), `ngram` 1.018 (5-gram); every neural model beats its BPE-1024 score, attention gains the most |
 | TinyStories, BPE-8192, bits/byte (300 s, 3 seeds) | `gpt_nano_adaptive` **0.873 ± 0.005** | `mamba_adaptive` 0.918 ± 0.002 | `gated_retnet_adaptive` 0.926, `rwkv7_adaptive` 0.927; with a full softmax every model is *worse* than at 4096 (`gpt_nano` 0.950, `mamba` 0.965, `gated_retnet` 0.981, `rwkv7` 0.989); `ngram` 1.017 (4-gram) |
+| TinyStories, BPE-8192, bits/byte (1800 s, 3 seeds) | `gpt_nano_adaptive` **0.753 ± 0.007** | `mamba_adaptive` 0.754 ± 0.006 | `gpt_nano` (full softmax) 0.766 ± 0.005; `mamba_adaptive` matches attention with 31% fewer steps (8,954 vs 13,000) |
 | Fused-kernel effect (300 s, 3 seeds; Shakespeare / Stories / BPE) | `mamba` 2.186 / 1.389 / 1.083 → **2.174 / 1.272 / 0.979** | `rwkv7` 2.215 / 1.409 / 1.083 → **2.150 / 1.322 / 1.029** | same models, same budget: only the C scan kernel (`cpuzoo/kernels/scan.c`) changed, 2.2x / 1.5x faster steps |
 | Fused-kernel effect, second pair (same setup) | `gated_retnet` 2.173 / 1.327 / 1.043 → 2.178 / **1.296** / **1.026** | `mingru` 2.171 / 1.393 / 1.072 → 2.181 / **1.326** / **1.019** | linear-scan and retention kernels; +20-43% steps on TinyStories, within noise on TinyShakespeare |
 | Addition, OOD lengths 9-16 (180 s) | `gru_algo` **1.000** | `transformer_algo` 0.891 | `trm_algo` 0.645 |
@@ -290,6 +291,15 @@ model trained from scratch within the stated wall-clock budget. Latency = batch 
    `gpt_nano` (0.928 → 0.939). At 4K the full softmax is simply not expensive enough for
    models that learn the most per step; at 8K it is for everyone. `ngram` (4-gram) 1.017.
 
+18. **With 6x the time the output-layer gain shrinks and `mamba` catches up.** BPE-8192 at
+   1800 s (3 seeds): `gpt_nano_adaptive` **0.753 ± 0.007** ≈ `mamba_adaptive` 0.754 ± 0.006 <
+   `gpt_nano` 0.766 ± 0.005. The adaptive head still wins (it runs 1.9x the steps: 13,000 vs
+   6,956), but by 0.013 bpc instead of 0.077 at 300 s: a cheaper step matters most when
+   steps are scarce. `mamba_adaptive` closes a 0.045 gap to a tie with 31% fewer steps
+   (8,954), the same pattern as at byte level (finding 13): the selective SSM learns more per
+   step and gains the most from a larger budget. A 30-minute CPU run on 64 MB of
+   TinyStories now reaches 0.75 bits/byte.
+
 ## How the benchmark works
 
 * **Equal wall-clock budget.** Every model trains for the same number of seconds on a
@@ -351,7 +361,7 @@ Details, benchmark rules and what a submission shares: [CONTRIBUTING.md](CONTRIB
 
 * Lookup-table ternary kernels (bitnet.cpp TL1/TL2) for CPUs without int8 dot-product
   instructions; Apple-silicon numbers for the NEON path (`i8mm` / `smmla` tiles).
-* 3-seed 1800 s runs; BPE-16K; adaptive-softmax tail width (`div_value`) for recurrent backbones.
+* BPE-16K; adaptive-softmax tail width (`div_value`) for recurrent backbones; generation speed with an adaptive head.
 * TD-MPC2-style latent world models trained for planning (the MPC benchmark is in).
 * More machines in [COMMUNITY.md](COMMUNITY.md) (x86 AVX-512/AMX, Apple M-series, ARM servers).
 
