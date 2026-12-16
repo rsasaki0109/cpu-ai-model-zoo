@@ -20,6 +20,8 @@ TASK_TITLES = {
     "addition": "Multi-digit addition (length generalisation: train <= 8 digits, test 9-16)",
     "parity": "Running parity (length generalisation: train <= 8 bits, test 9-16)",
     "ballroom": "BallRoom (action-conditioned world model with a flickering ball, 12-step open-loop imagination)",
+    "cartpole": "Cart-pole swing-up (learn dynamics from 60K logged transitions, then CEM MPC on the true physics)",
+    "cartpole_few": "Cart-pole swing-up from ~120 transitions of a hanging pole (models must extrapolate to upright)",
     "shapes": "Shapes (procedural, smoke test)",
     "synthetic_text": "Synthetic text (procedural, smoke test)",
 }
@@ -30,9 +32,12 @@ SECONDARY = {
     "algo": [("acc_id", "ID acc", 3), ("acc_max_len", "acc@16", 3)],
     "world": [("agent_acc", "agent acc", 3), ("ball_acc", "ball acc", 3), ("rollout_mse", "MSE", 4),
               ("@plan_success", "MPC catch rate", 3), ("@plan_ms_per_step", "plan ms/step", 2)],
+    "dynamics": [("upright_frac", "upright frac", 3), ("first_upright_s", "time to upright (s)", 2),
+                 ("one_step_nmse", "1-step NMSE", 4), ("rollout25_theta_deg", "25-step θ err (deg)", 2)],
 }
 KIND = {"mnist": "image", "fashion_mnist": "image", "cifar10": "image", "shapes": "image", "tiny_imagenet": "image", "tinystories": "lm", "tinystories_bpe": "lm", "tinystories_bpe4k": "lm", "tinystories_bpe8k": "lm",
-        "tinyshakespeare": "lm", "synthetic_text": "lm", "addition": "algo", "parity": "algo", "ballroom": "world"}
+        "tinyshakespeare": "lm", "synthetic_text": "lm", "addition": "algo", "parity": "algo", "ballroom": "world",
+        "cartpole": "dynamics", "cartpole_few": "dynamics"}
 
 
 def load(raw_dir):

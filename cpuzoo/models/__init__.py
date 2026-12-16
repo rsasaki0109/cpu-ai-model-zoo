@@ -1,1 +1,1 @@
-from . import closed_form, control, ngram, reasoning, sequence, vision, world  # noqa: F401
+from . import closed_form, control, navigation, ngram, reasoning, sequence, vision, world  # noqa: F401

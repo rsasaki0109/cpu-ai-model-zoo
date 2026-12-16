@@ -22,7 +22,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from ..registry import register_model
-from ..tasks.control import apply_delta, delta, features
+from ..tasks.control import apply_delta, clamp_state, delta, features
 
 DYN = ("dynamics",)
 
@@ -41,8 +41,10 @@ class _Dyn(nn.Module):
 
     def forward(self, s, u):
         f_n = (features(s, u) - self.in_mean) / self.in_std
-        d = self.predict_delta_n(f_n) * self.out_std + self.out_mean
-        return apply_delta(s, d)
+        # a diverging model (polynomial extrapolation, linear fits) can predict astronomically
+        # large states; bound the step so planning stays finite (and sin/cos stay fast)
+        d = self.predict_delta_n(f_n).clamp(-20, 20) * self.out_std + self.out_mean
+        return clamp_state(apply_delta(s, d))
 
     def loss(self, batch, recipe):
         """K-step open-loop loss: errors compound in MPC, so train on them (as in PETS/MBPO)."""

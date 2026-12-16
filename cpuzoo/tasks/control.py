@@ -36,6 +36,14 @@ def apply_delta(s, d):
     return torch.cat([n[..., :2], th[..., None], n[..., 3:]], -1)
 
 
+_LIMIT = torch.tensor([1000.0, 100.0, 4.0, 100.0])
+
+
+def clamp_state(s):
+    """Physically meaningless but finite: |x| <= 1 km, |x_dot| <= 100 m/s, |theta_dot| <= 100 rad/s."""
+    return torch.maximum(torch.minimum(s, _LIMIT), -_LIMIT)
+
+
 @register_task("cartpole")
 class CartPoleSwingUp(Task):
     kind = "dynamics"
@@ -44,7 +52,10 @@ class CartPoleSwingUp(Task):
     default_recipe = {"optimizer": "adamw", "lr": 2e-3, "weight_decay": 1e-4, "batch_size": 256,
                       "warmup": 0.05, "grad_clip": 1.0}
 
+    defaults: dict = {}
+
     def setup(self):
+        self.kwargs = {**self.defaults, **self.kwargs}
         g = torch.Generator().manual_seed(self.seed)
         n_train, length = self.kwargs.get("n_train", 1500), self.kwargs.get("length", 40)
         cov = self.kwargs.get("coverage", "full")
@@ -101,3 +112,10 @@ def true_dynamics_reference(seed=0, n_episodes=24):
     """Upper bound: the same controller planning with the true physics."""
     return run_swingup(cartpole_step, n_episodes=n_episodes, steps=160, seed=1234 + seed)
 
+
+
+# Few-shot variant: ~120 transitions of gentle pushes on a hanging pole (the data barely reaches
+# the upright states the controller needs), so models must extrapolate. This is where the
+# inductive bias of the dynamics model shows up; with full data every nonlinear model hits 100%.
+register_task("cartpole_few")(type("Task_cartpole_few", (CartPoleSwingUp,),
+                                   {"defaults": {"n_train": 3, "coverage": "hanging"}, "recipe_alias": "cartpole"}))

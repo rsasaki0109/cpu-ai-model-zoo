@@ -13,7 +13,10 @@ function show(tab) {
   document.querySelectorAll(".tabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === tab));
   document.querySelectorAll(".panel").forEach((p) => { p.hidden = p.id !== tab; });
   if (tab !== "photos" && typeof stopCamera === "function") stopCamera();
-  if (!loaded[tab]) { loaded[tab] = true; ({ story: initStory, digits: initDigits, photos: initPhotos, world: initWorld, adder: initAdder, board: initBoard })[tab](); }
+  if (tab !== "pole") stopPole();
+  if (tab !== "robot") stopRobot();
+  if (!loaded[tab]) { loaded[tab] = true; ({ story: initStory, digits: initDigits, photos: initPhotos, world: initWorld, adder: initAdder,
+    pole: initPole, robot: initRobot, board: initBoard })[tab](); }
   history.replaceState(null, "", "#" + tab);
 }
 document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => show(b.dataset.tab)));
@@ -616,7 +619,7 @@ async function think() {
   }
 }
 
-const TABS = ["story", "digits", "photos", "world", "adder", "board"];
+const TABS = ["story", "digits", "photos", "world", "adder", "pole", "robot", "board"];
 const fromHash = () => (TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "story");
 window.addEventListener("hashchange", () => show(fromHash()));
 show(fromHash());

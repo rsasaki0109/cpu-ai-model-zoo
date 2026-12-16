@@ -37,6 +37,8 @@ DEMOS = {
     "photos": dict(task="cifar10", model="airnet", budget=180),
     "world": dict(task="ballroom", model="transformer_wm", budget=180),
     "adder": dict(task="addition", model="looped_transformer_algo", budget=180),
+    "pole": dict(task="cartpole", model="dyn_mlp", budget=60),
+    "robot": dict(task="lidar_nav", model="bc_gru,bc_cnn,bc_mlp", budget=120),
 }
 
 
@@ -99,8 +101,10 @@ class _LoopStep(nn.Module):
         return h, self.lt.head(self.lt.norm(h))
 
 
-def _train(name, budget, seed=0):
-    d = DEMOS[name]
+def _train(name, budget, seed=0, model=None):
+    d = dict(DEMOS[name])
+    if model:
+        d["model"] = model
     with tempfile.TemporaryDirectory() as tmp:
         ckpt = Path(tmp) / "model.pt"
         rec = run_one(d["task"], d["model"], budget, seed=seed, save=ckpt, measure=False)
@@ -242,8 +246,79 @@ def export_adder(out: Path, budget: float):
     return meta
 
 
+class _PoleRollout(nn.Module):
+    """CEM's inner loop as one graph: start state (1, 4) + N candidate action sequences (N, H)
+    -> total swing-up cost of each, imagined with the learned dynamics model."""
+
+    def __init__(self, model):
+        super().__init__()
+        self.model = model
+
+    def forward(self, s0, U):
+        from .data.robotics import swingup_cost
+
+        x = s0.expand(U.shape[0], 4)
+        cost = torch.zeros(U.shape[0])
+        for t in range(U.shape[1]):
+            x = self.model(x, U[:, t])
+            cost = cost + swingup_cost(x, U[:, t])
+        return cost
+
+
+def export_pole(out: Path, budget: float):
+    task, model, rec = _train("pole", budget)
+    H = 25
+    U = torch.rand(64, H) * 2 - 1
+    s0 = torch.tensor([[0.0, 0.0, 3.0, 0.0]])
+    N = torch.export.Dim("N", min=2, max=1024)
+    _export(_PoleRollout(model), (s0, U), (None, {0: N}), out / "pole.onnx", input_names=("s0", "U"), output_names=("cost",))
+    meta = {"model": DEMOS["pole"]["model"], "task": "cartpole", "budget_s": budget, "horizon": H,
+            "metrics": rec["metrics"], "swingup_success": rec["metrics"]["swingup_success"],
+            "params": rec["params"], "steps": rec.get("steps"), "train_seconds": budget,
+            "transitions": int(task.U.numel()),
+            "hardware": rec.get("hardware", {}), "exported": time.strftime("%Y-%m-%d")}
+    (out / "pole.json").write_text(json.dumps(meta))
+    return meta
+
+
+class _GRUStep(nn.Module):
+    def __init__(self, model):
+        super().__init__()
+        self.model = model
+
+    def forward(self, obs, h):
+        logits, h = self.model.seq(obs[:, None], h)
+        return logits[:, 0], h
+
+
+def export_robot(out: Path, budget: float):
+    from .tasks.navigation import expert_reference
+
+    labels = {"bc_gru": "GRU policy (memory)", "bc_cnn": "Circular-CNN policy", "bc_mlp": "MLP policy"}
+    policies = []
+    for name in DEMOS["robot"]["model"].split(","):
+        task, model, rec = _train("robot", budget, model=name)
+        obs = task.Ov[:1, 0].clone()
+        entry = {"name": name, "label": labels[name], "file": f"robot_{name}", "params": rec["params"],
+                 "metrics": rec["metrics"], "steps": rec.get("steps")}
+        if name == "bc_gru":
+            h = torch.zeros(1, 1, model.gru.hidden_size)
+            _export(_GRUStep(model), (obs, h), None, out / f"robot_{name}.onnx", input_names=("obs", "h"),
+                    output_names=("logits", "h_out"))
+            entry["state"] = model.gru.hidden_size
+        else:
+            _export(model, (obs,), None, out / f"robot_{name}.onnx", input_names=("obs",), output_names=("logits",))
+        policies.append(entry)
+    meta = {"model": DEMOS["robot"]["model"], "task": "lidar_nav", "budget_s": budget, "train_seconds": budget,
+            "policies": policies, "nav_success": policies[0]["metrics"]["nav_success"],
+            "expert_success": expert_reference(0)["success"], "demos": int(task.M.sum()), "rooms": int(task.M.shape[0]),
+            "hardware": rec.get("hardware", {}), "exported": time.strftime("%Y-%m-%d")}
+    (out / "robot.json").write_text(json.dumps(meta))
+    return meta
+
+
 EXPORTERS = {"digits": export_digits, "photos": export_photos, "world": export_world, "adder": export_adder,
-             "story": export_story, "story_rnn": export_story_rnn}
+             "story": export_story, "story_rnn": export_story_rnn, "pole": export_pole, "robot": export_robot}
 
 
 def export_web(out="site/models", only=None, budgets=None):
@@ -255,7 +330,8 @@ def export_web(out="site/models", only=None, budgets=None):
         if not only or name in only:
             done[name] = fn(out, budgets.get(name) or DEMOS[name]["budget"])
     for k, m in done.items():
-        size = (out / f"{k}.onnx").stat().st_size / 1e6
-        score = next(m[key] for key in ("val_bpc", "accuracy", "pos_acc", "acc_ood") if key in m)
+        f = out / f"{k}.onnx"
+        size = (f if f.exists() else next(out.glob(f"{k}_*.onnx"))).stat().st_size / 1e6
+        score = next(m[key] for key in ("val_bpc", "accuracy", "pos_acc", "acc_ood", "swingup_success", "nav_success") if key in m)
         print(f"{k}: {m['model']} on {m['task']} ({m['budget_s']:.0f} s) -> {score:.4f}, {size:.1f} MB")
     return done

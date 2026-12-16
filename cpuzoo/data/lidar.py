@@ -1,0 +1,254 @@
+"""A small 2D LiDAR navigation world, vectorised over many robots in torch.
+
+* A 10 m x 10 m room on a 20 x 20 occupancy grid (0.5 m cells) with random box obstacles.
+* A round differential-drive robot (radius 0.2 m) with five discrete motion primitives.
+* A 32-beam 360-degree LiDAR (range 4 m), plus the goal in the robot's frame.
+* An expert that knows the map: geodesic distance field to the goal (with a wall-clearance
+  penalty) and a short lookahead over the five primitives. Policies only see the LiDAR + goal.
+
+Everything works on batches of independent maps so data generation and evaluation are a few
+tensor ops per step. The same world is ported to ``site/robot.js`` for the browser demo.
+"""
+from __future__ import annotations
+
+import math
+
+import torch
+
+G = 20            # grid cells per side
+CELL = 0.5        # metres per cell
+ROOM = G * CELL
+RADIUS = 0.2
+BEAMS = 32
+MAX_RANGE = 4.0
+RAY_STEP = 0.05
+GOAL_TOL = 0.4
+# motion primitives: (forward speed m/step, turn rad/step)
+ACTIONS = torch.tensor([[0.25, 0.0], [0.2, 0.35], [0.2, -0.35], [0.05, 0.7], [0.05, -0.7]])
+N_ACT = ACTIONS.shape[0]
+OBS_DIM = BEAMS + 3
+
+
+def random_maps(n: int, gen: torch.Generator, n_boxes=(5, 10)) -> torch.Tensor:
+    occ = torch.zeros(n, G, G, dtype=torch.bool)
+    occ[:, 0, :] = occ[:, -1, :] = occ[:, :, 0] = occ[:, :, -1] = True
+    k = torch.randint(n_boxes[0], n_boxes[1] + 1, (n,), generator=gen)
+    for b in range(n_boxes[1]):
+        w = torch.randint(1, 5, (n,), generator=gen)
+        h = torch.randint(1, 5, (n,), generator=gen)
+        x0 = torch.randint(1, G - 1, (n,), generator=gen)
+        y0 = torch.randint(1, G - 1, (n,), generator=gen)
+        ii = torch.arange(G)
+        mx = (ii[None] >= x0[:, None]) & (ii[None] < (x0 + w)[:, None])
+        my = (ii[None] >= y0[:, None]) & (ii[None] < (y0 + h)[:, None])
+        box = mx[:, :, None] & my[:, None, :]
+        occ |= box & (b < k)[:, None, None]
+    return occ                                   # occ[n, ix, iy]
+
+
+def _shift(D, dx, dy, fill):
+    out = torch.full_like(D, fill)
+    sx = slice(max(dx, 0), G + min(dx, 0))
+    tx = slice(max(-dx, 0), G + min(-dx, 0))
+    sy = slice(max(dy, 0), G + min(dy, 0))
+    ty = slice(max(-dy, 0), G + min(-dy, 0))
+    out[:, tx, ty] = D[:, sx, sy]
+    return out
+
+
+NEIGH = [(1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)]
+
+
+def distance_field(occ: torch.Tensor, goal_cell: torch.Tensor, clearance_penalty=2.0) -> torch.Tensor:
+    """Geodesic cost-to-goal per cell (8-connected; cells next to an obstacle cost extra)."""
+    n = occ.shape[0]
+    occf = occ.float()
+    near = torch.zeros_like(occf)
+    for dx, dy in NEIGH:
+        near = torch.maximum(near, _shift(occf, dx, dy, 1.0))
+    cost = 1.0 + clearance_penalty * near
+    inf = float("inf")
+    D = torch.full((n, G, G), inf)
+    D[torch.arange(n), goal_cell[:, 0], goal_cell[:, 1]] = 0.0
+    for _ in range(4 * G):
+        best = D
+        for dx, dy in NEIGH:
+            cand = _shift(D, dx, dy, inf) + math.sqrt(dx * dx + dy * dy) * cost
+            if dx and dy:        # no diagonal corner-cutting: both orthogonal cells must be free
+                blocked = (_shift(occf, dx, 0, 1.0) + _shift(occf, 0, dy, 1.0)) > 0
+                cand = torch.where(blocked, torch.full_like(cand, inf), cand)
+            best = torch.minimum(best, cand)
+        best = torch.where(occ, torch.full_like(best, inf), best)
+        if torch.equal(best, D):
+            break
+        D = best
+    return D * CELL
+
+
+def _interp(Dfin, p):
+    """Bilinear interpolation of a per-cell field at continuous positions p (n, ..., 2)."""
+    n = Dfin.shape[0]
+    u = (p / CELL - 0.5).clamp(0, G - 1 - 1e-4)
+    i0 = u.floor().long()
+    f = u - i0
+    i1 = (i0 + 1).clamp(max=G - 1)
+    idx = torch.arange(n).view(n, *([1] * (p.dim() - 2)))
+
+    def at(ix, iy):
+        return Dfin[idx.expand_as(ix), ix, iy]
+
+    a = at(i0[..., 0], i0[..., 1]) * (1 - f[..., 0]) + at(i1[..., 0], i0[..., 1]) * f[..., 0]
+    b = at(i0[..., 0], i1[..., 1]) * (1 - f[..., 0]) + at(i1[..., 0], i1[..., 1]) * f[..., 0]
+    return a * (1 - f[..., 1]) + b * f[..., 1]
+
+
+def occupied(occ, p):
+    """Is a continuous point (n, ..., 2) inside an occupied cell (or outside the room)?"""
+    n = occ.shape[0]
+    c = (p / CELL).floor().long()
+    out = (c < 0).any(-1) | (c >= G).any(-1)
+    c = c.clamp(0, G - 1)
+    idx = torch.arange(n).view(n, *([1] * (p.dim() - 2)))
+    return occ[idx.expand_as(c[..., 0]), c[..., 0], c[..., 1]] | out
+
+
+_RING = torch.stack([torch.cos(torch.arange(8) * math.pi / 4), torch.sin(torch.arange(8) * math.pi / 4)], -1)
+
+
+def collides(occ, p):
+    """Robot disc at p (n, ..., 2) overlaps an obstacle (centre + 8 rim points)."""
+    pts = torch.cat([p[..., None, :], p[..., None, :] + RADIUS * _RING], -2)
+    return occupied(occ, pts.reshape(p.shape[0], -1, 2)).reshape(*p.shape[:-1], 9).any(-1)
+
+
+_BEAM_ANG = torch.arange(BEAMS) * (2 * math.pi / BEAMS)
+_RAY_T = torch.arange(1, int(MAX_RANGE / RAY_STEP) + 1) * RAY_STEP
+
+
+def lidar(occ, pos, heading):
+    """Ranges (n, BEAMS) in metres; beam 0 points forward, counter-clockwise."""
+    ang = heading[:, None] + _BEAM_ANG[None]
+    d = torch.stack([torch.cos(ang), torch.sin(ang)], -1)                   # n, B, 2
+    pts = pos[:, None, None] + d[:, :, None] * _RAY_T[None, None, :, None]   # n, B, R, 2
+    hit = occupied(occ, pts)                                                 # n, B, R
+    first = torch.where(hit.any(-1), hit.float().argmax(-1), torch.full(hit.shape[:2], len(_RAY_T)))
+    return torch.where(first < len(_RAY_T), _RAY_T[first.clamp(max=len(_RAY_T) - 1)], torch.full_like(first, MAX_RANGE, dtype=torch.float))
+
+
+def observe(occ, pos, heading, goal):
+    rng = lidar(occ, pos, heading) / MAX_RANGE
+    g = goal - pos
+    dist = g.norm(dim=-1)
+    bearing = torch.atan2(g[:, 1], g[:, 0]) - heading
+    return torch.cat([rng, (dist / ROOM)[:, None], torch.sin(bearing)[:, None], torch.cos(bearing)[:, None]], -1)
+
+
+def move(pos, heading, a):
+    """Apply motion primitives a (n,) (or (n, k)) -> new pos, heading (no collision handling)."""
+    v, w = ACTIONS[a].unbind(-1)
+    h = heading + w
+    p = pos + v[..., None] * torch.stack([torch.cos(h), torch.sin(h)], -1)
+    return p, torch.atan2(torch.sin(h), torch.cos(h))
+
+
+class World:
+    """n independent maps, each with a robot, a goal and the expert's distance field."""
+
+    def __init__(self, n: int, gen: torch.Generator, min_goal_dist=4.0):
+        self.n = n
+        self.occ = random_maps(n, gen)
+        free = ~self.occ
+        # goal: any free cell; start: a reachable free cell at least min_goal_dist away
+        gi = torch.multinomial(free.reshape(n, -1).float(), 1, generator=gen)[:, 0]
+        self.goal_cell = torch.stack([gi // G, gi % G], -1)
+        self.D = distance_field(self.occ, self.goal_cell)
+        ok = torch.isfinite(self.D) & (self.D >= min_goal_dist)
+        bad = ~ok.reshape(n, -1).any(-1)
+        if bad.any():                       # rare: tiny reachable region -> accept any reachable cell
+            ok[bad] = torch.isfinite(self.D[bad]) & (self.D[bad] > 0)
+        si = torch.multinomial(ok.reshape(n, -1).float() + 1e-9, 1, generator=gen)[:, 0]
+        self.start_cell = torch.stack([si // G, si % G], -1)
+        fin = torch.isfinite(self.D)
+        dmax = torch.where(fin, self.D, torch.zeros_like(self.D)).amax((1, 2))
+        self.Dfin = torch.where(fin, self.D, (dmax + 3.0)[:, None, None].expand_as(self.D))
+        self.goal = (self.goal_cell.float() + 0.5) * CELL
+        self.reset(gen)
+
+    def reset(self, gen):
+        self.pos = (self.start_cell.float() + 0.5) * CELL
+        self.heading = (torch.rand(self.n, generator=gen) * 2 - 1) * math.pi
+        self.done = torch.zeros(self.n, dtype=torch.bool)
+        self.success = torch.zeros(self.n, dtype=torch.bool)
+        self.crashed = torch.zeros(self.n, dtype=torch.bool)
+        self.steps = torch.zeros(self.n, dtype=torch.long)
+
+    def obs(self):
+        return observe(self.occ, self.pos, self.heading, self.goal)
+
+    def expert(self, lookahead=2):
+        """Best first primitive of all two-primitive plans (+ a short straight run), scored by
+        collisions along the way, then cost-to-go at the end."""
+        n = self.n
+        a1 = torch.arange(N_ACT).repeat_interleave(N_ACT).expand(n, N_ACT * N_ACT)
+        a2 = torch.arange(N_ACT).repeat(N_ACT).expand(n, N_ACT * N_ACT)
+        p = self.pos[:, None].expand(n, N_ACT * N_ACT, 2)
+        h = self.heading[:, None].expand(n, N_ACT * N_ACT)
+        hits = torch.zeros(n, N_ACT * N_ACT)
+        seq = [a1, a2] + [torch.zeros_like(a1)] * lookahead
+        for k, a in enumerate(seq):
+            p, h = move(p, h, a)
+            hits = hits + collides(self.occ, p).float() * 0.5 ** k
+        near = (p - self.goal[:, None]).norm(dim=-1) < GOAL_TOL
+        cost = 100.0 * hits + _interp(self.Dfin, p) - 5.0 * near
+        best = cost.argmin(-1)
+        return a1[torch.arange(n), best]
+
+    def step(self, a, crash_ends=True):
+        live = ~self.done
+        p, h = move(self.pos, self.heading, a)
+        hit = collides(self.occ, p)
+        keep = hit & (not crash_ends)   # without crash termination a blocked move just doesn't happen
+        p = torch.where(keep[:, None], self.pos, p)
+        h = torch.where(keep, self.heading, h)
+        self.pos = torch.where(live[:, None], p, self.pos)
+        self.heading = torch.where(live, h, self.heading)
+        self.steps += live.long()
+        crashed = live & hit & crash_ends
+        reached = live & ~crashed & ((self.pos - self.goal).norm(dim=-1) < GOAL_TOL)
+        self.crashed |= crashed
+        self.success |= reached
+        self.done |= crashed | reached
+
+
+def collect_demos(n_maps: int, steps: int, gen: torch.Generator, noise=0.25):
+    """Expert demonstrations with DART-style noise injection: with prob ``noise`` a random
+    primitive is executed, but the label is always the expert's choice, so the data covers
+    the recovery states a cloned policy drifts into. Returns obs (n, T, D), act (n, T), mask."""
+    w = World(n_maps, gen)
+    O, A, M = [], [], []
+    for _ in range(steps):
+        o = w.obs()
+        a = w.expert()
+        rnd = torch.randint(0, N_ACT, (n_maps,), generator=gen)
+        ex = torch.where(torch.rand(n_maps, generator=gen) < noise, rnd, a)
+        O.append(o)
+        A.append(a)
+        M.append(~w.done)
+        w.step(ex, crash_ends=False)
+    return torch.stack(O, 1), torch.stack(A, 1), torch.stack(M, 1)
+
+
+@torch.inference_mode()
+def run_policy(act_fn, world: World, max_steps=200, init_state=None):
+    """Closed loop on held-out maps. ``act_fn(obs, state) -> (action (n,), state)``."""
+    state = init_state
+    for _ in range(max_steps):
+        o = world.obs()
+        a, state = act_fn(o, state)
+        world.step(a)
+        if world.done.all():
+            break
+    return {"success": world.success.float().mean().item(),
+            "crash": world.crashed.float().mean().item(),
+            "timeout": (~world.done).float().mean().item(),
+            "steps_success": world.steps[world.success].float().mean().item() if world.success.any() else float("nan")}

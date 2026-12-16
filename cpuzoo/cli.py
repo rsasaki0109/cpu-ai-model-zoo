@@ -112,7 +112,7 @@ def main(argv=None):
     sub = p.add_subparsers(dest="cmd", required=True)
 
     s = sub.add_parser("list", help="list registered models")
-    s.add_argument("--kind", choices=["image", "lm", "algo", "world"])
+    s.add_argument("--kind", choices=["image", "lm", "algo", "world", "dynamics", "navigation"])
     s.set_defaults(fn=cmd_list)
 
     s = sub.add_parser("tasks", help="list tasks")
@@ -175,7 +175,7 @@ def main(argv=None):
 
     s = sub.add_parser("export-web", help="train the in-browser demo models and export them to ONNX for site/")
     s.add_argument("--out", default="site/models")
-    s.add_argument("--only", default="", help="comma-separated subset of: digits,photos,world,adder,story,story_rnn")
+    s.add_argument("--only", default="", help="comma-separated subset of: digits,photos,world,adder,story,story_rnn,pole,robot")
     s.add_argument("--budget", action="append", help="override a training budget, e.g. story=600 (seconds)")
     s.set_defaults(fn=cmd_export_web)
 

@@ -17,6 +17,8 @@ def _runs(task, models, budget, **kw):
     return [dict(task=task, model=m, budget=budget, **kw) for m in models]
 
 
+DYN = ["dyn_linear", "dyn_sindy", "dyn_mlp", "dyn_ensemble"]
+
 SUITES = {
     # seconds-long sanity check on procedural data (no downloads) -- used by CI
     "smoke": (
@@ -50,6 +52,9 @@ SUITES = {
     "addition": _runs("addition", ALGO, 180),
     "parity": _runs("parity", ALGO, 60),
     "ballroom": _runs("ballroom", WORLD, 180),
+    # robotics: learn cart-pole dynamics from logged data, then swing it up with CEM MPC
+    "cartpole": _runs("cartpole", DYN, 30),
+    "cartpole_few": _runs("cartpole_few", DYN, 30),
     # deployment backends: eager vs dynamic int8 vs ONNX Runtime (fp32 / int8) on trained models
     "deploy": (_runs("mnist", VISION, 60, deploy=True, tag="deploy")
                + _runs("tinyshakespeare", [m for m in LMS if m != "ngram"], 120, deploy=True, tag="deploy")),
@@ -61,4 +66,5 @@ SUITES["all"] = (SUITES["mnist"] + SUITES["fashion_mnist"] + SUITES["cifar10"] +
                  + SUITES["tinystories"] + SUITES["tinystories_bpe"] + SUITES["tinystories_bpe4k"]
                  + SUITES["tinystories_bpe8k"]
                  + SUITES["tiny_imagenet"]
-                 + SUITES["addition"] + SUITES["parity"] + SUITES["ballroom"])
+                 + SUITES["addition"] + SUITES["parity"] + SUITES["ballroom"]
+                 + SUITES["cartpole"] + SUITES["cartpole_few"])

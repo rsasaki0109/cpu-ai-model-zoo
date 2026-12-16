@@ -21,6 +21,8 @@
       <button role="tab" aria-selected="false" data-tab="photos">Name a picture</button>
       <button role="tab" aria-selected="false" data-tab="world">Dream world</button>
       <button role="tab" aria-selected="false" data-tab="adder">Watch it think</button>
+      <button role="tab" aria-selected="false" data-tab="pole">Balance a pole</button>
+      <button role="tab" aria-selected="false" data-tab="robot">Drive a robot</button>
       <button role="tab" aria-selected="false" data-tab="board">Leaderboard</button>
     </nav>
   </div>
@@ -204,6 +206,83 @@
     </div>
   </section>
 
+  <!-- ------------------------------------------------------------------ pole -->
+  <section id="pole" class="panel" role="tabpanel" hidden>
+    <div class="grid">
+      <div class="card main">
+        <canvas id="poleCv" class="wide-cv" width="640" height="260"></canvas>
+        <div class="controls">
+          <label>Flail for <input type="range" id="exploreSec" min="2" max="12" value="5"> <output id="exploreOut">5 s</output></label>
+          <button id="poleExplore">1 · Explore</button>
+          <select id="poleBrain" aria-label="which model plans">
+            <option value="sindy" disabled>SINDy learned here (sparse equation)</option>
+            <option value="linear" disabled>Linear model learned here</option>
+            <option value="net" disabled>Neural net pre-trained in Python (loading…)</option>
+            <option value="true" selected>True physics (cheating)</option>
+          </select>
+          <button id="poleGo" class="primary">Swing up</button>
+          <button id="poleReset">Reset</button>
+        </div>
+        <p class="status" id="poleStatus"></p>
+        <p class="eq"><code id="poleEq"></code></p>
+        <p class="note">A cart on a track carries a hinged pole. <b>1 · Explore</b>: the robot pushes
+          itself around at random for a few seconds and records what happens; no goal, no reward. It then
+          fits a model of its own physics from those few hundred numbers, in your browser, in
+          milliseconds (SINDy: least squares that keeps only the few polynomial terms that matter; the
+          line above shows the biggest ones). <b>Swing up</b>: every 50 ms the controller imagines
+          hundreds of possible futures with that model (cross-entropy method, 25 steps = 1.25 s ahead),
+          applies the first push of the best plan, and repeats. The faint poles are its imagined plan.
+          Click the left or right half of the picture (or press ← →) to poke the pole. The linear model
+          cannot describe a swinging pole and fails; SINDy gets by on a few seconds of flailing.</p>
+      </div>
+      <aside class="card side">
+        <h3>Right now</h3>
+        <dl id="poleStats" class="meta"></dl>
+        <h3>Pre-trained alternative</h3>
+        <dl id="poleMeta" class="meta"><dt>Status</dt><dd>loading…</dd></dl>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ------------------------------------------------------------------ robot -->
+  <section id="robot" class="panel" role="tabpanel" hidden>
+    <div class="grid">
+      <div class="card main">
+        <div class="robot-layout">
+          <canvas id="robotCv" width="480" height="480"></canvas>
+          <div class="robot-side">
+            <select id="robotBrain" aria-label="which policy drives">
+              <option value="bc_gru" disabled>GRU policy (memory)</option>
+              <option value="bc_cnn" disabled>Circular-CNN policy</option>
+              <option value="bc_mlp" disabled>MLP policy</option>
+              <option value="expert">Expert (knows the map: cheating)</option>
+            </select>
+            <div class="robot-buttons">
+              <button id="robotGo" class="primary" disabled>Go</button>
+              <button id="robotRandom">Random room</button>
+              <button id="robotClear">Empty room</button>
+            </div>
+            <label class="note"><input type="checkbox" id="robotLidar" checked> show LiDAR</label>
+            <label class="note"><input type="checkbox" id="robotRoute"> show the expert's route</label>
+            <label class="note">speed <input type="range" id="robotSpeed" min="10" max="200" value="80" style="direction: rtl"></label>
+            <p class="label small">What the policy wants to do</p>
+            <div id="robotProbs" class="pbars"></div>
+          </div>
+        </div>
+        <p class="status" id="robotStatus">Loading policies…</p>
+        <p class="note">The round robot sees only what a real one would: 32 laser range readings around it
+          (red) and the direction of the flag. It has never seen this room. It learned by imitation
+          (behaviour cloning) from an expert that knew every map, with random nudges thrown in during the
+          demonstrations so it also learned how to recover from mistakes. <b>Click or drag</b> on the grid
+          to draw or erase walls, drag the robot or the ⚑ to move them, and press Go. Try a dead end.</p>
+      </div>
+      <aside class="card side">
+        <h3>About these policies</h3>
+        <dl id="robotMeta" class="meta"><dt>Status</dt><dd>loading…</dd></dl>
+      </aside>
+    </div>
+  </section>
+
   <!-- ------------------------------------------------------------------ leaderboard -->
   <section id="board" class="panel" role="tabpanel" hidden>
     <div class="card">
@@ -227,6 +306,8 @@
 
 <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.2/dist/ort.min.js"></script>
 <script src="bpe.js"></script>
+<script src="pole.js"></script>
+<script src="robot.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
