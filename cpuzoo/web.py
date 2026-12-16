@@ -8,9 +8,15 @@ onnxruntime-web, so visitors use the models on their own CPU with nothing instal
 * ``story``  : ``gpt_nano`` on TinyStories with a 4096-token BPE; the graph takes a token window
   of any length up to ``seq_len`` and returns the next-token logits only.
 * ``digits`` : ``lenet5`` on MNIST; takes a normalised (1, 1, 28, 28) image, returns 10 logits.
+* ``photos`` : ``airnet`` on CIFAR-10; takes a normalised (1, 3, 32, 32) image, returns 10 logits.
+* ``world``  : ``transformer_wm`` on BallRoom; takes the frames seen so far and the actions taken
+  after each, returns the next frame (probabilities), so the page can run it open loop ("dream").
+* ``adder``  : ``looped_transformer_algo`` on multi-digit addition; one graph is *one loop* of the
+  shared block, so the page runs the loop itself and shows the answer after every iteration.
 """
 from __future__ import annotations
 
+import base64
 import json
 import tempfile
 import time
@@ -25,6 +31,9 @@ from .registry import build_model, get_task
 DEMOS = {
     "story": dict(task="tinystories_bpe4k", model="gpt_nano", budget=1800),
     "digits": dict(task="mnist", model="lenet5", budget=60),
+    "photos": dict(task="cifar10", model="airnet", budget=180),
+    "world": dict(task="ballroom", model="transformer_wm", budget=180),
+    "adder": dict(task="addition", model="looped_transformer_algo", budget=180),
 }
 
 
@@ -39,6 +48,34 @@ class _LastLogits(nn.Module):
         return self.lm(x)[:, -1]
 
 
+class _WorldStep(nn.Module):
+    """frames (1, t, 2, S, S) in [0, 1], actions (1, t) -> next frame probabilities (1, 2, S, S)."""
+
+    def __init__(self, wm):
+        super().__init__()
+        self.wm = wm
+
+    def forward(self, frames, actions):
+        h = self.wm.core(self.wm.enc(frames), actions)
+        return torch.sigmoid(self.wm.dec(h[:, -1]))
+
+
+class _LoopStep(nn.Module):
+    """One iteration of a looped transformer: (x, h) -> (h', logits read out from h')."""
+
+    def __init__(self, lt):
+        super().__init__()
+        self.lt = lt
+
+    def forward(self, x, h):
+        e = self.lt.emb(x)
+        for b in self.lt.blocks:
+            h = b(h + e)
+        if self.lt.pnorm is not None:
+            h = self.lt.pnorm(h)
+        return h, self.lt.head(self.lt.norm(h))
+
+
 def _train(name, budget, seed=0):
     d = DEMOS[name]
     with tempfile.TemporaryDirectory() as tmp:
@@ -51,17 +88,20 @@ def _train(name, budget, seed=0):
     return task, model.eval(), rec
 
 
-def _export(module, example, dynamic_shapes, path):
+def _export(module, example, dynamic_shapes, path, input_names=("x",), output_names=("y",)):
+    example = example if isinstance(example, tuple) else (example,)
+    module.eval()
     with torch.inference_mode():
-        torch.onnx.export(module, (example,), str(path), input_names=["x"], output_names=["y"],
+        torch.onnx.export(module, example, str(path), input_names=list(input_names), output_names=list(output_names),
                           dynamic_shapes=dynamic_shapes, dynamo=True, external_data=False, verbose=False)
     import onnxruntime as ort  # validate against eager
 
     sess = ort.InferenceSession(str(path), providers=["CPUExecutionProvider"])
-    got = torch.from_numpy(sess.run(None, {"x": example.numpy()})[0])
+    got = [torch.from_numpy(g) for g in sess.run(None, {n: e.numpy() for n, e in zip(input_names, example)})]
     with torch.inference_mode():
-        ref = module(example)
-    err = float((got - ref).abs().max())
+        ref = module(*example)
+    ref = ref if isinstance(ref, tuple) else (ref,)
+    err = max(float((g - r).abs().max()) for g, r in zip(got, ref))
     if err > 1e-3:
         raise RuntimeError(f"ONNX export of {path.name} does not match eager (max abs err {err:.2e})")
     return err
@@ -100,16 +140,80 @@ def export_digits(out: Path, budget: float):
     return meta
 
 
-def export_web(out="site/models", only=None, story_budget=None, digits_budget=None):
+def export_photos(out: Path, budget: float):
+    task, model, rec = _train("photos", budget)
+    _export(model, task.xte[:1], None, out / "photos.onnx")
+    meta = {
+        "model": DEMOS["photos"]["model"], "task": "cifar10", "budget_s": budget,
+        "accuracy": rec["score"], "params": rec["params"], "steps": rec.get("steps"),
+        "mean": task.mean.flatten().tolist(), "std": task.std.flatten().tolist(),
+        "classes": ["airplane", "automobile", "bird", "cat", "deer", "dog", "frog", "horse", "ship", "truck"],
+        "hardware": rec.get("hardware", {}), "exported": time.strftime("%Y-%m-%d"),
+    }
+    # a few test images (uint8 RGB, 32x32) the visitor can click instead of uploading a photo
+    g = torch.Generator().manual_seed(0)
+    idx = torch.randperm(len(task.xte_u8), generator=g)[:24]
+    meta["examples"] = [{"label": int(task.yte[i]),
+                         "rgb": base64.b64encode(task.xte_u8[i].permute(1, 2, 0).contiguous().numpy().tobytes()).decode()}
+                        for i in idx.tolist()]
+    (out / "photos.json").write_text(json.dumps(meta))
+    return meta
+
+
+def export_world(out: Path, budget: float):
+    from .data.worldenv import N_ACTIONS, OBJ, SIZE
+
+    task, model, rec = _train("world", budget)
+    frames = task.obs_te[:1, :6].float()
+    acts = task.act_te[:1, :6]
+    t = torch.export.Dim("t", min=1, max=32)
+    _export(_WorldStep(model), (frames, acts), ({1: t}, {1: t}), out / "world.onnx",
+            input_names=("frames", "actions"))
+    meta = {
+        "model": DEMOS["world"]["model"], "task": "ballroom", "budget_s": budget,
+        "pos_acc": rec["score"], "params": rec["params"], "steps": rec.get("steps"),
+        "size": SIZE, "obj": OBJ, "n_actions": N_ACTIONS, "train_len": task.train_len, "ctx": task.ctx,
+        "flicker": task.kwargs.get("flicker", 0.3),
+        "hardware": rec.get("hardware", {}), "exported": time.strftime("%Y-%m-%d"),
+    }
+    (out / "world.json").write_text(json.dumps(meta))
+    return meta
+
+
+def export_adder(out: Path, budget: float):
+    task, model, rec = _train("adder", budget)
+    x, _ = task.eval_sets[task.train_max]
+    x = x[:1]
+    h = torch.zeros(1, x.shape[1], model.emb.embedding_dim)
+    L = torch.export.Dim("L", min=2, max=task.ood_max + 1)
+    _export(_LoopStep(model), (x, h), ({1: L}, {1: L}), out / "adder.onnx",
+            input_names=("x", "h"), output_names=("h_out", "logits"))
+    ev = rec["metrics"]
+    meta = {
+        "model": DEMOS["adder"]["model"], "task": "addition", "budget_s": budget,
+        "acc_id": ev.get("acc_id"), "acc_ood": ev.get("acc_ood"), "per_length": ev.get("per_length"),
+        "params": rec["params"], "steps": rec.get("steps"), "dim": model.emb.embedding_dim,
+        "offset": model.offset, "train_max": task.train_max, "ood_max": task.ood_max,
+        "hardware": rec.get("hardware", {}), "exported": time.strftime("%Y-%m-%d"),
+    }
+    (out / "adder.json").write_text(json.dumps(meta))
+    return meta
+
+
+EXPORTERS = {"digits": export_digits, "photos": export_photos, "world": export_world, "adder": export_adder,
+             "story": export_story}
+
+
+def export_web(out="site/models", only=None, budgets=None):
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
+    budgets = budgets or {}
     done = {}
-    if not only or "digits" in only:
-        done["digits"] = export_digits(out, digits_budget or DEMOS["digits"]["budget"])
-    if not only or "story" in only:
-        done["story"] = export_story(out, story_budget or DEMOS["story"]["budget"])
+    for name, fn in EXPORTERS.items():
+        if not only or name in only:
+            done[name] = fn(out, budgets.get(name) or DEMOS[name]["budget"])
     for k, m in done.items():
         size = (out / f"{k}.onnx").stat().st_size / 1e6
-        score = m.get("val_bpc", m.get("accuracy"))
+        score = next(m[key] for key in ("val_bpc", "accuracy", "pos_acc", "acc_ood") if key in m)
         print(f"{k}: {m['model']} on {m['task']} ({m['budget_s']:.0f} s) -> {score:.4f}, {size:.1f} MB")
     return done

@@ -18,6 +18,9 @@
     <nav class="tabs" role="tablist">
       <button role="tab" aria-selected="true" data-tab="story">Write a story</button>
       <button role="tab" aria-selected="false" data-tab="digits">Draw a digit</button>
+      <button role="tab" aria-selected="false" data-tab="photos">Name a picture</button>
+      <button role="tab" aria-selected="false" data-tab="world">Dream world</button>
+      <button role="tab" aria-selected="false" data-tab="adder">Watch it think</button>
       <button role="tab" aria-selected="false" data-tab="board">Leaderboard</button>
     </nav>
   </div>
@@ -75,6 +78,109 @@
         <dl id="digitMeta" class="meta"><dt>Status</dt><dd>loading…</dd></dl>
         <p class="note">Your drawing is cropped, scaled to 20×20 and centred by mass in a 28×28 frame,
           the same preprocessing as MNIST.</p>
+      </aside>
+    </div>
+  </section>
+
+
+  <!-- ------------------------------------------------------------------ photos -->
+  <section id="photos" class="panel" role="tabpanel" hidden>
+    <div class="grid">
+      <div class="card main photo-card">
+        <div>
+          <p class="label">Pick a picture</p>
+          <div class="photo-in">
+            <canvas id="photoView" width="224" height="224" aria-label="the picture the model sees"></canvas>
+            <div class="controls"><label class="upload">Upload a photo<input id="upload" type="file" accept="image/*" hidden></label>
+              <span class="note">or click an example below</span></div>
+          </div>
+          <div id="examples" class="examples"></div>
+        </div>
+        <div class="bars-wrap">
+          <p class="label">Model's guess <span id="photoGuess" class="guess word">–</span></p>
+          <div id="photoBars" class="bars wide"></div>
+          <p class="note">The model only knows these ten classes and sees 32×32 pixels, so real photos
+            work best when one object fills the frame.</p>
+        </div>
+      </div>
+      <aside class="card side">
+        <h3>About this model</h3>
+        <dl id="photoMeta" class="meta"><dt>Status</dt><dd>loading…</dd></dl>
+        <p class="note">A small CNN with a frozen patch-whitening first layer and a fast SGD recipe
+          (ideas from airbench), the zoo's best CIFAR-10 model at a 3-minute budget.</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ------------------------------------------------------------------ world -->
+  <section id="world" class="panel" role="tabpanel" hidden>
+    <div class="grid">
+      <div class="card main">
+        <div class="worlds">
+          <figure><figcaption>Real world <span class="note">(simulator)</span></figcaption>
+            <canvas id="realCv" width="256" height="256"></canvas></figure>
+          <figure><figcaption>Model's dream <span class="note" id="dreamAge"></span></figcaption>
+            <canvas id="dreamCv" width="256" height="256"></canvas></figure>
+        </div>
+        <div class="controls world-controls">
+          <div class="dpad" aria-label="move the green block">
+            <button data-a="1" aria-label="up">↑</button><button data-a="3" aria-label="left">←</button>
+            <button data-a="0" aria-label="stay">·</button><button data-a="4" aria-label="right">→</button>
+            <button data-a="2" aria-label="down">↓</button>
+          </div>
+          <div class="world-buttons">
+            <button id="play" class="primary" disabled>Loading model…</button>
+            <button id="sync">Wake up (sync to reality)</button>
+            <label><input type="checkbox" id="flicker" checked> flickering ball</label>
+          </div>
+          <dl class="meta world-stats">
+            <dt>Dream drift</dt><dd id="drift">–</dd>
+            <dt>Catches</dt><dd id="catches">0</dd>
+          </dl>
+        </div>
+        <p class="note">Move the <b class="agent-c">green block</b> with the arrow keys (or the pad) and
+          try to catch the <b class="ball-c">orange ball</b>. Both screens get the same actions. The right
+          one is never shown the real frames: after you wake it up, the model imagines every new frame
+          from its own previous imaginations. In the real world the ball is invisible 30% of the time,
+          so the model also has to remember where it was going.</p>
+      </div>
+      <aside class="card side">
+        <h3>About this model</h3>
+        <dl id="worldMeta" class="meta"><dt>Status</dt><dd>loading…</dd></dl>
+        <p class="note">Frame encoder → causal transformer over (frame, action) tokens → frame decoder,
+          the zoo's most accurate world model on this task. It predicts pixels, so you can see what it
+          believes.</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ------------------------------------------------------------------ adder -->
+  <section id="adder" class="panel" role="tabpanel" hidden>
+    <div class="grid">
+      <div class="card main">
+        <div class="sum-in">
+          <input id="numA" inputmode="numeric" maxlength="16" value="58217" aria-label="first number">
+          <span class="op">+</span>
+          <input id="numB" inputmode="numeric" maxlength="16" value="96455" aria-label="second number">
+          <button id="think" class="primary" disabled>Loading model…</button>
+        </div>
+        <div class="controls">
+          <label>Extra thinking loops <output id="extraOut">0</output>
+            <input id="extra" type="range" min="-4" max="8" step="1" value="0"></label>
+          <button id="randomize">Random 12-digit sum</button>
+          <span class="note" id="loopNote"></span>
+        </div>
+        <div id="thoughts" class="thoughts"></div>
+      </div>
+      <aside class="card side">
+        <h3>About this model</h3>
+        <dl id="adderMeta" class="meta"><dt>Status</dt><dd>loading…</dd></dl>
+        <h3>Accuracy by length</h3>
+        <div id="lenChart" class="lenchart"></div>
+        <p class="note">One transformer block applied over and over, with the numbers re-injected
+          every loop. It loops once per digit (+2), so a longer sum gets more thinking: that is how it
+          handles numbers longer than any it was trained on (≤ 8 digits). Each row is the answer read
+          out after one more loop.</p>
       </aside>
     </div>
   </section>

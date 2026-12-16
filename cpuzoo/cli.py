@@ -81,8 +81,8 @@ def cmd_contribute(a):
 def cmd_export_web(a):
     from .web import export_web
 
-    export_web(a.out, only=a.only.split(",") if a.only else None, story_budget=a.story_budget,
-               digits_budget=a.digits_budget)
+    budgets = dict(kv.split("=") for kv in a.budget) if a.budget else {}
+    export_web(a.out, only=a.only.split(",") if a.only else None, budgets={k: float(v) for k, v in budgets.items()})
 
 
 def cmd_validate(a):
@@ -175,9 +175,8 @@ def main(argv=None):
 
     s = sub.add_parser("export-web", help="train the in-browser demo models and export them to ONNX for site/")
     s.add_argument("--out", default="site/models")
-    s.add_argument("--only", default="", help="comma-separated subset of: story,digits")
-    s.add_argument("--story-budget", type=float, default=None, help="seconds (default 1800)")
-    s.add_argument("--digits-budget", type=float, default=None, help="seconds (default 60)")
+    s.add_argument("--only", default="", help="comma-separated subset of: digits,photos,world,adder,story")
+    s.add_argument("--budget", action="append", help="override a training budget, e.g. story=600 (seconds)")
     s.set_defaults(fn=cmd_export_web)
 
     a = p.parse_args(argv)

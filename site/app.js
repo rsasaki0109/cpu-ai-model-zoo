@@ -12,7 +12,7 @@ const loaded = {};
 function show(tab) {
   document.querySelectorAll(".tabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === tab));
   document.querySelectorAll(".panel").forEach((p) => { p.hidden = p.id !== tab; });
-  if (!loaded[tab]) { loaded[tab] = true; ({ story: initStory, digits: initDigits, board: initBoard })[tab](); }
+  if (!loaded[tab]) { loaded[tab] = true; ({ story: initStory, digits: initDigits, photos: initPhotos, world: initWorld, adder: initAdder, board: initBoard })[tab](); }
   history.replaceState(null, "", "#" + tab);
 }
 document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => show(b.dataset.tab)));
@@ -232,4 +232,262 @@ function renderBoard() {
   img.src = `data/plots/${t}_b${Math.round(b)}.svg`;
 }
 
-show(["story", "digits", "board"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "story");
+// ------------------------------------------------------------------------------------- photos
+let photoNet = null;
+function barsHtml(labels, prefix) {
+  return labels.map((l, i) => `<div class="bar"><span>${l}</span><div class="track"><div class="fill" id="${prefix}b${i}"></div></div><em id="${prefix}p${i}"></em></div>`).join("");
+}
+function showProbs(z, prefix) {
+  const m = Math.max(...z), e = z.map((v) => Math.exp(v - m)), s = e.reduce((a, b) => a + b);
+  const p = e.map((v) => v / s), best = p.indexOf(Math.max(...p));
+  p.forEach((v, i) => {
+    $(`#${prefix}b${i}`).style.width = (v * 100).toFixed(1) + "%";
+    $(`#${prefix}b${i}`).classList.toggle("top", i === best);
+    $(`#${prefix}p${i}`).textContent = v >= 0.005 ? (v * 100).toFixed(0) + "%" : "";
+  });
+  return best;
+}
+async function initPhotos() {
+  try {
+    const meta = await (await fetch("models/photos.json")).json();
+    const sess = await ort.InferenceSession.create("models/photos.onnx", { executionProviders: ["wasm"] });
+    photoNet = { meta, sess };
+    metaList($("#photoMeta"), [
+      ["Model", `<code>${meta.model}</code> (CNN, ${human(meta.params)} params)`],
+      ["Data", "CIFAR-10, 50,000 tiny photos, 10 classes"],
+      ["Training", `${dur(meta.budget_s)} on ${trainedOn(meta.hardware)}`],
+      ["Test accuracy", `${(meta.accuracy * 100).toFixed(1)}%`],
+    ]);
+    $("#photoBars").innerHTML = barsHtml(meta.classes, "c");
+    const ex = $("#examples");
+    meta.examples.forEach((e, k) => {
+      const c = document.createElement("canvas"); c.width = c.height = 32; c.title = meta.classes[e.label];
+      const raw = Uint8Array.from(atob(e.rgb), (ch) => ch.charCodeAt(0));
+      const img = c.getContext("2d").createImageData(32, 32);
+      for (let i = 0; i < 1024; i++) { img.data.set(raw.subarray(i * 3, i * 3 + 3), i * 4); img.data[i * 4 + 3] = 255; }
+      c.getContext("2d").putImageData(img, 0, 0);
+      c.addEventListener("click", () => classifyPhoto(c));
+      ex.append(c);
+      if (k === 0) classifyPhoto(c);
+    });
+  } catch (e) { metaList($("#photoMeta"), [["Error", String(e)]]); }
+  $("#upload").addEventListener("change", (ev) => {
+    const f = ev.target.files[0]; if (!f) return;
+    const im = new Image();
+    im.onload = () => { classifyPhoto(im); URL.revokeObjectURL(im.src); };
+    im.src = URL.createObjectURL(f);
+  });
+}
+async function classifyPhoto(src) {
+  if (!photoNet) return;
+  const w = src.naturalWidth || src.width, h = src.naturalHeight || src.height, side = Math.min(w, h);
+  const c = document.createElement("canvas"); c.width = c.height = 32;
+  const ctx = c.getContext("2d"); ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(src, (w - side) / 2, (h - side) / 2, side, side, 0, 0, 32, 32);   // centre crop
+  const view = $("#photoView").getContext("2d");
+  view.imageSmoothingEnabled = false; view.drawImage(c, 0, 0, 224, 224);
+  const d = ctx.getImageData(0, 0, 32, 32).data, { mean, std } = photoNet.meta;
+  const x = new Float32Array(3 * 1024);
+  for (let ch = 0; ch < 3; ch++) for (let i = 0; i < 1024; i++) x[ch * 1024 + i] = (d[i * 4 + ch] / 255 - mean[ch]) / std[ch];
+  const { y } = await photoNet.sess.run({ x: new ort.Tensor("float32", x, [1, 3, 32, 32]) });
+  $("#photoGuess").textContent = photoNet.meta.classes[showProbs(Array.from(y.data), "c")];
+}
+
+// ------------------------------------------------------------------------------------- world model
+const MOVES = [[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1]];
+let wm = null;
+class BallRoom {   // port of cpuzoo/data/worldenv.py
+  constructor(S, obj, flicker) { this.S = S; this.obj = obj; this.flicker = flicker; this.reset(); }
+  reset() {
+    const lim = this.S - this.obj, r = () => Math.floor(Math.random() * (lim + 1)), s = () => (Math.random() < .5 ? -1 : 1);
+    this.agent = [r(), r()]; this.ball = [r(), r()]; this.vel = [s(), s()]; this.t = 0;
+  }
+  frame() {
+    const { S, obj } = this, f = new Float32Array(2 * S * S);
+    const vis = this.t === 0 || Math.random() >= this.flicker;
+    for (let dy = 0; dy < obj; dy++) for (let dx = 0; dx < obj; dx++) {
+      f[(this.agent[0] + dy) * S + this.agent[1] + dx] = 1;
+      if (vis) f[S * S + (this.ball[0] + dy) * S + this.ball[1] + dx] = 1;
+    }
+    return f;
+  }
+  step(a) {
+    const lim = this.S - this.obj, cl = (v) => Math.max(0, Math.min(lim, v));
+    this.agent = [cl(this.agent[0] + MOVES[a][0]), cl(this.agent[1] + MOVES[a][1])];
+    for (let k = 0; k < 2; k++) {
+      const nx = this.ball[k] + this.vel[k];
+      if (nx < 0 || nx > lim) this.vel[k] = -this.vel[k];
+      this.ball[k] = cl(this.ball[k] + this.vel[k]);
+    }
+    this.t++;
+  }
+}
+function objPos(f, ch, S, obj) {   // argmax of a 2x2 box filter, like object_positions()
+  let best = -1, at = [0, 0];
+  for (let y = 0; y <= S - obj; y++) for (let x = 0; x <= S - obj; x++) {
+    let s = 0;
+    for (let dy = 0; dy < obj; dy++) for (let dx = 0; dx < obj; dx++) s += f[ch * S * S + (y + dy) * S + x + dx];
+    if (s > best) { best = s; at = [y, x]; }
+  }
+  return at;
+}
+function drawFrame(cv, f, S, truth) {
+  const ctx = cv.getContext("2d"), c = cv.width / S;
+  ctx.fillStyle = "#101114"; ctx.fillRect(0, 0, cv.width, cv.width);
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const a = f[y * S + x], b = f[S * S + y * S + x];
+    if (a < 0.03 && b < 0.03) continue;
+    const r = Math.round(40 + 215 * b + 70 * a * (1 - b)), g = Math.round(40 + 180 * a + 110 * b * (1 - a)), bl = Math.round(40 + 90 * a);
+    ctx.fillStyle = `rgba(${r},${g},${bl},${Math.min(1, a + b)})`;
+    ctx.fillRect(x * c + 1, y * c + 1, c - 2, c - 2);
+  }
+  if (truth) {   // dashed outline where the hidden ball really is
+    ctx.strokeStyle = "rgba(255,150,70,.55)"; ctx.setLineDash([4, 3]); ctx.lineWidth = 2;
+    ctx.strokeRect(truth[1] * c + 2, truth[0] * c + 2, 2 * c - 4, 2 * c - 4); ctx.setLineDash([]);
+  }
+}
+async function initWorld() {
+  const btn = $("#play");
+  try {
+    const meta = await (await fetch("models/world.json")).json();
+    const sess = await ort.InferenceSession.create("models/world.onnx", { executionProviders: ["wasm"] });
+    wm = { meta, sess, env: new BallRoom(meta.size, meta.obj, meta.flicker), real: [], acts: [], dream: [], dacts: [],
+           held: 0, playing: false, catches: 0, sinceSync: 0, busy: false };
+    metaList($("#worldMeta"), [
+      ["Model", `<code>${meta.model}</code> (${human(meta.params)} params)`],
+      ["Data", "BallRoom: 4,000 random 16×16 episodes"],
+      ["Training", `${dur(meta.budget_s)} on ${trainedOn(meta.hardware)}`],
+      ["12-step dream accuracy", `${(meta.pos_acc * 100).toFixed(1)}% of object positions`],
+    ]);
+    worldReset();
+    btn.disabled = false; btn.textContent = "Play";
+  } catch (e) { btn.textContent = "Model failed to load"; metaList($("#worldMeta"), [["Error", String(e)]]); }
+  btn.addEventListener("click", () => { wm.playing = !wm.playing; btn.textContent = wm.playing ? "Pause" : "Play"; if (wm.playing) loop(); });
+  $("#sync").addEventListener("click", worldSync);
+  $("#flicker").addEventListener("change", (e) => { wm.env.flicker = e.target.checked ? wm.meta.flicker : 0; });
+  const keys = { ArrowUp: 1, ArrowDown: 2, ArrowLeft: 3, ArrowRight: 4 };
+  window.addEventListener("keydown", (e) => {
+    if ($("#world").hidden || !(e.key in keys)) return;
+    e.preventDefault(); wm.held = keys[e.key];
+    if (!wm.playing) { wm.playing = true; btn.textContent = "Pause"; loop(); }
+  });
+  window.addEventListener("keyup", (e) => { if (e.key in keys && wm.held === keys[e.key]) wm.held = 0; });
+  document.querySelectorAll(".dpad button").forEach((b) => {
+    const a = +b.dataset.a;
+    b.addEventListener("pointerdown", () => { wm.held = a; if (!wm.playing) { wm.playing = true; btn.textContent = "Pause"; loop(); } });
+    b.addEventListener("pointerup", () => { wm.held = 0; }); b.addEventListener("pointerleave", () => { wm.held = 0; });
+  });
+  async function loop() {
+    while (wm.playing && !$("#world").hidden) {
+      const t0 = performance.now();
+      await worldTick(wm.held);
+      await new Promise((r) => setTimeout(r, Math.max(0, 220 - (performance.now() - t0))));
+    }
+    if ($("#world").hidden) { wm.playing = false; btn.textContent = "Play"; }
+  }
+}
+function worldReset() {
+  wm.env.reset(); wm.real = []; wm.acts = [];
+  for (let i = 0; i < wm.meta.ctx; i++) {   // a few real frames for the model to start from
+    wm.real.push(wm.env.frame()); const a = 0; wm.acts.push(a); wm.env.step(a);
+  }
+  wm.real.push(wm.env.frame());
+  worldSync();
+}
+function worldSync() {
+  const W = wm.meta.train_len;
+  wm.dream = wm.real.slice(-W).map((f) => f.slice()); wm.dacts = wm.acts.slice(-(wm.dream.length - 1));
+  wm.sinceSync = 0; render();
+}
+async function predict(frames, acts) {
+  const { size: S } = wm.meta, t = frames.length, x = new Float32Array(t * 2 * S * S);
+  frames.forEach((f, i) => x.set(f, i * 2 * S * S));
+  const out = await wm.sess.run({
+    frames: new ort.Tensor("float32", x, [1, t, 2, S, S]),
+    actions: new ort.Tensor("int64", BigInt64Array.from(acts, BigInt), [1, t]),
+  });
+  return Float32Array.from(out.y.data);
+}
+async function worldTick(a) {
+  if (wm.busy) return; wm.busy = true;
+  const W = wm.meta.train_len;
+  // real world
+  wm.acts.push(a); wm.env.step(a); wm.real.push(wm.env.frame());
+  if (wm.real.length > 64) { wm.real.shift(); wm.acts.shift(); }
+  // dream: the model only ever sees its own previous predictions
+  wm.dacts.push(a);
+  const frames = wm.dream.slice(-W), acts = wm.dacts.slice(-frames.length);
+  wm.dream.push(await predict(frames, acts));
+  if (wm.dream.length > W + 1) { wm.dream.shift(); wm.dacts.shift(); }
+  wm.sinceSync++;
+  const ag = wm.env.agent, bl = wm.env.ball;
+  const touching = Math.abs(ag[0] - bl[0]) <= 1 && Math.abs(ag[1] - bl[1]) <= 1;
+  if (touching && !wm.touching) wm.catches++;
+  wm.touching = touching;
+  wm.busy = false; render();
+}
+function render() {
+  const { size: S, obj } = wm.meta, real = wm.real[wm.real.length - 1], dream = wm.dream[wm.dream.length - 1];
+  drawFrame($("#realCv"), real, S, wm.env.ball);
+  drawFrame($("#dreamCv"), dream, S, null);
+  const da = objPos(dream, 0, S, obj), db = objPos(dream, 1, S, obj);
+  const err = (p, q) => Math.max(Math.abs(p[0] - q[0]), Math.abs(p[1] - q[1]));
+  $("#drift").textContent = wm.sinceSync ? `block ${err(da, wm.env.agent)} cells, ball ${err(db, wm.env.ball)} cells off` : "in sync";
+  $("#dreamAge").textContent = wm.sinceSync ? `(dreaming for ${wm.sinceSync} steps)` : "(just woke up)";
+  $("#catches").textContent = wm.catches;
+}
+
+// ------------------------------------------------------------------------------------- looped adder
+let adder = null;
+async function initAdder() {
+  const btn = $("#think");
+  try {
+    const meta = await (await fetch("models/adder.json")).json();
+    const sess = await ort.InferenceSession.create("models/adder.onnx", { executionProviders: ["wasm"] });
+    adder = { meta, sess };
+    metaList($("#adderMeta"), [
+      ["Model", `<code>${meta.model}</code> (1 shared block, ${human(meta.params)} params)`],
+      ["Data", `random sums of 1–${meta.train_max}-digit numbers`],
+      ["Training", `${dur(meta.budget_s)} on ${trainedOn(meta.hardware)}`],
+      ["Exact answers", `${(meta.acc_id * 100).toFixed(1)}% (≤ ${meta.train_max} digits), ${(meta.acc_ood * 100).toFixed(1)}% (${meta.train_max + 1}–${meta.ood_max}, never seen)`],
+    ]);
+    const pl = meta.per_length || {};
+    $("#lenChart").innerHTML = Object.keys(pl).map((L) => `<div class="lc ${+L > meta.train_max ? "ood" : ""}" title="${L} digits: ${(pl[L] * 100).toFixed(1)}%">
+      <div style="height:${(pl[L] * 100).toFixed(1)}%"></div><span>${L}</span></div>`).join("");
+    btn.disabled = false; btn.textContent = "Think";
+  } catch (e) { btn.textContent = "Model failed to load"; metaList($("#adderMeta"), [["Error", String(e)]]); }
+  btn.addEventListener("click", think);
+  $("#extra").addEventListener("input", (e) => { $("#extraOut").textContent = (e.target.value > 0 ? "+" : "") + e.target.value; });
+  $("#randomize").addEventListener("click", () => {
+    const r = (n) => Array.from({ length: n }, (_, i) => (i === 0 ? 1 + Math.floor(Math.random() * 9) : Math.floor(Math.random() * 10))).join("");
+    $("#numA").value = r(12); $("#numB").value = r(12); think();
+  });
+  ["#numA", "#numB"].forEach((s) => $(s).addEventListener("input", (e) => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 16); }));
+}
+async function think() {
+  if (!adder) return;
+  const A = $("#numA").value || "0", B = $("#numB").value || "0";
+  const n = Math.max(A.length, B.length), L = n + 1;
+  const a = A.padStart(n, "0").split("").reverse().map(Number).concat([0]);
+  const b = B.padStart(n, "0").split("").reverse().map(Number).concat([0]);
+  const x = new ort.Tensor("int64", BigInt64Array.from(a.map((d, i) => BigInt(10 * d + b[i]))), [1, L]);
+  const truth = (BigInt(A) + BigInt(B)).toString().padStart(L, "0");
+  const loops = Math.max(1, n + adder.meta.offset + +$("#extra").value), D = adder.meta.dim;
+  $("#loopNote").textContent = `${n} digits → ${loops} loops${n > adder.meta.train_max ? " · longer than anything in training" : ""}`;
+  const box = $("#thoughts"); box.innerHTML = `<div class="trow head"><span>loop</span><span class="digits">${truth.split("").map((d) => `<i>${d}</i>`).join("")}</span><span>correct answer</span></div>`;
+  let h = new ort.Tensor("float32", new Float32Array(L * D), [1, L, D]);
+  for (let k = 1; k <= loops; k++) {
+    const out = await adder.sess.run({ x, h });
+    h = out.h_out;
+    const z = out.logits.data, digits = [];
+    for (let i = 0; i < L; i++) { let best = 0; for (let d = 1; d < 10; d++) if (z[i * 10 + d] > z[i * 10 + best]) best = d; digits.push(best); }
+    const msd = digits.reverse().join(""), ok = msd === truth;
+    const row = document.createElement("div"); row.className = "trow" + (k === loops ? " final" : "");
+    row.innerHTML = `<span>${k}</span><span class="digits">${msd.split("").map((d, i) => `<i class="${d === truth[i] ? "ok" : "bad"}">${d}</i>`).join("")}</span>
+      <span>${ok ? "✓ exact" : `${[...msd].filter((d, i) => d === truth[i]).length}/${L} digits`}</span>`;
+    box.append(row);
+    await new Promise((r) => setTimeout(r, 60));
+  }
+}
+
+show(["story", "digits", "photos", "world", "adder", "board"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "story");
