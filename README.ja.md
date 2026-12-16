@@ -2,7 +2,8 @@
 
 **一般的な CPU だけで、数分で学習・推論できる AI モデル集 — そして「この時間予算ならどのモデルを選ぶべきか」を答えるベンチマーク。**
 
-[English README](README.md)
+[English README](README.md) · **[ブラウザで試す](https://rsasaki0109.github.io/cpu-ai-model-zoo/)**: CPU で 30 分学習した GPT で物語を書く、60 秒学習した CNN に数字を描いて当てさせる、リーダーボードを見る。
+モデルは onnxruntime-web で手元のブラウザ上で動きます（`cpuzoo export-web` で再生成）。
 
 `cpu-model-zoo` は CNN、Vision Transformer、RNN、Transformer、**Looped Transformer / 再帰モデル**、
 **World Model**、閉形式解・カウントベースの学習器まで、幅広いアーキテクチャのモデルを集め、

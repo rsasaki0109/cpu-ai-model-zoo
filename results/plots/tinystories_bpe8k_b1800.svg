@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" role="img" aria-label="tinystories_bpe8k - 1800 s training budget">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" role="img" aria-label="TinyStories with an 8192-token BPE (bits per byte) - 1800 s training budget">
 
 <style>
   .viz { --surface:#ffffff; --ink:#191919; --ink2:#666666; --grid:#e7e7e7; --axis:#c2c2c2;
@@ -22,7 +22,7 @@
 
 <g class="viz">
 <rect class="bg" width="760" height="440" rx="8"/>
-<text class="title" x="64" y="24">tinystories_bpe8k - 1800 s training budget</text>
+<text class="title" x="64" y="24">TinyStories with an 8192-token BPE (bits per byte) - 1800 s training budget</text>
 <text class="sub" x="64" y="42">val_bpc (lower is better) vs. inference latency - y-axis inverted, up = better - dashed line = Pareto frontier</text>
 <line class="grid" x1="64" x2="736" y1="141.6" y2="141.6"/>
 <text class="tick" x="56" y="145.6" text-anchor="end">0.755</text>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CPU Model Zoo — play with CPU-trained models in your browser</title>
+<meta name="description" content="Models trained in minutes on an ordinary CPU, running on yours: write a story, draw a digit, explore the benchmark.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">CPU Model Zoo</p>
+    <h1>Models trained on a CPU,<br>running on yours.</h1>
+    <p class="lede">Every model here was trained from scratch on 4 ordinary CPU threads in
+      minutes, with no GPU. Your browser downloads it and runs it locally: nothing you type or draw leaves
+      your device.</p>
+    <nav class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="story">Write a story</button>
+      <button role="tab" aria-selected="false" data-tab="digits">Draw a digit</button>
+      <button role="tab" aria-selected="false" data-tab="board">Leaderboard</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- ------------------------------------------------------------------ story -->
+  <section id="story" class="panel" role="tabpanel">
+    <div class="grid">
+      <div class="card main">
+        <label for="prompt" class="label">Start the story</label>
+        <textarea id="prompt" rows="2" spellcheck="false">Once upon a time, there was a little dog named</textarea>
+        <div class="controls">
+          <label>Temperature <output id="tempOut">0.8</output>
+            <input id="temp" type="range" min="0.1" max="1.5" step="0.05" value="0.8"></label>
+          <label>Length <output id="lenOut">120</output> tokens
+            <input id="len" type="range" min="20" max="400" step="10" value="120"></label>
+          <button id="gen" class="primary" disabled>Loading model…</button>
+        </div>
+        <div id="storyOut" class="story" aria-live="polite"></div>
+      </div>
+      <aside class="card side">
+        <h3>About this model</h3>
+        <dl id="storyMeta" class="meta"><dt>Status</dt><dd>loading…</dd></dl>
+        <h3>On your device</h3>
+        <dl class="meta">
+          <dt>Speed</dt><dd id="tps">–</dd>
+          <dt>Runtime</dt><dd>onnxruntime-web (WebAssembly, CPU)</dd>
+        </dl>
+        <p class="note">A 4,096-token BPE tokenizer splits your prompt; the model sees the last 128
+          tokens and samples one token at a time.</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ------------------------------------------------------------------ digits -->
+  <section id="digits" class="panel" role="tabpanel" hidden>
+    <div class="grid">
+      <div class="card main digit-card">
+        <div>
+          <p class="label">Draw a digit (0–9)</p>
+          <canvas id="pad" width="280" height="280" aria-label="drawing pad"></canvas>
+          <div class="controls"><button id="clear">Clear</button>
+            <span class="note" id="digitHint">Draw with mouse or finger.</span></div>
+        </div>
+        <div class="bars-wrap">
+          <p class="label">Model's guess <span id="guess" class="guess">–</span></p>
+          <div id="bars" class="bars"></div>
+          <p class="label small">What the model sees (28×28)</p>
+          <canvas id="seen" width="84" height="84"></canvas>
+        </div>
+      </div>
+      <aside class="card side">
+        <h3>About this model</h3>
+        <dl id="digitMeta" class="meta"><dt>Status</dt><dd>loading…</dd></dl>
+        <p class="note">Your drawing is cropped, scaled to 20×20 and centred by mass in a 28×28 frame,
+          the same preprocessing as MNIST.</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ------------------------------------------------------------------ leaderboard -->
+  <section id="board" class="panel" role="tabpanel" hidden>
+    <div class="card">
+      <div class="controls board-controls">
+        <label>Task <select id="taskSel"></select></label>
+        <label>Budget <select id="budgetSel"></select></label>
+        <span class="note" id="taskDesc"></span>
+      </div>
+      <div class="table-wrap"><table id="boardTable"></table></div>
+      <figure class="plot"><img id="plot" alt="quality vs latency plot"><figcaption>Quality vs. batch-1
+        single-thread inference latency. Dashed line: Pareto frontier.</figcaption></figure>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <p>Reproduce: <code>pip install -e . &amp;&amp; cpuzoo export-web</code> trains these exact demo models
+    on your CPU and exports them to <code>site/models/</code>.
+    <a href="https://github.com/rsasaki0109/cpu-ai-model-zoo">Source, benchmarks and findings on GitHub</a>.</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.2/dist/ort.min.js"></script>
+<script src="bpe.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

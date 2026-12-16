@@ -3,7 +3,9 @@
 **AI models you can train *and* run on an ordinary CPU in minutes — with a benchmark that
 tells you which one to pick for your time budget.**
 
-[日本語版 README](README.ja.md)
+[日本語版 README](README.ja.md) · **[Try it in your browser](https://rsasaki0109.github.io/cpu-ai-model-zoo/)**: write a story with a GPT trained
+for 30 minutes on a CPU, draw a digit for a CNN trained in 60 seconds, explore the leaderboard.
+The models run locally via onnxruntime-web; rebuild them with `cpuzoo export-web`.
 
 `cpu-model-zoo` collects models from many architecture families — CNNs, Vision
 Transformers, RNNs, Transformers, **Looped Transformers / recursive models**, **world models**,

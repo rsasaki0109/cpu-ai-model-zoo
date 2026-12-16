@@ -1,0 +1,49 @@
+name: Pages
+
+# Publishes site/ (the in-browser demo) plus the benchmark leaderboard and plots to GitHub Pages.
+# The ONNX models in site/models/ are trained and exported locally with `cpuzoo export-web`
+# and committed, so this job only copies files.
+on:
+  push:
+    paths: ["site/**", "results/leaderboard.csv", "results/plots/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble site
+        run: |
+          mkdir -p _site/data
+          cp -r site/* _site/
+          cp results/leaderboard.csv _site/data/
+          cp -r results/plots _site/data/plots
+          touch _site/.nojekyll
+          ls -la _site _site/models
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

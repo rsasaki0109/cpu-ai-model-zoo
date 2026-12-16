@@ -215,6 +215,50 @@ Each model is trained from scratch for the *same wall-clock budget* on the task,
 
 </details>
 
+## TinyStories with an 8192-token BPE (bits per byte) - budget 300 s
+
+![tinystories_bpe8k quality vs latency](results/plots/tinystories_bpe8k_b300.svg)
+
+| # | model | family | **val_bpc** ↓ | val nats | gen ms/token (1T) | params | FLOPs | steps | train samples/s | train mem MB | lat bs1 1T ms | lat bs1 ms | thrpt bs64 /s | infer mem MB |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | `gpt_nano_adaptive` | transformer | **0.8731** ± 0.0054 | 2.451 | 0.98 | 2.11M | 304.4M | 2,414 | 257 | 516 | 9.04 | 4.62 | 194 | 640 |
+| 2 | `mamba_adaptive` | rnn | **0.9175** ± 0.0019 | 2.587 | 0.98 | 2.27M | 311.8M | 1,553 | 166 | 675 | 12.19 | 6.13 | 167 | 640 |
+| 3 | `gated_retnet_adaptive` | rnn | **0.9256** ± 0.0036 | 2.628 | 1.59 | 2.18M | 288.2M | 1,925 | 205 | 611 | 11.14 | 5.14 | 182 | 640 |
+| 4 | `rwkv7_adaptive` | rnn | **0.9268** ± 0.0056 | 2.637 | 1.88 | 2.21M | 296.0M | 1,498 | 160 | 842 | 11.31 | 6.01 | 164 | 640 |
+| 5 | `gpt_nano` | transformer | **0.9497** ± 0.0021 | 2.690 | 1.07 | 2.89M | 504.4M | 1,133 | 121 | 843 | 6.05 | 3.09 | 514 | 257 |
+| 6 | `mamba` | rnn | **0.9647** ± 0.0045 | 2.741 | 1.49 | 3.06M | 511.7M | 904 | 96 | 990 | 7.69 | 4.97 | 418 | 256 |
+| 7 | `gated_retnet` | rnn | **0.9811** ± 0.0050 | 2.763 | 1.37 | 2.96M | 488.1M | 1,024 | 109 | 938 | 6.27 | 3.78 | 442 | 257 |
+| 8 | `rwkv7` | rnn | **0.9889** ± 0.0018 | 2.791 | 1.66 | 2.99M | 496.0M | 880 | 94 | 1,184 | 7.72 | 4.71 | 420 | 257 |
+| 9 | `ngram` | count-based | **1.0172** ± 0.0000 | 2.875 | 4.03 | 24.74M | - | 1 | - | 780 | 277.84 | 272.20 | 2 | 8,320 |
+
+<details><summary>Sample from <code>gpt_nano_adaptive</code></summary>
+
+> Once upon a time, there was a little boy called Max. He was blue, because he was very hungry. Every day, Max would not pull his tiny feet and he started to dig.
+> One day, Max decided to take a break. He ran to the meadow and was very graceful. He found a big rock and put it in the bush. He grabbed a stick and started to climb it. The rock started to spin faster than Spot.
+> Max was so happy. He forgot all about the rock and even gave it to everyone. He used it to spring up the tear and then set it. Max
+
+</details>
+
+## TinyStories with an 8192-token BPE (bits per byte) - budget 1800 s
+
+![tinystories_bpe8k quality vs latency](results/plots/tinystories_bpe8k_b1800.svg)
+
+| # | model | family | **val_bpc** ↓ | val nats | gen ms/token (1T) | params | FLOPs | steps | train samples/s | train mem MB | lat bs1 1T ms | lat bs1 ms | thrpt bs64 /s | infer mem MB |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | `gpt_nano_adaptive` | transformer | **0.7530** ± 0.0070 | 2.118 | 2.25 | 2.11M | 304.4M | 13,000 | 231 | 527 | 12.06 | 5.75 | 140 | 640 |
+| 2 | `mamba_adaptive` | rnn | **0.7539** ± 0.0057 | 2.116 | 1.28 | 2.27M | 311.8M | 8,954 | 159 | 673 | 13.78 | 7.41 | 145 | 650 |
+| 3 | `gpt_nano` | transformer | **0.7660** ± 0.0046 | 2.152 | 1.14 | 2.89M | 504.4M | 6,956 | 124 | 847 | 5.53 | 3.00 | 520 | 257 |
+
+<details><summary>Sample from <code>gpt_nano_adaptive</code></summary>
+
+> Once upon a time, there was a big truck. The truck was very heavy. It was thick and strong. Every day, it would event itdate to help people.
+> One day, a 3 year old boy came to the town. He was excited to collect some balloons. He wanted to show everyone how big it looked. He thought carefully and thought.
+> He asked his friend, "Is it a balloon!", it said. 
+> The little boy smiled and said, "You can have this one?" 
+> The kid smiled and said, "You can keep it. I'll take you
+
+</details>
+
 ## Tiny ImageNet (200-class image classification, 100K images at 32x32 RGB) - budget 300 s
 
 ![tiny_imagenet quality vs latency](results/plots/tiny_imagenet_b300.svg)
@@ -305,50 +349,6 @@ Each model is trained from scratch for the *same wall-clock budget* on the task,
 **MPC catch-the-ball** (random-shooting planner, 64 candidates x 8 steps, 12 env steps, 128 episodes; reference policies without a learned model: oracle simulator 0.977, greedy chase of the last seen ball 0.672, random 0.266).
 
 **Value-function ablation** (`tdmpc_wm`): MPC catch rate with horizon 8 0.930; horizon 2 + distance heuristic 0.859; horizon 2 + learned Q value 0.906 (2.62 ms/step); greedy w.r.t. Q, no planning 0.891.
-
-## tinystories_bpe8k - budget 300 s
-
-![tinystories_bpe8k quality vs latency](results/plots/tinystories_bpe8k_b300.svg)
-
-| # | model | family | **val_bpc** ↓ | params | FLOPs | steps | train samples/s | train mem MB | lat bs1 1T ms | lat bs1 ms | thrpt bs64 /s | infer mem MB |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | `gpt_nano_adaptive` | transformer | **0.8731** ± 0.0054 | 2.11M | 304.4M | 2,414 | 257 | 516 | 9.04 | 4.62 | 194 | 640 |
-| 2 | `mamba_adaptive` | rnn | **0.9175** ± 0.0019 | 2.27M | 311.8M | 1,553 | 166 | 675 | 12.19 | 6.13 | 167 | 640 |
-| 3 | `gated_retnet_adaptive` | rnn | **0.9256** ± 0.0036 | 2.18M | 288.2M | 1,925 | 205 | 611 | 11.14 | 5.14 | 182 | 640 |
-| 4 | `rwkv7_adaptive` | rnn | **0.9268** ± 0.0056 | 2.21M | 296.0M | 1,498 | 160 | 842 | 11.31 | 6.01 | 164 | 640 |
-| 5 | `gpt_nano` | transformer | **0.9497** ± 0.0021 | 2.89M | 504.4M | 1,133 | 121 | 843 | 6.05 | 3.09 | 514 | 257 |
-| 6 | `mamba` | rnn | **0.9647** ± 0.0045 | 3.06M | 511.7M | 904 | 96 | 990 | 7.69 | 4.97 | 418 | 256 |
-| 7 | `gated_retnet` | rnn | **0.9811** ± 0.0050 | 2.96M | 488.1M | 1,024 | 109 | 938 | 6.27 | 3.78 | 442 | 257 |
-| 8 | `rwkv7` | rnn | **0.9889** ± 0.0018 | 2.99M | 496.0M | 880 | 94 | 1,184 | 7.72 | 4.71 | 420 | 257 |
-| 9 | `ngram` | count-based | **1.0172** ± 0.0000 | 24.74M | - | 1 | - | 780 | 277.84 | 272.20 | 2 | 8,320 |
-
-<details><summary>Sample from <code>gpt_nano_adaptive</code></summary>
-
-> Once upon a time, there was a little boy called Max. He was blue, because he was very hungry. Every day, Max would not pull his tiny feet and he started to dig.
-> One day, Max decided to take a break. He ran to the meadow and was very graceful. He found a big rock and put it in the bush. He grabbed a stick and started to climb it. The rock started to spin faster than Spot.
-> Max was so happy. He forgot all about the rock and even gave it to everyone. He used it to spring up the tear and then set it. Max
-
-</details>
-
-## tinystories_bpe8k - budget 1800 s
-
-![tinystories_bpe8k quality vs latency](results/plots/tinystories_bpe8k_b1800.svg)
-
-| # | model | family | **val_bpc** ↓ | params | FLOPs | steps | train samples/s | train mem MB | lat bs1 1T ms | lat bs1 ms | thrpt bs64 /s | infer mem MB |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | `gpt_nano_adaptive` | transformer | **0.7530** ± 0.0070 | 2.11M | 304.4M | 13,000 | 231 | 527 | 12.06 | 5.75 | 140 | 640 |
-| 2 | `mamba_adaptive` | rnn | **0.7539** ± 0.0057 | 2.27M | 311.8M | 8,954 | 159 | 673 | 13.78 | 7.41 | 145 | 650 |
-| 3 | `gpt_nano` | transformer | **0.7660** ± 0.0046 | 2.89M | 504.4M | 6,956 | 124 | 847 | 5.53 | 3.00 | 520 | 257 |
-
-<details><summary>Sample from <code>gpt_nano_adaptive</code></summary>
-
-> Once upon a time, there was a big truck. The truck was very heavy. It was thick and strong. Every day, it would event itdate to help people.
-> One day, a 3 year old boy came to the town. He was excited to collect some balloons. He wanted to show everyone how big it looked. He thought carefully and thought.
-> He asked his friend, "Is it a balloon!", it said. 
-> The little boy smiled and said, "You can have this one?" 
-> The kid smiled and said, "You can keep it. I'll take you
-
-</details>
 
 
 # Deployment backends

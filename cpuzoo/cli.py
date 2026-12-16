@@ -78,6 +78,13 @@ def cmd_contribute(a):
     print(f"next: git add {out} {a.md} and open a pull request (see CONTRIBUTING.md)")
 
 
+def cmd_export_web(a):
+    from .web import export_web
+
+    export_web(a.out, only=a.only.split(",") if a.only else None, story_budget=a.story_budget,
+               digits_budget=a.digits_budget)
+
+
 def cmd_validate(a):
     from .community import validate
 
@@ -165,6 +172,13 @@ def main(argv=None):
     s = sub.add_parser("validate", help="check community result submissions")
     s.add_argument("--root", default="results/community")
     s.set_defaults(fn=cmd_validate)
+
+    s = sub.add_parser("export-web", help="train the in-browser demo models and export them to ONNX for site/")
+    s.add_argument("--out", default="site/models")
+    s.add_argument("--only", default="", help="comma-separated subset of: story,digits")
+    s.add_argument("--story-budget", type=float, default=None, help="seconds (default 1800)")
+    s.add_argument("--digits-budget", type=float, default=None, help="seconds (default 60)")
+    s.set_defaults(fn=cmd_export_web)
 
     a = p.parse_args(argv)
     a.fn(a)
