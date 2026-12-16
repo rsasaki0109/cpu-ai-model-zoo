@@ -12,6 +12,7 @@ const loaded = {};
 function show(tab) {
   document.querySelectorAll(".tabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === tab));
   document.querySelectorAll(".panel").forEach((p) => { p.hidden = p.id !== tab; });
+  if (tab !== "photos" && typeof stopCamera === "function") stopCamera();
   if (!loaded[tab]) { loaded[tab] = true; ({ story: initStory, digits: initDigits, photos: initPhotos, world: initWorld, adder: initAdder, board: initBoard })[tab](); }
   history.replaceState(null, "", "#" + tab);
 }
@@ -27,25 +28,35 @@ function trainedOn(hw) {
 }
 
 // ------------------------------------------------------------------------------------- story
-let lm = null;
+const LMS = {
+  gpt: { file: "story", label: "Transformer", color: "#2f6f5e" },
+  rnn: { file: "story_rnn", label: "Mamba", color: "#d0743c" },
+};
+let tok = null, storyMode = "race";
 async function initStory() {
   const btn = $("#gen");
-  try {
-    const meta = await (await fetch("models/story.json")).json();
-    const sess = await ort.InferenceSession.create("models/story.onnx", { executionProviders: ["wasm"] });
-    lm = { meta, sess, tok: new BPETokenizer(meta.merges) };
-    metaList($("#storyMeta"), [
-      ["Model", `<code>${meta.model}</code> (GPT, ${human(meta.params)} params)`],
-      ["Data", "TinyStories, 64 MB slice, 4,096-token BPE"],
-      ["Training", `${dur(meta.budget_s)} on ${trainedOn(meta.hardware)}${meta.steps ? `, ${meta.steps.toLocaleString()} steps` : ""}`],
-      ["Validation", `${fmt(meta.val_bpc)} bits / byte`],
-    ]);
-    btn.disabled = false; btn.textContent = "Generate";
-  } catch (e) {
-    btn.textContent = "Model failed to load";
-    metaList($("#storyMeta"), [["Error", String(e)]]);
-  }
+  const rows = [];
+  await Promise.all(Object.entries(LMS).map(async ([k, L]) => {
+    try {
+      L.meta = await (await fetch(`models/${L.file}.json`)).json();
+      L.sess = await ort.InferenceSession.create(`models/${L.file}.onnx`, { executionProviders: ["wasm"] });
+      if (!tok) tok = new BPETokenizer(L.meta.merges);
+    } catch (e) { L.error = String(e); }
+  }));
+  const card = (L) => L.meta ? `<p><b style="color:${L.color}">${L.label}</b> · <code>${L.meta.model}</code>, ${human(L.meta.params)} params<br>
+      ${dur(L.meta.budget_s)} on ${trainedOn(L.meta.hardware)}${L.meta.steps ? `, ${L.meta.steps.toLocaleString()} steps` : ""}<br>
+      validation <b>${fmt(L.meta.val_bpc)}</b> bits/byte${L.meta.state_floats ? `<br>state: ${(L.meta.state_floats * 4 / 1024).toFixed(0)} KB, whatever the length` : "<br>context: the last 128 tokens"}</p>`
+    : `<p><b>${L.label}</b>: failed to load (${L.error})</p>`;
+  $("#storyMeta").innerHTML = card(LMS.gpt) + card(LMS.rnn);
+  if (!LMS.rnn.sess) setMode("gpt");
+  if (LMS.gpt.sess || LMS.rnn.sess) { btn.disabled = false; btn.textContent = "Generate"; }
+  else btn.textContent = "Models failed to load";
 }
+function setMode(m) {
+  storyMode = m;
+  document.querySelectorAll(".seg button").forEach((b) => b.setAttribute("aria-checked", b.dataset.mode === m));
+}
+document.querySelectorAll(".seg button").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
 
 function sample(logits, temperature, topK = 40) {
   const V = logits.length, idx = Array.from({ length: V }, (_, i) => i);
@@ -57,35 +68,83 @@ function sample(logits, temperature, topK = 40) {
   return top[top.length - 1];
 }
 
+// one generator per model, same interface: start(promptIds) -> logits, push(token) -> logits
+class GptGen {
+  constructor(L) { this.L = L; this.T = L.meta.seq_len; }
+  async run() {
+    const c = this.ids.slice(-this.T);
+    const { y } = await this.L.sess.run({ x: new ort.Tensor("int64", BigInt64Array.from(c, BigInt), [1, c.length]) });
+    return y.data;
+  }
+  async start(ids) { this.ids = ids.slice(); return this.run(); }
+  async push(t) { this.ids.push(t); return this.run(); }
+}
+class RnnGen {
+  constructor(L) { this.L = L; }
+  async push(t) {
+    const feeds = { tok: new ort.Tensor("int64", BigInt64Array.of(BigInt(t)), [1]) };
+    this.state.forEach((s, i) => { feeds[this.L.meta.state[i].name] = s; });
+    const out = await this.L.sess.run(feeds);
+    this.state = this.L.meta.state.map((s) => out[s.name + "_out"]);
+    return out.logits.data;
+  }
+  async start(ids) {
+    this.state = this.L.meta.state.map((s) => new ort.Tensor("float32", new Float32Array(s.shape.reduce((a, b) => a * b, 1)), s.shape));
+    let z = null;
+    for (const t of ids) z = await this.push(t);
+    return z;
+  }
+}
+
 let running = false;
 async function generate() {
-  if (!lm) return;
   if (running) { running = false; return; }
   running = true;
   const btn = $("#gen"); btn.textContent = "Stop";
-  const out = $("#storyOut"), prompt = $("#prompt").value;
-  const temperature = +$("#temp").value, n = +$("#len").value, T = lm.meta.seq_len;
-  let ids = lm.tok.encode(prompt);
-  if (!ids.length) ids = lm.tok.encode(" ");
-  const dec = new TextDecoder("utf-8");
-  out.innerHTML = "";
-  const p = document.createElement("span"); p.className = "prompt"; p.textContent = prompt;
-  const g = document.createElement("span"); g.className = "gen";
-  out.append(p, g);
-  let text = "", t0 = performance.now();
+  const prompt = $("#prompt").value, temperature = +$("#temp").value, n = +$("#len").value;
+  let ids = tok.encode(prompt);
+  if (!ids.length) ids = tok.encode(" ");
+  const keys = (storyMode === "race" ? ["gpt", "rnn"] : [storyMode]).filter((k) => LMS[k].sess);
+  const cols = $("#storyCols"); cols.innerHTML = ""; cols.classList.toggle("two", keys.length === 2);
+  const runs = keys.map((k) => {
+    const L = LMS[k], col = document.createElement("div"); col.className = "story-col";
+    col.innerHTML = `<div class="col-head"><b style="color:${L.color}">${L.label}</b><span class="speed"></span></div>
+      <div class="story"><span class="prompt"></span><span class="gen"></span></div>`;
+    col.querySelector(".prompt").textContent = prompt;
+    cols.append(col);
+    return { k, L, col, gen: k === "gpt" ? new GptGen(L) : new RnnGen(L), dec: new TextDecoder("utf-8"), text: "", ms: [], total: 0 };
+  });
+  $("#speedFig").hidden = false;
+  for (const r of runs) r.logits = await r.gen.start(ids);
   for (let i = 0; i < n && running; i++) {
-    const ctx = ids.slice(-T);
-    const x = new ort.Tensor("int64", BigInt64Array.from(ctx, BigInt), [1, ctx.length]);
-    const { y } = await lm.sess.run({ x });
-    const next = sample(y.data, temperature);
-    ids.push(next);
-    text += dec.decode(lm.tok.bytes(next), { stream: true });
-    g.textContent = text;
-    const dt = (performance.now() - t0) / 1000;
-    $("#tps").textContent = `${((i + 1) / dt).toFixed(1)} tokens/s (${(dt * 1000 / (i + 1)).toFixed(1)} ms/token)`;
-    if (i % 4 === 3) await new Promise((r) => setTimeout(r, 0));   // keep the page responsive
+    for (const r of runs) {   // interleave so both models share the CPU fairly
+      const next = sample(r.logits, temperature);
+      r.text += r.dec.decode(tok.bytes(next), { stream: true });
+      r.col.querySelector(".gen").textContent = r.text.replace(/<\|endoftext\|>\n?/g, "\n\n⁂\n\n");
+      const t0 = performance.now();
+      r.logits = await r.gen.push(next);
+      const dt = performance.now() - t0;
+      r.ms.push(dt); r.total += dt;
+      r.col.querySelector(".speed").textContent = `${(1000 * r.ms.length / r.total).toFixed(0)} tokens/s · now ${dt.toFixed(1)} ms/token`;
+    }
+    if (i % 3 === 2) { drawSpeed(runs, ids.length); await new Promise((r) => setTimeout(r, 0)); }
   }
+  drawSpeed(runs, ids.length);
   running = false; btn.textContent = "Generate";
+}
+function drawSpeed(runs, p0) {
+  const W = 600, H = 150, n = Math.max(...runs.map((r) => r.ms.length));
+  const smooth = (a) => a.map((_, i) => { const w = a.slice(Math.max(0, i - 4), i + 1); return w.reduce((x, y) => x + y, 0) / w.length; });
+  const all = runs.flatMap((r) => smooth(r.ms)), top = Math.max(1, ...all) * 1.15;
+  let svg = "";
+  for (let g = 0; g <= 3; g++) { const y = H - (g / 3) * (H - 10); svg += `<line x1="0" x2="${W}" y1="${y}" y2="${y}" class="grid-l"/><text x="4" y="${y - 3}" class="ax">${(top * g / 3).toFixed(1)} ms</text>`; }
+  runs.forEach((r) => {
+    const pts = smooth(r.ms).map((v, i) => `${(i / Math.max(1, n - 1)) * W},${H - (v / top) * (H - 10)}`).join(" ");
+    svg += `<polyline points="${pts}" fill="none" stroke="${r.L.color}" stroke-width="2.5" vector-effect="non-scaling-stroke"/>`;
+  });
+  $("#speedSvg").innerHTML = svg;
+  $("#speedLegend").innerHTML = runs.map((r) => `<span><i style="background:${r.L.color}"></i>${r.L.label}</span>`).join("")
+    + `<span class="note">x: generated tokens 1–${n} (after a ${p0}-token prompt)</span>`;
 }
 $("#gen").addEventListener("click", generate);
 $("#temp").addEventListener("input", (e) => { $("#tempOut").textContent = e.target.value; });
@@ -266,21 +325,47 @@ async function initPhotos() {
       const img = c.getContext("2d").createImageData(32, 32);
       for (let i = 0; i < 1024; i++) { img.data.set(raw.subarray(i * 3, i * 3 + 3), i * 4); img.data[i * 4 + 3] = 255; }
       c.getContext("2d").putImageData(img, 0, 0);
-      c.addEventListener("click", () => classifyPhoto(c));
+      c.addEventListener("click", () => { stopCamera(); classifyPhoto(c); });
       ex.append(c);
       if (k === 0) classifyPhoto(c);
     });
   } catch (e) { metaList($("#photoMeta"), [["Error", String(e)]]); }
+  $("#camBtn").addEventListener("click", toggleCamera);
   $("#upload").addEventListener("change", (ev) => {
+    stopCamera();
     const f = ev.target.files[0]; if (!f) return;
     const im = new Image();
     im.onload = () => { classifyPhoto(im); URL.revokeObjectURL(im.src); };
     im.src = URL.createObjectURL(f);
   });
 }
+let camStream = null, camBusy = false;
+async function toggleCamera() {
+  if (camStream) { stopCamera(); return; }
+  const v = $("#cam");
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: 640, height: 480 }, audio: false });
+  } catch (e) { $("#camBtn").textContent = "Camera not available"; return; }
+  v.srcObject = camStream; await v.play();
+  $("#camBtn").textContent = "Stop camera";
+  const tick = async () => {
+    if (!camStream) return;
+    if (!camBusy && !$("#photos").hidden) { camBusy = true; await classifyPhoto(v); camBusy = false; }
+    setTimeout(tick, 200);
+  };
+  tick();
+}
+function stopCamera() {
+  if (!camStream) return;
+  camStream.getTracks().forEach((t) => t.stop()); camStream = null;
+  $("#cam").srcObject = null; $("#camBtn").textContent = "Use camera";
+}
+
 async function classifyPhoto(src) {
   if (!photoNet) return;
-  const w = src.naturalWidth || src.width, h = src.naturalHeight || src.height, side = Math.min(w, h);
+  const w = src.videoWidth || src.naturalWidth || src.width, h = src.videoHeight || src.naturalHeight || src.height;
+  const side = Math.min(w, h);
+  if (!side) return;
   const c = document.createElement("canvas"); c.width = c.height = 32;
   const ctx = c.getContext("2d"); ctx.imageSmoothingQuality = "high";
   ctx.drawImage(src, (w - side) / 2, (h - side) / 2, side, side, 0, 0, 32, 32);   // centre crop
@@ -364,6 +449,13 @@ async function initWorld() {
   } catch (e) { btn.textContent = "Model failed to load"; metaList($("#worldMeta"), [["Error", String(e)]]); }
   btn.addEventListener("click", () => { wm.playing = !wm.playing; btn.textContent = wm.playing ? "Pause" : "Play"; if (wm.playing) loop(); });
   $("#sync").addEventListener("click", worldSync);
+  $("#challenge").addEventListener("click", () => {
+    worldReset(); wm.catches = 0; wm.touching = false;
+    wm.challenge = { end: performance.now() + 30000, who: $("#pilot").checked ? "AI pilot" : "You" };
+    if (!wm.playing) { wm.playing = true; btn.textContent = "Pause"; loop(); }
+  });
+  $("#pilot").addEventListener("change", (e) => { if (e.target.checked && !wm.playing) { wm.playing = true; btn.textContent = "Pause"; loop(); } });
+  showBest();
   $("#flicker").addEventListener("change", (e) => { wm.env.flicker = e.target.checked ? wm.meta.flicker : 0; });
   const keys = { ArrowUp: 1, ArrowDown: 2, ArrowLeft: 3, ArrowRight: 4 };
   window.addEventListener("keydown", (e) => {
@@ -408,9 +500,38 @@ async function predict(frames, acts) {
   });
   return Float32Array.from(out.y.data);
 }
+async function pilotAction() {
+  // 1-step belief from the real history: where does the model think the ball is next?
+  // (it can "see" the ball through the flicker because it remembers where it was going)
+  const W = wm.meta.train_len, frames = wm.real.slice(-W), acts = wm.acts.slice(-(frames.length - 1)).concat([0]);
+  const pred = await predict(frames, acts), { size: S, obj } = wm.meta;
+  const b = objPos(pred, 1, S, obj), g = wm.env.agent;
+  wm.belief = b;
+  const dy = b[0] - g[0], dx = b[1] - g[1];
+  if (dy === 0 && dx === 0) return 0;
+  if (Math.abs(dy) >= Math.abs(dx)) return dy < 0 ? 1 : 2;
+  return dx < 0 ? 3 : 4;
+}
+function showBest() {
+  const best = JSON.parse(localStorage.getItem("cpuzoo-ballroom-best") || "{}");
+  $("#best").textContent = Object.keys(best).length ? Object.entries(best).map(([k, v]) => `${k} ${v}`).join(" · ") : "–";
+}
 async function worldTick(a) {
   if (wm.busy) return; wm.busy = true;
   const W = wm.meta.train_len;
+  wm.belief = null;
+  if ($("#pilot").checked) a = await pilotAction();
+  if (wm.challenge) {
+    const left = (wm.challenge.end - performance.now()) / 1000;
+    if (left <= 0) {
+      const best = JSON.parse(localStorage.getItem("cpuzoo-ballroom-best") || "{}"), who = wm.challenge.who;
+      best[who] = Math.max(best[who] || 0, wm.catches);
+      localStorage.setItem("cpuzoo-ballroom-best", JSON.stringify(best));
+      $("#timer").textContent = `time! ${who}: ${wm.catches} catches`;
+      wm.challenge = null; wm.playing = false; $("#play").textContent = "Play"; showBest(); wm.busy = false; return;
+    }
+    $("#timer").textContent = `${left.toFixed(0)} s left`;
+  }
   // real world
   wm.acts.push(a); wm.env.step(a); wm.real.push(wm.env.frame());
   if (wm.real.length > 64) { wm.real.shift(); wm.acts.shift(); }
@@ -429,6 +550,11 @@ async function worldTick(a) {
 function render() {
   const { size: S, obj } = wm.meta, real = wm.real[wm.real.length - 1], dream = wm.dream[wm.dream.length - 1];
   drawFrame($("#realCv"), real, S, wm.env.ball);
+  if (wm.belief) {
+    const ctx = $("#realCv").getContext("2d"), c = $("#realCv").width / S;
+    ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.setLineDash([2, 3]); ctx.lineWidth = 1.5;
+    ctx.strokeRect(wm.belief[1] * c + 5, wm.belief[0] * c + 5, 2 * c - 10, 2 * c - 10); ctx.setLineDash([]);
+  }
   drawFrame($("#dreamCv"), dream, S, null);
   const da = objPos(dream, 0, S, obj), db = objPos(dream, 1, S, obj);
   const err = (p, q) => Math.max(Math.abs(p[0] - q[0]), Math.abs(p[1] - q[1]));
@@ -490,4 +616,7 @@ async function think() {
   }
 }
 
-show(["story", "digits", "photos", "world", "adder", "board"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "story");
+const TABS = ["story", "digits", "photos", "world", "adder", "board"];
+const fromHash = () => (TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "story");
+window.addEventListener("hashchange", () => show(fromHash()));
+show(fromHash());

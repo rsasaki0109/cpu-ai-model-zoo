@@ -33,25 +33,36 @@
       <div class="card main">
         <label for="prompt" class="label">Start the story</label>
         <textarea id="prompt" rows="2" spellcheck="false">Once upon a time, there was a little dog named</textarea>
+        <div class="seg" role="radiogroup" aria-label="which model writes">
+          <button role="radio" aria-checked="false" data-mode="gpt">Transformer</button>
+          <button role="radio" aria-checked="false" data-mode="rnn">Mamba (recurrent)</button>
+          <button role="radio" aria-checked="true" data-mode="race">Race both</button>
+        </div>
         <div class="controls">
           <label>Temperature <output id="tempOut">0.8</output>
             <input id="temp" type="range" min="0.1" max="1.5" step="0.05" value="0.8"></label>
-          <label>Length <output id="lenOut">120</output> tokens
-            <input id="len" type="range" min="20" max="400" step="10" value="120"></label>
-          <button id="gen" class="primary" disabled>Loading model…</button>
+          <label>Length <output id="lenOut">150</output> tokens
+            <input id="len" type="range" min="20" max="400" step="10" value="150"></label>
+          <button id="gen" class="primary" disabled>Loading models…</button>
         </div>
-        <div id="storyOut" class="story" aria-live="polite"></div>
+        <div id="storyCols" class="story-cols"></div>
+        <figure class="speed-fig" id="speedFig" hidden>
+          <figcaption>Time per new token on your device, by position in the story</figcaption>
+          <svg id="speedSvg" viewBox="0 0 600 150" preserveAspectRatio="none" role="img" aria-label="milliseconds per token by position"></svg>
+          <div class="legend" id="speedLegend"></div>
+        </figure>
       </div>
       <aside class="card side">
-        <h3>About this model</h3>
-        <dl id="storyMeta" class="meta"><dt>Status</dt><dd>loading…</dd></dl>
+        <h3>The two models</h3>
+        <div id="storyMeta" class="note">loading…</div>
         <h3>On your device</h3>
         <dl class="meta">
-          <dt>Speed</dt><dd id="tps">–</dd>
-          <dt>Runtime</dt><dd>onnxruntime-web (WebAssembly, CPU)</dd>
+          <dt>Runtime</dt><dd>onnxruntime-web (WebAssembly, 1 CPU thread)</dd>
         </dl>
-        <p class="note">A 4,096-token BPE tokenizer splits your prompt; the model sees the last 128
-          tokens and samples one token at a time.</p>
+        <p class="note">Both were trained for 30 minutes on the same CPU and data (TinyStories, 4,096-token
+          BPE). The transformer re-reads its last 128 tokens for every new one, so each token costs more
+          as the story grows (until the window is full). Mamba carries a fixed-size state instead: every
+          token costs the same.</p>
       </aside>
     </div>
   </section>
@@ -92,7 +103,9 @@
           <div class="photo-in">
             <canvas id="photoView" width="224" height="224" aria-label="the picture the model sees"></canvas>
             <div class="controls"><label class="upload">Upload a photo<input id="upload" type="file" accept="image/*" hidden></label>
-              <span class="note">or click an example below</span></div>
+              <button id="camBtn">Use camera</button></div>
+            <video id="cam" playsinline muted hidden></video>
+            <p class="note">or click an example:</p>
           </div>
           <div id="examples" class="examples"></div>
         </div>
@@ -131,18 +144,24 @@
           <div class="world-buttons">
             <button id="play" class="primary" disabled>Loading model…</button>
             <button id="sync">Wake up (sync to reality)</button>
+            <button id="challenge">30-second challenge</button>
+            <label><input type="checkbox" id="pilot"> AI pilot (steers by the model's belief)</label>
             <label><input type="checkbox" id="flicker" checked> flickering ball</label>
           </div>
           <dl class="meta world-stats">
             <dt>Dream drift</dt><dd id="drift">–</dd>
             <dt>Catches</dt><dd id="catches">0</dd>
+            <dt>Challenge</dt><dd id="timer">–</dd>
+            <dt>Best (this browser)</dt><dd id="best">–</dd>
           </dl>
         </div>
         <p class="note">Move the <b class="agent-c">green block</b> with the arrow keys (or the pad) and
           try to catch the <b class="ball-c">orange ball</b>. Both screens get the same actions. The right
           one is never shown the real frames: after you wake it up, the model imagines every new frame
           from its own previous imaginations. In the real world the ball is invisible 30% of the time,
-          so the model also has to remember where it was going.</p>
+          so the model also has to remember where it was going. With <b>AI pilot</b> on, the block steers
+          itself toward where the world model believes the ball will be next (white dotted box), even
+          while the ball is invisible. Can you beat it in 30 seconds?</p>
       </div>
       <aside class="card side">
         <h3>About this model</h3>

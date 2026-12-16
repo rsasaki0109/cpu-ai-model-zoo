@@ -2,7 +2,7 @@
 
 **一般的な CPU だけで、数分で学習・推論できる AI モデル集 — そして「この時間予算ならどのモデルを選ぶべきか」を答えるベンチマーク。**
 
-[English README](README.md) · **[ブラウザで試す](https://rsasaki0109.github.io/cpu-ai-model-zoo/)**: CPU で 30 分学習した GPT で物語を書く、数字を描いて当てさせる、写真の物体を当てさせる（CIFAR-10、3 分で 89%）、世界モデルの「夢」の中で遊ぶ、学習時より長い 16 桁の足し算をループ型 Transformer が考える様子を見る、リーダーボードを見る。
+[English README](README.md) · **[ブラウザで試す](https://rsasaki0109.github.io/cpu-ai-model-zoo/)**: CPU で 30 分学習した GPT と Mamba に物語の続きを書かせて競わせる、数字を描いて当てさせる、写真の物体を当てさせる（CIFAR-10、3 分で 89%）、世界モデルの「夢」の中で遊ぶ（モデルの予測で動く AI パイロットとも勝負できる）、学習時より長い 16 桁の足し算をループ型 Transformer が考える様子を見る、リーダーボードを見る。
 モデルは onnxruntime-web で手元のブラウザ上で動きます（`cpuzoo export-web` で再生成）。
 
 `cpu-model-zoo` は CNN、Vision Transformer、RNN、Transformer、**Looped Transformer / 再帰モデル**、

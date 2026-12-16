@@ -7,6 +7,8 @@ onnxruntime-web, so visitors use the models on their own CPU with nothing instal
 
 * ``story``  : ``gpt_nano`` on TinyStories with a 4096-token BPE; the graph takes a token window
   of any length up to ``seq_len`` and returns the next-token logits only.
+* ``story_rnn``: ``mamba`` on the same task, exported as a *one-token step* with its recurrent
+  state as explicit inputs/outputs, so generation cost per token is constant.
 * ``digits`` : ``lenet5`` on MNIST; takes a normalised (1, 1, 28, 28) image, returns 10 logits.
 * ``photos`` : ``airnet`` on CIFAR-10; takes a normalised (1, 3, 32, 32) image, returns 10 logits.
 * ``world``  : ``transformer_wm`` on BallRoom; takes the frames seen so far and the actions taken
@@ -30,6 +32,7 @@ from .registry import build_model, get_task
 
 DEMOS = {
     "story": dict(task="tinystories_bpe4k", model="gpt_nano", budget=1800),
+    "story_rnn": dict(task="tinystories_bpe4k", model="mamba", budget=1800),
     "digits": dict(task="mnist", model="lenet5", budget=60),
     "photos": dict(task="cifar10", model="airnet", budget=180),
     "world": dict(task="ballroom", model="transformer_wm", budget=180),
@@ -46,6 +49,26 @@ class _LastLogits(nn.Module):
 
     def forward(self, x):
         return self.lm(x)[:, -1]
+
+
+class _RecurrentStep(nn.Module):
+    """One token through a recurrent LM (``MixerLM``): (tok (1,), *state) -> (logits (1, V), *state').
+
+    The state is a fixed set of small tensors, so generation costs the same at token 1 and token
+    10,000, unlike a transformer, which has to look at its whole context again."""
+
+    def __init__(self, lm, per_layer):
+        super().__init__()
+        self.lm, self.k = lm, per_layer
+
+    def forward(self, tok, *flat):
+        h, out = self.lm.emb(tok), []
+        for i, l in enumerate(self.lm.layers):
+            y, ns = l["mix"].step(l["n1"](h), tuple(flat[i * self.k:(i + 1) * self.k]))
+            out += list(ns)
+            h = h + y
+            h = h + l["mlp"](l["n2"](h))
+        return (self.lm.head(self.lm.norm(h)), *out)
 
 
 class _WorldStep(nn.Module):
@@ -140,6 +163,25 @@ def export_digits(out: Path, budget: float):
     return meta
 
 
+def export_story_rnn(out: Path, budget: float):
+    task, model, rec = _train("story_rnn", budget)
+    states = [l["mix"].init_state(1) for l in model.layers]
+    flat = [t for st in states for t in st]
+    names = [f"s{i}" for i in range(len(flat))]
+    _export(_RecurrentStep(model, len(states[0])), (task.eval_windows[0, :1], *flat), None, out / "story_rnn.onnx",
+            input_names=("tok", *names), output_names=("logits", *[f"{n}_out" for n in names]))
+    meta = {
+        "model": DEMOS["story_rnn"]["model"], "task": DEMOS["story_rnn"]["task"], "budget_s": budget,
+        "steps": rec.get("steps"), "val_bpc": rec["metrics"]["val_bpc"], "params": rec["params"],
+        "vocab_size": task.corpus.vocab_size, "merges": task.corpus.tok.merges,
+        "state": [{"name": n, "shape": list(t.shape)} for n, t in zip(names, flat)],
+        "state_floats": int(sum(t.numel() for t in flat)),
+        "hardware": rec.get("hardware", {}), "exported": time.strftime("%Y-%m-%d"),
+    }
+    (out / "story_rnn.json").write_text(json.dumps(meta))
+    return meta
+
+
 def export_photos(out: Path, budget: float):
     task, model, rec = _train("photos", budget)
     _export(model, task.xte[:1], None, out / "photos.onnx")
@@ -201,7 +243,7 @@ def export_adder(out: Path, budget: float):
 
 
 EXPORTERS = {"digits": export_digits, "photos": export_photos, "world": export_world, "adder": export_adder,
-             "story": export_story}
+             "story": export_story, "story_rnn": export_story_rnn}
 
 
 def export_web(out="site/models", only=None, budgets=None):
