@@ -1,0 +1,77 @@
+{
+ "task": "tinystories_bpe4k",
+ "model": "gated_retnet_adaptive",
+ "family": "rnn",
+ "tags": [
+  "adaptive-softmax"
+ ],
+ "budget_s": 5.01,
+ "seed": 0,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 1.8633903718934384,
+ "metrics": {
+  "val_loss": 5.101022958755493,
+  "val_bpc": 1.8633903718934384,
+  "val_bits_per_token": 7.359220526057298,
+  "bytes_per_token": 3.949371337890625,
+  "sample": "Once upon a time, of the not.\n<|endoftext a to help with the friends. He was badThey and hiding. blue the. They could the Mia, was something love forest like the forest, the store.\nThe, it. Oneor fire cool, Id and found the her their already said he felt then aaught. \n want toYes, him.\" a boy were girl could the little girl was a girl liked small. She was so knew Tim wasark said, \" idea. He went for.\"\n! He at the sky. They was a little excited, the Thei"
+ },
+ "params": 1520160,
+ "model_size_mb": 9.86151123046875,
+ "train_time_s": 5.183518866999975,
+ "steps": 28,
+ "samples_per_s": 172.85554909508238,
+ "train_logs": {
+  "train_time_s": 5.183518866999975,
+  "steps": 28,
+  "samples": 896,
+  "samples_per_s": 172.85554909508238,
+  "final_train_loss": 5.948967231899163,
+  "train_peak_rss_mb": 956.6875
+ },
+ "history": [],
+ "eval_time_s": 1.146259829999991,
+ "train_mem_mb": 560.59765625,
+ "data_rss_mb": 396.08984375,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 0
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "89732f3",
+ "timestamp": "2026-12-16T00:53:57+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "arch": "x86_64",
+  "isa": [
+   "avx2",
+   "fma",
+   "avx512f",
+   "avx512_vnni",
+   "avx_vnni",
+   "avx512_bf16",
+   "amx_tile"
+  ],
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v2641-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 254607360,
+ "latency_bs1_1t_ms": 6.3182199999971544,
+ "latency_bs1_ms": 4.326789000003828,
+ "throughput_bs64": 477.10394565267654,
+ "infer_mem_mb": 130.59765625,
+ "gen_ms_per_token": 1.0826414218749747
+}

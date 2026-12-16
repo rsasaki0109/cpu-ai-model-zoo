@@ -1,0 +1,77 @@
+{
+ "task": "tinystories_bpe4k",
+ "model": "gated_retnet",
+ "family": "rnn",
+ "tags": [
+  "modern-rnn"
+ ],
+ "budget_s": 5.01,
+ "seed": 0,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 2.0023445135728712,
+ "metrics": {
+  "val_loss": 5.481409311294556,
+  "val_bpc": 2.0023445135728712,
+  "val_bits_per_token": 7.908002030487244,
+  "bytes_per_token": 3.949371337890625,
+  "sample": "Once upon a time cheered of the not.Anna were\n hold to help with the cave upon so not badThey and hiding. blue theoop smart on the Mia, was something love.\" like said again.\" Every that then that have a dra. One named fire cool, I was a tiny mom her their problem listen he felt filled aaught.  was want toYes a change.\" a boy see girl could station decided to do, she liked rice.her it so The Tim wasark to baby stuck idea was cap. sweet.\" was! looks at the sky. another and a little eventually That the mosti"
+ },
+ "params": 1908000,
+ "model_size_mb": 11.27850341796875,
+ "train_time_s": 5.098398985000017,
+ "steps": 23,
+ "samples_per_s": 144.3590433321094,
+ "train_logs": {
+  "train_time_s": 5.098398985000017,
+  "steps": 23,
+  "samples": 736,
+  "samples_per_s": 144.3590433321094,
+  "final_train_loss": 6.787376513390671,
+  "train_peak_rss_mb": 1134.47265625
+ },
+ "history": [],
+ "eval_time_s": 0.7802630380000153,
+ "train_mem_mb": 738.703125,
+ "data_rss_mb": 395.76953125,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 0
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "89732f3",
+ "timestamp": "2026-12-16T00:53:03+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "arch": "x86_64",
+  "isa": [
+   "avx2",
+   "fma",
+   "avx512f",
+   "avx512_vnni",
+   "avx_vnni",
+   "avx512_bf16",
+   "amx_tile"
+  ],
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v2641-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 353894400,
+ "latency_bs1_1t_ms": 5.2592474999784145,
+ "latency_bs1_ms": 3.3377830000063113,
+ "throughput_bs64": 625.9520767764978,
+ "infer_mem_mb": 127.703125,
+ "gen_ms_per_token": 1.1443638593751082
+}

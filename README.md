@@ -300,6 +300,19 @@ model trained from scratch within the stated wall-clock budget. Latency = batch 
    step and gains the most from a larger budget. A 30-minute CPU run on 64 MB of
    TinyStories now reaches 0.75 bits/byte.
 
+19. **The adaptive head is a training-time win, not an inference one.** Inference re-measured
+   for all eight models at 4K and 8K tokens (`results/inference_head/`, seed 0): generating a
+   token costs the same (8K: 0.84-1.22 vs 1.21-1.63 ms with a full softmax) and the model file
+   is 20-26% smaller, but scoring whole sequences, which needs every token's probability, is
+   1.3-1.7x slower (batch-64 throughput: `gpt_nano` 377 → 227 sequences/s at 8K) because the
+   (N, V) output is built cluster by cluster and scattered back into token order. The first
+   implementation (`log_prob` + re-indexing) was 2.3x slower than a full softmax and needed
+   2.5x its memory; writing row blocks straight into token order brought it to 1.35x and half
+   the memory in isolation (165 vs 122 ms, 256 vs 512 MB for 8,192 positions), equal in the
+   benchmark's RSS measure. The `*_adaptive` inference columns in BENCHMARKS.md predate this
+   fix. If a model is trained once and then scores text in bulk, a full softmax at 4K tokens
+   may be the better deal; for generation, the adaptive head costs nothing.
+
 ## How the benchmark works
 
 * **Equal wall-clock budget.** Every model trains for the same number of seconds on a

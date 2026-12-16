@@ -1,0 +1,77 @@
+{
+ "task": "tinystories_bpe4k",
+ "model": "mamba",
+ "family": "rnn",
+ "tags": [
+  "modern-rnn"
+ ],
+ "budget_s": 5.01,
+ "seed": 0,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 2.1121526230557195,
+ "metrics": {
+  "val_loss": 5.782008528709412,
+  "val_bpc": 2.1121526230557195,
+  "val_bits_per_token": 8.34167503074676,
+  "bytes_per_token": 3.949371337890625,
+  "sample": "Once upon a time cheered of the not.Anna smiled ben stop run.\now friends upon so pull badThey and hidingric it theoop smartuched smart Mia, washed something love forest like said again.\" Every store allowed frog. Mary it. One toys fire cool, I Mia and so mom!\" their problem listen- treasure through aaught. flowers was want toYesave him.\" a boy seeiz could station decided kangaroo we, she\ufffd rice.her it so knew Tim wasark to things stuck idea smiled cap went sweet.\" was At its at pour saw so another and a little eventually That C Thei"
+ },
+ "params": 2007168,
+ "model_size_mb": 7.65673828125,
+ "train_time_s": 5.234676135000001,
+ "steps": 20,
+ "samples_per_s": 122.26162297240188,
+ "train_logs": {
+  "train_time_s": 5.234676135000001,
+  "steps": 20,
+  "samples": 640,
+  "samples_per_s": 122.26162297240188,
+  "final_train_loss": 7.086568257527259,
+  "train_peak_rss_mb": 1197.6875
+ },
+ "history": [],
+ "eval_time_s": 0.7019247959999859,
+ "train_mem_mb": 801.859375,
+ "data_rss_mb": 395.828125,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 0
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "89732f3",
+ "timestamp": "2026-12-16T00:53:16+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "arch": "x86_64",
+  "isa": [
+   "avx2",
+   "fma",
+   "avx512f",
+   "avx512_vnni",
+   "avx_vnni",
+   "avx512_bf16",
+   "amx_tile"
+  ],
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v2641-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 377511936,
+ "latency_bs1_1t_ms": 6.381258999994088,
+ "latency_bs1_ms": 4.493060000015703,
+ "throughput_bs64": 561.1696191817422,
+ "infer_mem_mb": 127.5703125,
+ "gen_ms_per_token": 1.112845624999803
+}

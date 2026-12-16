@@ -1,0 +1,77 @@
+{
+ "task": "tinystories_bpe8k",
+ "model": "gated_retnet_adaptive",
+ "family": "rnn",
+ "tags": [
+  "adaptive-softmax"
+ ],
+ "budget_s": 5.01,
+ "seed": 0,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 1.7574511360249716,
+ "metrics": {
+  "val_loss": 4.967858910560608,
+  "val_bpc": 1.7574511360249716,
+  "val_bits_per_token": 7.1671054141018375,
+  "bytes_per_token": 4.078125,
+  "sample": "Once upon a time a time. She stop. She upon aThey was it. She Mia was love like again. They are it. fire, \" Maybe her and looked through the floor.Yes, a big could little boy back at the so Tim was excited. He sweet was. Lily. She were That The big butterfly. He want and there and them. she saw and his in the was leave and a little happy it to not.\n<| anyone all the white. We was herFrom. The big?\" The time day said they,\" but she was, to the friends.\n<|endoftext other."
+ },
+ "params": 2175520,
+ "model_size_mb": 12.42401123046875,
+ "train_time_s": 5.099391045999994,
+ "steps": 27,
+ "samples_per_s": 169.43199535123495,
+ "train_logs": {
+  "train_time_s": 5.099391045999994,
+  "steps": 27,
+  "samples": 864,
+  "samples_per_s": 169.43199535123495,
+  "final_train_loss": 6.048767348237361,
+  "train_peak_rss_mb": 992.95703125
+ },
+ "history": [],
+ "eval_time_s": 1.5031191319999948,
+ "train_mem_mb": 601.7265625,
+ "data_rss_mb": 391.23046875,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 0
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "89732f3",
+ "timestamp": "2026-12-16T00:55:51+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "arch": "x86_64",
+  "isa": [
+   "avx2",
+   "fma",
+   "avx512f",
+   "avx512_vnni",
+   "avx_vnni",
+   "avx512_bf16",
+   "amx_tile"
+  ],
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v2641-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 288161792,
+ "latency_bs1_1t_ms": 8.75089100003379,
+ "latency_bs1_ms": 5.990112999995745,
+ "throughput_bs64": 241.21044860495377,
+ "infer_mem_mb": 258.14453125,
+ "gen_ms_per_token": 1.1457100156251343
+}

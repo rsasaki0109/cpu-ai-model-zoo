@@ -1,0 +1,77 @@
+{
+ "task": "tinystories_bpe8k",
+ "model": "mamba_adaptive",
+ "family": "rnn",
+ "tags": [
+  "adaptive-softmax"
+ ],
+ "budget_s": 5.01,
+ "seed": 0,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 1.828469064100135,
+ "metrics": {
+  "val_loss": 5.16860818862915,
+  "val_bpc": 1.828469064100135,
+  "val_bits_per_token": 7.4567254020333635,
+  "bytes_per_token": 4.078125,
+  "sample": "Once upon a time cheered.. were a help for upon notThey go it. She Mia was love like again. They have it. fire, Jack found her and looked through the floor.Yes, a see a little idea.\n woke so Tim was baby. He sweet was its good. She were That The shoes butterfly. He want wings there time them. she saw things his in the Lucy. The a it.\n way. \n said he all Timmy white the loved girl herFrom out mom and?\" The doing day said they,\" the mom.\nTheOnce start. Lily liked with other."
+ },
+ "params": 2274688,
+ "model_size_mb": 8.80224609375,
+ "train_time_s": 5.117358644000035,
+ "steps": 19,
+ "samples_per_s": 118.8112935396591,
+ "train_logs": {
+  "train_time_s": 5.117358644000035,
+  "steps": 19,
+  "samples": 608,
+  "samples_per_s": 118.8112935396591,
+  "final_train_loss": 6.561536962270491,
+  "train_peak_rss_mb": 1027.90625
+ },
+ "history": [],
+ "eval_time_s": 1.8661743089999732,
+ "train_mem_mb": 636.7265625,
+ "data_rss_mb": 391.1796875,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 0
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "89732f3",
+ "timestamp": "2026-12-16T00:56:07+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "arch": "x86_64",
+  "isa": [
+   "avx2",
+   "fma",
+   "avx512f",
+   "avx512_vnni",
+   "avx_vnni",
+   "avx512_bf16",
+   "amx_tile"
+  ],
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v2641-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 311779328,
+ "latency_bs1_1t_ms": 14.30783499998256,
+ "latency_bs1_ms": 6.768536999999242,
+ "throughput_bs64": 230.29614684717376,
+ "infer_mem_mb": 258.421875,
+ "gen_ms_per_token": 1.220162671874192
+}

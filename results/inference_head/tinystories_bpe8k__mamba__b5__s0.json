@@ -1,0 +1,77 @@
+{
+ "task": "tinystories_bpe8k",
+ "model": "mamba",
+ "family": "rnn",
+ "tags": [
+  "modern-rnn"
+ ],
+ "budget_s": 5.01,
+ "seed": 0,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 2.329323155039982,
+ "metrics": {
+  "val_loss": 6.5843929052352905,
+  "val_bpc": 2.329323155039982,
+  "val_bits_per_token": 9.499270991647428,
+  "bytes_per_token": 4.078125,
+  "sample": "Once upon a time cheered sleepy office punished stop. heav upon chewedThey Jack blue exactuched Mia washed love like again increase allowed care dra soon event, Jack found her planets- throughaught floor wantYes change a mel quarrelingClara label waste riceher so Tim Em fir idea cap sweet was. pour inside princessiece That Help shoes butterfly sitting swallowed want forget observed smart them if she much strike his animals quickly Lucy leave people shouted suddenly goodbyeemo way Tom. fears you promised all has white nodded lookingReally babyFrom exclaimed mom monsters?\" ped doing want said smil,\" watches continued Ernie, destroyOnce helpless Dad parted beautiful with other bak"
+ },
+ "params": 3055744,
+ "model_size_mb": 11.65673828125,
+ "train_time_s": 5.084990796999989,
+ "steps": 14,
+ "samples_per_s": 88.10242100424415,
+ "train_logs": {
+  "train_time_s": 5.084990796999989,
+  "steps": 14,
+  "samples": 448,
+  "samples_per_s": 88.10242100424415,
+  "final_train_loss": 8.16346071382396,
+  "train_peak_rss_mb": 1381.2421875
+ },
+ "history": [],
+ "eval_time_s": 1.0489281900000265,
+ "train_mem_mb": 990.08984375,
+ "data_rss_mb": 391.15234375,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 0
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "89732f3",
+ "timestamp": "2026-12-16T00:55:09+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "arch": "x86_64",
+  "isa": [
+   "avx2",
+   "fma",
+   "avx512f",
+   "avx512_vnni",
+   "avx_vnni",
+   "avx512_bf16",
+   "amx_tile"
+  ],
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v2641-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 511729664,
+ "latency_bs1_1t_ms": 8.142942000006315,
+ "latency_bs1_ms": 4.915112500015084,
+ "throughput_bs64": 399.9507260705293,
+ "infer_mem_mb": 256.05078125,
+ "gen_ms_per_token": 1.208536296875451
+}

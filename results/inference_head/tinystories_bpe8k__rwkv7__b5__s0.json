@@ -1,0 +1,77 @@
+{
+ "task": "tinystories_bpe8k",
+ "model": "rwkv7",
+ "family": "rnn",
+ "tags": [
+  "modern-rnn"
+ ],
+ "budget_s": 5.01,
+ "seed": 0,
+ "threads": 4,
+ "metric": "val_bpc",
+ "higher_is_better": false,
+ "score": 2.5428315111566357,
+ "metrics": {
+  "val_loss": 7.187925696372986,
+  "val_bpc": 2.5428315111566357,
+  "val_bits_per_token": 10.369984756435656,
+  "bytes_per_token": 4.078125,
+  "sample": "Once upon a time cheered boots office punished stopled heav upon chewedThey Aunt blue exactuched Mia washed love like again toy paintserest draTom event clothes opin Maybe saved cliff patterns throughaught floor wantYes change a mel quarrelingClara label waste riceher so Tim Em swayed idea cap sweetTime twirling pour grocery responsibleiece That Help shoes butterfly sitting swallowed want wings observedaled them if she know strike hated complaining quickly Lucy leave people color suddenly goodbyeemo passport Tomseek fears said promised all Timmy white Jake looking begged babyFrom exclaimedRosie monsters?\" forty doing want said smil,\" sharing continued Ernie spring destroyOnce helpless Dad parted beautiful with other bak"
+ },
+ "params": 2993792,
+ "model_size_mb": 11.42041015625,
+ "train_time_s": 5.321694266000009,
+ "steps": 13,
+ "samples_per_s": 78.17059365055965,
+ "train_logs": {
+  "train_time_s": 5.321694266000009,
+  "steps": 13,
+  "samples": 416,
+  "samples_per_s": 78.17059365055965,
+  "final_train_loss": 8.442522594825412,
+  "train_peak_rss_mb": 1578.65625
+ },
+ "history": [],
+ "eval_time_s": 1.1680063900000164,
+ "train_mem_mb": 1187.44140625,
+ "data_rss_mb": 391.21484375,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "batch_size": 32,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 0
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "89732f3",
+ "timestamp": "2026-12-16T00:55:23+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "arch": "x86_64",
+  "isa": [
+   "avx2",
+   "fma",
+   "avx512f",
+   "avx512_vnni",
+   "avx_vnni",
+   "avx512_bf16",
+   "amx_tile"
+  ],
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v2641-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 495976448,
+ "latency_bs1_1t_ms": 7.28231099998311,
+ "latency_bs1_ms": 4.916603000026498,
+ "throughput_bs64": 344.4086954197815,
+ "infer_mem_mb": 255.6875,
+ "gen_ms_per_token": 1.6321605937497097
+}
