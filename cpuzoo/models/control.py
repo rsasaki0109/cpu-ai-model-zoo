@@ -1,0 +1,201 @@
+"""Learned dynamics models for model-based control (task kind ``dynamics``).
+
+Every model maps ``(s (B, 4), u (B,)) -> s' (B, 4)`` by predicting a normalised state change
+from features ``(x, x_dot, sin theta, cos theta, theta_dot, u)``. The controller calls the model
+~10^4 times per second of control (CEM: samples x horizon x iterations), so a cheap model is
+not a luxury on a CPU: it decides whether planning runs in real time.
+
+* ``dyn_linear``   : least squares on the features (closed form, ~10 ms). A baseline that
+  cannot represent the nonlinear swing.
+* ``dyn_sindy``    : sparse regression over a library of polynomial terms up to degree 3
+  (SINDy, Brunton et al. 2016): closed form, no backprop, an interpretable equation.
+* ``dyn_mlp``      : 3x128 MLP trained on multi-step rollouts (MBPO / PETS-style dynamics net).
+* ``dyn_ensemble`` : 5 smaller MLPs averaged (PETS). Costs 5x per call.
+"""
+from __future__ import annotations
+
+import itertools
+import time
+
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+from ..registry import register_model
+from ..tasks.control import apply_delta, delta, features
+
+DYN = ("dynamics",)
+
+
+class _Dyn(nn.Module):
+    """Normalisation + residual state update shared by every dynamics model."""
+
+    def __init__(self, spec):
+        super().__init__()
+        st = spec["stats"]
+        for k in ("in_mean", "in_std", "out_mean", "out_std"):
+            self.register_buffer(k, st[k].clone().float())
+
+    def predict_delta_n(self, f_n):          # normalised features -> normalised delta
+        raise NotImplementedError
+
+    def forward(self, s, u):
+        f_n = (features(s, u) - self.in_mean) / self.in_std
+        d = self.predict_delta_n(f_n) * self.out_std + self.out_mean
+        return apply_delta(s, d)
+
+    def loss(self, batch, recipe):
+        """K-step open-loop loss: errors compound in MPC, so train on them (as in PETS/MBPO)."""
+        S, U = batch
+        s, total = S[:, 0], 0.0
+        for k in range(U.shape[1]):
+            f_n = (features(s, U[:, k]) - self.in_mean) / self.in_std
+            d_n = self.predict_delta_n(f_n)
+            tgt = (delta(s, S[:, k + 1]) - self.out_mean) / self.out_std
+            total = total + F.mse_loss(d_n, tgt)
+            s = apply_delta(s, d_n * self.out_std + self.out_mean)
+        return total / U.shape[1], {}
+
+
+def _mlp(i, o, width, depth):
+    layers, d = [], i
+    for _ in range(depth):
+        layers += [nn.Linear(d, width), nn.SiLU()]
+        d = width
+    return nn.Sequential(*layers, nn.Linear(d, o))
+
+
+class DynMLP(_Dyn):
+    def __init__(self, spec, width=128, depth=3):
+        super().__init__(spec)
+        self.net = _mlp(6, 4, width, depth)
+
+    def predict_delta_n(self, f_n):
+        return self.net(f_n)
+
+
+class DynEnsemble(_Dyn):
+    def __init__(self, spec, members=5, width=64, depth=2):
+        super().__init__(spec)
+        self.nets = nn.ModuleList([_mlp(6, 4, width, depth) for _ in range(members)])
+
+    def predict_delta_n(self, f_n):
+        return torch.stack([n(f_n) for n in self.nets]).mean(0)
+
+    def loss(self, batch, recipe):
+        # each member sees its own bootstrap-like view: a random half of the batch
+        S, U = batch
+        total = 0.0
+        for n in self.nets:
+            idx = torch.randperm(S.shape[0])[: S.shape[0] // 2]
+            total = total + _Single(self, n).loss((S[idx], U[idx]), recipe)[0]
+        return total / len(self.nets), {}
+
+
+class _Single(_Dyn):
+    """View of one ensemble member, reusing the parent's normalisation (for its loss)."""
+
+    def __init__(self, parent, net):
+        nn.Module.__init__(self)
+        self.in_mean, self.in_std, self.out_mean, self.out_std = parent.in_mean, parent.in_std, parent.out_mean, parent.out_std
+        self.net = net
+
+    def predict_delta_n(self, f_n):
+        return self.net(f_n)
+
+
+class _Library(nn.Module):
+    """All monomials of the normalised features up to ``degree`` (with a constant)."""
+
+    def __init__(self, n_in=6, degree=3, skip=(0,)):
+        super().__init__()
+        keep = [i for i in range(n_in) if i not in skip]   # x does not enter the dynamics
+        terms = [()]
+        for d in range(1, degree + 1):
+            terms += list(itertools.combinations_with_replacement(keep, d))
+        self.terms = terms
+        idx = torch.full((len(terms), degree), n_in, dtype=torch.long)   # n_in -> the constant 1
+        for r, t in enumerate(terms):
+            idx[r, :len(t)] = torch.tensor(t, dtype=torch.long)
+        self.register_buffer("idx", idx)
+
+    def forward(self, f_n):
+        f1 = torch.cat([f_n, torch.ones_like(f_n[..., :1])], -1)          # (B, n_in + 1)
+        return f1[..., self.idx].prod(-1)                                  # (B, n_terms)
+
+
+class DynLinear(_Dyn):
+    """Least squares on the (normalised) features themselves."""
+
+    def __init__(self, spec, ridge=1e-6):
+        super().__init__(spec)
+        self.ridge = ridge
+        self.lib = _Library(degree=1, skip=())
+        self.register_buffer("coef", torch.zeros(len(self.lib.terms), 4))
+
+    def predict_delta_n(self, f_n):
+        return self.lib(f_n) @ self.coef
+
+    @torch.no_grad()
+    def fit(self, task, recipe, budget_s):
+        t0 = time.perf_counter()
+        s, u, s1 = task.transitions()
+        Phi = self.lib((features(s, u) - self.in_mean) / self.in_std).double()
+        Y = ((delta(s, s1) - self.out_mean) / self.out_std).double()
+        self.coef.copy_(self._solve(Phi, Y).float())
+        return {"steps": 1, "samples": len(s), "fit_time_s": time.perf_counter() - t0, "terms": int((self.coef != 0).sum())}
+
+    def _solve(self, Phi, Y):
+        A = Phi.T @ Phi + self.ridge * len(Phi) * torch.eye(Phi.shape[1], dtype=Phi.dtype)
+        return torch.linalg.solve(A, Phi.T @ Y)
+
+
+class DynSINDy(DynLinear):
+    """Sequentially thresholded least squares over a degree-3 polynomial library (SINDy)."""
+
+    def __init__(self, spec, degree=3, threshold=0.01, ridge=1e-6, rounds=8):
+        _Dyn.__init__(self, spec)
+        self.ridge, self.threshold, self.rounds = ridge, threshold, rounds
+        self.lib = _Library(degree=degree)
+        self.register_buffer("coef", torch.zeros(len(self.lib.terms), 4))
+
+    def _solve(self, Phi, Y):
+        coef = DynLinear._solve(self, Phi, Y)
+        for _ in range(self.rounds):
+            keep = coef.abs() >= self.threshold
+            new = torch.zeros_like(coef)
+            for j in range(Y.shape[1]):
+                k = keep[:, j].nonzero().squeeze(1)
+                if len(k):
+                    P = Phi[:, k]
+                    A = P.T @ P + self.ridge * len(P) * torch.eye(len(k), dtype=P.dtype)
+                    new[k, j] = torch.linalg.solve(A, P.T @ Y[:, j])
+            coef = new
+        return coef
+
+
+@register_model("dyn_linear", family="closed-form", kinds=DYN,
+                description="Linear least squares on (x, x_dot, sin, cos, theta_dot, u): closed form baseline")
+def dyn_linear(spec):
+    return DynLinear(spec)
+
+
+@register_model("dyn_sindy", family="closed-form", kinds=DYN,
+                description="SINDy: sparse regression over 56 polynomial terms (degree 3); no backprop, readable equation",
+                reference="Brunton, Proctor & Kutz 2016 (SINDy)", tags=("novel", "cpu-tuned"))
+def dyn_sindy(spec, degree=3, threshold=0.01):
+    return DynSINDy(spec, degree, threshold)
+
+
+@register_model("dyn_mlp", family="mlp", kinds=DYN,
+                description="3x128 SiLU MLP on normalised features, trained on 4-step open-loop rollouts",
+                reference="Chua et al. 2018 (PETS); Janner et al. 2019 (MBPO)")
+def dyn_mlp(spec, width=128, depth=3):
+    return DynMLP(spec, width, depth)
+
+
+@register_model("dyn_ensemble", family="mlp", kinds=DYN,
+                description="Ensemble of 5 MLPs (2x64), mean prediction (PETS-style)",
+                reference="Chua et al. 2018 (PETS)")
+def dyn_ensemble(spec, members=5, width=64, depth=2):
+    return DynEnsemble(spec, members, width, depth)
