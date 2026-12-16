@@ -526,6 +526,11 @@ def test_adaptive_head_is_exact_and_fused_loss_matches():
     assert torch.allclose(loss, F.cross_entropy(lp.flatten(0, 1), y.flatten()), atol=1e-5)
     # the most frequent id is served by the head cluster (rank 0)
     assert head.rank[counts.argmax()] == 0
+    # the no-grad inference path (row blocks written straight in id order) matches log_prob
+    ref = head.asl.log_prob(h.reshape(-1, 16))[:, head.rank].reshape(2, 7, 300)
+    with torch.no_grad():
+        assert torch.allclose(head(h), ref, atol=1e-6)
+        assert torch.allclose(head._log_prob_ids(h.reshape(-1, 16), rows=3).view(2, 7, 300), ref, atol=1e-6)
 
     t = get_task("synthetic_text", seq_len=32, n_eval_windows=4).setup()
     m = build_model("gpt_nano_adaptive", t)
