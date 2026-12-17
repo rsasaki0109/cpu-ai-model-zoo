@@ -125,3 +125,14 @@ def test_robotics_summary_charts_render(tmp_path):
     for p in (a, b):
         svg = p.read_text()
         assert svg.startswith("<svg") and svg.rstrip().endswith("</svg>") and "%" in svg
+
+
+def test_arm_pull_hurts_and_disturbance_observer_recovers():
+    from cpuzoo.data.arm import arm_step, run_reach
+
+    s, u = torch.tensor([[0.3, 1.2, 0.0, 0.0]]), torch.tensor([[0.2, -0.1]])
+    assert torch.allclose(arm_step(s, u), arm_step(s, u, torch.zeros(1, 2)))
+    assert not torch.allclose(arm_step(s, u), arm_step(s, u, torch.tensor([[1.0, 0.0]])))
+    kw = dict(n_episodes=16, seed=1234, pull=1.0)
+    plain, obs = run_reach(arm_step, **kw)["reach_success"], run_reach(arm_step, observer=True, **kw)["reach_success"]
+    assert obs > plain and obs >= 0.9

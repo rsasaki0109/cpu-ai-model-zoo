@@ -124,6 +124,31 @@ class CEM:
         return mean[:, 0, 0] if A == 1 else mean[:, 0]
 
 
+class DisturbanceObserver:
+    """Offset-free MPC for any dynamics model: after each real step, compare the velocity change
+    the model predicted with the one that happened (the velocities are ``state[vel:]``), low-pass
+    the difference (``beta``), and add that estimated *unexplained push* to every predicted step
+    while planning. It absorbs wind on a drone, a pull on an arm and the model's own bias alike,
+    needs no force sensor, and leaves the model untouched. A sudden jump (a gust kick) is clipped
+    so one outlier does not swing the estimate."""
+
+    def __init__(self, model, n, vel, dim, beta=0.2, clip=0.3):
+        self.model, self.vel, self.beta, self.clip = model, vel, beta, clip
+        self.d = torch.zeros(n, dim)               # per-step change in the velocities (state[vel:])
+
+    def observe(self, s_prev, u, s_now):
+        pred = self.model(s_prev, u)
+        r = (s_now[:, self.vel:] - pred[:, self.vel:]).clamp(-self.clip, self.clip)
+        self.d = (1 - self.beta) * self.d + self.beta * r
+
+    def planner_model(self):
+        def f(x, u):
+            out = self.model(x, u)
+            d = self.d.repeat_interleave(x.shape[0] // self.d.shape[0], 0)
+            return torch.cat([out[:, :self.vel], out[:, self.vel:] + d], -1)
+        return f
+
+
 @torch.no_grad()
 def run_swingup(model, n_episodes=16, steps=160, seed=0, **cem_kw):
     """Closed loop on the *true* physics, planning with ``model``. Episodes start hanging down

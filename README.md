@@ -5,7 +5,7 @@ tells you which one to pick for your time budget.**
 
 [日本語版 README](README.ja.md) · **[Try it in your browser](https://rsasaki0109.github.io/cpu-ai-model-zoo/)**: race a GPT against Mamba (both trained
 for 30 minutes on a CPU) on writing a story, draw a digit, name a photo (CIFAR-10, 89% after 3 min), play inside a
-world model's dream (or let an AI pilot steer by its belief), watch a looped transformer add 16-digit numbers it was never trained on, let a cart-pole robot learn its own physics from 6 seconds of flailing and swing itself up (you can poke it), drag a target for a two-joint robot arm that learned its dynamics the same way, blow wind at a drone that learned to fly from 8 seconds of tumbling, draw a room for a LiDAR robot that learned to navigate by imitation (and switch its safety filter on and off, or train your own with behaviour cloning and DAgger in the browser), explore the leaderboard.
+world model's dream (or let an AI pilot steer by its belief), watch a looped transformer add 16-digit numbers it was never trained on, let a cart-pole robot learn its own physics from 6 seconds of flailing and swing itself up (you can poke it), drag a target for a two-joint robot arm that learned its dynamics the same way (and pull its hand with a string), blow wind at a drone that learned to fly from 8 seconds of tumbling, draw a room for a LiDAR robot that learned to navigate by imitation (and switch its safety filter on and off, or train your own with behaviour cloning and DAgger in the browser), explore the leaderboard.
 The models run locally via onnxruntime-web; rebuild them with `cpuzoo export-web`.
 
 `cpu-model-zoo` collects models from many architecture families — CNNs, Vision
@@ -367,7 +367,7 @@ same robot trained in the browser). The summary, with five lessons, is in
    four dynamics models on a planar two-link arm reaching random targets (3 seeds, 30 s).
    From 60K transitions `dyn_mlp` and `dyn_ensemble` reach 100%, `dyn_sindy` 69%, linear 12%.
    From 400 transitions, where SINDy won 100% to 71% on the cart-pole, the MLP wins:
-   `dyn_mlp` **96%**, `dyn_sindy` 84%, ensemble 74%. The arm's inertia matrix depends on the
+   `dyn_mlp` **94%**, `dyn_sindy` 84%, ensemble 72%. The arm's inertia matrix depends on the
    elbow angle and must be inverted, so its equations are fractions in `cos q2`; a degree-3
    polynomial has to approximate them. Pruning harder (STLSQ threshold 0.05 instead of 0.01)
    gives SINDy **100 / 100 / 100%** on the arm but drops the cart-pole to 25 / 58 / 100%
@@ -393,7 +393,7 @@ same robot trained in the browser). The summary, with five lessons, is in
    regresses each output on the polynomial library *plus* `dv_j` and `cos q2 · dv_j`, so the
    mass matrix sits on the input side and the problem stays linear least squares; prediction
    solves a 2x2 system. On the arm (3 seeds, same threshold 0.01 as plain SINDy): 400
-   transitions **100 / 100 / 100%** (MLP 96%, plain SINDy 84%), 60K transitions 100% (plain
+   transitions **100 / 100 / 100%** (MLP 94%, plain SINDy 84%), 60K transitions 100% (plain
    SINDy 69%), one-step error 6x lower than plain SINDy's with 400 transitions and 25-step hand
    drift 8 cm vs 28 cm (MLP 21 cm), from about half the terms. In the browser the same fit from a
    5 s flail reaches 27/30 targets against plain SINDy's 8/30. One caveat is specific to rational
@@ -416,14 +416,29 @@ same robot trained in the browser). The summary, with five lessons, is in
    through 1.5 m/s wind and a gust (linear: 3 / 24).
 
 26. **Estimating the push it cannot see makes the learned model's drone almost perfect.** A
-   disturbance observer (`cpuzoo.data.quad.DisturbanceObserver`, offset-free MPC): after each
-   step, compare the velocity change the model predicted with the one that happened, low-pass
-   the difference, and add it to every step the planner imagines. No wind sensor, no retraining,
-   any model. Same models and episodes (3 seeds): from 120 transitions `dyn_sindy` **85% → 99%**,
+   disturbance observer (`cpuzoo.data.robotics.DisturbanceObserver`, offset-free MPC): after
+   each step, compare the velocity change the model predicted with the one that happened,
+   low-pass the difference, and add it to every step the planner imagines. No wind sensor, no
+   retraining, any model. Same models and episodes (3 seeds): from 120 transitions `dyn_sindy` **85% → 99%**,
    `dyn_mlp` 53% → 70%, the ensemble 29% → 27%; from 60K transitions every nonlinear model ends at
    96-98%. It cancels what is the same everywhere (wind, a constant model bias), not errors that
    change with the state, which is where the few-data neural models are wrong. The browser drone
    shows the inferred push as an arrow.
+
+27. **The same observer lets the arm reach while someone pulls its hand.** `arm_reach` now also
+   scores every model with a constant 1 N pull on the hand in a random direction (a string tied
+   to it; the motors give at most 1 N·m), which no model saw in training, and with that pull plus
+   the observer above on the joint speeds (3 seeds, same 32 episodes). The pull takes every model
+   down to 18-44%; the observer brings the good models back to **94-95%**: from 400 transitions
+   SINDy + mass matrix 100% → 42% → **94%**, `dyn_mlp` 94% → 35% → 93%, ensemble 72% → 31% → 88%;
+   from 60K transitions mass-matrix SINDy, MLP and ensemble all 100% → 41-44% → 95%. It even
+   lifts the models that were wrong to begin with, because part of their error is a constant
+   bias too: plain SINDy at 60K 69% → 79% under the pull, the linear model 12% → 59%. Unlike the
+   few-data drone MLP (finding 26) the arm's models are accurate where they operate, so what is
+   left to explain is mostly the pull. In the browser (*Move an arm*, *Pull the hand*), a model
+   fitted from a 10 s flail reaches 30 / 60 targets under the pull and 54 / 60 with the estimate
+   (60 / 60 without the pull), and the force it infers from the residuals, converted back to the
+   hand with `J^-T M(q)`, ends within ~0.1-0.2 N of the true 1 N.
 
 ## How the benchmark works
 

@@ -28,7 +28,7 @@ Two ways to get a robot to do something, both cheap on a CPU:
 | Robot | Task | Learned from | Best result | Demo |
 |---|---|---|---|---|
 | Cart-pole | swing up and balance | 400 random transitions (20 s) | SINDy 100%, fitted in milliseconds | [Balance a pole](https://rsasaki0109.github.io/cpu-ai-model-zoo/#pole) |
-| Two-link arm | reach a target and stop | 400 transitions | SINDy + mass matrix 100% (MLP 96%) | [Move an arm](https://rsasaki0109.github.io/cpu-ai-model-zoo/#arm) |
+| Two-link arm | reach a target and stop | 400 transitions | SINDy + mass matrix 100% (MLP 94%) | [Move an arm](https://rsasaki0109.github.io/cpu-ai-model-zoo/#arm) |
 | Drone (2D quadrotor) | hold a target in unmodelled wind + a gust | 120 transitions (6 s) | SINDy + wind estimate 99% | [Fly a drone](https://rsasaki0109.github.io/cpu-ai-model-zoo/#drone) |
 | LiDAR robot | reach a flag in an unseen room, never touch a wall | 1,000 expert drives, 2 min | cloned CNN + safety filter 94% (expert 96%) | [Drive a robot](https://rsasaki0109.github.io/cpu-ai-model-zoo/#robot) |
 | LiDAR robot, in the browser | the same, trained in JavaScript | 15 expert drives + 4 DAgger rounds | 82% (96% with the filter) | same tab, *Teach one here* |
@@ -39,7 +39,7 @@ Two ways to get a robot to do something, both cheap on a CPU:
    Sparse regression over polynomial terms (SINDy) needs no backprop, fits in milliseconds and
    extrapolates from the data it saw to the states the task needs: 100% on the cart-pole from
    400 transitions (MLP 71%), 85% on the drone from 120 (MLP 53%). On the arm it lost (84% vs
-   96%) because the arm's equations are fractions, not polynomials. With more data every
+   94%) because the arm's equations are fractions, not polynomials. With more data every
    nonlinear model ends near 100%; the linear model never works, because thrust times
    `sin(tilt)` and a swinging pole are not linear.
 2. **Give the regression the one piece of structure every robot shares.** Rigid bodies obey
@@ -54,7 +54,9 @@ Two ways to get a robot to do something, both cheap on a CPU:
    every planned step (a disturbance observer, offset-free MPC) lifts the 120-transition SINDy
    drone from 85% to 99% and the MLP from 53% to 70%. It cancels what is the same everywhere
    (wind, a constant bias), not errors that change with the state. In the browser, the push the
-   drone infers matches the true wind force to within 2%.
+   drone infers matches the true wind force to within 2%. The same observer on the arm's joint
+   speeds handles a 1 N string pulling its hand: mass-matrix SINDy from 400 transitions falls from
+   100% to 42% under the pull and recovers to 94%.
 4. **In imitation, the data the learner collects matters more than its architecture.** MLP,
    circular CNN and GRU policies all reach 82-85% by cloning; DAgger (the learner drives, the
    expert labels what it sees) adds up to 5 points inside the same 2-minute budget, mostly by

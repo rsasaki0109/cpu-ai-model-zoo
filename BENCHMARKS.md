@@ -378,25 +378,25 @@ Each model is trained from scratch for the *same wall-clock budget* on the task,
 
 ![arm_reach quality vs latency](results/plots/arm_reach_b30.svg)
 
-| # | model | family | **reach_success** ↑ | final dist (cm) | time to reach (s) | 1-step NMSE | 25-step hand err (cm) | params | FLOPs | steps | train samples/s | train mem MB | lat bs1 1T ms | lat bs1 ms | thrpt bs64 /s | infer mem MB |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | `dyn_ensemble` | mlp | **1.0000** ± 0.0000 | 0.66 | 0.83 | 0.0029 | 4.04 | 25K | 49K | 2,337 | 19,942 | 79 | 0.12 | 0.12 | 258,618 | 0 |
-| 2 | `dyn_mlp` | mlp | **1.0000** ± 0.0000 | 0.42 | 0.82 | 0.0001 | 0.68 | 35K | 69K | 5,039 | 42,994 | 80 | 0.06 | 0.07 | 426,053 | 0 |
-| 3 | `dyn_sindy_implicit` | closed-form | **1.0000** ± 0.0000 | 0.47 | 0.83 | 0.0146 | 5.40 | 0 | 1K | 1 | - | 118 | 0.10 | 0.10 | 380,347 | 0 |
-| 4 | `dyn_sindy` | closed-form | **0.6875** ± 0.1083 | 3.32 | 0.92 | 0.0237 | 17.89 | 0 | 1K | 1 | - | 82 | 0.05 | 0.05 | 487,098 | 0 |
-| 5 | `dyn_linear` | closed-form | **0.1146** ± 0.0722 | 6.63 | 1.61 | 0.2400 | 48.25 | 0 | 0K | 1 | - | 10 | 0.05 | 0.05 | 957,919 | 0 |
+| # | model | family | **reach_success** ↑ | final dist (cm) | time to reach (s) | success, 1 N pull | pull + force estimate | 1-step NMSE | 25-step hand err (cm) | params | FLOPs | steps | train samples/s | train mem MB | lat bs1 1T ms | lat bs1 ms | thrpt bs64 /s | infer mem MB |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | `dyn_ensemble` | mlp | **1.0000** ± 0.0000 | 0.79 | 0.84 | 0.281 | 0.906 | 0.0037 | 4.89 | 25K | 49K | 1,991 | 16,984 | 79 | 0.13 | 0.13 | 237,326 | 0 |
+| 2 | `dyn_mlp` | mlp | **1.0000** ± 0.0000 | 0.56 | 0.83 | 0.312 | 0.906 | 0.0001 | 0.84 | 35K | 69K | 4,112 | 35,081 | 80 | 0.07 | 0.08 | 384,788 | 0 |
+| 3 | `dyn_sindy_implicit` | closed-form | **1.0000** ± 0.0000 | 0.47 | 0.83 | 0.344 | 0.906 | 0.0146 | 5.40 | 0 | 1K | 1 | - | 118 | 0.12 | 0.15 | 242,084 | 0 |
+| 4 | `dyn_sindy` | closed-form | **0.6875** ± 0.1083 | 3.32 | 0.92 | 0.156 | 0.750 | 0.0237 | 17.89 | 0 | 1K | 1 | - | 82 | 0.05 | 0.05 | 483,024 | 0 |
+| 5 | `dyn_linear` | closed-form | **0.1146** ± 0.0722 | 6.63 | 1.61 | 0.094 | 0.531 | 0.2400 | 48.25 | 0 | 0K | 1 | - | 10 | 0.05 | 0.05 | 936,039 | 0 |
 
 ## Two-link arm reaching from 400 random transitions - budget 30 s
 
 ![arm_reach_few quality vs latency](results/plots/arm_reach_few_b30.svg)
 
-| # | model | family | **reach_success** ↑ | final dist (cm) | time to reach (s) | 1-step NMSE | 25-step hand err (cm) | params | FLOPs | steps | train samples/s | train mem MB | lat bs1 1T ms | lat bs1 ms | thrpt bs64 /s | infer mem MB |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | `dyn_sindy_implicit` | closed-form | **1.0000** ± 0.0000 | 0.94 | 0.83 | 0.0092 | 9.37 | 0 | 1K | 1 | - | 6 | 0.10 | 0.09 | 370,621 | 0 |
-| 2 | `dyn_mlp` | mlp | **0.9583** ± 0.0722 | 1.62 | 0.87 | 0.0318 | 17.61 | 35K | 69K | 4,792 | 40,889 | 84 | 0.06 | 0.07 | 432,800 | 0 |
-| 3 | `dyn_sindy` | closed-form | **0.8438** ± 0.1127 | 2.35 | 1.10 | 0.0636 | 28.47 | 0 | 1K | 1 | - | 6 | 0.05 | 0.05 | 486,514 | 0 |
-| 4 | `dyn_ensemble` | mlp | **0.7396** ± 0.0651 | 2.45 | 0.88 | 0.0642 | 28.54 | 25K | 49K | 2,336 | 19,931 | 82 | 0.13 | 0.13 | 258,976 | 0 |
-| 5 | `dyn_linear` | closed-form | **0.1458** ± 0.1721 | 9.78 | 2.02 | 0.2528 | 64.57 | 0 | 0K | 1 | - | 3 | 0.04 | 0.04 | 1,007,585 | 0 |
+| # | model | family | **reach_success** ↑ | final dist (cm) | time to reach (s) | success, 1 N pull | pull + force estimate | 1-step NMSE | 25-step hand err (cm) | params | FLOPs | steps | train samples/s | train mem MB | lat bs1 1T ms | lat bs1 ms | thrpt bs64 /s | infer mem MB |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | `dyn_sindy_implicit` | closed-form | **1.0000** ± 0.0000 | 0.94 | 0.83 | 0.344 | 0.906 | 0.0092 | 9.37 | 0 | 1K | 1 | - | 6 | 0.17 | 0.12 | 282,182 | 0 |
+| 2 | `dyn_mlp` | mlp | **0.9375** ± 0.0827 | 1.57 | 0.87 | 0.250 | 0.906 | 0.0334 | 19.26 | 35K | 69K | 4,413 | 37,651 | 84 | 0.07 | 0.08 | 389,655 | 0 |
+| 3 | `dyn_sindy` | closed-form | **0.8438** ± 0.1127 | 2.35 | 1.10 | 0.281 | 0.812 | 0.0636 | 28.47 | 0 | 1K | 1 | - | 6 | 0.06 | 0.05 | 478,873 | 0 |
+| 4 | `dyn_ensemble` | mlp | **0.7188** ± 0.0827 | 2.51 | 0.89 | 0.219 | 0.875 | 0.0791 | 33.71 | 25K | 49K | 1,853 | 15,808 | 82 | 0.18 | 0.18 | 191,237 | 0 |
+| 5 | `dyn_linear` | closed-form | **0.1458** ± 0.1721 | 9.78 | 2.02 | 0.031 | 0.500 | 0.2528 | 64.57 | 0 | 0K | 1 | - | 3 | 0.05 | 0.05 | 936,148 | 0 |
 
 ## 2D quadrotor holding random targets in unmodelled wind + a gust (dynamics from 60K transitions of tumbling in still air, CEM MPC; success = within 15 cm for the final 1 s, no crash) - budget 30 s
 

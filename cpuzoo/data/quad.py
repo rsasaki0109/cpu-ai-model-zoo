@@ -21,6 +21,8 @@ import math
 
 import torch
 
+from .robotics import DisturbanceObserver  # noqa: F401  (re-exported: it used to live here)
+
 MASS, G, ARM_L, INERTIA = 0.5, 9.81, 0.2, 0.02
 DRAG, ROT_DRAG = 0.1, 0.01
 DT, SUBSTEPS = 0.05, 4
@@ -76,31 +78,6 @@ def random_points(n, gen):
                         BOX_Z[0] + (BOX_Z[1] - BOX_Z[0]) * torch.rand(n, generator=gen)], -1)
 
 
-class DisturbanceObserver:
-    """Offset-free MPC for any dynamics model: after each real step, compare the velocity change
-    the model predicted with the one that happened, low-pass the difference (``beta``), and add
-    that estimated *unexplained push* to every predicted step while planning. It absorbs wind
-    and the model's own bias alike, needs no wind sensor, and leaves the model untouched. A
-    sudden jump (a gust kick) is clipped so one outlier does not swing the estimate."""
-
-    def __init__(self, model, n, beta=0.2, clip=0.3):
-        self.model, self.beta, self.clip = model, beta, clip
-        self.d = torch.zeros(n, 3)                 # per-step change in (vx, vz, omega)
-        self.prev = None
-
-    def observe(self, s_prev, u, s_now):
-        pred = self.model(s_prev, u)
-        r = (s_now[:, 3:] - pred[:, 3:]).clamp(-self.clip, self.clip)
-        self.d = (1 - self.beta) * self.d + self.beta * r
-
-    def planner_model(self):
-        def f(x, u):
-            out = self.model(x, u)
-            d = self.d.repeat_interleave(x.shape[0] // self.d.shape[0], 0)
-            return torch.cat([out[:, :3], out[:, 3:] + d], -1)
-        return f
-
-
 @torch.no_grad()
 def run_hover(model, n_episodes=32, steps=100, seed=0, tol=0.15, horizon=20, samples=128,
               max_wind=2.0, gust=1.5, observer=False):
@@ -118,7 +95,7 @@ def run_hover(model, n_episodes=32, steps=100, seed=0, tol=0.15, horizon=20, sam
     target = random_points(n_episodes, gen)
     wind = (torch.rand(n_episodes, generator=gen) * 2 - 1) * max_wind
     kick = torch.where(torch.rand(n_episodes, generator=gen) < 0.5, -gust, gust)
-    dob = DisturbanceObserver(model, n_episodes) if observer else None
+    dob = DisturbanceObserver(model, n_episodes, vel=3, dim=3) if observer else None
     cem = CEM(dob.planner_model() if dob else model, horizon=horizon, samples=samples, gen=gen, action_dim=2,
               cost=lambda x, u: hover_cost(x, u, target[:, None]))
     dist, crashed = [], torch.zeros(n_episodes, dtype=torch.bool)

@@ -34,48 +34,50 @@
 <text class="tick" x="56" y="167.4" text-anchor="end">0.8</text>
 <line class="grid" x1="64" x2="736" y1="101.2" y2="101.2"/>
 <text class="tick" x="56" y="105.2" text-anchor="end">1</text>
-<line class="grid" x1="241.9" x2="241.9" y1="80" y2="388"/>
-<text class="tick" x="241.9" y="404" text-anchor="middle">0.05</text>
-<line class="grid" x1="371.6" x2="371.6" y1="80" y2="388"/>
-<text class="tick" x="371.6" y="404" text-anchor="middle">0.07</text>
-<line class="grid" x1="509.1" x2="509.1" y1="80" y2="388"/>
-<text class="tick" x="509.1" y="404" text-anchor="middle">0.1</text>
-<line class="grid" x1="665.4" x2="665.4" y1="80" y2="388"/>
-<text class="tick" x="665.4" y="404" text-anchor="middle">0.15</text>
+<line class="grid" x1="206.5" x2="206.5" y1="80" y2="388"/>
+<text class="tick" x="206.5" y="404" text-anchor="middle">0.05</text>
+<line class="grid" x1="317.5" x2="317.5" y1="80" y2="388"/>
+<text class="tick" x="317.5" y="404" text-anchor="middle">0.07</text>
+<line class="grid" x1="435.2" x2="435.2" y1="80" y2="388"/>
+<text class="tick" x="435.2" y="404" text-anchor="middle">0.1</text>
+<line class="grid" x1="569.1" x2="569.1" y1="80" y2="388"/>
+<text class="tick" x="569.1" y="404" text-anchor="middle">0.15</text>
+<line class="grid" x1="664.0" x2="664.0" y1="80" y2="388"/>
+<text class="tick" x="664.0" y="404" text-anchor="middle">0.2</text>
 <line class="axis" x1="64" x2="736" y1="388" y2="388"/>
 <text class="axt" x="400.0" y="430" text-anchor="middle">batch-1 latency, 1 thread (ms, log scale)</text>
 <text class="axt" transform="translate(16 234.0) rotate(-90)" text-anchor="middle">reach_success</text>
-<path class="front" d="M197.2,366.8 L217.7,149.8 L333.8,114.2 L490.4,101.2"/>
+<path class="front" d="M178.0,366.8 L249.0,149.8 L294.4,120.7 L605.0,101.2"/>
 <g><title>dyn_linear (closed-form)
 reach_success: 0.1458
-latency bs1 1T: 0.04 ms
-params: 0
-train steps in budget: 1</title><circle class="d1" cx="197.2" cy="366.8" r="5"/><circle class="hit" cx="197.2" cy="366.8" r="12"/></g>
-<text class="lab" x="206.2" y="370.8" text-anchor="start">dyn_linear</text>
-<g><title>dyn_sindy (closed-form)
-reach_success: 0.8438
 latency bs1 1T: 0.05 ms
 params: 0
-train steps in budget: 1</title><circle class="d2" cx="217.7" cy="149.8" r="5"/><circle class="hit" cx="217.7" cy="149.8" r="12"/></g>
-<text class="lab" x="226.7" y="153.8" text-anchor="start">dyn_sindy</text>
-<g><title>dyn_mlp (mlp)
-reach_success: 0.9583
+train steps in budget: 1</title><circle class="d1" cx="178.0" cy="366.8" r="5"/><circle class="hit" cx="178.0" cy="366.8" r="12"/></g>
+<text class="lab" x="187.0" y="370.8" text-anchor="start">dyn_linear</text>
+<g><title>dyn_sindy (closed-form)
+reach_success: 0.8438
 latency bs1 1T: 0.06 ms
+params: 0
+train steps in budget: 1</title><circle class="d2" cx="249.0" cy="149.8" r="5"/><circle class="hit" cx="249.0" cy="149.8" r="12"/></g>
+<text class="lab" x="258.0" y="153.8" text-anchor="start">dyn_sindy</text>
+<g><title>dyn_mlp (mlp)
+reach_success: 0.9375
+latency bs1 1T: 0.07 ms
 params: 34,692
-train steps in budget: 4792</title><circle class="d1" cx="333.8" cy="114.2" r="5"/><circle class="hit" cx="333.8" cy="114.2" r="12"/></g>
-<text class="lab" x="342.8" y="118.2" text-anchor="start">dyn_mlp</text>
+train steps in budget: 4412.666666666667</title><circle class="d1" cx="294.4" cy="120.7" r="5"/><circle class="hit" cx="294.4" cy="120.7" r="12"/></g>
+<text class="lab" x="303.4" y="124.7" text-anchor="start">dyn_mlp</text>
 <g><title>dyn_sindy_implicit (closed-form)
 reach_success: 1.0000
-latency bs1 1T: 0.10 ms
+latency bs1 1T: 0.17 ms
 params: 0
-train steps in budget: 1</title><circle class="d2" cx="490.4" cy="101.2" r="5"/><circle class="hit" cx="490.4" cy="101.2" r="12"/></g>
-<text class="lab" x="499.4" y="105.2" text-anchor="start">dyn_sindy_implicit</text>
+train steps in budget: 1</title><circle class="d2" cx="605.0" cy="101.2" r="5"/><circle class="hit" cx="605.0" cy="101.2" r="12"/></g>
+<text class="lab" x="614.0" y="105.2" text-anchor="start">dyn_sindy_implicit</text>
 <g><title>dyn_ensemble (mlp)
-reach_success: 0.7396
-latency bs1 1T: 0.13 ms
+reach_success: 0.7188
+latency bs1 1T: 0.18 ms
 params: 24,980
-train steps in budget: 2336</title><circle class="d1" cx="602.8" cy="182.2" r="5"/><circle class="hit" cx="602.8" cy="182.2" r="12"/></g>
-<text class="lab" x="611.8" y="186.2" text-anchor="start">dyn_ensemble</text>
+train steps in budget: 1853.3333333333333</title><circle class="d1" cx="622.0" cy="188.7" r="5"/><circle class="hit" cx="622.0" cy="188.7" r="12"/></g>
+<text class="lab" x="631.0" y="192.7" text-anchor="start">dyn_ensemble</text>
 <circle class="d1" cx="69" cy="58" r="5"/><text class="leg" x="79" y="62">established baseline</text>
 <circle class="d2" cx="219" cy="58" r="5"/><text class="leg" x="229" y="62">CPU-oriented / novel</text>
 </g></svg>

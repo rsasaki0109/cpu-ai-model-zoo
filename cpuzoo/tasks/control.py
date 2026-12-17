@@ -178,7 +178,9 @@ ARM = ArmSystem()
 class ArmReach(Task):
     """Learn a 2-link arm's dynamics from random flailing, then reach targets with CEM MPC
     planning on the learned model (closed loop on the true physics). Metric: share of episodes
-    whose hand ends within 5 cm of the target and stays there for the final 0.5 s."""
+    whose hand ends within 5 cm of the target and stays there for the final 0.5 s. Also scored
+    with a constant 1 N pull on the hand in a random direction (``reach_success_pull``), and
+    with that pull plus a disturbance observer in the planner (``reach_success_pull_observer``)."""
     kind = "dynamics"
     metric = "reach_success"
     higher_is_better = True
@@ -223,7 +225,11 @@ class ArmReach(Task):
             x = model(x, self.Uv[:, t])
         hand_err = (hand(x) - hand(self.Sv[:, H])).norm(dim=-1)
         ctrl = run_reach(model, n_episodes=self.n_episodes, seed=1234 + self.seed)
-        return {**ctrl, "one_step_nmse": float((err ** 2).mean()),
+        # a 1 N pull on the hand that the model never saw, without and with a disturbance observer
+        pulled = {f"reach_success_pull{'_observer' if obs else ''}":
+                  run_reach(model, n_episodes=self.n_episodes, seed=1234 + self.seed, pull=1.0, observer=obs)["reach_success"]
+                  for obs in (False, True)}
+        return {**ctrl, **pulled, "one_step_nmse": float((err ** 2).mean()),
                 "rollout25_hand_cm": float(hand_err.median() * 100)}
 
     def example_input(self, batch_size):

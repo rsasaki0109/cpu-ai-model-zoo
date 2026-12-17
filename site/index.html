@@ -271,7 +271,9 @@
               <button id="armGo" class="primary">Reach</button>
               <button id="armNew">New target</button>
               <button id="armShove">Shove</button>
+              <button id="armPull">Pull the hand</button>
             </div>
+            <label class="note"><input type="checkbox" id="armObs" checked> <b>estimate the pull</b> (disturbance observer)</label>
             <label class="note"><input type="checkbox" id="armAuto" checked> new target after each reach</label>
             <dl id="armStats" class="meta"></dl>
           </div>
@@ -290,7 +292,13 @@
           knows only the shape every robot obeys, <i>mass matrix × acceleration = forces</i>, and
           learns both sides as sparse polynomials: the left side above (the elbow's row, with its
           <code>cos q₂</code> coupling) is the mass matrix it found. That one piece of physics is
-          the difference between the plain polynomial missing targets and it beating the neural net.</p>
+          the difference between the plain polynomial missing targets and it beating the neural net.
+          <b>Pull the hand</b> ties a string to it and pulls with 1 N in a random direction (dashed
+          arrow), a force the model never saw. With <b>estimate the pull</b> on, the planner compares
+          each step it predicted with what happened and adds the smoothed difference to its imagined
+          futures (a disturbance observer, as in the drone demo); the solid arrow is the pull it
+          inferred from that, converted back to a force at the hand. In our tests of this page's code
+          (10 s flail, 60 targets) the pull cut reaches from 60 to 30; the estimate brought them back to 54.</p>
       </div>
       <aside class="card side">
         <h3>Pre-trained alternative</h3>

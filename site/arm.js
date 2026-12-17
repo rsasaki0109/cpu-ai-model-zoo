@@ -6,10 +6,16 @@
 const AR = { L1: 0.5, L2: 0.5, M1: 1, M2: 1, TAU: 1, DAMP: 0.1, DT: 0.05, SUB: 4 };
 AR.LC = AR.L2 / 2; AR.I = AR.M2 * AR.L2 * AR.L2 / 12;
 
-function armStep(s, u) {
+// pull: optional constant force [fx, fy] (N) on the hand, entering as the joint torques J(q)^T F
+function armStep(s, u, pull = null) {
   let [q1, q2, w1, w2] = s;
-  const t1 = AR.TAU * clampV(u[0], 1), t2 = AR.TAU * clampV(u[1], 1), h = AR.DT / AR.SUB, { L1, LC, M1, M2, I } = AR;
+  const m1 = AR.TAU * clampV(u[0], 1), m2 = AR.TAU * clampV(u[1], 1), h = AR.DT / AR.SUB, { L1, L2, LC, M1, M2, I } = AR;
   for (let k = 0; k < AR.SUB; k++) {
+    let t1 = m1, t2 = m2;
+    if (pull) {
+      const e2 = L2 * (-Math.sin(q1 + q2) * pull[0] + Math.cos(q1 + q2) * pull[1]);
+      t1 += L1 * (-Math.sin(q1) * pull[0] + Math.cos(q1) * pull[1]) + e2; t2 += e2;
+    }
     const c2 = Math.cos(q2);
     const m11 = M1 * LC * LC + I + M2 * (L1 * L1 + LC * LC + 2 * L1 * LC * c2) + I;
     const m12 = M2 * (LC * LC + L1 * LC * c2) + I, m22 = M2 * LC * LC + I;
@@ -20,6 +26,17 @@ function armStep(s, u) {
     q1 += h * w1; q2 += h * w2;
   }
   return [wrap(q1), wrap(q2), w1, w2];
+}
+// the hand force that explains a joint acceleration a: F = J^-T M(q2) a (inverse of the above)
+function armForceFrom(s, a) {
+  const { L1, L2, LC, M1, M2, I } = AR, [q1, q2] = s, c2 = Math.cos(q2);
+  const m11 = M1 * LC * LC + I + M2 * (L1 * L1 + LC * LC + 2 * L1 * LC * c2) + I, m12 = M2 * (LC * LC + L1 * LC * c2) + I, m22 = M2 * LC * LC + I;
+  const t1 = m11 * a[0] + m12 * a[1], t2 = m12 * a[0] + m22 * a[1];
+  const j11 = -L1 * Math.sin(q1) - L2 * Math.sin(q1 + q2), j12 = -L2 * Math.sin(q1 + q2);   // J = [[j11, j12], [j21, j22]]
+  const j21 = L1 * Math.cos(q1) + L2 * Math.cos(q1 + q2), j22 = L2 * Math.cos(q1 + q2);
+  const det = j11 * j22 - j12 * j21;                                                       // = L1 L2 sin q2
+  if (Math.abs(det) < 0.03) return null;                                                   // arm (nearly) straight
+  return [(j22 * t1 - j21 * t2) / det, (-j12 * t1 + j11 * t2) / det];                      // solve J^T F = tau
 }
 const armHand = (s) => [AR.L1 * Math.cos(s[0]) + AR.L2 * Math.cos(s[0] + s[1]), AR.L1 * Math.sin(s[0]) + AR.L2 * Math.sin(s[0] + s[1])];
 function armCost(s, u0, u1, tx, ty) {
@@ -57,7 +74,8 @@ let arm = null;
 async function initArm() {
   const cv = $("#armCv"), ctx = cv.getContext("2d");
   const A = arm = { s: [0.3, 1.2, 0, 0], target: [0.55, 0.35], mode: "idle", data: { S: [], U: [], S1: [] }, models: {},
-    cem: new ArmCEM(), trail: [], imagined: [], planMs: 0, reached: 0, holdT: 0, net: null, ou: [0, 0], lastU: [0, 0], auto: false };
+    cem: new ArmCEM(), trail: [], imagined: [], planMs: 0, reached: 0, holdT: 0, net: null, ou: [0, 0], lastU: [0, 0], auto: false,
+    pull: null, dist: [0, 0], fShow: null };
   const sel = $("#armBrain");
   const status = (t) => ($("#armStatus").textContent = t);
 
@@ -84,7 +102,7 @@ async function initArm() {
         s0: new ort.Tensor("float32", Float32Array.from(s), [1, 4]), target: new ort.Tensor("float32", Float32Array.from(A.target), [1, 2]),
         U: new ort.Tensor("float32", U, [N, H, 2]) })).cost.data;
     }
-    const f = brain === "true" ? armStep : A.models[brain] ? (s, u) => A.models[brain].predict(s, u) : null;
+    const f = withPush(oneStep(brain));
     if (!f) return null;
     return (s, U, N, H) => {
       const cost = new Float64Array(N);
@@ -95,8 +113,27 @@ async function initArm() {
       return cost;
     };
   }
+  // the planning model for a brain (one step), and the same with the estimated unexplained push
+  // added to every predicted joint-speed change (disturbance observer; port of cpuzoo.data.robotics)
+  function oneStep(brain) {
+    return brain === "true" ? (s, u) => armStep(s, u) : A.models[brain] ? (s, u) => A.models[brain].predict(s, u) : null;
+  }
+  const observing = () => $("#armObs").checked && sel.value !== "net";
+  function withPush(f) {
+    if (!f || !observing()) return f;
+    const d = A.dist.slice();
+    return (s, u) => { const o = f(s, u); return [o[0], o[1], o[2] + d[0], o[3] + d[1]]; };
+  }
+  // for display only: the inferred force at the hand, smoothed, and updated only while the arm moves
+  // slowly (when it swings fast, speed-dependent model error mixes into the residual)
+  const inferred = () => (observing() && A.mode === "control" ? A.fShow : null);
+  function updateInferred() {
+    if (Math.abs(A.s[2]) + Math.abs(A.s[3]) > 1.5) return;
+    const f = armForceFrom(A.s, [A.dist[0] / AR.DT, A.dist[1] / AR.DT]);
+    if (f) A.fShow = A.fShow ? [0.85 * A.fShow[0] + 0.15 * f[0], 0.85 * A.fShow[1] + 0.15 * f[1]] : f;
+  }
   function imagine(brain, plan) {
-    const f = A.models[brain] ? (s, u) => A.models[brain].predict(s, u) : armStep;
+    const f = withPush(oneStep(brain)) || armStep;
     const out = []; let x = A.s;
     for (let t = 0; t < plan.length / 2; t++) { x = f(x, [plan[2 * t], plan[2 * t + 1]]); out.push(armHand(x)); }
     return out;
@@ -127,6 +164,16 @@ async function initArm() {
     ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(ex, ey); ctx.lineTo(hx, hy); ctx.stroke();
     ctx.fillStyle = mut; [[bx, by], [ex, ey]].forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 9, 0, 7); ctx.fill(); });
     ctx.fillStyle = acc; ctx.beginPath(); ctx.arc(hx, hy, 10, 0, 7); ctx.fill();
+    const arrow = (f, k, col, width, dash) => {        // a force at the hand, k px per newton
+      const ex = hx + f[0] * k, ey = hy - f[1] * k, an = Math.atan2(ey - hy, ex - hx);
+      ctx.strokeStyle = col; ctx.lineWidth = width; ctx.setLineDash(dash);
+      ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(ex, ey); ctx.stroke(); ctx.setLineDash([]);
+      ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex - 9 * Math.cos(an - 0.45), ey - 9 * Math.sin(an - 0.45));
+      ctx.moveTo(ex, ey); ctx.lineTo(ex - 9 * Math.cos(an + 0.45), ey - 9 * Math.sin(an + 0.45)); ctx.stroke();
+    };
+    if (A.pull) arrow(A.pull, 120, warn, 3, [6, 5]);             // the string: the true pull, dashed
+    const fi = inferred();
+    if (fi && Math.hypot(fi[0], fi[1]) > 0.08) arrow(fi, 120, mut, 5, []);   // what the arm inferred, solid
     // torque indicators
     ctx.strokeStyle = acc; ctx.lineWidth = 3;
     [[bx, by, A.lastU[0]], [ex, ey, A.lastU[1]]].forEach(([x, y, u]) => {
@@ -136,6 +183,8 @@ async function initArm() {
     const d = Math.hypot(armHand(A.s)[0] - A.target[0], armHand(A.s)[1] - A.target[1]);
     metaList($("#armStats"), [["Data", `${A.data.S.length} transitions`], ["Hand → target", `${(d * 100).toFixed(1)} cm`],
       ["Targets reached", `${A.reached}`],
+      ["Pull", A.pull ? `${Math.hypot(...A.pull).toFixed(1)} N (dashed)` : "none"],
+      ["Pull it inferred", (() => { const f = inferred(); return f ? `${Math.hypot(f[0], f[1]).toFixed(2)} N (solid)` : "–"; })()],
       ["Plan time", A.mode === "control" ? `${A.planMs.toFixed(0)} ms per step (real time: 50 ms)` : "–"]]);
   }
   function refresh() {
@@ -148,7 +197,7 @@ async function initArm() {
   async function run(mode) {
     const id = ++loopId; A.mode = mode; refresh();
     const brain = sel.value;
-    if (mode === "control") A.cem = brain === "net" ? new ArmCEM(15, 64, 3, 8) : new ArmCEM();
+    if (mode === "control") { A.cem = brain === "net" ? new ArmCEM(15, 64, 3, 8) : new ArmCEM(); A.dist = [0, 0]; A.fShow = null; }
     let t = 0;
     while (id === loopId) {
       const t0 = performance.now();
@@ -161,7 +210,12 @@ async function initArm() {
         A.imagined = imagine(brain, r.plan);
       }
       if (id !== loopId) break;
-      const s1 = armStep(A.s, u);
+      const s1 = armStep(A.s, u, mode === "explore" ? null : A.pull);   // it learns without the string
+      if (mode === "control" && observing()) {   // what the model expected vs what happened
+        const p = oneStep(brain)(A.s, u);
+        for (let k = 0; k < 2; k++) A.dist[k] = 0.8 * A.dist[k] + 0.2 * clampV(s1[2 + k] - p[2 + k], 0.3);
+      }
+      if (mode === "control" && observing()) updateInferred();
       if (mode === "explore") { A.data.S.push(A.s); A.data.U.push(u.slice()); A.data.S1.push(s1); }
       A.s = s1; A.lastU = u; t += AR.DT;
       A.trail.push(armHand(A.s)); if (A.trail.length > 80) A.trail.shift();
@@ -208,6 +262,13 @@ async function initArm() {
   $("#armGo").addEventListener("click", () => (A.mode === "control" ? stop() : run("control")));
   $("#armShove").addEventListener("click", () => { A.s = [A.s[0], A.s[1], A.s[2] + 6 * randn(), A.s[3] + 6 * randn()]; A.done = false; });
   $("#armNew").addEventListener("click", newTarget);
+  $("#armPull").addEventListener("click", () => {      // tie a string to the hand and pull with 1 N, or cut it
+    if (A.pull) A.pull = null;
+    else { const a = Math.random() * 2 * Math.PI; A.pull = [Math.cos(a), Math.sin(a)]; }
+    $("#armPull").textContent = A.pull ? "Cut the string" : "Pull the hand";
+    A.done = false; A.holdT = 0; draw(); stats();
+  });
+  $("#armObs").addEventListener("change", () => { A.dist = [0, 0]; A.fShow = null; draw(); stats(); });
   $("#armSec").addEventListener("input", (e) => ($("#armSecOut").textContent = e.target.value + " s"));
   sel.addEventListener("change", () => { const was = A.mode === "control"; stop(); refresh(); if (was) run("control"); });
   A.stop = stop;

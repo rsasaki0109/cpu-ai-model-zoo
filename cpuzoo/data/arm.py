@@ -25,11 +25,18 @@ LC = L2 / 2
 I_ROD = M2 * L2 * L2 / 12
 
 
-def arm_step(s: torch.Tensor, u: torch.Tensor) -> torch.Tensor:
+def arm_step(s: torch.Tensor, u: torch.Tensor, pull=None) -> torch.Tensor:
+    """One 50 ms step. ``pull (..., 2)``: an optional constant force (N) on the hand, e.g. a
+    string someone tugs; it enters as the joint torques J(q)^T F."""
     q1, q2, w1, w2 = s.unbind(-1)
-    t1, t2 = (TAU * u.clamp(-1, 1)).unbind(-1)
+    m1, m2 = (TAU * u.clamp(-1, 1)).unbind(-1)        # motor torques
     h = DT / SUBSTEPS
     for _ in range(SUBSTEPS):
+        t1, t2 = m1, m2
+        if pull is not None:                            # J(q)^T F, recomputed as the arm moves
+            fx, fy = pull[..., 0], pull[..., 1]
+            e2 = L2 * (-torch.sin(q1 + q2) * fx + torch.cos(q1 + q2) * fy)
+            t1, t2 = m1 + L1 * (-torch.sin(q1) * fx + torch.cos(q1) * fy) + e2, m2 + e2
         c2 = torch.cos(q2)
         m11 = M1 * LC * LC + I_ROD + M2 * (L1 * L1 + LC * LC + 2 * L1 * LC * c2) + I_ROD
         m12 = M2 * (LC * LC + L1 * LC * c2) + I_ROD
@@ -84,22 +91,33 @@ def random_targets(n, gen):
 
 
 @torch.no_grad()
-def run_reach(model, n_episodes=24, steps=60, seed=0, tol=0.05, horizon=15, samples=128):
+def run_reach(model, n_episodes=24, steps=60, seed=0, tol=0.05, horizon=15, samples=128,
+              pull=0.0, observer=False):
     """Closed loop on the true arm, planning with ``model``. Each episode: random start pose at
     rest, random reachable target. Success: hand within ``tol`` of the target for the whole
-    final 0.5 s of a 3 s episode."""
-    from .robotics import CEM
+    final 0.5 s of a 3 s episode. ``pull``: a constant force of this size (N) in a random
+    direction on the hand, which the model never saw; ``observer`` adds a running estimate of
+    the unexplained push to the planner (:class:`~cpuzoo.data.robotics.DisturbanceObserver`)."""
+    from .robotics import CEM, DisturbanceObserver
 
     gen = torch.Generator().manual_seed(seed)
     s = torch.stack([(torch.rand(n_episodes, generator=gen) * 2 - 1) * math.pi,
                      (torch.rand(n_episodes, generator=gen) * 2 - 1) * math.pi,
                      torch.zeros(n_episodes), torch.zeros(n_episodes)], -1)
     target = random_targets(n_episodes, gen)
-    cem = CEM(model, horizon=horizon, samples=samples, gen=gen, action_dim=2,
+    force = None
+    if pull:
+        a = torch.rand(n_episodes, generator=torch.Generator().manual_seed(seed + 77)) * 2 * math.pi
+        force = pull * torch.stack([torch.cos(a), torch.sin(a)], -1)
+    dob = DisturbanceObserver(model, n_episodes, vel=2, dim=2) if observer else None
+    cem = CEM(dob.planner_model() if dob else model, horizon=horizon, samples=samples, gen=gen, action_dim=2,
               cost=lambda x, u: reach_cost(x, u, target[:, None]))
     dist = []
     for _ in range(steps):
-        s = arm_step(s, cem.act(s))
+        u = cem.act(s)
+        s_prev, s = s, arm_step(s, u, force)
+        if dob:
+            dob.observe(s_prev, u, s)
         dist.append((hand(s) - target).norm(dim=-1))
     dist = torch.stack(dist, 1)
     last = int(0.5 / DT)

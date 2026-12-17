@@ -11,39 +11,41 @@
  "score": 1.0,
  "metrics": {
   "reach_success": 1.0,
-  "final_dist_cm": 0.6586974263191223,
-  "time_to_reach_s": 0.8281251192092896,
-  "one_step_nmse": 0.0029294395353645086,
-  "rollout25_hand_cm": 4.041253089904785
+  "final_dist_cm": 0.7923789024353027,
+  "time_to_reach_s": 0.840624988079071,
+  "reach_success_pull": 0.28125,
+  "reach_success_pull_observer": 0.90625,
+  "one_step_nmse": 0.003652252024039626,
+  "rollout25_hand_cm": 4.894919395446777
  },
  "params": 24980,
  "model_size_mb": 0.0953826904296875,
- "train_time_s": 30.003665732999934,
- "steps": 2436,
- "samples_per_s": 20784.660299494924,
+ "train_time_s": 30.008641018000162,
+ "steps": 2196,
+ "samples_per_s": 18733.804028739207,
  "train_logs": {
-  "train_time_s": 30.003665732999934,
-  "steps": 2436,
-  "samples": 623616,
-  "samples_per_s": 20784.660299494924,
-  "final_train_loss": 0.012932636112889008,
-  "train_peak_rss_mb": 314.58203125
+  "train_time_s": 30.008641018000162,
+  "steps": 2196,
+  "samples": 562176,
+  "samples_per_s": 18733.804028739207,
+  "final_train_loss": 0.015663866318303975,
+  "train_peak_rss_mb": 315.24609375
  },
  "history": [
   {
-   "t": 10.0,
-   "step": 764,
-   "loss": 0.07538
+   "t": 10.01,
+   "step": 711,
+   "loss": 0.08466
   },
   {
    "t": 20.02,
-   "step": 1622,
-   "loss": 0.01865
+   "step": 1452,
+   "loss": 0.02297
   }
  ],
- "eval_time_s": 6.638886250000041,
- "train_mem_mb": 78.70703125,
- "data_rss_mb": 235.875,
+ "eval_time_s": 21.698437240999965,
+ "train_mem_mb": 78.73046875,
+ "data_rss_mb": 236.515625,
  "recipe": {
   "optimizer": "adamw",
   "lr": 0.002,
@@ -56,8 +58,8 @@
  "hparams": {},
  "task_kwargs": {},
  "version": "0.1.0",
- "git": "cdea61e",
- "timestamp": "2026-12-17T01:26:12+00:00",
+ "git": "68a3efd",
+ "timestamp": "2026-12-17T22:16:53+00:00",
  "hardware": {
   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
   "arch": "x86_64",
@@ -78,8 +80,8 @@
   "platform": "Linux-6.18.44-fc-v2771-x86_64-with-glibc2.39"
  },
  "flops_per_sample": 48640,
- "latency_bs1_1t_ms": 0.13815250002835455,
- "latency_bs1_ms": 0.13849800001253243,
- "throughput_bs64": 225543.90439741546,
+ "latency_bs1_1t_ms": 0.13164250003683264,
+ "latency_bs1_ms": 0.13018449999435688,
+ "throughput_bs64": 241422.88610640017,
  "infer_mem_mb": 0.0
 }
