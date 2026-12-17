@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" role="img" aria-label="2D quadrotor holding random targets in unmodelled wind + a gust (dynamics from 60K transitions of tumbling in still air, CEM MPC; success = within 15 cm for the final 1 s, no crash) - 30 s training budget">
+
+<style>
+  .viz { --surface:#ffffff; --ink:#191919; --ink2:#666666; --grid:#e7e7e7; --axis:#c2c2c2;
+         --s1:#257de0; --s2:#f47230; font-family: system-ui,-apple-system,"Segoe UI",sans-serif; }
+  @media (prefers-color-scheme: dark) {
+    .viz { --surface:#191919; --ink:#efefef; --ink2:#9c9c9c; --grid:#303030; --axis:#474747;
+           --s1:#338ced; --s2:#e76624; }
+  }
+  .bg { fill: var(--surface); }
+  .title { fill: var(--ink); font-size: 15px; font-weight: 600; }
+  .sub, .tick, .axt, .leg { fill: var(--ink2); font-size: 11px; }
+  .axt { font-size: 12px; }
+  .lab { fill: var(--ink); font-size: 11px; }
+  .grid { stroke: var(--grid); stroke-width: 1; }
+  .axis { stroke: var(--axis); stroke-width: 1; }
+  .front { stroke: var(--ink2); stroke-width: 2; fill: none; stroke-dasharray: 4 4; opacity: .6; }
+  .d1 { fill: var(--s1); stroke: var(--surface); stroke-width: 2; }
+  .d2 { fill: var(--s2); stroke: var(--surface); stroke-width: 2; }
+  .hit { fill: transparent; }
+</style>
+
+<g class="viz">
+<rect class="bg" width="760" height="440" rx="8"/>
+<text class="title" x="64" y="24">2D quadrotor holding random targets in unmodelled wind + a gust (dynamics from 60K transitions of tumbling in still air, CEM MPC; success = within 15 cm for the final 1 s, no crash) - 30 s training budget</text>
+<text class="sub" x="64" y="42">hover_success (higher is better) vs. inference latency - dashed line = Pareto frontier</text>
+<line class="grid" x1="64" x2="736" y1="366.8" y2="366.8"/>
+<text class="tick" x="56" y="370.8" text-anchor="end">0</text>
+<line class="grid" x1="64" x2="736" y1="296.7" y2="296.7"/>
+<text class="tick" x="56" y="300.7" text-anchor="end">0.25</text>
+<line class="grid" x1="64" x2="736" y1="226.7" y2="226.7"/>
+<text class="tick" x="56" y="230.7" text-anchor="end">0.5</text>
+<line class="grid" x1="64" x2="736" y1="156.7" y2="156.7"/>
+<text class="tick" x="56" y="160.7" text-anchor="end">0.75</text>
+<line class="grid" x1="64" x2="736" y1="86.7" y2="86.7"/>
+<text class="tick" x="56" y="90.7" text-anchor="end">1</text>
+<line class="grid" x1="85.8" x2="85.8" y1="80" y2="388"/>
+<text class="tick" x="85.8" y="404" text-anchor="middle">0.03</text>
+<line class="grid" x1="286.8" x2="286.8" y1="80" y2="388"/>
+<text class="tick" x="286.8" y="404" text-anchor="middle">0.05</text>
+<line class="grid" x1="419.1" x2="419.1" y1="80" y2="388"/>
+<text class="tick" x="419.1" y="404" text-anchor="middle">0.07</text>
+<line class="grid" x1="559.5" x2="559.5" y1="80" y2="388"/>
+<text class="tick" x="559.5" y="404" text-anchor="middle">0.1</text>
+<line class="grid" x1="719.0" x2="719.0" y1="80" y2="388"/>
+<text class="tick" x="719.0" y="404" text-anchor="middle">0.15</text>
+<line class="axis" x1="64" x2="736" y1="388" y2="388"/>
+<text class="axt" x="400.0" y="430" text-anchor="middle">batch-1 latency, 1 thread (ms, log scale)</text>
+<text class="axt" transform="translate(16 234.0) rotate(-90)" text-anchor="middle">hover_success</text>
+<path class="front" d="M199.9,366.8 L214.6,104.2 L316.2,101.2"/>
+<g><title>dyn_linear (closed-form)
+hover_success: 0.0000
+latency bs1 1T: 0.04 ms
+params: 0
+train steps in budget: 1</title><circle class="d1" cx="199.9" cy="366.8" r="5"/><circle class="hit" cx="199.9" cy="366.8" r="12"/></g>
+<text class="lab" x="208.9" y="370.8" text-anchor="start">dyn_linear</text>
+<g><title>dyn_sindy (closed-form)
+hover_success: 0.9375
+latency bs1 1T: 0.04 ms
+params: 0
+train steps in budget: 1</title><circle class="d2" cx="214.6" cy="104.2" r="5"/><circle class="hit" cx="214.6" cy="104.2" r="12"/></g>
+<text class="lab" x="223.6" y="108.2" text-anchor="start">dyn_sindy</text>
+<g><title>dyn_mlp (mlp)
+hover_success: 0.9479
+latency bs1 1T: 0.05 ms
+params: 35,078
+train steps in budget: 5768.333333333333</title><circle class="d1" cx="316.2" cy="101.2" r="5"/><circle class="hit" cx="316.2" cy="101.2" r="12"/></g>
+<text class="lab" x="325.2" y="105.2" text-anchor="start">dyn_mlp</text>
+<g><title>dyn_ensemble (mlp)
+hover_success: 0.9375
+latency bs1 1T: 0.11 ms
+params: 25,950
+train steps in budget: 2837</title><circle class="d1" cx="600.1" cy="104.2" r="5"/><circle class="hit" cx="600.1" cy="104.2" r="12"/></g>
+<text class="lab" x="609.1" y="108.2" text-anchor="start">dyn_ensemble</text>
+<circle class="d1" cx="69" cy="58" r="5"/><text class="leg" x="79" y="62">established baseline</text>
+<circle class="d2" cx="219" cy="58" r="5"/><text class="leg" x="229" y="62">CPU-oriented / novel</text>
+</g></svg>

@@ -23,6 +23,7 @@
       <button role="tab" aria-selected="false" data-tab="adder">Watch it think</button>
       <button role="tab" aria-selected="false" data-tab="pole">Balance a pole</button>
       <button role="tab" aria-selected="false" data-tab="arm">Move an arm</button>
+      <button role="tab" aria-selected="false" data-tab="drone">Fly a drone</button>
       <button role="tab" aria-selected="false" data-tab="robot">Drive a robot</button>
       <button role="tab" aria-selected="false" data-tab="board">Leaderboard</button>
     </nav>
@@ -293,6 +294,50 @@
     </div>
   </section>
 
+  <!-- ------------------------------------------------------------------ drone -->
+  <section id="drone" class="panel" role="tabpanel" hidden>
+    <div class="grid">
+      <div class="card main">
+        <div class="robot-layout">
+          <canvas id="quadCv" width="480" height="360"></canvas>
+          <div class="robot-side">
+            <label class="note">Tumble for <input type="range" id="quadSec" min="3" max="30" value="8"> <output id="quadSecOut">8 s</output></label>
+            <button id="quadExplore">1 · Explore</button>
+            <select id="quadBrain" aria-label="which model plans">
+              <option value="sindy" disabled>SINDy learned here (sparse equation)</option>
+              <option value="linear" disabled>Linear model learned here</option>
+              <option value="net" disabled>Neural net pre-trained in Python (loading…)</option>
+              <option value="true" selected>True physics (cheating)</option>
+            </select>
+            <div class="robot-buttons">
+              <button id="quadGo" class="primary">Fly</button>
+              <button id="quadNew">New target</button>
+              <button id="quadGust">Gust</button>
+            </div>
+            <label class="note">wind <input type="range" id="quadWind" min="-3" max="3" step="0.1" value="0"> <output id="quadWindOut">0.0 m/s</output></label>
+            <label class="note"><input type="checkbox" id="quadAuto"> new target after each hold</label>
+            <dl id="quadStats" class="meta"></dl>
+          </div>
+        </div>
+        <p class="status" id="quadStatus"></p>
+        <p class="eq"><code id="quadEq"></code></p>
+        <p class="note">A drone seen from the side, with a rotor at each end. <b>1 · Explore</b>: it fires
+          both rotors at random in still air and tumbles (it is caught and released again whenever it
+          leaves the room) while recording what happens. From those few seconds it fits a model of its
+          own physics in your browser (SINDy; the line above is the horizontal acceleration it found:
+          thrust times <code>sin θ</code>, a tilted drone drifts sideways). <b>Fly</b>: every 50 ms it
+          imagines hundreds of thrust sequences 1 s ahead with that model and applies the first step of
+          the best. <b>Click or drag</b> in the sky to move the target; slide the <b>wind</b> or press
+          <b>Gust</b>. The model has never felt wind: the planner simply notices it drifted and corrects,
+          twenty times a second. A linear model cannot represent the tilt and falls out of the sky.</p>
+      </div>
+      <aside class="card side">
+        <h3>Pre-trained alternative</h3>
+        <dl id="quadMeta" class="meta"><dt>Status</dt><dd>loading…</dd></dl>
+      </aside>
+    </div>
+  </section>
+
   <!-- ------------------------------------------------------------------ robot -->
   <section id="robot" class="panel" role="tabpanel" hidden>
     <div class="grid">
@@ -363,6 +408,7 @@
 <script src="bpe.js"></script>
 <script src="pole.js"></script>
 <script src="arm.js"></script>
+<script src="quad.js"></script>
 <script src="robot.js"></script>
 <script src="app.js"></script>
 </body>

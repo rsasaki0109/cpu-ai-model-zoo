@@ -1,0 +1,76 @@
+{
+ "task": "quad_hover",
+ "model": "dyn_sindy",
+ "family": "closed-form",
+ "tags": [
+  "novel",
+  "cpu-tuned"
+ ],
+ "budget_s": 30.0,
+ "seed": 2,
+ "threads": 4,
+ "metric": "hover_success",
+ "higher_is_better": true,
+ "score": 0.9375,
+ "metrics": {
+  "hover_success": 0.9375,
+  "final_dist_cm": 7.543478012084961,
+  "crash_rate": 0.0,
+  "one_step_nmse": 7.017543248366565e-05,
+  "rollout25_pos_cm": 3.140489339828491
+ },
+ "params": 0,
+ "model_size_mb": 0.00560760498046875,
+ "train_time_s": 0.16022042000003012,
+ "steps": 1,
+ "samples_per_s": null,
+ "train_logs": {
+  "steps": 1,
+  "samples": 60000,
+  "fit_time_s": 0.15821336300001576,
+  "terms": 46,
+  "train_time_s": 0.16022042000003012
+ },
+ "history": [],
+ "eval_time_s": 14.15369170699995,
+ "train_mem_mb": 115.57421875,
+ "data_rss_mb": 235.5234375,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.002,
+  "weight_decay": 0.0001,
+  "batch_size": 256,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 2
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "1d9a9fc",
+ "timestamp": "2026-12-17T06:48:37+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "arch": "x86_64",
+  "isa": [
+   "avx2",
+   "fma",
+   "avx512f",
+   "avx512_vnni",
+   "avx_vnni",
+   "avx512_bf16",
+   "amx_tile"
+  ],
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v2771-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 1440,
+ "latency_bs1_1t_ms": 0.04139400004987692,
+ "latency_bs1_ms": 0.04155950000495068,
+ "throughput_bs64": 375576.9361560326,
+ "infer_mem_mb": 0.0
+}

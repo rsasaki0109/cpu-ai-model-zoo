@@ -16,8 +16,9 @@ function show(tab) {
   if (tab !== "pole") stopPole();
   if (tab !== "robot") stopRobot();
   if (tab !== "arm") stopArm();
+  if (tab !== "drone") stopQuad();
   if (!loaded[tab]) { loaded[tab] = true; ({ story: initStory, digits: initDigits, photos: initPhotos, world: initWorld, adder: initAdder,
-    pole: initPole, arm: initArm, robot: initRobot, board: initBoard })[tab](); }
+    pole: initPole, arm: initArm, drone: initQuad, robot: initRobot, board: initBoard })[tab](); }
   history.replaceState(null, "", "#" + tab);
 }
 document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => show(b.dataset.tab)));
@@ -620,7 +621,7 @@ async function think() {
   }
 }
 
-const TABS = ["story", "digits", "photos", "world", "adder", "pole", "arm", "robot", "board"];
+const TABS = ["story", "digits", "photos", "world", "adder", "pole", "arm", "drone", "robot", "board"];
 const fromHash = () => (TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "story");
 window.addEventListener("hashchange", () => show(fromHash()));
 show(fromHash());

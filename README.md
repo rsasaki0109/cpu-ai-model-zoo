@@ -5,7 +5,7 @@ tells you which one to pick for your time budget.**
 
 [日本語版 README](README.ja.md) · **[Try it in your browser](https://rsasaki0109.github.io/cpu-ai-model-zoo/)**: race a GPT against Mamba (both trained
 for 30 minutes on a CPU) on writing a story, draw a digit, name a photo (CIFAR-10, 89% after 3 min), play inside a
-world model's dream (or let an AI pilot steer by its belief), watch a looped transformer add 16-digit numbers it was never trained on, let a cart-pole robot learn its own physics from 15 seconds of flailing and swing itself up (you can poke it), drag a target for a two-joint robot arm that learned its dynamics the same way, draw a room for a LiDAR robot that learned to navigate by imitation (and switch its safety filter on and off), explore the leaderboard.
+world model's dream (or let an AI pilot steer by its belief), watch a looped transformer add 16-digit numbers it was never trained on, let a cart-pole robot learn its own physics from 15 seconds of flailing and swing itself up (you can poke it), drag a target for a two-joint robot arm that learned its dynamics the same way, blow wind at a drone that learned to fly from 8 seconds of tumbling, draw a room for a LiDAR robot that learned to navigate by imitation (and switch its safety filter on and off), explore the leaderboard.
 The models run locally via onnxruntime-web; rebuild them with `cpuzoo export-web`.
 
 `cpu-model-zoo` collects models from many architecture families — CNNs, Vision
@@ -25,7 +25,7 @@ See [docs/research.md](docs/research.md) for the survey and rationale.
 pip install torch --index-url https://download.pytorch.org/whl/cpu
 pip install -e .
 
-cpuzoo list                                             # 45 models, 19 tasks
+cpuzoo list                                             # 45 models, 21 tasks
 cpuzoo train --task mnist --model airnet --budget 60    # train + evaluate + measure, 60 s budget
 cpuzoo bench --suite cifar10                             # full leaderboard for one task
 cpuzoo bench --suite smoke                               # 2-minute sanity check, no downloads
@@ -40,6 +40,7 @@ cpuzoo bench --suite smoke                               # 2-minute sanity check
 | **Algorithmic reasoning / length generalisation** — addition, parity (train ≤ 8, test 9–16) | `gru_algo`, `transformer_algo`, **`looped_transformer_algo`**, **`trm_algo`** | OOD exact-match accuracy |
 | **World models** — BallRoom (procedural, action-conditioned, 12-step open-loop imagination) | `conv_wm`, `rssm_wm`, `transformer_wm`, **`jepa_wm`**, **`tdmpc_wm`** | object-position accuracy + MPC catch rate |
 | **Robot control: learned dynamics + MPC** — cart-pole swing-up from 60K random transitions (`cartpole`) or from 400 (`cartpole_few`); CEM plans with the model, acts on the true physics | `dyn_linear`, **`dyn_sindy`**, `dyn_mlp`, `dyn_ensemble` | swing-up success rate (upright for the final 2 s) |
+| **Drone: learned dynamics + MPC in wind** — planar quadrotor holding random targets while an unmodelled wind blows and a gust hits, from 60K (`quad_hover`) or 120 (`quad_hover_few`) transitions of tumbling in still air | same dynamics models | hover success (within 15 cm for the final 1 s, no crash) |
 | **Robot arm: learned dynamics + MPC** — planar two-link arm reaching random targets, from 60K (`arm_reach`) or 400 (`arm_reach_few`) random transitions | same dynamics models | reach success (hand within 5 cm for the final 0.5 s) |
 | **Robot navigation: imitation** — `lidar_nav`: 32-beam LiDAR + goal direction → 5 motion primitives, 200 unseen rooms | `goal_greedy`, `bc_mlp`, `bc_cnn`, `bc_gru`, **`*_dagger`** (each also reported behind a LiDAR safety filter) | success rate (goal reached, no collision) |
 
@@ -387,6 +388,18 @@ model trained from scratch within the stated wall-clock budget. Latency = batch 
    physics check (the mass matrix must stay invertible for every angle, not only the recorded
    ones) catches it and falls back to plain SINDy: `cartpole_few` 100 / 100 / 96%, `cartpole`
    100% with a 5x lower one-step error than plain SINDy.
+
+25. **A drone learns to hover in wind it never felt, from 6 seconds of tumbling.** Planar
+   quadrotor, two rotors, CEM MPC on a learned model trained in still air; evaluation adds a
+   steady wind of up to 2 m/s and a 1.5 m/s gust (3 seeds, 30 s). With 60K transitions every
+   nonlinear model holds the target (`dyn_mlp` 95%, `dyn_sindy` 94%, ensemble 94%); the linear
+   model cannot represent "thrust times sin(tilt)" and crashes in 86% of episodes. With 120
+   transitions (6 s of flight) `dyn_sindy` **85%** (97 / 75 / 84%) against `dyn_mlp` 51% and the
+   ensemble 32%: the drone's mass matrix is constant, so its dynamics *are* a sparse polynomial
+   and implicit SINDy reduces to plain SINDy. The learned equation reads like the textbook,
+   `dvx ∝ -sinθ · (thrust)`. Nothing models the wind: re-planning every 50 ms absorbs it as an
+   unexplained drift. In the browser, 8 s of tumbling gives a model that holds 24 / 24 targets
+   through 1.5 m/s wind and a gust (linear: 3 / 24).
 
 ## How the benchmark works
 

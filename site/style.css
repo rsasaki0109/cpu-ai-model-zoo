@@ -180,6 +180,7 @@ tr.best td { background: var(--accent-soft); }
 .eq code { color: var(--accent); }
 .robot-layout { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
 #robotCv, #armCv { width: 480px; max-width: 100%; height: auto; aspect-ratio: 1; border-radius: 10px; background: var(--bg); touch-action: none; cursor: crosshair; }
+#quadCv { width: 480px; max-width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 10px; background: var(--bg); touch-action: none; cursor: crosshair; }
 .robot-side { display: flex; flex-direction: column; gap: 10px; min-width: 200px; flex: 1; }
 .robot-side select { width: 100%; font-size: 14px; }
 .robot-buttons { display: flex; gap: 8px; flex-wrap: wrap; }

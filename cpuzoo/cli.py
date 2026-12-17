@@ -175,7 +175,7 @@ def main(argv=None):
 
     s = sub.add_parser("export-web", help="train the in-browser demo models and export them to ONNX for site/")
     s.add_argument("--out", default="site/models")
-    s.add_argument("--only", default="", help="comma-separated subset of: digits,photos,world,adder,story,story_rnn,pole,arm,robot")
+    s.add_argument("--only", default="", help="comma-separated subset of: digits,photos,world,adder,story,story_rnn,pole,arm,drone,robot")
     s.add_argument("--budget", action="append", help="override a training budget, e.g. story=600 (seconds)")
     s.set_defaults(fn=cmd_export_web)
 

@@ -194,9 +194,10 @@ class DynSINDyImplicit(DynSINDy):
 
     def __init__(self, spec, degree=3, threshold=0.01, ridge=1e-6, rounds=8):
         super().__init__(spec, degree, threshold, ridge, rounds)
-        vel, mult = self.sys.implicit
-        assert len(vel) == 2, "closed-form solve written for two coupled velocities"
-        self.vel, self.mult = list(vel), mult
+        imp = getattr(self.sys, "implicit", None)     # robots with a constant mass matrix have none
+        self.vel, self.mult = (list(imp[0]), imp[1]) if imp else (None, None)
+        assert imp is None or len(imp[0]) == 2, "closed-form solve written for two coupled velocities"
+        self.fallback = imp is None
         n_lib = len(self.lib.terms)
         self.register_buffer("coef", torch.zeros(n_lib, self.sys.n_out))
         self.register_buffer("A", torch.zeros(2, self.sys.n_out))    # coefficient of dv_j  in output k
@@ -207,6 +208,8 @@ class DynSINDyImplicit(DynSINDy):
 
     @torch.no_grad()
     def fit(self, task, recipe, budget_s):
+        if self.vel is None:                          # nothing implicit to model: plain SINDy
+            return {**DynSINDy.fit(self, task, recipe, budget_s), "explicit_fallback": True}
         t0 = time.perf_counter()
         s, u, s1 = task.transitions()
         f_n = (self.sys.features(s, u) - self.in_mean) / self.in_std
@@ -241,6 +244,8 @@ class DynSINDyImplicit(DynSINDy):
 
     def predict_delta_n(self, f_n):
         rhs = self.lib(f_n) @ self.coef                                 # (N, n_out)
+        if self.vel is None:
+            return rhs
         c = f_n[..., self.mult]
         (i, j) = self.vel
         H = self.A[:, self.vel] + c[..., None, None] * self.B[:, self.vel]   # H[m, k]: dv_m in output k

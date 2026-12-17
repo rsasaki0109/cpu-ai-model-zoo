@@ -101,3 +101,18 @@ def test_implicit_sindy_captures_the_arms_mass_matrix():
     dv, c = d[:, m.vel], f_n[:, m.mult]
     implied = rhs[:, m.vel] + dv @ m.A[:, m.vel] + (c[:, None] * dv) @ m.B[:, m.vel]
     assert torch.allclose(implied, dv, atol=1e-4)
+
+
+def test_quad_hover_true_physics_and_sindy_beats_linear():
+    from cpuzoo.data.quad import quad_step, run_hover
+
+    assert run_hover(quad_step, n_episodes=4, steps=60, seed=0)["crash_rate"] == 0.0
+    t = get_task("quad_hover", n_train=10, n_val=20, n_episodes=2).setup()
+    s, u, s1 = t.Sv[:, :-1].reshape(-1, 6), t.Uv.reshape(-1, 2), t.Sv[:, 1:].reshape(-1, 6)
+    err = {}
+    for name in ("dyn_linear", "dyn_sindy", "dyn_sindy_implicit"):
+        m = build_model(name, t)
+        m.fit(t, {}, 1.0)
+        err[name] = float((((m.sys.delta(s, m(s, u)) - m.sys.delta(s, s1)) / t.stats["out_std"]) ** 2).mean())
+    assert err["dyn_sindy"] < 0.05 * err["dyn_linear"]
+    assert abs(err["dyn_sindy_implicit"] - err["dyn_sindy"]) < 1e-6      # no mass-matrix coupling: same model

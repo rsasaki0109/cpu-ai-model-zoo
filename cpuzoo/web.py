@@ -39,6 +39,7 @@ DEMOS = {
     "adder": dict(task="addition", model="looped_transformer_algo", budget=180),
     "pole": dict(task="cartpole", model="dyn_mlp", budget=60),
     "arm": dict(task="arm_reach", model="dyn_mlp", budget=60),
+    "drone": dict(task="quad_hover", model="dyn_mlp", budget=60),
     "robot": dict(task="lidar_nav", model="bc_gru_dagger,bc_cnn_dagger,bc_mlp_dagger", budget=120),
 }
 
@@ -129,9 +130,11 @@ def _export(module, example, dynamic_shapes, path, input_names=("x",), output_na
     with torch.inference_mode():
         ref = module(*example)
     ref = ref if isinstance(ref, tuple) else (ref,)
-    err = max(float((g - r).abs().max()) for g, r in zip(got, ref))
-    if err > 1e-3:
-        raise RuntimeError(f"ONNX export of {path.name} does not match eager (max abs err {err:.2e})")
+    # relative to the output's scale: summed planning costs reach the hundreds, where float32
+    # rounding alone is ~1e-3 absolute
+    err = max(float((g - r).abs().max()) / max(1.0, float(r.abs().max())) for g, r in zip(got, ref))
+    if err > 1e-4:
+        raise RuntimeError(f"ONNX export of {path.name} does not match eager (max rel err {err:.2e})")
     return err
 
 
@@ -317,6 +320,41 @@ def export_arm(out: Path, budget: float):
     return meta
 
 
+class _QuadRollout(nn.Module):
+    """Drone CEM inner loop: start (1, 6), target (1, 2), N thrust sequences (N, H, 2) -> cost (N,)."""
+
+    def __init__(self, model):
+        super().__init__()
+        self.model = model
+
+    def forward(self, s0, target, U):
+        from .data.quad import hover_cost
+
+        x = s0.expand(U.shape[0], 6)
+        cost = torch.zeros(U.shape[0])
+        for t in range(U.shape[1]):
+            x = self.model(x, U[:, t])
+            cost = cost + hover_cost(x, U[:, t], target)
+        return cost
+
+
+def export_drone(out: Path, budget: float):
+    task, model, rec = _train("drone", budget)
+    H = 20
+    U = torch.rand(64, H, 2) * 2 - 1
+    s0, target = torch.tensor([[0.0, 1.5, 0.1, 0.0, 0.0, 0.0]]), torch.tensor([[0.5, 1.8]])
+    N = torch.export.Dim("N", min=2, max=1024)
+    _export(_QuadRollout(model), (s0, target, U), (None, None, {0: N}), out / "drone.onnx",
+            input_names=("s0", "target", "U"), output_names=("cost",))
+    meta = {"model": DEMOS["drone"]["model"], "task": "quad_hover", "budget_s": budget, "horizon": H,
+            "metrics": rec["metrics"], "hover_success": rec["metrics"]["hover_success"],
+            "params": rec["params"], "steps": rec.get("steps"), "train_seconds": budget,
+            "transitions": int(task.U.shape[0] * task.U.shape[1]),
+            "hardware": rec.get("hardware", {}), "exported": time.strftime("%Y-%m-%d")}
+    (out / "drone.json").write_text(json.dumps(meta))
+    return meta
+
+
 class _GRUStep(nn.Module):
     def __init__(self, model):
         super().__init__()
@@ -367,7 +405,7 @@ def export_robot(out: Path, budget: float):
 
 
 EXPORTERS = {"digits": export_digits, "photos": export_photos, "world": export_world, "adder": export_adder,
-             "story": export_story, "story_rnn": export_story_rnn, "pole": export_pole, "arm": export_arm, "robot": export_robot}
+             "story": export_story, "story_rnn": export_story_rnn, "pole": export_pole, "arm": export_arm, "drone": export_drone, "robot": export_robot}
 
 
 def export_web(out="site/models", only=None, budgets=None):
@@ -381,6 +419,6 @@ def export_web(out="site/models", only=None, budgets=None):
     for k, m in done.items():
         f = out / f"{k}.onnx"
         size = (f if f.exists() else next(out.glob(f"{k}_*.onnx"))).stat().st_size / 1e6
-        score = next(m[key] for key in ("val_bpc", "accuracy", "pos_acc", "acc_ood", "swingup_success", "reach_success", "nav_success") if key in m)
+        score = next(m[key] for key in ("val_bpc", "accuracy", "pos_acc", "acc_ood", "swingup_success", "reach_success", "hover_success", "nav_success") if key in m)
         print(f"{k}: {m['model']} on {m['task']} ({m['budget_s']:.0f} s) -> {score:.4f}, {size:.1f} MB")
     return done

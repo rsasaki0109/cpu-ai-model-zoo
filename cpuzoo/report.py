@@ -24,6 +24,8 @@ TASK_TITLES = {
     "cartpole_few": "Cart-pole swing-up from 400 transitions (20 s) of gentle pushes on a hanging pole (models must extrapolate to upright)",
     "arm_reach": "Two-link arm reaching (learn dynamics from 60K random transitions, then CEM MPC; success = hand within 5 cm for the final 0.5 s)",
     "arm_reach_few": "Two-link arm reaching from 400 random transitions",
+    "quad_hover": "2D quadrotor holding random targets in unmodelled wind + a gust (dynamics from 60K transitions of tumbling in still air, CEM MPC; success = within 15 cm for the final 1 s, no crash)",
+    "quad_hover_few": "2D quadrotor hover in wind from 120 transitions (6 s of flight)",
     "lidar_nav": "LiDAR navigation in 200 unseen rooms (behaviour cloning from a map-aware expert; success = reach goal, no collision)",
     "shapes": "Shapes (procedural, smoke test)",
     "synthetic_text": "Synthetic text (procedural, smoke test)",
@@ -39,13 +41,15 @@ SECONDARY = {
                  ("one_step_nmse", "1-step NMSE", 4), ("rollout25_theta_deg", "25-step θ err (deg)", 2)],
     "arm": [("final_dist_cm", "final dist (cm)", 2), ("time_to_reach_s", "time to reach (s)", 2),
             ("one_step_nmse", "1-step NMSE", 4), ("rollout25_hand_cm", "25-step hand err (cm)", 2)],
+    "quad": [("final_dist_cm", "final dist (cm)", 2), ("crash_rate", "crash", 3),
+             ("one_step_nmse", "1-step NMSE", 4), ("rollout25_pos_cm", "25-step pos err (cm)", 2)],
     "navigation": [("crash_rate", "crash", 3), ("timeout_rate", "timeout", 3), ("steps_to_goal", "steps to goal", 1),
                    ("expert_agreement", "expert agreement", 3),
                    ("nav_success_shielded", "success + safety filter", 3), ("crash_rate_shielded", "crash + filter", 3)],
 }
 KIND = {"mnist": "image", "fashion_mnist": "image", "cifar10": "image", "shapes": "image", "tiny_imagenet": "image", "tinystories": "lm", "tinystories_bpe": "lm", "tinystories_bpe4k": "lm", "tinystories_bpe8k": "lm",
         "tinyshakespeare": "lm", "synthetic_text": "lm", "addition": "algo", "parity": "algo", "ballroom": "world",
-        "cartpole": "dynamics", "cartpole_few": "dynamics", "arm_reach": "arm", "arm_reach_few": "arm", "lidar_nav": "navigation"}
+        "cartpole": "dynamics", "cartpole_few": "dynamics", "arm_reach": "arm", "arm_reach_few": "arm", "quad_hover": "quad", "quad_hover_few": "quad", "lidar_nav": "navigation"}
 
 
 def load(raw_dir):

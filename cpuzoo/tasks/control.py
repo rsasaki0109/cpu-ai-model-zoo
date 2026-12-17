@@ -232,3 +232,91 @@ class ArmReach(Task):
 
 register_task("arm_reach_few")(type("Task_arm_reach_few", (ArmReach,),
                                     {"defaults": {"n_train": 10}, "recipe_alias": "arm_reach"}))
+
+
+class QuadSystem:
+    """Planar quadrotor: inputs (x, z, sin/cos tilt, velocities, both rotor commands)."""
+    n_in, n_out, state_dim, action_dim = 9, 6, 6, 2
+    lib_skip = (0, 1)                   # position does not enter the dynamics (translation symmetry)
+
+    @staticmethod
+    def features(s, u):
+        x, z, th, vx, vz, w = s.unbind(-1)
+        return torch.stack([x, z, torch.sin(th), torch.cos(th), vx, vz, w, u[..., 0], u[..., 1]], -1)
+
+    @staticmethod
+    def delta(s, s1):
+        d = s1 - s
+        return torch.cat([d[..., :2], _wrap(d[..., 2:3]), d[..., 3:]], -1)
+
+    @staticmethod
+    def apply(s, d):
+        n = s + d
+        return torch.cat([n[..., :2], _wrap(n[..., 2:3]), n[..., 3:]], -1)
+
+    @staticmethod
+    def clamp(s):
+        return torch.cat([s[..., :2].clamp(-1000, 1000), s[..., 2:3], s[..., 3:].clamp(-50, 50)], -1)
+
+
+QUAD = QuadSystem()
+
+
+@register_task("quad_hover")
+class QuadHover(Task):
+    """Learn a 2D quadrotor's dynamics from random tumbling in still air, then hold random
+    targets with CEM MPC on the learned model while an unmodelled wind (up to 2 m/s) blows and a
+    1.5 m/s gust hits halfway (closed loop on the true physics). Metric: share of 5 s episodes
+    that never touch the ground and stay within 15 cm of the target for the final second."""
+    kind = "dynamics"
+    metric = "hover_success"
+    higher_is_better = True
+    default_recipe = CartPoleSwingUp.default_recipe
+    defaults: dict = {}
+
+    def setup(self):
+        from ..data.quad import random_trajectories as quad_data
+
+        self.kwargs = {**self.defaults, **self.kwargs}
+        g = torch.Generator().manual_seed(self.seed)
+        n_train, length = self.kwargs.get("n_train", 1500), self.kwargs.get("length", 40)
+        self.S, self.U = quad_data(n_train, length, g)
+        gv = torch.Generator().manual_seed(9_000 + self.seed)
+        self.Sv, self.Uv = quad_data(self.kwargs.get("n_val", 200), length, gv)
+        self.K = self.kwargs.get("segment", 4)
+        self.n_episodes = self.kwargs.get("n_episodes", 32)
+        f = QUAD.features(self.S[:, :-1], self.U).reshape(-1, QUAD.n_in)
+        d = QUAD.delta(self.S[:, :-1], self.S[:, 1:]).reshape(-1, 6)
+        self.stats = {"in_mean": f.mean(0), "in_std": f.std(0) + 1e-6, "out_mean": d.mean(0), "out_std": d.std(0) + 1e-6}
+        return self
+
+    def spec(self):
+        return {"state_dim": 6, "action_dim": 2, "stats": self.stats, "task": self.name, "system": QUAD}
+
+    sample_batch = CartPoleSwingUp.sample_batch
+
+    def transitions(self):
+        return self.S[:, :-1].reshape(-1, 6), self.U.reshape(-1, 2), self.S[:, 1:].reshape(-1, 6)
+
+    @torch.inference_mode()
+    def evaluate(self, model, recipe):
+        from ..data.quad import run_hover
+
+        if hasattr(model, "eval"):
+            model.eval()
+        s, u, s1 = self.Sv[:, :-1].reshape(-1, 6), self.Uv.reshape(-1, 2), self.Sv[:, 1:].reshape(-1, 6)
+        err = (QUAD.delta(s, model(s, u)) - QUAD.delta(s, s1)) / self.stats["out_std"]
+        x = self.Sv[:, 0]
+        H = min(25, self.Uv.shape[1])
+        for t in range(H):
+            x = model(x, self.Uv[:, t])
+        pos_err = (x[:, :2] - self.Sv[:, H, :2]).norm(dim=-1)
+        ctrl = run_hover(model, n_episodes=self.n_episodes, seed=1234 + self.seed)
+        return {**ctrl, "one_step_nmse": float((err ** 2).mean()), "rollout25_pos_cm": float(pos_err.median() * 100)}
+
+    def example_input(self, batch_size):
+        return (self.Sv[:batch_size, 0].clone(), self.Uv[:batch_size, 0].clone())
+
+
+register_task("quad_hover_few")(type("Task_quad_hover_few", (QuadHover,),
+                                     {"defaults": {"n_train": 3}, "recipe_alias": "quad_hover"}))
