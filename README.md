@@ -98,6 +98,16 @@ model trained from scratch within the stated wall-clock budget. Latency = batch 
 
 ![CIFAR-10 quality vs latency](results/plots/cifar10_b180.svg)
 
+### Robotics in two charts
+
+Five small robots learned on a CPU (cart-pole, two-link arm, drone in wind, LiDAR robot, and the
+same robot trained in the browser). The summary, with five lessons, is in
+**[docs/robotics.md](docs/robotics.md)**; findings 19-26 below have the details.
+
+![With little data, which learned model controls the robot?](results/plots/robotics_models.svg)
+
+![What one small addition buys](results/plots/robotics_additions.svg)
+
 ### Key findings
 
 1. **The right training recipe beats the right architecture.** `airnet` (frozen
@@ -396,10 +406,10 @@ model trained from scratch within the stated wall-clock budget. Latency = batch 
 25. **A drone learns to hover in wind it never felt, from 6 seconds of tumbling.** Planar
    quadrotor, two rotors, CEM MPC on a learned model trained in still air; evaluation adds a
    steady wind of up to 2 m/s and a 1.5 m/s gust (3 seeds, 30 s). With 60K transitions every
-   nonlinear model holds the target (`dyn_mlp` 95%, `dyn_sindy` 94%, ensemble 94%); the linear
+   nonlinear model holds the target (ensemble 96%, `dyn_mlp` 94%, `dyn_sindy` 94%); the linear
    model cannot represent "thrust times sin(tilt)" and crashes in 86% of episodes. With 120
-   transitions (6 s of flight) `dyn_sindy` **85%** (97 / 75 / 84%) against `dyn_mlp` 51% and the
-   ensemble 32%: the drone's mass matrix is constant, so its dynamics *are* a sparse polynomial
+   transitions (6 s of flight) `dyn_sindy` **85%** (97 / 75 / 84%) against `dyn_mlp` 53% and the
+   ensemble 29%: the drone's mass matrix is constant, so its dynamics *are* a sparse polynomial
    and implicit SINDy reduces to plain SINDy. The learned equation reads like the textbook,
    `dvx ∝ -sinθ · (thrust)`. Nothing models the wind: re-planning every 50 ms absorbs it as an
    unexplained drift. In the browser, 8 s of tumbling gives a model that holds 24 / 24 targets

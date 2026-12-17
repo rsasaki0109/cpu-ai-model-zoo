@@ -116,3 +116,12 @@ def test_quad_hover_true_physics_and_sindy_beats_linear():
         err[name] = float((((m.sys.delta(s, m(s, u)) - m.sys.delta(s, s1)) / t.stats["out_std"]) ** 2).mean())
     assert err["dyn_sindy"] < 0.05 * err["dyn_linear"]
     assert abs(err["dyn_sindy_implicit"] - err["dyn_sindy"]) < 1e-6      # no mass-matrix coupling: same model
+
+
+def test_robotics_summary_charts_render(tmp_path):
+    from cpuzoo.robotics_summary import write_robotics_summary
+
+    a, b = write_robotics_summary("results/raw", tmp_path)
+    for p in (a, b):
+        svg = p.read_text()
+        assert svg.startswith("<svg") and svg.rstrip().endswith("</svg>") and "%" in svg

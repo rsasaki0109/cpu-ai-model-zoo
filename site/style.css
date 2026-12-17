@@ -199,3 +199,6 @@ tr.best td { background: var(--accent-soft); }
 .hist { font-size: 13px; margin-top: 6px; }
 .hist th, .hist td { padding: 3px 6px; text-align: right; }
 .hist th:first-child, .hist td:first-child { text-align: left; }
+.robo-summary { margin-top: 18px; }
+.robo-summary h3 { margin-top: 0; }
+.robo-summary img { width: 100%; max-width: 760px; height: auto; }

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 378" width="760" height="378" role="img" aria-label="What one small addition buys">
+
+<style>
+  .viz { --surface:#ffffff; --ink:#191919; --ink2:#666666; --grid:#e7e7e7; --axis:#c2c2c2;
+         --s1:#257de0; --s2:#f47230; font-family: system-ui,-apple-system,"Segoe UI",sans-serif; }
+  @media (prefers-color-scheme: dark) {
+    .viz { --surface:#191919; --ink:#efefef; --ink2:#9c9c9c; --grid:#303030; --axis:#474747;
+           --s1:#338ced; --s2:#e76624; }
+  }
+  .bg { fill: var(--surface); }
+  .title { fill: var(--ink); font-size: 15px; font-weight: 600; }
+  .sub, .tick, .axt, .leg { fill: var(--ink2); font-size: 11px; }
+  .axt { font-size: 12px; }
+  .lab { fill: var(--ink); font-size: 11px; }
+  .grid { stroke: var(--grid); stroke-width: 1; }
+  .axis { stroke: var(--axis); stroke-width: 1; }
+  .front { stroke: var(--ink2); stroke-width: 2; fill: none; stroke-dasharray: 4 4; opacity: .6; }
+  .d1 { fill: var(--s1); stroke: var(--surface); stroke-width: 2; }
+  .d2 { fill: var(--s2); stroke: var(--surface); stroke-width: 2; }
+  .hit { fill: transparent; }
+</style>
+
+
+<style>
+  .viz { --muted-mark:#c2c2c2; }
+  @media (prefers-color-scheme: dark) { .viz { --muted-mark:#5c5c5c; } }
+  .b1 { fill: var(--s1); } .b2 { fill: var(--s2); } .b0 { fill: var(--muted-mark); }
+  .grp { fill: var(--ink); font-size: 12px; font-weight: 600; }
+  .val { fill: var(--ink); font-size: 11px; }
+  .row { fill: var(--ink); font-size: 12px; }
+  .note { fill: var(--ink2); font-size: 11px; }
+  .bar-line { stroke: var(--muted-mark); stroke-width: 2; }
+  .before { fill: var(--surface); stroke: var(--ink2); stroke-width: 2; }
+  .after { fill: var(--s1); stroke: var(--surface); stroke-width: 2; }
+</style>
+
+<g class="viz">
+<rect class="bg" width="760" height="378" rx="8"/>
+<text class="title" x="24" y="28">What one small addition buys</text>
+<text class="sub" x="24" y="46">success rate before and after, same robots, same test episodes; mean of 3 seeds (browser row: 6 runs)</text>
+<circle class="before" cx="30" cy="66" r="5"/><text class="leg" x="40" y="70">before</text>
+<circle class="after" cx="100" cy="66" r="6"/><text class="leg" x="111" y="70">after</text>
+<line class="grid" x1="300.0" x2="300.0" y1="84" y2="344"/>
+<text class="tick" x="300.0" y="358" text-anchor="middle">0%</text>
+<line class="grid" x1="402.5" x2="402.5" y1="84" y2="344"/>
+<text class="tick" x="402.5" y="358" text-anchor="middle">25%</text>
+<line class="grid" x1="505.0" x2="505.0" y1="84" y2="344"/>
+<text class="tick" x="505.0" y="358" text-anchor="middle">50%</text>
+<line class="grid" x1="607.5" x2="607.5" y1="84" y2="344"/>
+<text class="tick" x="607.5" y="358" text-anchor="middle">75%</text>
+<line class="grid" x1="710.0" x2="710.0" y1="84" y2="344"/>
+<text class="tick" x="710.0" y="358" text-anchor="middle">100%</text>
+<g><title>Arm, 400 transitions: SINDy → + mass matrix: 84.4% → 100.0%</title><text class="row" x="286" y="104" text-anchor="end">SINDy → + mass matrix</text><text class="note" x="286" y="118" text-anchor="end">Arm, 400 transitions</text><line class="bar-line" x1="645.9" x2="710.0" y1="106" y2="106"/><circle class="before" cx="645.9" cy="106" r="5"/><circle class="after" cx="710.0" cy="106" r="6"/><text class="val" x="635.9" y="110" text-anchor="end">84</text><text class="val" x="720.0" y="110">100%</text></g>
+<g><title>Drone in wind, 120 transitions: SINDy → + wind estimate: 85.4% → 99.0%</title><text class="row" x="286" y="138" text-anchor="end">SINDy → + wind estimate</text><text class="note" x="286" y="152" text-anchor="end">Drone in wind, 120 transitions</text><line class="bar-line" x1="650.2" x2="705.7" y1="140" y2="140"/><circle class="before" cx="650.2" cy="140" r="5"/><circle class="after" cx="705.7" cy="140" r="6"/><text class="val" x="640.2" y="144" text-anchor="end">85</text><text class="val" x="715.7" y="144">99%</text></g>
+<g><title>Drone in wind, 120 transitions: MLP → + wind estimate: 53.1% → 69.8%</title><text class="row" x="286" y="172" text-anchor="end">MLP → + wind estimate</text><text class="note" x="286" y="186" text-anchor="end">Drone in wind, 120 transitions</text><line class="bar-line" x1="517.8" x2="586.1" y1="174" y2="174"/><circle class="before" cx="517.8" cy="174" r="5"/><circle class="after" cx="586.1" cy="174" r="6"/><text class="val" x="507.8" y="178" text-anchor="end">53</text><text class="val" x="596.1" y="178">70%</text></g>
+<g><title>LiDAR robot, unseen rooms: cloned CNN → + DAgger: 84.0% → 88.8%</title><text class="row" x="286" y="206" text-anchor="end">cloned CNN → + DAgger</text><text class="note" x="286" y="220" text-anchor="end">LiDAR robot, unseen rooms</text><line class="bar-line" x1="644.4" x2="664.2" y1="208" y2="208"/><circle class="before" cx="644.4" cy="208" r="5"/><circle class="after" cx="664.2" cy="208" r="6"/><text class="val" x="634.4" y="212" text-anchor="end">84</text><text class="val" x="674.2" y="212">89%</text></g>
+<g><title>LiDAR robot, unseen rooms: cloned CNN → + safety filter: 84.0% → 94.3%</title><text class="row" x="286" y="240" text-anchor="end">cloned CNN → + safety filter</text><text class="note" x="286" y="254" text-anchor="end">LiDAR robot, unseen rooms</text><line class="bar-line" x1="644.4" x2="686.8" y1="242" y2="242"/><circle class="before" cx="644.4" cy="242" r="5"/><circle class="after" cx="686.8" cy="242" r="6"/><text class="val" x="634.4" y="246" text-anchor="end">84</text><text class="val" x="696.8" y="246">94%</text></g>
+<g><title>LiDAR robot, unseen rooms: no learning → + safety filter: 35.7% → 88.8%</title><text class="row" x="286" y="274" text-anchor="end">no learning → + safety filter</text><text class="note" x="286" y="288" text-anchor="end">LiDAR robot, unseen rooms</text><line class="bar-line" x1="446.2" x2="664.2" y1="276" y2="276"/><circle class="before" cx="446.2" cy="276" r="5"/><circle class="after" cx="664.2" cy="276" r="6"/><text class="val" x="436.2" y="280" text-anchor="end">36</text><text class="val" x="674.2" y="280">89%</text></g>
+<g><title>LiDAR robot, in the browser: clone 15 drives → + 4 DAgger rounds: 66.8% → 81.7%</title><text class="row" x="286" y="308" text-anchor="end">clone 15 drives → + 4 DAgger rounds</text><text class="note" x="286" y="322" text-anchor="end">LiDAR robot, in the browser</text><line class="bar-line" x1="573.9" x2="635.0" y1="310" y2="310"/><circle class="before" cx="573.9" cy="310" r="5"/><circle class="after" cx="635.0" cy="310" r="6"/><text class="val" x="563.9" y="314" text-anchor="end">67</text><text class="val" x="645.0" y="314">82%</text></g>
+</g></svg>

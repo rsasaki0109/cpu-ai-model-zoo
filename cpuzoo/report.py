@@ -285,6 +285,9 @@ def build_report(raw_dir="results/raw", md_out="BENCHMARKS.md", csv_out="results
 
     plot_dir = Path(csv_out).parent / "plots"
     written = write_plots(rows, plot_dir, TASK_TITLES)
+    from .robotics_summary import write_robotics_summary
+
+    write_robotics_summary(raw_dir, plot_dir)
     rel = {k: os.path.relpath(v, Path(md_out).resolve().parent if Path(md_out).is_absolute() else Path(md_out).parent)
            for k, v in written.items()}
     Path(md_out).write_text(render_markdown(rows, plots=rel) + "\n" + render_deploy(recs))
