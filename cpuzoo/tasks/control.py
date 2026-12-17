@@ -44,6 +44,19 @@ def clamp_state(s):
     return torch.maximum(torch.minimum(s, _LIMIT), -_LIMIT)
 
 
+class CartPoleSystem:
+    """How a learned model sees the cart-pole: inputs, targets and how to apply a predicted change."""
+    n_in, n_out, state_dim, action_dim = 6, 4, 4, 1
+    lib_skip = (0,)                     # the cart position does not enter the dynamics
+    features = staticmethod(features)
+    delta = staticmethod(delta)
+    apply = staticmethod(apply_delta)
+    clamp = staticmethod(lambda s: clamp_state(s))
+
+
+CARTPOLE = CartPoleSystem()
+
+
 @register_task("cartpole")
 class CartPoleSwingUp(Task):
     kind = "dynamics"
@@ -73,7 +86,7 @@ class CartPoleSwingUp(Task):
         return self
 
     def spec(self):
-        return {"state_dim": 4, "action_dim": 1, "stats": self.stats, "task": self.name}
+        return {"state_dim": 4, "action_dim": 1, "stats": self.stats, "task": self.name, "system": CARTPOLE}
 
     def sample_batch(self, batch_size, gen, train=True):
         S, U = (self.S, self.U) if train else (self.Sv, self.Uv)
@@ -119,3 +132,97 @@ def true_dynamics_reference(seed=0, n_episodes=24):
 # inductive bias of the dynamics model shows up; with full data every nonlinear model hits 100%.
 register_task("cartpole_few")(type("Task_cartpole_few", (CartPoleSwingUp,),
                                    {"defaults": {"n_train": 10, "coverage": "hanging"}, "recipe_alias": "cartpole"}))
+
+
+# --------------------------------------------------------------------------- two-link arm
+def _wrap(a):
+    return torch.atan2(torch.sin(a), torch.cos(a))
+
+
+class ArmSystem:
+    """Planar 2-link arm: inputs (sin/cos of both joints, joint speeds, both torques)."""
+    n_in, n_out, state_dim, action_dim = 8, 4, 4, 2
+    lib_skip = (0, 1)                   # the shoulder angle does not enter the dynamics (symmetry)
+
+    @staticmethod
+    def features(s, u):
+        q1, q2, w1, w2 = s.unbind(-1)
+        return torch.stack([torch.sin(q1), torch.cos(q1), torch.sin(q2), torch.cos(q2), w1, w2,
+                            u[..., 0], u[..., 1]], -1)
+
+    @staticmethod
+    def delta(s, s1):
+        d = s1 - s
+        return torch.cat([_wrap(d[..., :2]), d[..., 2:]], -1)
+
+    @staticmethod
+    def apply(s, d):
+        n = s + d
+        return torch.cat([_wrap(n[..., :2]), n[..., 2:]], -1)
+
+    @staticmethod
+    def clamp(s):
+        return torch.cat([s[..., :2], s[..., 2:].clamp(-50, 50)], -1)
+
+
+ARM = ArmSystem()
+
+
+@register_task("arm_reach")
+class ArmReach(Task):
+    """Learn a 2-link arm's dynamics from random flailing, then reach targets with CEM MPC
+    planning on the learned model (closed loop on the true physics). Metric: share of episodes
+    whose hand ends within 5 cm of the target and stays there for the final 0.5 s."""
+    kind = "dynamics"
+    metric = "reach_success"
+    higher_is_better = True
+    default_recipe = CartPoleSwingUp.default_recipe
+    defaults: dict = {}
+
+    def setup(self):
+        from ..data.arm import random_trajectories as arm_data
+
+        self.kwargs = {**self.defaults, **self.kwargs}
+        g = torch.Generator().manual_seed(self.seed)
+        n_train, length = self.kwargs.get("n_train", 1500), self.kwargs.get("length", 40)
+        self.S, self.U = arm_data(n_train, length, g)
+        gv = torch.Generator().manual_seed(9_000 + self.seed)
+        self.Sv, self.Uv = arm_data(self.kwargs.get("n_val", 200), length, gv)
+        self.K = self.kwargs.get("segment", 4)
+        self.n_episodes = self.kwargs.get("n_episodes", 32)
+        f = ARM.features(self.S[:, :-1], self.U).reshape(-1, ARM.n_in)
+        d = ARM.delta(self.S[:, :-1], self.S[:, 1:]).reshape(-1, 4)
+        self.stats = {"in_mean": f.mean(0), "in_std": f.std(0) + 1e-6, "out_mean": d.mean(0), "out_std": d.std(0) + 1e-6}
+        return self
+
+    def spec(self):
+        return {"state_dim": 4, "action_dim": 2, "stats": self.stats, "task": self.name, "system": ARM}
+
+    sample_batch = CartPoleSwingUp.sample_batch
+
+    def transitions(self):
+        return self.S[:, :-1].reshape(-1, 4), self.U.reshape(-1, 2), self.S[:, 1:].reshape(-1, 4)
+
+    @torch.inference_mode()
+    def evaluate(self, model, recipe):
+        from ..data.arm import hand, run_reach
+
+        if hasattr(model, "eval"):
+            model.eval()
+        s, u, s1 = self.Sv[:, :-1].reshape(-1, 4), self.Uv.reshape(-1, 2), self.Sv[:, 1:].reshape(-1, 4)
+        err = (ARM.delta(s, model(s, u)) - ARM.delta(s, s1)) / self.stats["out_std"]
+        x = self.Sv[:, 0]
+        H = min(25, self.Uv.shape[1])
+        for t in range(H):
+            x = model(x, self.Uv[:, t])
+        hand_err = (hand(x) - hand(self.Sv[:, H])).norm(dim=-1)
+        ctrl = run_reach(model, n_episodes=self.n_episodes, seed=1234 + self.seed)
+        return {**ctrl, "one_step_nmse": float((err ** 2).mean()),
+                "rollout25_hand_cm": float(hand_err.median() * 100)}
+
+    def example_input(self, batch_size):
+        return (self.Sv[:batch_size, 0].clone(), self.Uv[:batch_size, 0].clone())
+
+
+register_task("arm_reach_few")(type("Task_arm_reach_few", (ArmReach,),
+                                    {"defaults": {"n_train": 10}, "recipe_alias": "arm_reach"}))

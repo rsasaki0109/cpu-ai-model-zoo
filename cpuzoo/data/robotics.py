@@ -89,35 +89,39 @@ def upright(s: torch.Tensor) -> torch.Tensor:
 class CEM:
     """Cross-entropy-method MPC over action sequences, batched over episodes.
 
-    ``model(s, u) -> s'`` is any dynamics function on (B, 4) / (B,) tensors: the true physics,
-    or a learned model. Warm-started from the previous plan shifted by one step."""
+    ``model(s, u) -> s'`` is any dynamics function on (B, state) / (B,) or (B, A) tensors: the
+    true physics, or a learned model. ``cost(x (B, N, state), u (B, N[, A])) -> (B, N)``.
+    Warm-started from the previous plan shifted by one step."""
 
-    def __init__(self, model, horizon=25, samples=128, iters=3, elites=16, alpha=0.1, gen=None):
+    def __init__(self, model, horizon=25, samples=128, iters=3, elites=16, alpha=0.1, gen=None,
+                 action_dim=1, cost=None, init_std=0.6):
         self.model, self.H, self.N, self.iters, self.E, self.alpha = model, horizon, samples, iters, elites, alpha
-        self.gen = gen
+        self.gen, self.A, self.init_std = gen, action_dim, init_std
+        self.cost = cost or swingup_cost
         self.mean = None
 
     @torch.no_grad()
     def act(self, s: torch.Tensor) -> torch.Tensor:
-        B, H, N = s.shape[0], self.H, self.N
+        B, H, N, A = s.shape[0], self.H, self.N, self.A
         if self.mean is None or self.mean.shape[0] != B:
-            self.mean = torch.zeros(B, H)
-        std = torch.full((B, H), 0.6)
+            self.mean = torch.zeros(B, H, A)
+        std = torch.full((B, H, A), self.init_std)
         mean = self.mean
         for _ in range(self.iters):
-            U = (mean[:, None] + std[:, None] * torch.randn(B, N, H, generator=self.gen)).clamp(-1, 1)
+            U = (mean[:, None] + std[:, None] * torch.randn(B, N, H, A, generator=self.gen)).clamp(-1, 1)
             cost = torch.zeros(B, N)
-            x = s[:, None].expand(B, N, 4).reshape(B * N, 4)
+            x = s[:, None].expand(B, N, s.shape[-1]).reshape(B * N, -1)
             for t in range(H):
-                ut = U[:, :, t].reshape(-1)
+                ut = U[:, :, t].reshape(B * N, A)
+                ut = ut[:, 0] if A == 1 else ut
                 x = self.model(x, ut)
-                cost += swingup_cost(x, ut).view(B, N)
+                cost += self.cost(x.view(B, N, -1), ut.view(B, N, *ut.shape[1:]))
             idx = cost.topk(self.E, dim=1, largest=False).indices                 # (B, E)
-            el = torch.gather(U, 1, idx[..., None].expand(B, self.E, H))
+            el = torch.gather(U, 1, idx[..., None, None].expand(B, self.E, H, A))
             mean = (1 - self.alpha) * el.mean(1) + self.alpha * mean
             std = el.std(1).clamp_min(0.05)
         self.mean = torch.cat([mean[:, 1:], mean[:, -1:]], 1)
-        return mean[:, 0]
+        return mean[:, 0, 0] if A == 1 else mean[:, 0]
 
 
 @torch.no_grad()

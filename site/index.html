@@ -22,6 +22,7 @@
       <button role="tab" aria-selected="false" data-tab="world">Dream world</button>
       <button role="tab" aria-selected="false" data-tab="adder">Watch it think</button>
       <button role="tab" aria-selected="false" data-tab="pole">Balance a pole</button>
+      <button role="tab" aria-selected="false" data-tab="arm">Move an arm</button>
       <button role="tab" aria-selected="false" data-tab="robot">Drive a robot</button>
       <button role="tab" aria-selected="false" data-tab="board">Leaderboard</button>
     </nav>
@@ -244,6 +245,51 @@
     </div>
   </section>
 
+  <!-- ------------------------------------------------------------------ arm -->
+  <section id="arm" class="panel" role="tabpanel" hidden>
+    <div class="grid">
+      <div class="card main">
+        <div class="robot-layout">
+          <canvas id="armCv" width="480" height="480"></canvas>
+          <div class="robot-side">
+            <label class="note">Flail for <input type="range" id="armSec" min="5" max="30" value="20"> <output id="armSecOut">20 s</output></label>
+            <button id="armExplore">1 · Explore</button>
+            <select id="armBrain" aria-label="which model plans">
+              <option value="sindy" disabled>SINDy learned here (sparse equation)</option>
+              <option value="linear" disabled>Linear model learned here</option>
+              <option value="net" disabled>Neural net pre-trained in Python (loading…)</option>
+              <option value="true" selected>True physics (cheating)</option>
+            </select>
+            <div class="robot-buttons">
+              <button id="armGo" class="primary">Reach</button>
+              <button id="armNew">New target</button>
+              <button id="armShove">Shove</button>
+            </div>
+            <label class="note"><input type="checkbox" id="armAuto" checked> new target after each reach</label>
+            <dl id="armStats" class="meta"></dl>
+          </div>
+        </div>
+        <p class="status" id="armStatus"></p>
+        <p class="eq"><code id="armEq"></code></p>
+        <p class="note">A two-joint robot arm on a table, seen from above, with a motor at each joint.
+          <b>1 · Explore</b>: it flails with random torques and records what happens. From that it fits
+          a model of its own physics in your browser in milliseconds (SINDy, as in the pole demo; the
+          line above shows the biggest terms of the elbow's acceleration). <b>Reach</b>: every 50 ms it
+          imagines hundreds of torque sequences 0.75 s ahead with that model, applies the first torque
+          of the best one, and repeats. The dotted line is where it believes its hand is going.
+          <b>Click or drag</b> anywhere to move the target; <b>Shove</b> knocks the arm. The arm is
+          harder than the pole for a polynomial model: its inertia changes with the elbow angle, so
+          the true equations are fractions, not polynomials. In the benchmark the neural net wins here
+          even with 400 transitions (96% vs 84% of targets reached), the opposite of the pole. In the
+          browser SINDy still reaches most targets; try a longer flail if it misses.</p>
+      </div>
+      <aside class="card side">
+        <h3>Pre-trained alternative</h3>
+        <dl id="armMeta" class="meta"><dt>Status</dt><dd>loading…</dd></dl>
+      </aside>
+    </div>
+  </section>
+
   <!-- ------------------------------------------------------------------ robot -->
   <section id="robot" class="panel" role="tabpanel" hidden>
     <div class="grid">
@@ -307,6 +353,7 @@
 <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.2/dist/ort.min.js"></script>
 <script src="bpe.js"></script>
 <script src="pole.js"></script>
+<script src="arm.js"></script>
 <script src="robot.js"></script>
 <script src="app.js"></script>
 </body>

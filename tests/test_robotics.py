@@ -52,3 +52,16 @@ def test_nav_policies_step_and_sequence_agree():
             lg, state = m.step(obs[:, k], state)
             outs.append(lg)
         assert torch.allclose(seq, torch.stack(outs, 1), atol=1e-5)
+
+
+def test_arm_true_physics_reaches_and_models_run():
+    from cpuzoo.data.arm import arm_step, run_reach
+
+    assert run_reach(arm_step, n_episodes=4, seed=0)["reach_success"] > 0.7
+    t = get_task("arm_reach", n_train=20, n_val=8, n_episodes=2).setup()
+    for name in ("dyn_sindy", "dyn_mlp"):
+        m = build_model(name, t)
+        if hasattr(m, "fit"):
+            m.fit(t, {}, 1.0)
+        s, u, _ = t.transitions()
+        assert m(s[:5], u[:5]).shape == (5, 4)

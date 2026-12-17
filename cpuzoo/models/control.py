@@ -22,7 +22,6 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from ..registry import register_model
-from ..tasks.control import apply_delta, clamp_state, delta, features
 
 DYN = ("dynamics",)
 
@@ -32,6 +31,7 @@ class _Dyn(nn.Module):
 
     def __init__(self, spec):
         super().__init__()
+        self.sys = spec["system"]                # features / delta / apply / clamp of the robot
         st = spec["stats"]
         for k in ("in_mean", "in_std", "out_mean", "out_std"):
             self.register_buffer(k, st[k].clone().float())
@@ -40,22 +40,22 @@ class _Dyn(nn.Module):
         raise NotImplementedError
 
     def forward(self, s, u):
-        f_n = (features(s, u) - self.in_mean) / self.in_std
+        f_n = (self.sys.features(s, u) - self.in_mean) / self.in_std
         # a diverging model (polynomial extrapolation, linear fits) can predict astronomically
         # large states; bound the step so planning stays finite (and sin/cos stay fast)
         d = self.predict_delta_n(f_n).clamp(-20, 20) * self.out_std + self.out_mean
-        return clamp_state(apply_delta(s, d))
+        return self.sys.clamp(self.sys.apply(s, d))
 
     def loss(self, batch, recipe):
         """K-step open-loop loss: errors compound in MPC, so train on them (as in PETS/MBPO)."""
         S, U = batch
         s, total = S[:, 0], 0.0
         for k in range(U.shape[1]):
-            f_n = (features(s, U[:, k]) - self.in_mean) / self.in_std
+            f_n = (self.sys.features(s, U[:, k]) - self.in_mean) / self.in_std
             d_n = self.predict_delta_n(f_n)
-            tgt = (delta(s, S[:, k + 1]) - self.out_mean) / self.out_std
+            tgt = (self.sys.delta(s, S[:, k + 1]) - self.out_mean) / self.out_std
             total = total + F.mse_loss(d_n, tgt)
-            s = apply_delta(s, d_n * self.out_std + self.out_mean)
+            s = self.sys.apply(s, d_n * self.out_std + self.out_mean)
         return total / U.shape[1], {}
 
 
@@ -70,7 +70,7 @@ def _mlp(i, o, width, depth):
 class DynMLP(_Dyn):
     def __init__(self, spec, width=128, depth=3):
         super().__init__(spec)
-        self.net = _mlp(6, 4, width, depth)
+        self.net = _mlp(self.sys.n_in, self.sys.n_out, width, depth)
 
     def predict_delta_n(self, f_n):
         return self.net(f_n)
@@ -79,7 +79,7 @@ class DynMLP(_Dyn):
 class DynEnsemble(_Dyn):
     def __init__(self, spec, members=5, width=64, depth=2):
         super().__init__(spec)
-        self.nets = nn.ModuleList([_mlp(6, 4, width, depth) for _ in range(members)])
+        self.nets = nn.ModuleList([_mlp(self.sys.n_in, self.sys.n_out, width, depth) for _ in range(members)])
 
     def predict_delta_n(self, f_n):
         return torch.stack([n(f_n) for n in self.nets]).mean(0)
@@ -99,6 +99,7 @@ class _Single(_Dyn):
 
     def __init__(self, parent, net):
         nn.Module.__init__(self)
+        self.sys = parent.sys
         self.in_mean, self.in_std, self.out_mean, self.out_std = parent.in_mean, parent.in_std, parent.out_mean, parent.out_std
         self.net = net
 
@@ -109,9 +110,9 @@ class _Single(_Dyn):
 class _Library(nn.Module):
     """All monomials of the normalised features up to ``degree`` (with a constant)."""
 
-    def __init__(self, n_in=6, degree=3, skip=(0,)):
+    def __init__(self, n_in, degree=3, skip=()):
         super().__init__()
-        keep = [i for i in range(n_in) if i not in skip]   # x does not enter the dynamics
+        keep = [i for i in range(n_in) if i not in skip]   # e.g. the cart position does not enter the dynamics
         terms = [()]
         for d in range(1, degree + 1):
             terms += list(itertools.combinations_with_replacement(keep, d))
@@ -132,8 +133,8 @@ class DynLinear(_Dyn):
     def __init__(self, spec, ridge=1e-6):
         super().__init__(spec)
         self.ridge = ridge
-        self.lib = _Library(degree=1, skip=())
-        self.register_buffer("coef", torch.zeros(len(self.lib.terms), 4))
+        self.lib = _Library(self.sys.n_in, degree=1, skip=())
+        self.register_buffer("coef", torch.zeros(len(self.lib.terms), self.sys.n_out))
 
     def predict_delta_n(self, f_n):
         return self.lib(f_n) @ self.coef
@@ -142,8 +143,8 @@ class DynLinear(_Dyn):
     def fit(self, task, recipe, budget_s):
         t0 = time.perf_counter()
         s, u, s1 = task.transitions()
-        Phi = self.lib((features(s, u) - self.in_mean) / self.in_std).double()
-        Y = ((delta(s, s1) - self.out_mean) / self.out_std).double()
+        Phi = self.lib((self.sys.features(s, u) - self.in_mean) / self.in_std).double()
+        Y = ((self.sys.delta(s, s1) - self.out_mean) / self.out_std).double()
         self.coef.copy_(self._solve(Phi, Y).float())
         return {"steps": 1, "samples": len(s), "fit_time_s": time.perf_counter() - t0, "terms": int((self.coef != 0).sum())}
 
@@ -158,8 +159,8 @@ class DynSINDy(DynLinear):
     def __init__(self, spec, degree=3, threshold=0.01, ridge=1e-6, rounds=8):
         _Dyn.__init__(self, spec)
         self.ridge, self.threshold, self.rounds = ridge, threshold, rounds
-        self.lib = _Library(degree=degree)
-        self.register_buffer("coef", torch.zeros(len(self.lib.terms), 4))
+        self.lib = _Library(self.sys.n_in, degree=degree, skip=self.sys.lib_skip)
+        self.register_buffer("coef", torch.zeros(len(self.lib.terms), self.sys.n_out))
 
     def _solve(self, Phi, Y):
         coef = DynLinear._solve(self, Phi, Y)

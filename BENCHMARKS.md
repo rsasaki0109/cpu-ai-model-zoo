@@ -372,6 +372,28 @@ Each model is trained from scratch for the *same wall-clock budget* on the task,
 | 3 | `dyn_ensemble` | mlp | **0.5833** ± 0.3632 | 0.618 | 1.65 | 0.0321 | 6.12 | 24K | 47K | 2,403 | 20,504 | 82 | 0.15 | 0.14 | 265,705 | 0 |
 | 4 | `dyn_linear` | closed-form | **0.0000** ± 0.0000 | 0.103 | 1.29 | 0.4140 | 36.25 | 0 | 0K | 1 | - | 3 | 0.05 | 0.05 | 1,042,944 | 0 |
 
+## Two-link arm reaching (learn dynamics from 60K random transitions, then CEM MPC; success = hand within 5 cm for the final 0.5 s) - budget 30 s
+
+![arm_reach quality vs latency](results/plots/arm_reach_b30.svg)
+
+| # | model | family | **reach_success** ↑ | final dist (cm) | time to reach (s) | 1-step NMSE | 25-step hand err (cm) | params | FLOPs | steps | train samples/s | train mem MB | lat bs1 1T ms | lat bs1 ms | thrpt bs64 /s | infer mem MB |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | `dyn_ensemble` | mlp | **1.0000** ± 0.0000 | 0.66 | 0.83 | 0.0029 | 4.04 | 25K | 49K | 2,337 | 19,942 | 79 | 0.12 | 0.12 | 258,618 | 0 |
+| 2 | `dyn_mlp` | mlp | **1.0000** ± 0.0000 | 0.42 | 0.82 | 0.0001 | 0.68 | 35K | 69K | 5,039 | 42,994 | 80 | 0.06 | 0.07 | 426,053 | 0 |
+| 3 | `dyn_sindy` | closed-form | **0.6875** ± 0.1083 | 3.32 | 0.92 | 0.0237 | 17.89 | 0 | 1K | 1 | - | 82 | 0.05 | 0.05 | 487,098 | 0 |
+| 4 | `dyn_linear` | closed-form | **0.1146** ± 0.0722 | 6.63 | 1.61 | 0.2400 | 48.25 | 0 | 0K | 1 | - | 10 | 0.05 | 0.05 | 957,919 | 0 |
+
+## Two-link arm reaching from 400 random transitions - budget 30 s
+
+![arm_reach_few quality vs latency](results/plots/arm_reach_few_b30.svg)
+
+| # | model | family | **reach_success** ↑ | final dist (cm) | time to reach (s) | 1-step NMSE | 25-step hand err (cm) | params | FLOPs | steps | train samples/s | train mem MB | lat bs1 1T ms | lat bs1 ms | thrpt bs64 /s | infer mem MB |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | `dyn_mlp` | mlp | **0.9583** ± 0.0722 | 1.62 | 0.87 | 0.0318 | 17.61 | 35K | 69K | 4,792 | 40,889 | 84 | 0.06 | 0.07 | 432,800 | 0 |
+| 2 | `dyn_sindy` | closed-form | **0.8438** ± 0.1127 | 2.35 | 1.10 | 0.0636 | 28.47 | 0 | 1K | 1 | - | 6 | 0.05 | 0.05 | 486,514 | 0 |
+| 3 | `dyn_ensemble` | mlp | **0.7396** ± 0.0651 | 2.45 | 0.88 | 0.0642 | 28.54 | 25K | 49K | 2,336 | 19,931 | 82 | 0.13 | 0.13 | 258,976 | 0 |
+| 4 | `dyn_linear` | closed-form | **0.1458** ± 0.1721 | 9.78 | 2.02 | 0.2528 | 64.57 | 0 | 0K | 1 | - | 3 | 0.04 | 0.04 | 1,007,585 | 0 |
+
 ## LiDAR navigation in 200 unseen rooms (behaviour cloning from a map-aware expert; success = reach goal, no collision) - budget 120 s
 
 ![lidar_nav quality vs latency](results/plots/lidar_nav_b120.svg)

@@ -30,9 +30,13 @@ const FEAT_NAMES = ["x", "ẋ", "sinθ", "cosθ", "θ̇", "u"];
 const OUT_NAMES = ["Δx", "Δẋ", "Δθ", "Δθ̇"];
 function poleFeatures(s, u) { return [s[0], s[1], Math.sin(s[2]), Math.cos(s[2]), s[3], u]; }
 function poleDelta(s, s1) { return [s1[0] - s[0], s1[1] - s[1], wrap(s1[2] - s[2]), s1[3] - s[3]]; }
+const clampV = (v, L) => Math.max(-L, Math.min(L, v));   // a diverging model must stay finite
+// how a learned model sees a robot: inputs, targets, applying a predicted change (cf. ArmSystem in Python)
+const POLE_SYS = { nIn: 6, nOut: 4, skip: [0], feat: poleFeatures, delta: poleDelta, featNames: FEAT_NAMES, outNames: OUT_NAMES,
+  apply: (s, d) => [clampV(s[0] + d[0], 1000), clampV(s[1] + d[1], 100), wrap(s[2] + d[2]), clampV(s[3] + d[3], 100)] };
 
-function monomials(degree, skip) {
-  const keep = [0, 1, 2, 3, 4, 5].filter((i) => !skip.includes(i));
+function monomials(nIn, degree, skip) {
+  const keep = [...Array(nIn).keys()].filter((i) => !skip.includes(i));
   const terms = [[]];
   const rec = (start, cur, d) => {
     if (cur.length === d) { terms.push(cur.slice()); return; }
@@ -64,17 +68,17 @@ function lstsq(Phi, y, cols, ridge) {
 }
 
 class PolyModel {                   // degree 1 = linear least squares, degree 3 = SINDy (STLSQ)
-  constructor(degree) { this.degree = degree; this.terms = monomials(degree, degree > 1 ? [0] : []); }
+  constructor(degree, sys = POLE_SYS) { this.degree = degree; this.sys = sys; this.terms = monomials(sys.nIn, degree, degree > 1 ? sys.skip : []); }
   fit(S, U, S1, threshold = 0.01, rounds = 8) {
     const t0 = performance.now(), N = U.length;
-    const F = S.map((s, i) => poleFeatures(s, U[i])), D = S.map((s, i) => poleDelta(s, S1[i]));
+    const sys = this.sys, F = S.map((s, i) => sys.feat(s, U[i])), D = S.map((s, i) => sys.delta(s, S1[i]));
     const stat = (rows, j) => { let m = 0; rows.forEach((r) => (m += r[j])); m /= rows.length;
       let v = 0; rows.forEach((r) => (v += (r[j] - m) ** 2)); return [m, Math.sqrt(v / Math.max(1, rows.length - 1)) + 1e-6]; };
-    this.inS = [0, 1, 2, 3, 4, 5].map((j) => stat(F, j)); this.outS = [0, 1, 2, 3].map((j) => stat(D, j));
+    this.inS = [...Array(sys.nIn).keys()].map((j) => stat(F, j)); this.outS = [...Array(sys.nOut).keys()].map((j) => stat(D, j));
     const Phi = F.map((f) => this.lib(f));
     const all = this.terms.map((_, i) => i);
     this.coef = [];
-    for (let j = 0; j < 4; j++) {
+    for (let j = 0; j < sys.nOut; j++) {
       const y = D.map((d) => (d[j] - this.outS[j][0]) / this.outS[j][1]);
       let c = lstsq(Phi, y, all, 1e-6), cols = all;
       if (this.degree > 1) for (let r = 0; r < rounds; r++) {
@@ -93,16 +97,15 @@ class PolyModel {                   // degree 1 = linear least squares, degree 3
     return this.terms.map((t) => t.reduce((p, i) => p * z[i], 1));
   }
   predict(s, u) {
-    const phi = this.lib(poleFeatures(s, u)), d = [0, 0, 0, 0];
-    for (let j = 0; j < 4; j++) { let v = 0; const c = this.coef[j]; for (let i = 0; i < c.length; i++) if (c[i]) v += c[i] * phi[i]; d[j] = Math.max(-20, Math.min(20, v)) * this.outS[j][1] + this.outS[j][0]; }
-    const c = (v, L) => Math.max(-L, Math.min(L, v));   // a diverging model must stay finite
-    return [c(s[0] + d[0], 1000), c(s[1] + d[1], 100), wrap(s[2] + d[2]), c(s[3] + d[3], 100)];
+    const phi = this.lib(this.sys.feat(s, u)), n = this.sys.nOut, d = new Array(n);
+    for (let j = 0; j < n; j++) { let v = 0; const c = this.coef[j]; for (let i = 0; i < c.length; i++) if (c[i]) v += c[i] * phi[i]; d[j] = Math.max(-20, Math.min(20, v)) * this.outS[j][1] + this.outS[j][0]; }
+    return this.sys.apply(s, d);
   }
   equation(j = 3, top = 5) {
     const c = this.coef[j], idx = [...c.keys()].filter((i) => c[i]).sort((a, b) => Math.abs(c[b]) - Math.abs(c[a]));
-    const term = (t) => t.length ? t.map((i) => FEAT_NAMES[i]).join("·") : "1";
+    const term = (t) => t.length ? t.map((i) => this.sys.featNames[i]).join("·") : "1";
     const parts = idx.slice(0, top).map((i) => `${c[i] < 0 ? "−" : "+"} ${Math.abs(c[i]).toFixed(2)}·${term(this.terms[i])}`);
-    return `${OUT_NAMES[j]} ∝ ${parts.join(" ").replace(/^\+ /, "")}${idx.length > top ? ` … (${idx.length} terms)` : ""}`;
+    return `${this.sys.outNames[j]} ∝ ${parts.join(" ").replace(/^\+ /, "")}${idx.length > top ? ` … (${idx.length} terms)` : ""}`;
   }
 }
 

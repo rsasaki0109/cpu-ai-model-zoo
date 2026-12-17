@@ -162,6 +162,7 @@ position accuracy (and pixel MSE), which is what matters for planning.
 | 19 | With few transitions, sparse closed-form dynamics (SINDy) beat neural dynamics models for MPC | **Held (3 seeds)** | `cartpole_few` (400 transitions of a hanging pole): swing-up `dyn_sindy` 100/100/100% (fit in ms), `dyn_mlp` 100/21/92%, `dyn_ensemble` 100/33/42%, `dyn_linear` 0%. With 60K transitions all nonlinear models reach 100% and the MLP predicts best (25-step θ error 0.2° vs 3.6°) |
 | 20 | In LiDAR imitation, a recurrent or convolutional policy beats an MLP | **Did not hold (3 seeds)** | 120 s: `bc_mlp` 81.8 ± 2.0%, `bc_cnn` 82.3 ± 3.2%, `bc_gru` 83.3 ± 1.2% (expert 95.7%) |
 | 21 | On-policy data (DAgger) inside the same budget beats more gradient steps | **Held (3 seeds)** | +4-5 points for every policy (`bc_cnn_dagger` 87.7 ± 0.8%, `bc_mlp_dagger` 86.7 ± 1.5%, `bc_gru_dagger` 85.2 ± 3.9%); collisions 15% → 9% |
+| 22 | The few-data advantage of sparse closed-form dynamics carries over to another robot | **Did not hold (3 seeds)** | Two-link arm, 400 transitions: `dyn_mlp` 96%, `dyn_sindy` 84%, ensemble 74%, linear 15% (60K: MLP / ensemble 100%, SINDy 69%). The arm's dynamics are rational in `cos q2`. A sparser STLSQ threshold (0.05) gives SINDy 100% on the arm but 61% on the cart-pole (`results/sindy_threshold/`) |
 
 Additional lessons:
 

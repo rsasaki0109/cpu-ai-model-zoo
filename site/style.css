@@ -179,7 +179,7 @@ tr.best td { background: var(--accent-soft); }
 .eq { min-height: 1.4em; margin: 0 0 6px; overflow-x: auto; white-space: nowrap; }
 .eq code { color: var(--accent); }
 .robot-layout { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
-#robotCv { width: 480px; max-width: 100%; height: auto; aspect-ratio: 1; border-radius: 10px; background: var(--bg); touch-action: none; cursor: crosshair; }
+#robotCv, #armCv { width: 480px; max-width: 100%; height: auto; aspect-ratio: 1; border-radius: 10px; background: var(--bg); touch-action: none; cursor: crosshair; }
 .robot-side { display: flex; flex-direction: column; gap: 10px; min-width: 200px; flex: 1; }
 .robot-side select { width: 100%; font-size: 14px; }
 .robot-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -188,3 +188,5 @@ tr.best td { background: var(--accent-soft); }
 .pbar { display: grid; grid-template-columns: 80px 1fr; align-items: center; gap: 8px; color: var(--muted); }
 .pbar i { display: block; height: 10px; background: var(--accent); border-radius: 3px; transition: width .08s; }
 #poleBrain { font-size: 14px; max-width: 100%; }
+#armCv { cursor: crosshair; }
+#armBrain { width: 100%; font-size: 14px; }
