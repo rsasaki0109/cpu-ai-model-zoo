@@ -38,7 +38,7 @@ DEMOS = {
     "world": dict(task="ballroom", model="transformer_wm", budget=180),
     "adder": dict(task="addition", model="looped_transformer_algo", budget=180),
     "pole": dict(task="cartpole", model="dyn_mlp", budget=60),
-    "robot": dict(task="lidar_nav", model="bc_gru,bc_cnn,bc_mlp", budget=120),
+    "robot": dict(task="lidar_nav", model="bc_gru_dagger,bc_cnn_dagger,bc_mlp_dagger", budget=120),
 }
 
 
@@ -294,14 +294,14 @@ class _GRUStep(nn.Module):
 def export_robot(out: Path, budget: float):
     from .tasks.navigation import expert_reference
 
-    labels = {"bc_gru": "GRU policy (memory)", "bc_cnn": "Circular-CNN policy", "bc_mlp": "MLP policy"}
+    labels = {"bc_gru_dagger": "GRU policy (memory)", "bc_cnn_dagger": "Circular-CNN policy", "bc_mlp_dagger": "MLP policy"}
     policies = []
     for name in DEMOS["robot"]["model"].split(","):
         task, model, rec = _train("robot", budget, model=name)
         obs = task.Ov[:1, 0].clone()
         entry = {"name": name, "label": labels[name], "file": f"robot_{name}", "params": rec["params"],
                  "metrics": rec["metrics"], "steps": rec.get("steps")}
-        if name == "bc_gru":
+        if name.startswith("bc_gru"):
             h = torch.zeros(1, 1, model.gru.hidden_size)
             _export(_GRUStep(model), (obs, h), None, out / f"robot_{name}.onnx", input_names=("obs", "h"),
                     output_names=("logits", "h_out"))

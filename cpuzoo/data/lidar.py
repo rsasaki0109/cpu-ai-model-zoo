@@ -220,17 +220,25 @@ class World:
         self.done |= crashed | reached
 
 
-def collect_demos(n_maps: int, steps: int, gen: torch.Generator, noise=0.25):
-    """Expert demonstrations with DART-style noise injection: with prob ``noise`` a random
-    primitive is executed, but the label is always the expert's choice, so the data covers
-    the recovery states a cloned policy drifts into. Returns obs (n, T, D), act (n, T), mask."""
+@torch.inference_mode()
+def collect_demos(n_maps: int, steps: int, gen: torch.Generator, noise=0.25, policy=None):
+    """Demonstrations labelled by the expert. With ``policy=None`` the expert drives, with
+    DART-style noise injection: with prob ``noise`` a random primitive is executed, but the
+    label is always the expert's choice, so the data cover the recovery states a cloned policy
+    drifts into. With ``policy(obs, state) -> (action, state)`` the *learner* drives and the
+    expert only labels (DAgger). Collisions block the move instead of ending the episode.
+    Returns obs (n, T, D), expert actions (n, T), valid mask (n, T)."""
     w = World(n_maps, gen)
     O, A, M = [], [], []
+    state = None
     for _ in range(steps):
         o = w.obs()
         a = w.expert()
+        drive = a
+        if policy is not None:
+            drive, state = policy(o, state)
         rnd = torch.randint(0, N_ACT, (n_maps,), generator=gen)
-        ex = torch.where(torch.rand(n_maps, generator=gen) < noise, rnd, a)
+        ex = torch.where(torch.rand(n_maps, generator=gen) < noise, rnd, drive)
         O.append(o)
         A.append(a)
         M.append(~w.done)

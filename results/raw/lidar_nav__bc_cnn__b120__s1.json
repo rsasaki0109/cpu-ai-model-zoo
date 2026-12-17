@@ -1,0 +1,132 @@
+{
+ "task": "lidar_nav",
+ "model": "bc_cnn",
+ "family": "cnn",
+ "tags": [
+  "cpu-tuned"
+ ],
+ "budget_s": 120.0,
+ "seed": 1,
+ "threads": 4,
+ "metric": "nav_success",
+ "higher_is_better": true,
+ "score": 0.800000011920929,
+ "metrics": {
+  "nav_success": 0.800000011920929,
+  "crash_rate": 0.1899999976158142,
+  "timeout_rate": 0.009999999776482582,
+  "steps_to_goal": 37.3125,
+  "expert_agreement": 0.6109443306922913
+ },
+ "params": 36741,
+ "model_size_mb": 0.14015579223632812,
+ "train_time_s": 120.00558925899986,
+ "steps": 9269,
+ "samples_per_s": 9886.472849522075,
+ "train_logs": {
+  "train_time_s": 120.00558925899986,
+  "steps": 9269,
+  "samples": 1186432,
+  "samples_per_s": 9886.472849522075,
+  "final_train_loss": 0.0056742649326299065,
+  "train_peak_rss_mb": 383.359375
+ },
+ "history": [
+  {
+   "t": 10.01,
+   "step": 755,
+   "loss": 0.63617
+  },
+  {
+   "t": 20.02,
+   "step": 1549,
+   "loss": 0.49252
+  },
+  {
+   "t": 30.02,
+   "step": 2359,
+   "loss": 0.32123
+  },
+  {
+   "t": 40.03,
+   "step": 3147,
+   "loss": 0.17888
+  },
+  {
+   "t": 50.04,
+   "step": 3933,
+   "loss": 0.09824
+  },
+  {
+   "t": 60.04,
+   "step": 4712,
+   "loss": 0.05621
+  },
+  {
+   "t": 70.05,
+   "step": 5511,
+   "loss": 0.03195
+  },
+  {
+   "t": 80.06,
+   "step": 6279,
+   "loss": 0.01965
+  },
+  {
+   "t": 90.07,
+   "step": 7015,
+   "loss": 0.01125
+  },
+  {
+   "t": 100.07,
+   "step": 7747,
+   "loss": 0.00795
+  },
+  {
+   "t": 110.07,
+   "step": 8523,
+   "loss": 0.00674
+  }
+ ],
+ "eval_time_s": 1.2493965879993993,
+ "train_mem_mb": 114.33203125,
+ "data_rss_mb": 269.02734375,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.002,
+  "weight_decay": 0.0001,
+  "batch_size": 128,
+  "warmup": 0.05,
+  "grad_clip": 1.0,
+  "seed": 1
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "9700470",
+ "timestamp": "2026-12-16T23:47:08+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "arch": "x86_64",
+  "isa": [
+   "avx2",
+   "fma",
+   "avx512f",
+   "avx512_vnni",
+   "avx_vnni",
+   "avx512_bf16",
+   "amx_tile"
+  ],
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v2641-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 134144,
+ "latency_bs1_1t_ms": 0.09474450007473934,
+ "latency_bs1_ms": 0.1027499997690029,
+ "throughput_bs64": 135947.4904153285,
+ "infer_mem_mb": 0.06640625
+}

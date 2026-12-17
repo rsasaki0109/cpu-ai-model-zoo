@@ -114,8 +114,8 @@ def true_dynamics_reference(seed=0, n_episodes=24):
 
 
 
-# Few-shot variant: ~120 transitions of gentle pushes on a hanging pole (the data barely reaches
+# Few-shot variant: 400 transitions (20 s) of gentle pushes on a hanging pole (the data barely reaches
 # the upright states the controller needs), so models must extrapolate. This is where the
 # inductive bias of the dynamics model shows up; with full data every nonlinear model hits 100%.
 register_task("cartpole_few")(type("Task_cartpole_few", (CartPoleSwingUp,),
-                                   {"defaults": {"n_train": 3, "coverage": "hanging"}, "recipe_alias": "cartpole"}))
+                                   {"defaults": {"n_train": 10, "coverage": "hanging"}, "recipe_alias": "cartpole"}))

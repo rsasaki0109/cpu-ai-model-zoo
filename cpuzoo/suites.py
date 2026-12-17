@@ -55,6 +55,8 @@ SUITES = {
     # robotics: learn cart-pole dynamics from logged data, then swing it up with CEM MPC
     "cartpole": _runs("cartpole", DYN, 30),
     "cartpole_few": _runs("cartpole_few", DYN, 30),
+    # robotics: LiDAR navigation in unseen rooms by behaviour cloning
+    "lidar_nav": _runs("lidar_nav", ["bc_mlp", "bc_cnn", "bc_gru", "bc_mlp_dagger", "bc_cnn_dagger", "bc_gru_dagger"], 120),
     # deployment backends: eager vs dynamic int8 vs ONNX Runtime (fp32 / int8) on trained models
     "deploy": (_runs("mnist", VISION, 60, deploy=True, tag="deploy")
                + _runs("tinyshakespeare", [m for m in LMS if m != "ngram"], 120, deploy=True, tag="deploy")),
@@ -67,4 +69,4 @@ SUITES["all"] = (SUITES["mnist"] + SUITES["fashion_mnist"] + SUITES["cifar10"] +
                  + SUITES["tinystories_bpe8k"]
                  + SUITES["tiny_imagenet"]
                  + SUITES["addition"] + SUITES["parity"] + SUITES["ballroom"]
-                 + SUITES["cartpole"] + SUITES["cartpole_few"])
+                 + SUITES["cartpole"] + SUITES["cartpole_few"] + SUITES["lidar_nav"])

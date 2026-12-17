@@ -40,6 +40,14 @@ class LidarNav(Task):
         self.len_v = self.Mv.sum(1).clamp(min=1)
         return self
 
+    def add_on_policy_data(self, policy, n_maps, gen):
+        """DAgger: roll the current policy out on fresh rooms, label every visited state with
+        the expert, and append it to the training set."""
+        O, A, M = collect_demos(n_maps, self.O.shape[1], gen, noise=0.1, policy=policy)
+        self.O, self.A, self.M = torch.cat([self.O, O]), torch.cat([self.A, A]), torch.cat([self.M, M])
+        self.len = self.M.sum(1).clamp(min=1)
+        return int(M.sum())
+
     def spec(self):
         return {"obs_dim": OBS_DIM, "n_actions": N_ACT, "task": self.name}
 

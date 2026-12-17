@@ -11,12 +11,15 @@ which is what a 10-50 Hz robot control loop needs.
 """
 from __future__ import annotations
 
+import time
+
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
 from ..data.lidar import BEAMS
 from ..registry import register_model
+from ..train import build_optimizer, lr_factor
 from ..tasks.navigation import masked_ce
 
 NAV = ("navigation",)
@@ -84,6 +87,59 @@ class BCGRU(_Policy):
         return self.head(y), h
 
 
+class DAgger:
+    """Mixin: train with DAgger (Ross et al., 2011) inside the wall-clock budget. At fixed points
+    of the budget the current policy drives in fresh rooms, the expert labels every state it
+    visits, and those states join the training set: the policy learns to act in the states
+    *it* gets into, not only the expert's. Cheap on a CPU because the simulator is a few tensor
+    ops; the collection time counts against the budget."""
+
+    rounds_at = (0.15, 0.3, 0.45, 0.6, 0.75)
+    maps_per_round = 600
+
+    def fit(self, task, recipe, budget_s):
+        gen = torch.Generator().manual_seed(task.seed + 77)
+        opt = build_optimizer(self, recipe)
+        base = [g["lr"] for g in opt.param_groups]
+        bs, clip = recipe.get("batch_size", 128), recipe.get("grad_clip", 1.0)
+        todo, step, added, t0 = list(self.rounds_at), 0, 0, time.perf_counter()
+        self.train()
+        while (p := (time.perf_counter() - t0) / budget_s) < 1.0:
+            if todo and p >= todo[0]:
+                todo.pop(0)
+                self.eval()
+
+                def act(o, state):
+                    lg, state = self.step(o, state)
+                    return lg.argmax(-1), state
+
+                added += task.add_on_policy_data(act, self.maps_per_round, gen)
+                self.train()
+                continue
+            for g, b in zip(opt.param_groups, base):
+                g["lr"] = b * lr_factor(p, recipe)
+            loss, _ = self.loss(task.sample_batch(bs, gen), recipe)
+            opt.zero_grad(set_to_none=True)
+            loss.backward()
+            nn.utils.clip_grad_norm_(self.parameters(), clip)
+            opt.step()
+            step += 1
+        self.eval()
+        return {"steps": step, "samples": step * bs, "dagger_states": added}
+
+
+class BCMLPDAgger(DAgger, BCMLP):
+    pass
+
+
+class BCGRUDAgger(DAgger, BCGRU):
+    pass
+
+
+class BCCNNDAgger(DAgger, BCCNN):
+    pass
+
+
 @register_model("bc_mlp", family="mlp", kinds=NAV, description="2x256 MLP on LiDAR scan + goal (behaviour cloning)",
                 reference="Pomerleau 1989 (ALVINN); Laskey et al. 2017 (DART noise injection)")
 def bc_mlp(spec, width=256):
@@ -100,3 +156,21 @@ def bc_cnn(spec, width=128):
 @register_model("bc_gru", family="rnn", kinds=NAV, description="Circular-CNN encoder + GRU(128) memory, trained on 16-step windows")
 def bc_gru(spec, width=128):
     return BCGRU(spec, width)
+
+
+@register_model("bc_mlp_dagger", family="mlp", kinds=NAV, description="bc_mlp trained with DAgger rounds inside the budget",
+                reference="Ross, Gordon & Bagnell 2011 (DAgger)", tags=("cpu-tuned",))
+def bc_mlp_dagger(spec, width=256):
+    return BCMLPDAgger(spec, width)
+
+
+@register_model("bc_cnn_dagger", family="cnn", kinds=NAV, description="bc_cnn trained with DAgger rounds inside the budget",
+                reference="Ross, Gordon & Bagnell 2011 (DAgger)", tags=("cpu-tuned",))
+def bc_cnn_dagger(spec, width=128):
+    return BCCNNDAgger(spec, width)
+
+
+@register_model("bc_gru_dagger", family="rnn", kinds=NAV, description="bc_gru trained with DAgger rounds inside the budget",
+                reference="Ross, Gordon & Bagnell 2011 (DAgger)", tags=("cpu-tuned",))
+def bc_gru_dagger(spec, width=128):
+    return BCGRUDAgger(spec, width)
