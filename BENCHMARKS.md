@@ -350,6 +350,41 @@ Each model is trained from scratch for the *same wall-clock budget* on the task,
 
 **Value-function ablation** (`tdmpc_wm`): MPC catch rate with horizon 8 0.930; horizon 2 + distance heuristic 0.859; horizon 2 + learned Q value 0.906 (2.62 ms/step); greedy w.r.t. Q, no planning 0.891.
 
+## Cart-pole swing-up (learn dynamics from 60K logged transitions, then CEM MPC on the true physics) - budget 30 s
+
+![cartpole quality vs latency](results/plots/cartpole_b30.svg)
+
+| # | model | family | **swingup_success** ↑ | upright frac | time to upright (s) | 1-step NMSE | 25-step θ err (deg) | params | FLOPs | steps | train samples/s | train mem MB | lat bs1 1T ms | lat bs1 ms | thrpt bs64 /s | infer mem MB |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | `dyn_ensemble` | mlp | **1.0000** ± 0.0000 | 0.818 | 1.46 | 0.0004 | 1.19 | 24K | 47K | 2,339 | 19,959 | 80 | 0.14 | 0.14 | 255,927 | 0 |
+| 2 | `dyn_mlp` | mlp | **1.0000** ± 0.0000 | 0.821 | 1.43 | 0.0000 | 0.20 | 34K | 68K | 5,957 | 50,828 | 81 | 0.07 | 0.07 | 470,136 | 0 |
+| 3 | `dyn_sindy` | closed-form | **1.0000** ± 0.0000 | 0.816 | 1.47 | 0.0007 | 3.33 | 0 | 0K | 1 | - | 55 | 0.05 | 0.05 | 658,499 | 0 |
+| 4 | `dyn_linear` | closed-form | **0.0000** ± 0.0000 | 0.086 | 2.40 | 0.1097 | 44.04 | 0 | 0K | 1 | - | 9 | 0.05 | 0.05 | 1,053,221 | 0 |
+
+## Cart-pole swing-up from 400 transitions (20 s) of gentle pushes on a hanging pole (models must extrapolate to upright) - budget 30 s
+
+![cartpole_few quality vs latency](results/plots/cartpole_few_b30.svg)
+
+| # | model | family | **swingup_success** ↑ | upright frac | time to upright (s) | 1-step NMSE | 25-step θ err (deg) | params | FLOPs | steps | train samples/s | train mem MB | lat bs1 1T ms | lat bs1 ms | thrpt bs64 /s | infer mem MB |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | `dyn_sindy` | closed-form | **1.0000** ± 0.0000 | 0.815 | 1.45 | 0.0063 | 3.78 | 0 | 0K | 1 | - | 5 | 0.05 | 0.05 | 658,624 | 0 |
+| 2 | `dyn_mlp` | mlp | **0.7083** ± 0.4350 | 0.704 | 1.34 | 0.0239 | 5.36 | 34K | 68K | 6,081 | 51,887 | 84 | 0.07 | 0.07 | 471,012 | 0 |
+| 3 | `dyn_ensemble` | mlp | **0.5833** ± 0.3632 | 0.618 | 1.65 | 0.0321 | 6.12 | 24K | 47K | 2,403 | 20,504 | 82 | 0.15 | 0.14 | 265,705 | 0 |
+| 4 | `dyn_linear` | closed-form | **0.0000** ± 0.0000 | 0.103 | 1.29 | 0.4140 | 36.25 | 0 | 0K | 1 | - | 3 | 0.05 | 0.05 | 1,042,944 | 0 |
+
+## LiDAR navigation in 200 unseen rooms (behaviour cloning from a map-aware expert; success = reach goal, no collision) - budget 120 s
+
+![lidar_nav quality vs latency](results/plots/lidar_nav_b120.svg)
+
+| # | model | family | **nav_success** ↑ | crash | timeout | steps to goal | expert agreement | params | FLOPs | steps | train samples/s | train mem MB | lat bs1 1T ms | lat bs1 ms | thrpt bs64 /s | infer mem MB |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | `bc_cnn_dagger` | cnn | **0.8767** ± 0.0076 | 0.105 | 0.020 | 33.8 | 0.745 | 37K | 134K | 7,335 | - | 203 | 0.10 | 0.11 | 134,289 | 0 |
+| 2 | `bc_mlp_dagger` | mlp | **0.8667** ± 0.0153 | 0.115 | 0.035 | 33.7 | 0.761 | 76K | 152K | 22,721 | - | 183 | 0.03 | 0.03 | 546,971 | 0 |
+| 3 | `bc_gru_dagger` | rnn | **0.8517** ± 0.0388 | 0.135 | 0.045 | 34.0 | 0.755 | 119K | 298K | 3,740 | - | 220 | 0.14 | 0.15 | 88,635 | 0 |
+| 4 | `bc_gru` | rnn | **0.8333** ± 0.0115 | 0.145 | 0.015 | 36.5 | 0.726 | 119K | 298K | 4,547 | 4,850 | 141 | 0.15 | 0.16 | 96,333 | 0 |
+| 5 | `bc_cnn` | cnn | **0.8233** ± 0.0321 | 0.165 | 0.025 | 33.9 | 0.659 | 37K | 134K | 8,978 | 9,576 | 115 | 0.10 | 0.11 | 128,441 | 0 |
+| 6 | `bc_mlp` | mlp | **0.8183** ± 0.0202 | 0.195 | 0.005 | 32.9 | 0.712 | 76K | 152K | 28,694 | 30,606 | 86 | 0.03 | 0.03 | 603,119 | 0 |
+
 
 # Deployment backends
 

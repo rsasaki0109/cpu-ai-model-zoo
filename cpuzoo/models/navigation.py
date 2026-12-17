@@ -104,7 +104,8 @@ class DAgger:
         bs, clip = recipe.get("batch_size", 128), recipe.get("grad_clip", 1.0)
         todo, step, added, t0 = list(self.rounds_at), 0, 0, time.perf_counter()
         self.train()
-        while (p := (time.perf_counter() - t0) / budget_s) < 1.0:
+        max_steps = recipe.get("max_steps") or 10**9
+        while (p := max((time.perf_counter() - t0) / budget_s, step / max_steps)) < 1.0:
             if todo and p >= todo[0]:
                 todo.pop(0)
                 self.eval()

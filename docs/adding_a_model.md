@@ -41,6 +41,8 @@ cpuzoo bench --task cifar10 --models my_net,resnet8,airnet --budget 300
 | `lm` | `model(x: (B,T) long) -> logits (B,T,V)`; optional `generate`, `eval_nll` | `vocab_size, seq_len` |
 | `algo` | `model(x: (B,L) long, n: int) -> logits (B,L,V_out)` | `vocab_in, vocab_out, max_len, train_max` |
 | `world` | `model.loss(batch, recipe)`, `model.rollout(obs_ctx, actions, horizon)` | `channels, size, n_actions, ctx` |
+| `dynamics` | `model(s: (B,4), u: (B,)) -> s' (B,4)`; `loss((S (B,K+1,4), U (B,K)), recipe)` or `fit` (the task's CEM planner calls it in closed loop) | `state_dim, action_dim, stats` |
+| `navigation` | `model.step(obs (B,35), state) -> (logits (B,5), state)`, `model.seq(obs (B,L,35))`, `loss((obs, act, mask), recipe)` | `obs_dim, n_actions` |
 
 Non-gradient models implement `fit(task, recipe, budget_s) -> dict` instead of being
 trained by the optimizer loop; see `kmeans_ridge` and `ngram`.

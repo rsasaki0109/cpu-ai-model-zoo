@@ -220,7 +220,7 @@ class World:
         self.done |= crashed | reached
 
 
-@torch.inference_mode()
+@torch.no_grad()
 def collect_demos(n_maps: int, steps: int, gen: torch.Generator, noise=0.25, policy=None):
     """Demonstrations labelled by the expert. With ``policy=None`` the expert drives, with
     DART-style noise injection: with prob ``noise`` a random primitive is executed, but the

@@ -14,6 +14,8 @@ TASK_FOR_KIND = {
     "lm": ("synthetic_text", {"seq_len": 32, "n_eval_windows": 16}),
     "algo": ("parity", {"train_max": 4, "ood_max": 6, "n_eval": 16}),
     "world": ("ballroom", {"n_train": 64, "n_test": 16, "horizon": 4}),
+    "dynamics": ("cartpole", {"n_train": 16, "n_val": 8, "n_episodes": 2}),
+    "navigation": ("lidar_nav", {"n_train": 16, "steps": 20, "n_eval": 4}),
 }
 _TASKS = {}
 
@@ -34,7 +36,7 @@ def test_model_trains_and_evaluates(name, kind):
     torch.manual_seed(0)
     task = task_for(kind)
     entry = get_model_entry(name)
-    recipe = resolve_recipe(entry, task, {"batch_size": 8})
+    recipe = resolve_recipe(entry, task, {"batch_size": 8, "max_steps": 3})
     model = build_model(name, task, SMALL_HP.get(name))
     logs = train(model, task, recipe, budget_s=30, max_steps=3, verbose=False)
     assert logs["steps"] >= 1

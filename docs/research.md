@@ -130,6 +130,8 @@ position accuracy (and pixel MSE), which is what matters for planning.
 4. **ViTs lose to CNNs** at small compute budgets.
 5. **Latent (JEPA) world models** are cheaper to train than pixel-reconstruction models
    but need a careful anti-collapse regulariser to produce rollouts that a probe can decode.
+6. **Robotics**: with little data, a structured closed-form dynamics model (SINDy) controls a
+   robot better than a neural net; in imitation, on-policy data (DAgger) beats architecture.
 
 ## 5. Findings (4-core x86 CPU, see BENCHMARKS.md)
 
@@ -157,6 +159,9 @@ position accuracy (and pixel MSE), which is what matters for planning.
 | 16 | At BPE-8192 the adaptive output layer wins for every backbone | **Held (3 seeds)** | Full softmax gets worse than at 4096 for all models (`gpt_nano` 0.950, `mamba` 0.965, `gated_retnet` 0.981, `rwkv7` 0.989; steps -23-31%). Adaptive head (1,024-token head, 90.7% coverage) keeps ~2,400 steps for `gpt_nano`: `gpt_nano` **0.873 ± 0.005**, `mamba` 0.918, `gated_retnet` 0.926, `rwkv7` 0.927, gains of 0.05-0.08 bpc. A 1,024-token head at 4096 (`results/adaptive_head1k/`) does not fix them: `mamba` 0.969, `gated_retnet` 0.981 (unchanged), `rwkv7` 0.973 (better), `gpt_nano` 0.939 (worse), 7-16% fewer steps |
 | 17 | The adaptive-head lead at BPE-8192 survives a 6x budget | **Held, much smaller (3 seeds)** | 1800 s: `gpt_nano_adaptive` 0.753 ± 0.007 ≈ `mamba_adaptive` 0.754 ± 0.006 < `gpt_nano` 0.766 ± 0.005 (gain 0.077 → 0.013 bpc). `mamba_adaptive` closes a 0.045 gap with 31% fewer steps |
 | 18 | The adaptive head also makes inference cheaper | **Refuted for scoring, neutral for generation** | Generation per token unchanged, files 20-26% smaller; full-distribution scoring 1.3-1.7x slower (batch 64). A row-blocked, id-order output path cut the first implementation's 2.3x / 2.5x-memory overhead to 1.35x / 0.5x memory in isolation |
+| 19 | With few transitions, sparse closed-form dynamics (SINDy) beat neural dynamics models for MPC | **Held (3 seeds)** | `cartpole_few` (400 transitions of a hanging pole): swing-up `dyn_sindy` 100/100/100% (fit in ms), `dyn_mlp` 100/21/92%, `dyn_ensemble` 100/33/42%, `dyn_linear` 0%. With 60K transitions all nonlinear models reach 100% and the MLP predicts best (25-step θ error 0.2° vs 3.6°) |
+| 20 | In LiDAR imitation, a recurrent or convolutional policy beats an MLP | **Did not hold (3 seeds)** | 120 s: `bc_mlp` 81.8 ± 2.0%, `bc_cnn` 82.3 ± 3.2%, `bc_gru` 83.3 ± 1.2% (expert 95.7%) |
+| 21 | On-policy data (DAgger) inside the same budget beats more gradient steps | **Held (3 seeds)** | +4-5 points for every policy (`bc_cnn_dagger` 87.7 ± 0.8%, `bc_mlp_dagger` 86.7 ± 1.5%, `bc_gru_dagger` 85.2 ± 3.9%); collisions 15% → 9% |
 
 Additional lessons:
 

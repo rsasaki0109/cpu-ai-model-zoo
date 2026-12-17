@@ -89,7 +89,7 @@ function defaultRoom() {
   const G = RB.G, occ = new Uint8Array(G * G);
   for (let i = 0; i < G; i++) { occ[i * G] = occ[i * G + G - 1] = occ[i] = occ[(G - 1) * G + i] = 1; }
   const box = (i0, j0, w, h) => { for (let i = i0; i < i0 + w; i++) for (let j = j0; j < j0 + h; j++) occ[i * G + j] = 1; };
-  box(5, 1, 2, 11); box(12, 8, 2, 11); box(9, 4, 2, 2); box(15, 3, 3, 2);
+  box(7, 4, 2, 9); box(12, 12, 5, 2); box(13, 4, 2, 2); box(3, 15, 3, 2);
   return occ;
 }
 async function initRobot() {

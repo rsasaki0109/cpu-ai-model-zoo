@@ -21,7 +21,7 @@ a { color: var(--accent); }
 .lede { max-width: 640px; color: var(--muted); margin: 0 0 28px; }
 .tabs { display: flex; gap: 4px; flex-wrap: wrap; }
 .tabs button { font: 500 15px var(--sans); color: var(--muted); background: none; border: 0;
-  padding: 10px 16px; border-bottom: 2px solid transparent; cursor: pointer; }
+  padding: 10px 13px; border-bottom: 2px solid transparent; cursor: pointer; }
 .tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
 .tabs button:hover { color: var(--ink); }
 

@@ -5,7 +5,7 @@ tells you which one to pick for your time budget.**
 
 [日本語版 README](README.ja.md) · **[Try it in your browser](https://rsasaki0109.github.io/cpu-ai-model-zoo/)**: race a GPT against Mamba (both trained
 for 30 minutes on a CPU) on writing a story, draw a digit, name a photo (CIFAR-10, 89% after 3 min), play inside a
-world model's dream (or let an AI pilot steer by its belief), watch a looped transformer add 16-digit numbers it was never trained on, explore the leaderboard.
+world model's dream (or let an AI pilot steer by its belief), watch a looped transformer add 16-digit numbers it was never trained on, let a cart-pole robot learn its own physics from 5 seconds of flailing and swing itself up (you can poke it), draw a room for a LiDAR robot that learned to navigate by imitation, explore the leaderboard.
 The models run locally via onnxruntime-web; rebuild them with `cpuzoo export-web`.
 
 `cpu-model-zoo` collects models from many architecture families — CNNs, Vision
@@ -25,7 +25,7 @@ See [docs/research.md](docs/research.md) for the survey and rationale.
 pip install torch --index-url https://download.pytorch.org/whl/cpu
 pip install -e .
 
-cpuzoo list                                             # 24 models
+cpuzoo list                                             # 43 models
 cpuzoo train --task mnist --model airnet --budget 60    # train + evaluate + measure, 60 s budget
 cpuzoo bench --suite cifar10                             # full leaderboard for one task
 cpuzoo bench --suite smoke                               # 2-minute sanity check, no downloads
@@ -39,6 +39,8 @@ cpuzoo bench --suite smoke                               # 2-minute sanity check
 | **Character language modelling** — TinyShakespeare, TinyStories (byte level and 1K / 4K / 8K-token BPE, 64 MB slice) | **`ngram`** (Kneser-Ney), `lstm`, **`mingru`**, **`retnet`**, **`gated_retnet`**, **`mamba`**, **`rwkv7`**, `gpt_nano`, **`looped_gpt`**, **`gpt_nano_bitnet`** | validation bits/char |
 | **Algorithmic reasoning / length generalisation** — addition, parity (train ≤ 8, test 9–16) | `gru_algo`, `transformer_algo`, **`looped_transformer_algo`**, **`trm_algo`** | OOD exact-match accuracy |
 | **World models** — BallRoom (procedural, action-conditioned, 12-step open-loop imagination) | `conv_wm`, `rssm_wm`, `transformer_wm`, **`jepa_wm`**, **`tdmpc_wm`** | object-position accuracy + MPC catch rate |
+| **Robot control: learned dynamics + MPC** — cart-pole swing-up from 60K random transitions (`cartpole`) or from 400 (`cartpole_few`); CEM plans with the model, acts on the true physics | `dyn_linear`, **`dyn_sindy`**, `dyn_mlp`, `dyn_ensemble` | swing-up success rate (upright for the final 2 s) |
+| **Robot navigation: imitation** — `lidar_nav`: 32-beam LiDAR + goal direction → 5 motion primitives, 200 unseen rooms | `bc_mlp`, `bc_cnn`, `bc_gru`, **`*_dagger`** | success rate (goal reached, no collision) |
 
 Bold = CPU-oriented or recent architectures/methods that are the zoo's focus:
 
@@ -58,6 +60,8 @@ Bold = CPU-oriented or recent architectures/methods that are the zoo's focus:
 | `*_adaptive` | `gpt_nano`, `mamba`, `gated_retnet`, `rwkv7` with an adaptive-softmax output layer (Grave et al., 2017): frequent tokens in a full-width head, rarer ones in clusters with 4x / 16x narrower projections; exact normalised probabilities | Training loss computed without full (B, T, V) logits: at 4096 tokens a step costs 25-34% less |
 | `*_bitnet` | BitNet b1.58 ternary weights, 8-bit activations (QAT) | Matmuls become additions with packed kernels (bitnet.cpp) |
 | `tdmpc_wm` | Task-centric latent model (TD-MPC2-style): trained only by predicting the task signal (agent→ball displacement) and latent consistency; no pixels in the loss | Planning is a GRU/MLP update per step, no decoding: ~18x cheaper MPC than the transformer world model |
+| `dyn_sindy` | SINDy (Brunton et al., 2016): sparse least squares over 56 polynomial terms of (ẋ, sin θ, cos θ, θ̇, u) | Fits in milliseconds with no backprop; a readable equation; ~0.05 ms per batched planner call |
+| `*_dagger` | DAgger (Ross et al., 2011) inside the wall-clock budget: the policy drives in fresh simulated rooms, the expert labels what it sees | The simulator is a few tensor ops, so on-policy data is cheaper on a CPU than more gradient steps |
 | `jepa_wm` | Predicts next-state *embeddings* (JEPA / LeWorldModel-style) with VICReg anti-collapse | No pixel decoder in the training loop; imagination runs in latent space |
 
 ## Benchmarks
@@ -315,6 +319,31 @@ model trained from scratch within the stated wall-clock budget. Latency = batch 
    benchmark's RSS measure. The `*_adaptive` inference columns in BENCHMARKS.md predate this
    fix. If a model is trained once and then scores text in bulk, a full softmax at 4K tokens
    may be the better deal; for generation, the adaptive head costs nothing.
+
+20. **For robot control, the model class matters more than the budget, and less data favours
+   structure.** Cart-pole swing-up with a CEM planner (128 samples x 25 steps x 3 iterations
+   per 50 ms step) on the true physics, planning with a learned model (3 seeds, 30 s budget).
+   From 60K random transitions every nonlinear model swings up 100% of episodes (`dyn_mlp`
+   predicts 25 steps ahead within 0.2°, `dyn_sindy` 3.6°); a linear model never does (42°).
+   From 400 transitions of gentle pushes on a *hanging* pole (`cartpole_few`), where the
+   data barely reach the upright states the controller needs: `dyn_sindy` **100% / 100% /
+   100%**, fitted in milliseconds with no gradient step, vs `dyn_mlp` 100 / 21 / 92% and the
+   5-member ensemble 100 / 33 / 42%, after ~6,000 / 2,400 Adam steps. A sparse polynomial
+   library extrapolates from the swing to the top because the physics *is* a few smooth
+   terms; an MLP has to guess. Diverging models need a guard: a polynomial fitted on
+   hanging-pole data can predict astronomically large states, and `sin`/`cos` of huge
+   arguments made one evaluation 40x slower until predictions were bounded.
+
+21. **For LiDAR navigation by imitation, architecture barely matters; the training data
+   does.** 32-beam LiDAR + goal direction, 5 motion primitives, 200 unseen random rooms, 120 s
+   (3 seeds). Behaviour cloning on expert demonstrations with DART noise: `bc_mlp` 81.8 ±
+   2.0%, `bc_cnn` (circular convs over the beams) 82.3 ± 3.2%, `bc_gru` 83.3 ± 1.2%, against
+   95.7% for the map-aware expert; the MLP does 6x the steps of the GRU and ends level.
+   DAgger inside the same budget (five rounds in which the policy drives 600 fresh rooms and
+   the expert labels what it sees) lifts all three: `bc_cnn_dagger` **87.7 ± 0.8%**,
+   `bc_mlp_dagger` 86.7 ± 1.5%, `bc_gru_dagger` 85.2 ± 3.9%, mostly by halving collisions
+   (15% → 9%). A cheap simulator turns CPU time into on-policy data, which buys more than
+   memory or convolutions. One decision costs 0.03-0.14 ms on one core.
 
 ## How the benchmark works
 
