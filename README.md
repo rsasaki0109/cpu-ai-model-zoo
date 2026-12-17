@@ -5,7 +5,7 @@ tells you which one to pick for your time budget.**
 
 [日本語版 README](README.ja.md) · **[Try it in your browser](https://rsasaki0109.github.io/cpu-ai-model-zoo/)**: race a GPT against Mamba (both trained
 for 30 minutes on a CPU) on writing a story, draw a digit, name a photo (CIFAR-10, 89% after 3 min), play inside a
-world model's dream (or let an AI pilot steer by its belief), watch a looped transformer add 16-digit numbers it was never trained on, let a cart-pole robot learn its own physics from 5 seconds of flailing and swing itself up (you can poke it), drag a target for a two-joint robot arm that learned its dynamics the same way, draw a room for a LiDAR robot that learned to navigate by imitation, explore the leaderboard.
+world model's dream (or let an AI pilot steer by its belief), watch a looped transformer add 16-digit numbers it was never trained on, let a cart-pole robot learn its own physics from 15 seconds of flailing and swing itself up (you can poke it), drag a target for a two-joint robot arm that learned its dynamics the same way, draw a room for a LiDAR robot that learned to navigate by imitation, explore the leaderboard.
 The models run locally via onnxruntime-web; rebuild them with `cpuzoo export-web`.
 
 `cpu-model-zoo` collects models from many architecture families — CNNs, Vision
