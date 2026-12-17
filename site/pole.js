@@ -32,7 +32,8 @@ function poleFeatures(s, u) { return [s[0], s[1], Math.sin(s[2]), Math.cos(s[2])
 function poleDelta(s, s1) { return [s1[0] - s[0], s1[1] - s[1], wrap(s1[2] - s[2]), s1[3] - s[3]]; }
 const clampV = (v, L) => Math.max(-L, Math.min(L, v));   // a diverging model must stay finite
 // how a learned model sees a robot: inputs, targets, applying a predicted change (cf. ArmSystem in Python)
-const POLE_SYS = { nIn: 6, nOut: 4, skip: [0], feat: poleFeatures, delta: poleDelta, featNames: FEAT_NAMES, outNames: OUT_NAMES,
+const POLE_SYS = { nIn: 6, nOut: 4, skip: [0], implicit: [[1, 3], 3],   // M(cos θ)·(Δẋ, Δθ̇) = poly
+  feat: poleFeatures, delta: poleDelta, featNames: FEAT_NAMES, outNames: OUT_NAMES,
   apply: (s, d) => [clampV(s[0] + d[0], 1000), clampV(s[1] + d[1], 100), wrap(s[2] + d[2]), clampV(s[3] + d[3], 100)] };
 
 function monomials(nIn, degree, skip) {
@@ -294,15 +295,20 @@ async function initPole() {
   function learn() {
     const { S, U, S1 } = P.data;
     if (S.length < 20) { status("Explore first: the robot needs some data to learn from."); return; }
+    P.models.sindy_mass = new PolyModel(3, POLE_SYS, true).fit(S, U, S1);
     P.models.sindy = new PolyModel(3).fit(S, U, S1);
     P.models.linear = new PolyModel(1).fit(S, U, S1);
-    ["sindy", "linear"].forEach((k) => (brainSel.querySelector(`[value="${k}"]`).disabled = false));
-    if (brainSel.value === "true" || brainSel.value === "") brainSel.value = "sindy";
-    const m = P.models.sindy;
-    $("#poleEq").textContent = m.equation(3);
+    ["sindy_mass", "sindy", "linear"].forEach((k) => (brainSel.querySelector(`[value="${k}"]`).disabled = false));
+    if (brainSel.value === "true" || brainSel.value === "") brainSel.value = "sindy_mass";
+    showEq();
+    const m = P.models.sindy_mass;
     status(`Learned from ${S.length} transitions (${(S.length * PL.DT).toFixed(1)} s of flailing) in ${m.fitMs.toFixed(0)} ms: ` +
-      `${m.kept} of ${m.terms.length * 4} terms kept. Now press “Swing up”.`);
+      `${m.kept} of ${m.nTerms} terms kept${m.imp ? "" : " (mass matrix not invertible everywhere: plain SINDy used)"}. Now press “Swing up”.`);
     refreshButtons(); stats();
+  }
+  function showEq() {           // the learned law for the pole's angular speed, for whichever equation model plans
+    const m = P.models[brainSel.value === "sindy" ? "sindy" : "sindy_mass"];
+    $("#poleEq").textContent = m ? m.equation(3) : "";
   }
   function stats() {
     metaList($("#poleStats"), [["Data", `${P.data.S.length} transitions`],
@@ -318,7 +324,7 @@ async function initPole() {
     status("Flailing: random pushes, recording what happens…"); run("explore"); });
   $("#poleGo").addEventListener("click", () => (P.mode === "control" ? stop() : run("control")));
   $("#poleReset").addEventListener("click", () => { stop(); P.s = [0, 0, Math.PI, 0]; P.upT = 0; draw(); stats(); });
-  brainSel.addEventListener("change", () => { const was = P.mode === "control"; stop(); refreshButtons(); if (was) run("control"); });
+  brainSel.addEventListener("change", () => { showEq(); const was = P.mode === "control"; stop(); refreshButtons(); if (was) run("control"); });
   $("#exploreSec").addEventListener("input", (e) => ($("#exploreOut").textContent = e.target.value + " s"));
   P.stop = stop;
   draw(); stats(); refreshButtons();

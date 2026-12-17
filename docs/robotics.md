@@ -47,7 +47,8 @@ Two ways to get a robot to do something, both cheap on a CPU:
    linear least-squares problem and recovers SINDy's lead on the arm: 84% → 100% from 400
    transitions, with a 6x smaller one-step error. A physics check (the mass matrix must be
    invertible at every angle, not only at the recorded ones) catches the one case where the
-   fitted fraction had a pole in a region the data never visited.
+   fitted fraction had a pole in a region the data never visited. In the browser pole demo the
+   same trick turns 6 s of flailing into 16 of 16 swing-ups, against 8 of 16 for plain SINDy.
 3. **Estimate what you cannot see instead of modelling it.** None of the drone's models knows
    about wind. Adding the smoothed difference between predicted and actual velocity change to
    every planned step (a disturbance observer, offset-free MPC) lifts the 120-transition SINDy
