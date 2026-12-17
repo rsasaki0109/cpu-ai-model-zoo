@@ -312,7 +312,10 @@ class QuadHover(Task):
             x = model(x, self.Uv[:, t])
         pos_err = (x[:, :2] - self.Sv[:, H, :2]).norm(dim=-1)
         ctrl = run_hover(model, n_episodes=self.n_episodes, seed=1234 + self.seed)
-        return {**ctrl, "one_step_nmse": float((err ** 2).mean()), "rollout25_pos_cm": float(pos_err.median() * 100)}
+        # the same model with a disturbance observer (offset-free MPC: estimate the unexplained push)
+        dob = run_hover(model, n_episodes=self.n_episodes, seed=1234 + self.seed, observer=True)
+        return {**ctrl, "hover_success_observer": dob["hover_success"], "mean_dist_last_s_cm_observer": dob["mean_dist_last_s_cm"],
+                "one_step_nmse": float((err ** 2).mean()), "rollout25_pos_cm": float(pos_err.median() * 100)}
 
     def example_input(self, batch_size):
         return (self.Sv[:batch_size, 0].clone(), self.Uv[:batch_size, 0].clone())

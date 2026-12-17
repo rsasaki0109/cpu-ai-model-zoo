@@ -8,42 +8,45 @@
  "threads": 4,
  "metric": "hover_success",
  "higher_is_better": true,
- "score": 0.75,
+ "score": 0.78125,
  "metrics": {
-  "hover_success": 0.75,
-  "final_dist_cm": 8.09253215789795,
+  "hover_success": 0.78125,
+  "final_dist_cm": 7.619622230529785,
   "crash_rate": 0.0,
-  "one_step_nmse": 0.013250047340989113,
-  "rollout25_pos_cm": 43.9822883605957
+  "mean_dist_last_s_cm": 7.925690174102783,
+  "hover_success_observer": 0.9375,
+  "mean_dist_last_s_cm_observer": 8.151520729064941,
+  "one_step_nmse": 0.013536819256842136,
+  "rollout25_pos_cm": 43.870845794677734
  },
  "params": 35078,
  "model_size_mb": 0.1339263916015625,
- "train_time_s": 30.001121659999967,
- "steps": 6425,
- "samples_per_s": 54824.616847342295,
+ "train_time_s": 30.003165465000052,
+ "steps": 6853,
+ "samples_per_s": 58472.76355045082,
  "train_logs": {
-  "train_time_s": 30.001121659999967,
-  "steps": 6425,
-  "samples": 1644800,
-  "samples_per_s": 54824.616847342295,
-  "final_train_loss": 2.7346505463730687e-06,
-  "train_peak_rss_mb": 315.0
+  "train_time_s": 30.003165465000052,
+  "steps": 6853,
+  "samples": 1754368,
+  "samples_per_s": 58472.76355045082,
+  "final_train_loss": 2.427858545073241e-06,
+  "train_peak_rss_mb": 315.34375
  },
  "history": [
   {
    "t": 10.0,
-   "step": 1935,
-   "loss": 0.00016
+   "step": 2194,
+   "loss": 0.00028
   },
   {
    "t": 20.01,
-   "step": 4111,
+   "step": 4655,
    "loss": 5e-05
   }
  ],
- "eval_time_s": 9.760063304000028,
- "train_mem_mb": 83.73828125,
- "data_rss_mb": 231.26171875,
+ "eval_time_s": 19.00540142400007,
+ "train_mem_mb": 83.9921875,
+ "data_rss_mb": 231.3515625,
  "recipe": {
   "optimizer": "adamw",
   "lr": 0.002,
@@ -56,8 +59,8 @@
  "hparams": {},
  "task_kwargs": {},
  "version": "0.1.0",
- "git": "1d9a9fc",
- "timestamp": "2026-12-17T06:55:34+00:00",
+ "git": "4da5e9a",
+ "timestamp": "2026-12-17T10:18:53+00:00",
  "hardware": {
   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
   "arch": "x86_64",
@@ -78,8 +81,8 @@
   "platform": "Linux-6.18.44-fc-v2771-x86_64-with-glibc2.39"
  },
  "flops_per_sample": 69376,
- "latency_bs1_1t_ms": 0.08266550003099837,
- "latency_bs1_ms": 0.0623214999677657,
- "throughput_bs64": 453216.06365681026,
- "infer_mem_mb": 0.0234375
+ "latency_bs1_1t_ms": 0.055181500044909626,
+ "latency_bs1_ms": 0.05842299998448652,
+ "throughput_bs64": 558810.4321482907,
+ "infer_mem_mb": 0.0
 }

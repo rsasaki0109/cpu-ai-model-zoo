@@ -402,23 +402,23 @@ Each model is trained from scratch for the *same wall-clock budget* on the task,
 
 ![quad_hover quality vs latency](results/plots/quad_hover_b30.svg)
 
-| # | model | family | **hover_success** ↑ | final dist (cm) | crash | 1-step NMSE | 25-step pos err (cm) | params | FLOPs | steps | train samples/s | train mem MB | lat bs1 1T ms | lat bs1 ms | thrpt bs64 /s | infer mem MB |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | `dyn_mlp` | mlp | **0.9479** ± 0.0361 | 7.31 | 0.000 | 0.0000 | 0.84 | 35K | 69K | 5,768 | 49,220 | 82 | 0.05 | 0.06 | 496,493 | 0 |
-| 2 | `dyn_ensemble` | mlp | **0.9375** ± 0.0625 | 7.23 | 0.000 | 0.0001 | 2.27 | 26K | 51K | 2,837 | 24,205 | 80 | 0.11 | 0.11 | 289,809 | 0 |
-| 3 | `dyn_sindy` | closed-form | **0.9375** ± 0.0312 | 7.54 | 0.000 | 0.0001 | 3.14 | 0 | 1K | 1 | - | 116 | 0.04 | 0.04 | 416,418 | 0 |
-| 4 | `dyn_linear` | closed-form | **0.0000** ± 0.0000 | 104.14 | 0.625 | 0.0685 | 115.67 | 0 | 0K | 1 | - | 15 | 0.04 | 0.04 | 1,144,199 | 0 |
+| # | model | family | **hover_success** ↑ | final dist (cm) | crash | success + wind estimate | 1-step NMSE | 25-step pos err (cm) | params | FLOPs | steps | train samples/s | train mem MB | lat bs1 1T ms | lat bs1 ms | thrpt bs64 /s | infer mem MB |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | `dyn_ensemble` | mlp | **0.9583** ± 0.0361 | 6.98 | 0.000 | 0.938 | 0.0001 | 2.21 | 26K | 51K | 3,058 | 26,093 | 81 | 0.11 | 0.11 | 306,638 | 0 |
+| 2 | `dyn_mlp` | mlp | **0.9375** ± 0.0625 | 7.40 | 0.000 | 0.938 | 0.0000 | 0.77 | 35K | 69K | 6,393 | 54,546 | 82 | 0.05 | 0.06 | 552,002 | 0 |
+| 3 | `dyn_sindy` | closed-form | **0.9375** ± 0.0312 | 7.54 | 0.000 | 1.000 | 0.0001 | 3.14 | 0 | 1K | 1 | - | 119 | 0.04 | 0.04 | 459,941 | 0 |
+| 4 | `dyn_linear` | closed-form | **0.0000** ± 0.0000 | 104.14 | 0.625 | 0.000 | 0.0685 | 115.67 | 0 | 0K | 1 | - | 14 | 0.04 | 0.04 | 1,157,682 | 0 |
 
 ## 2D quadrotor hover in wind from 120 transitions (6 s of flight) - budget 30 s
 
 ![quad_hover_few quality vs latency](results/plots/quad_hover_few_b30.svg)
 
-| # | model | family | **hover_success** ↑ | final dist (cm) | crash | 1-step NMSE | 25-step pos err (cm) | params | FLOPs | steps | train samples/s | train mem MB | lat bs1 1T ms | lat bs1 ms | thrpt bs64 /s | infer mem MB |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | `dyn_sindy` | closed-form | **0.8542** ± 0.1097 | 8.90 | 0.000 | 0.0007 | 9.89 | 0 | 1K | 1 | - | 6 | 0.04 | 0.04 | 450,108 | 0 |
-| 2 | `dyn_mlp` | mlp | **0.5104** ± 0.2127 | 11.62 | 0.000 | 0.0187 | 75.93 | 35K | 69K | 6,043 | 51,568 | 84 | 0.06 | 0.06 | 463,073 | 0 |
-| 3 | `dyn_ensemble` | mlp | **0.3229** ± 0.2217 | 17.25 | 0.000 | 0.0159 | 64.40 | 26K | 51K | 2,874 | 24,523 | 82 | 0.11 | 0.11 | 282,922 | 0 |
-| 4 | `dyn_linear` | closed-form | **0.0000** ± 0.0000 | 169.13 | 1.000 | 0.1899 | 292.90 | 0 | 0K | 1 | - | 3 | 0.05 | 0.05 | 992,597 | 0 |
+| # | model | family | **hover_success** ↑ | final dist (cm) | crash | success + wind estimate | 1-step NMSE | 25-step pos err (cm) | params | FLOPs | steps | train samples/s | train mem MB | lat bs1 1T ms | lat bs1 ms | thrpt bs64 /s | infer mem MB |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | `dyn_sindy` | closed-form | **0.8542** ± 0.1097 | 8.90 | 0.000 | 0.969 | 0.0007 | 9.89 | 0 | 1K | 1 | - | 6 | 0.04 | 0.04 | 497,659 | 0 |
+| 2 | `dyn_mlp` | mlp | **0.5312** ± 0.2188 | 11.63 | 0.000 | 0.625 | 0.0197 | 77.07 | 35K | 69K | 6,632 | 56,584 | 84 | 0.05 | 0.06 | 529,883 | 0 |
+| 3 | `dyn_ensemble` | mlp | **0.2917** ± 0.2526 | 14.99 | 0.000 | 0.250 | 0.0157 | 63.89 | 26K | 51K | 2,971 | 25,351 | 82 | 0.11 | 0.11 | 309,916 | 0 |
+| 4 | `dyn_linear` | closed-form | **0.0000** ± 0.0000 | 169.13 | 1.000 | 0.000 | 0.1899 | 292.90 | 0 | 0K | 1 | - | 3 | 0.04 | 0.04 | 1,137,401 | 0 |
 
 ## LiDAR navigation in 200 unseen rooms (behaviour cloning from a map-aware expert; success = reach goal, no collision) - budget 120 s
 

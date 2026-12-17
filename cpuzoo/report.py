@@ -42,6 +42,7 @@ SECONDARY = {
     "arm": [("final_dist_cm", "final dist (cm)", 2), ("time_to_reach_s", "time to reach (s)", 2),
             ("one_step_nmse", "1-step NMSE", 4), ("rollout25_hand_cm", "25-step hand err (cm)", 2)],
     "quad": [("final_dist_cm", "final dist (cm)", 2), ("crash_rate", "crash", 3),
+             ("hover_success_observer", "success + wind estimate", 3),
              ("one_step_nmse", "1-step NMSE", 4), ("rollout25_pos_cm", "25-step pos err (cm)", 2)],
     "navigation": [("crash_rate", "crash", 3), ("timeout_rate", "timeout", 3), ("steps_to_goal", "steps to goal", 1),
                    ("expert_agreement", "expert agreement", 3),

@@ -315,6 +315,7 @@
               <button id="quadGust">Gust</button>
             </div>
             <label class="note">wind <input type="range" id="quadWind" min="-3" max="3" step="0.1" value="0"> <output id="quadWindOut">0.0 m/s</output></label>
+            <label class="note"><input type="checkbox" id="quadObs" checked> <b>estimate the wind</b> (disturbance observer)</label>
             <label class="note"><input type="checkbox" id="quadAuto"> new target after each hold</label>
             <dl id="quadStats" class="meta"></dl>
           </div>
@@ -330,6 +331,14 @@
           the best. <b>Click or drag</b> in the sky to move the target; slide the <b>wind</b> or press
           <b>Gust</b>. The model has never felt wind: the planner simply notices it drifted and corrects,
           twenty times a second. A linear model cannot represent the tilt and falls out of the sky.</p>
+        <p class="note"><b>Estimate the wind</b>: after every step it compares the velocity change its model
+          predicted with the one that happened, smooths the difference into an <i>unexplained push</i> (grey
+          arrow), and adds that push to every step it imagines. No wind sensor and no new training: the
+          planner just stops being surprised. In the benchmark (6 s of flight to learn from) it lifts the
+          SINDy drone from 85% to 99% of targets held and the neural net from 53% to 70%, but not the
+          ensemble (29% to 27%): it can only cancel what is the same everywhere, like wind, not a model's
+          errors that change from state to state. (Not available for the pre-trained
+          net, which plans inside ONNX.)</p>
       </div>
       <aside class="card side">
         <h3>Pre-trained alternative</h3>

@@ -405,6 +405,16 @@ model trained from scratch within the stated wall-clock budget. Latency = batch 
    unexplained drift. In the browser, 8 s of tumbling gives a model that holds 24 / 24 targets
    through 1.5 m/s wind and a gust (linear: 3 / 24).
 
+26. **Estimating the push it cannot see makes the learned model's drone almost perfect.** A
+   disturbance observer (`cpuzoo.data.quad.DisturbanceObserver`, offset-free MPC): after each
+   step, compare the velocity change the model predicted with the one that happened, low-pass
+   the difference, and add it to every step the planner imagines. No wind sensor, no retraining,
+   any model. Same models and episodes (3 seeds): from 120 transitions `dyn_sindy` **85% → 99%**,
+   `dyn_mlp` 53% → 70%, the ensemble 29% → 27%; from 60K transitions every nonlinear model ends at
+   96-98%. It cancels what is the same everywhere (wind, a constant model bias), not errors that
+   change with the state, which is where the few-data neural models are wrong. The browser drone
+   shows the inferred push as an arrow.
+
 ## How the benchmark works
 
 * **Equal wall-clock budget.** Every model trains for the same number of seconds on a

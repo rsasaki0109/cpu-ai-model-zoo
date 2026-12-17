@@ -34,43 +34,44 @@
 <text class="tick" x="56" y="184.2" text-anchor="end">0.6</text>
 <line class="grid" x1="64" x2="736" y1="118.1" y2="118.1"/>
 <text class="tick" x="56" y="122.1" text-anchor="end">0.8</text>
-<line class="grid" x1="71.9" x2="71.9" y1="80" y2="388"/>
-<text class="tick" x="71.9" y="404" text-anchor="middle">0.03</text>
-<line class="grid" x1="277.4" x2="277.4" y1="80" y2="388"/>
-<text class="tick" x="277.4" y="404" text-anchor="middle">0.05</text>
-<line class="grid" x1="412.8" x2="412.8" y1="80" y2="388"/>
-<text class="tick" x="412.8" y="404" text-anchor="middle">0.07</text>
-<line class="grid" x1="556.3" x2="556.3" y1="80" y2="388"/>
-<text class="tick" x="556.3" y="404" text-anchor="middle">0.1</text>
-<line class="grid" x1="719.4" x2="719.4" y1="80" y2="388"/>
-<text class="tick" x="719.4" y="404" text-anchor="middle">0.15</text>
+<line class="grid" x1="81.4" x2="81.4" y1="80" y2="388"/>
+<text class="tick" x="81.4" y="404" text-anchor="middle">0.03</text>
+<line class="grid" x1="282.7" x2="282.7" y1="80" y2="388"/>
+<text class="tick" x="282.7" y="404" text-anchor="middle">0.05</text>
+<line class="grid" x1="415.3" x2="415.3" y1="80" y2="388"/>
+<text class="tick" x="415.3" y="404" text-anchor="middle">0.07</text>
+<line class="grid" x1="555.9" x2="555.9" y1="80" y2="388"/>
+<text class="tick" x="555.9" y="404" text-anchor="middle">0.1</text>
+<line class="grid" x1="715.7" x2="715.7" y1="80" y2="388"/>
+<text class="tick" x="715.7" y="404" text-anchor="middle">0.15</text>
 <line class="axis" x1="64" x2="736" y1="388" y2="388"/>
 <text class="axt" x="400.0" y="430" text-anchor="middle">batch-1 latency, 1 thread (ms, log scale)</text>
 <text class="axt" transform="translate(16 234.0) rotate(-90)" text-anchor="middle">hover_success</text>
+<path class="front" d="M200.1,366.8 L208.5,101.2"/>
+<g><title>dyn_linear (closed-form)
+hover_success: 0.0000
+latency bs1 1T: 0.04 ms
+params: 0
+train steps in budget: 1</title><circle class="d1" cx="200.1" cy="366.8" r="5"/><circle class="hit" cx="200.1" cy="366.8" r="12"/></g>
+<text class="lab" x="209.1" y="370.8" text-anchor="start">dyn_linear</text>
 <g><title>dyn_sindy (closed-form)
 hover_success: 0.8542
 latency bs1 1T: 0.04 ms
 params: 0
-train steps in budget: 1</title><circle class="d2" cx="203.0" cy="101.2" r="5"/><circle class="hit" cx="203.0" cy="101.2" r="12"/></g>
-<text class="lab" x="212.0" y="105.2" text-anchor="start">dyn_sindy</text>
-<g><title>dyn_linear (closed-form)
-hover_success: 0.0000
-latency bs1 1T: 0.05 ms
-params: 0
-train steps in budget: 1</title><circle class="d1" cx="264.5" cy="366.8" r="5"/><circle class="hit" cx="264.5" cy="366.8" r="12"/></g>
-<text class="lab" x="273.5" y="370.8" text-anchor="start">dyn_linear</text>
+train steps in budget: 1</title><circle class="d2" cx="208.5" cy="101.2" r="5"/><circle class="hit" cx="208.5" cy="101.2" r="12"/></g>
+<text class="lab" x="217.5" y="105.2" text-anchor="start">dyn_sindy</text>
 <g><title>dyn_mlp (mlp)
-hover_success: 0.5104
-latency bs1 1T: 0.06 ms
+hover_success: 0.5312
+latency bs1 1T: 0.05 ms
 params: 35,078
-train steps in budget: 6043.333333333333</title><circle class="d1" cx="374.7" cy="208.1" r="5"/><circle class="hit" cx="374.7" cy="208.1" r="12"/></g>
-<text class="lab" x="383.7" y="212.1" text-anchor="start">dyn_mlp</text>
+train steps in budget: 6631.666666666667</title><circle class="d1" cx="316.6" cy="201.6" r="5"/><circle class="hit" cx="316.6" cy="201.6" r="12"/></g>
+<text class="lab" x="325.6" y="205.6" text-anchor="start">dyn_mlp</text>
 <g><title>dyn_ensemble (mlp)
-hover_success: 0.3229
+hover_success: 0.2917
 latency bs1 1T: 0.11 ms
 params: 25,950
-train steps in budget: 2874.3333333333335</title><circle class="d1" cx="597.0" cy="266.4" r="5"/><circle class="hit" cx="597.0" cy="266.4" r="12"/></g>
-<text class="lab" x="606.0" y="270.4" text-anchor="start">dyn_ensemble</text>
+train steps in budget: 2971</title><circle class="d1" cx="599.9" cy="276.1" r="5"/><circle class="hit" cx="599.9" cy="276.1" r="12"/></g>
+<text class="lab" x="608.9" y="280.1" text-anchor="start">dyn_ensemble</text>
 <circle class="d1" cx="69" cy="58" r="5"/><text class="leg" x="79" y="62">established baseline</text>
 <circle class="d2" cx="219" cy="58" r="5"/><text class="leg" x="229" y="62">CPU-oriented / novel</text>
 </g></svg>

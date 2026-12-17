@@ -8,42 +8,45 @@
  "threads": 4,
  "metric": "hover_success",
  "higher_is_better": true,
- "score": 0.96875,
+ "score": 0.9375,
  "metrics": {
-  "hover_success": 0.96875,
-  "final_dist_cm": 7.305447101593018,
+  "hover_success": 0.9375,
+  "final_dist_cm": 7.400116920471191,
   "crash_rate": 0.0,
-  "one_step_nmse": 1.1462435395515058e-05,
-  "rollout25_pos_cm": 0.8365025520324707
+  "mean_dist_last_s_cm": 8.003337860107422,
+  "hover_success_observer": 0.9375,
+  "mean_dist_last_s_cm_observer": 6.860236644744873,
+  "one_step_nmse": 9.444875104236417e-06,
+  "rollout25_pos_cm": 0.7653882503509521
  },
  "params": 35078,
  "model_size_mb": 0.1339263916015625,
- "train_time_s": 30.00182714799996,
- "steps": 5601,
- "samples_per_s": 47792.289213811644,
+ "train_time_s": 30.003059552999957,
+ "steps": 6575,
+ "samples_per_s": 56100.9452061598,
  "train_logs": {
-  "train_time_s": 30.00182714799996,
-  "steps": 5601,
-  "samples": 1433856,
-  "samples_per_s": 47792.289213811644,
-  "final_train_loss": 3.024762316729783e-05,
-  "train_peak_rss_mb": 317.16015625
+  "train_time_s": 30.003059552999957,
+  "steps": 6575,
+  "samples": 1683200,
+  "samples_per_s": 56100.9452061598,
+  "final_train_loss": 2.4594185820955362e-05,
+  "train_peak_rss_mb": 317.03125
  },
  "history": [
   {
    "t": 10.0,
-   "step": 1748,
-   "loss": 0.00042
+   "step": 2331,
+   "loss": 0.00054
   },
   {
-   "t": 20.01,
-   "step": 3775,
-   "loss": 0.00011
+   "t": 20.0,
+   "step": 4439,
+   "loss": 9e-05
   }
  ],
- "eval_time_s": 10.113409176000005,
- "train_mem_mb": 82.43359375,
- "data_rss_mb": 234.7265625,
+ "eval_time_s": 21.074125828000092,
+ "train_mem_mb": 81.43359375,
+ "data_rss_mb": 235.59765625,
  "recipe": {
   "optimizer": "adamw",
   "lr": 0.002,
@@ -56,8 +59,8 @@
  "hparams": {},
  "task_kwargs": {},
  "version": "0.1.0",
- "git": "1d9a9fc",
- "timestamp": "2026-12-17T06:50:47+00:00",
+ "git": "4da5e9a",
+ "timestamp": "2026-12-17T10:12:26+00:00",
  "hardware": {
   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
   "arch": "x86_64",
@@ -78,8 +81,8 @@
   "platform": "Linux-6.18.44-fc-v2771-x86_64-with-glibc2.39"
  },
  "flops_per_sample": 69376,
- "latency_bs1_1t_ms": 0.054090999981326604,
- "latency_bs1_ms": 0.06061750002572808,
- "throughput_bs64": 494418.4787863094,
- "infer_mem_mb": 0.0234375
+ "latency_bs1_1t_ms": 0.05318449996138952,
+ "latency_bs1_ms": 0.05671750000146858,
+ "throughput_bs64": 571461.736550569,
+ "infer_mem_mb": 0.0
 }

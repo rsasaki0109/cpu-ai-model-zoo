@@ -36,7 +36,7 @@ async function initQuad() {
   const cv = $("#quadCv"), ctx = cv.getContext("2d");
   const Q = quad = { s: [0, 1.5, 0, 0, 0, 0], target: [0.8, 1.8], mode: "idle", data: { S: [], U: [], S1: [] }, models: {},
     cem: new ArmCEM(20), trail: [], imagined: [], planMs: 0, holds: 0, holdT: 0, done: false, net: null, ou: [0, 0],
-    lastU: [0, 0], wind: 0, streaks: [], crashes: 0 };
+    lastU: [0, 0], wind: 0, streaks: [], crashes: 0, dist: [0, 0, 0] };
   for (let k = 0; k < 40; k++) Q.streaks.push([Math.random() * 4.4 - 2.2, Math.random() * 3.2]);
   const sel = $("#quadBrain");
   const status = (t) => ($("#quadStatus").textContent = t);
@@ -64,7 +64,7 @@ async function initQuad() {
         s0: new ort.Tensor("float32", Float32Array.from(s), [1, 6]), target: new ort.Tensor("float32", Float32Array.from(Q.target), [1, 2]),
         U: new ort.Tensor("float32", U, [N, H, 2]) })).cost.data;
     }
-    const f = brain === "true" ? (s, u) => quadStep(s, u, 0) : Q.models[brain] ? (s, u) => Q.models[brain].predict(s, u) : null;
+    const f = withPush(oneStep(brain));
     if (!f) return null;
     return (s, U, N, H) => {
       const cost = new Float64Array(N);
@@ -75,8 +75,19 @@ async function initQuad() {
       return cost;
     };
   }
+  // the planning model for a brain (one step), and the same with the estimated unexplained push
+  // added to every predicted velocity change (disturbance observer; port of cpuzoo.data.quad)
+  function oneStep(brain) {
+    return brain === "true" ? (s, u) => quadStep(s, u, 0) : Q.models[brain] ? (s, u) => Q.models[brain].predict(s, u) : null;
+  }
+  const observing = () => $("#quadObs").checked && sel.value !== "net";
+  function withPush(f) {
+    if (!f || !observing()) return f;
+    const d = Q.dist.slice();
+    return (s, u) => { const o = f(s, u); return [o[0], o[1], o[2], o[3] + d[0], o[4] + d[1], o[5] + d[2]]; };
+  }
   function imagine(brain, plan) {
-    const f = Q.models[brain] ? (s, u) => Q.models[brain].predict(s, u) : (s, u) => quadStep(s, u, 0);
+    const f = withPush(oneStep(brain)) || ((s, u) => quadStep(s, u, 0));
     const out = []; let x = Q.s;
     for (let t = 0; t < plan.length / 2; t++) { x = f(x, [plan[2 * t], plan[2 * t + 1]]); out.push([x[0], x[1]]); }
     return out;
@@ -118,11 +129,22 @@ async function initQuad() {
       ctx.beginPath(); ctx.moveTo(rx - ux * 12 + nx * 6, ry - uy * 12 + ny * 6); ctx.lineTo(rx + ux * 12 + nx * 6, ry + uy * 12 + ny * 6); ctx.stroke();
     });
     ctx.fillStyle = acc; ctx.beginPath(); ctx.arc(cx, cy, 6, 0, 7); ctx.fill();
+    if (observing() && Q.mode === "control") {       // the push it has inferred (wind it cannot see)
+      const ax = Q.dist[0] / QD.DT, az = Q.dist[1] / QD.DT, k = 45;
+      if (Math.hypot(ax, az) > 0.05) {
+        ctx.strokeStyle = mut; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx, cy - 26);
+        const ex = cx + ax * k, ey = cy - 26 - az * k; ctx.lineTo(ex, ey); ctx.stroke();
+        const an = Math.atan2(ey - (cy - 26), ex - cx);
+        ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex - 7 * Math.cos(an - 0.5), ey - 7 * Math.sin(an - 0.5));
+        ctx.moveTo(ex, ey); ctx.lineTo(ex - 7 * Math.cos(an + 0.5), ey - 7 * Math.sin(an + 0.5)); ctx.stroke();
+      }
+    }
   }
   function stats() {
     const d = Math.hypot(Q.s[0] - Q.target[0], Q.s[1] - Q.target[1]);
     metaList($("#quadStats"), [["Data", `${Q.data.S.length} transitions`], ["Drone → target", `${(d * 100).toFixed(0)} cm`],
-      ["Wind", `${Q.wind.toFixed(1)} m/s (the model never saw wind)`], ["Targets held 1 s", `${Q.holds}`],
+      ["Wind", `${Q.wind.toFixed(1)} m/s (the model never saw wind)`],
+      ["Push it inferred", observing() ? `${(Q.dist[0] / QD.DT).toFixed(2)} m/s² sideways` : "–"], ["Targets held 1 s", `${Q.holds}`],
       ["Plan time", Q.mode === "control" ? `${Q.planMs.toFixed(0)} ms per step (real time: 50 ms)` : "–"]]);
   }
   function refresh() {
@@ -137,7 +159,7 @@ async function initQuad() {
   async function run(mode) {
     const id = ++loopId; Q.mode = mode; refresh();
     const brain = sel.value;
-    if (mode === "control") Q.cem = brain === "net" ? new ArmCEM(20, 64, 3, 8) : new ArmCEM(20);
+    if (mode === "control") { Q.cem = brain === "net" ? new ArmCEM(20, 64, 3, 8) : new ArmCEM(20); Q.dist = [0, 0, 0]; }
     if (mode === "explore") { Q.s = release(); Q.trail = []; }
     let t = 0;
     while (id === loopId) {
@@ -152,6 +174,10 @@ async function initQuad() {
       }
       if (id !== loopId) break;
       let s1 = quadStep(Q.s, u, mode === "explore" ? 0 : Q.wind);
+      if (mode === "control" && observing()) {   // what the model expected vs what happened
+        const p = oneStep(brain)(Q.s, u);
+        for (let k = 0; k < 3; k++) Q.dist[k] = 0.8 * Q.dist[k] + 0.2 * clampV(s1[3 + k] - p[3 + k], 0.3);
+      }
       if (mode === "explore") {        // record in still air; catch it when it leaves the room
         Q.data.S.push(Q.s); Q.data.U.push(u.slice()); Q.data.S1.push(s1);
         if (s1[1] < 0.1 || s1[1] > 3.1 || Math.abs(s1[0]) > 2.1) { s1 = release(); Q.trail = []; }
