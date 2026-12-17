@@ -301,6 +301,7 @@
               <option value="bc_gru_dagger" disabled>GRU policy (memory)</option>
               <option value="bc_cnn_dagger" disabled>Circular-CNN policy</option>
               <option value="bc_mlp_dagger" disabled>MLP policy</option>
+              <option value="greedy">Head for the flag (no learning)</option>
               <option value="expert">Expert (knows the map: cheating)</option>
             </select>
             <div class="robot-buttons">
@@ -308,6 +309,7 @@
               <button id="robotRandom">Random room</button>
               <button id="robotClear">Empty room</button>
             </div>
+            <label class="note"><input type="checkbox" id="robotShield" checked> <b>safety filter</b>: veto moves the scan says would hit</label>
             <label class="note"><input type="checkbox" id="robotLidar" checked> show LiDAR</label>
             <label class="note"><input type="checkbox" id="robotRoute"> show the expert's route</label>
             <label class="note">speed <input type="range" id="robotSpeed" min="10" max="200" value="80" style="direction: rtl"></label>
@@ -321,6 +323,10 @@
           (behaviour cloning) from an expert that knew every map, with random nudges thrown in during the
           demonstrations so it also learned how to recover from mistakes. <b>Click or drag</b> on the grid
           to draw or erase walls, drag the robot or the ⚑ to move them, and press Go. Try a dead end.</p>
+        <p class="note">The <b>safety filter</b> is a few lines of geometry, not learned: it turns the scan
+          into obstacle points and vetoes any move that would bring the robot within 5 cm of one, or into
+          a spot with no safe next move. Vetoed moves are struck out in the bars and the robot flashes a
+          ring when it overrules the policy. Try <i>Head for the flag</i> with the filter off, then on.</p>
       </div>
       <aside class="card side">
         <h3>About these policies</h3>

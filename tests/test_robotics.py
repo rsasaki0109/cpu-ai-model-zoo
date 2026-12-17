@@ -65,3 +65,17 @@ def test_arm_true_physics_reaches_and_models_run():
             m.fit(t, {}, 1.0)
         s, u, _ = t.transitions()
         assert m(s[:5], u[:5]).shape == (5, 4)
+
+
+def test_safety_filter_uses_only_the_scan_and_prevents_crashes():
+    from cpuzoo.data.lidar import shield
+    from cpuzoo.models.navigation import GoalGreedy
+
+    g = GoalGreedy({})
+    rates = {}
+    for filt in (False, True):
+        w = World(64, torch.Generator().manual_seed(5))
+        act = (lambda o, s: (shield(o, g.step(o)[0])[0], s)) if filt else (lambda o, s: (g.step(o)[0].argmax(-1), s))
+        rates[filt] = run_policy(act, w, max_steps=120)
+    assert rates[True]["crash"] < 0.5 * rates[False]["crash"]
+    assert rates[True]["success"] > rates[False]["success"]

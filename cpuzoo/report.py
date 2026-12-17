@@ -40,7 +40,8 @@ SECONDARY = {
     "arm": [("final_dist_cm", "final dist (cm)", 2), ("time_to_reach_s", "time to reach (s)", 2),
             ("one_step_nmse", "1-step NMSE", 4), ("rollout25_hand_cm", "25-step hand err (cm)", 2)],
     "navigation": [("crash_rate", "crash", 3), ("timeout_rate", "timeout", 3), ("steps_to_goal", "steps to goal", 1),
-                   ("expert_agreement", "expert agreement", 3)],
+                   ("expert_agreement", "expert agreement", 3),
+                   ("nav_success_shielded", "success + safety filter", 3), ("crash_rate_shielded", "crash + filter", 3)],
 }
 KIND = {"mnist": "image", "fashion_mnist": "image", "cifar10": "image", "shapes": "image", "tiny_imagenet": "image", "tinystories": "lm", "tinystories_bpe": "lm", "tinystories_bpe4k": "lm", "tinystories_bpe8k": "lm",
         "tinyshakespeare": "lm", "synthetic_text": "lm", "addition": "algo", "parity": "algo", "ballroom": "world",

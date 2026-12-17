@@ -131,7 +131,8 @@ position accuracy (and pixel MSE), which is what matters for planning.
 5. **Latent (JEPA) world models** are cheaper to train than pixel-reconstruction models
    but need a careful anti-collapse regulariser to produce rollouts that a probe can decode.
 6. **Robotics**: with little data, a structured closed-form dynamics model (SINDy) controls a
-   robot better than a neural net; in imitation, on-policy data (DAgger) beats architecture.
+   robot better than a neural net; in imitation, on-policy data (DAgger) beats architecture;
+   a hand-written LiDAR safety filter around a learned policy beats either.
 
 ## 5. Findings (4-core x86 CPU, see BENCHMARKS.md)
 
@@ -160,9 +161,10 @@ position accuracy (and pixel MSE), which is what matters for planning.
 | 17 | The adaptive-head lead at BPE-8192 survives a 6x budget | **Held, much smaller (3 seeds)** | 1800 s: `gpt_nano_adaptive` 0.753 ± 0.007 ≈ `mamba_adaptive` 0.754 ± 0.006 < `gpt_nano` 0.766 ± 0.005 (gain 0.077 → 0.013 bpc). `mamba_adaptive` closes a 0.045 gap with 31% fewer steps |
 | 18 | The adaptive head also makes inference cheaper | **Refuted for scoring, neutral for generation** | Generation per token unchanged, files 20-26% smaller; full-distribution scoring 1.3-1.7x slower (batch 64). A row-blocked, id-order output path cut the first implementation's 2.3x / 2.5x-memory overhead to 1.35x / 0.5x memory in isolation |
 | 19 | With few transitions, sparse closed-form dynamics (SINDy) beat neural dynamics models for MPC | **Held (3 seeds)** | `cartpole_few` (400 transitions of a hanging pole): swing-up `dyn_sindy` 100/100/100% (fit in ms), `dyn_mlp` 100/21/92%, `dyn_ensemble` 100/33/42%, `dyn_linear` 0%. With 60K transitions all nonlinear models reach 100% and the MLP predicts best (25-step θ error 0.2° vs 3.6°) |
-| 20 | In LiDAR imitation, a recurrent or convolutional policy beats an MLP | **Did not hold (3 seeds)** | 120 s: `bc_mlp` 81.8 ± 2.0%, `bc_cnn` 82.3 ± 3.2%, `bc_gru` 83.3 ± 1.2% (expert 95.7%) |
-| 21 | On-policy data (DAgger) inside the same budget beats more gradient steps | **Held (3 seeds)** | +4-5 points for every policy (`bc_cnn_dagger` 87.7 ± 0.8%, `bc_mlp_dagger` 86.7 ± 1.5%, `bc_gru_dagger` 85.2 ± 3.9%); collisions 15% → 9% |
+| 20 | In LiDAR imitation, a recurrent or convolutional policy beats an MLP | **Did not hold (3 seeds)** | 120 s: `bc_mlp` 84.5 ± 3.0%, `bc_cnn` 84.0 ± 2.8%, `bc_gru` 82.0 ± 2.0% (expert 95.7%) |
+| 21 | On-policy data (DAgger) inside the same budget beats more gradient steps | **Held, modestly (3 seeds)** | +1-5 points (`bc_cnn_dagger` 88.8 ± 1.0%, `bc_gru_dagger` 86.7 ± 1.5%, `bc_mlp_dagger` 85.8 ± 2.8%); collisions 14-15% → 7-10% |
 | 22 | The few-data advantage of sparse closed-form dynamics carries over to another robot | **Did not hold (3 seeds)** | Two-link arm, 400 transitions: `dyn_mlp` 96%, `dyn_sindy` 84%, ensemble 74%, linear 15% (60K: MLP / ensemble 100%, SINDy 69%). The arm's dynamics are rational in `cos q2`. A sparser STLSQ threshold (0.05) gives SINDy 100% on the arm but 61% on the cart-pole (`results/sindy_threshold/`) |
+| 23 | A scan-only safety filter (veto moves that the LiDAR says would hit) improves learned navigation policies | **Held (3 seeds)** | Every policy +3-12 points, collisions 7-15% → ~3%; `bc_cnn` + filter 94.3 ± 1.0% (expert 95.7%). With the filter DAgger's gain vanishes (92.3-92.8%). No-learning `goal_greedy`: 35.7% → 88.8% |
 
 Additional lessons:
 

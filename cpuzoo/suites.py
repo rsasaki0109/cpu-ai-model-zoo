@@ -58,7 +58,7 @@ SUITES = {
     "arm_reach": _runs("arm_reach", DYN, 30),
     "arm_reach_few": _runs("arm_reach_few", DYN, 30),
     # robotics: LiDAR navigation in unseen rooms by behaviour cloning
-    "lidar_nav": _runs("lidar_nav", ["bc_mlp", "bc_cnn", "bc_gru", "bc_mlp_dagger", "bc_cnn_dagger", "bc_gru_dagger"], 120),
+    "lidar_nav": _runs("lidar_nav", ["goal_greedy", "bc_mlp", "bc_cnn", "bc_gru", "bc_mlp_dagger", "bc_cnn_dagger", "bc_gru_dagger"], 120),
     # deployment backends: eager vs dynamic int8 vs ONNX Runtime (fp32 / int8) on trained models
     "deploy": (_runs("mnist", VISION, 60, deploy=True, tag="deploy")
                + _runs("tinyshakespeare", [m for m in LMS if m != "ngram"], 120, deploy=True, tag="deploy")),

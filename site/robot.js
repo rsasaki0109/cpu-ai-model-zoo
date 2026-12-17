@@ -42,6 +42,40 @@ function rbMove(pos, h, a) {
   return [[pos[0] + v * Math.cos(h + w), pos[1] + v * Math.sin(h + w)], h2];
 }
 // expert's map: geodesic cost-to-goal (Dijkstra on the grid; cells next to walls cost extra)
+// LiDAR safety filter (port of cpuzoo.data.lidar.shield): obstacle points from the scan alone
+// (neighbouring hits closer than 0.6 m joined into a surface), then veto any primitive whose next
+// pose comes within 5 cm of a point, or after which no second primitive is safe (a dead end).
+function rbScanPoints(o) {
+  const B = RB.BEAMS, pts = [], q = [];
+  for (let b = 0; b < B; b++) {
+    const r = o[b] * RB.MAX_RANGE, a = b * 2 * Math.PI / B;
+    q.push(r < RB.MAX_RANGE - 1e-4 ? [r * Math.cos(a), r * Math.sin(a)] : null);
+  }
+  for (let b = 0; b < B; b++) {
+    const p = q[b], n = q[(b + 1) % B]; if (!p) continue;
+    pts.push(p);
+    if (n && Math.hypot(p[0] - n[0], p[1] - n[1]) < 0.6)
+      for (let k = 1; k <= 4; k++) pts.push([p[0] + (n[0] - p[0]) * k / 5, p[1] + (n[1] - p[1]) * k / 5]);
+  }
+  return pts;
+}
+function rbShield(o, scores, margin = 0.05) {
+  const pts = rbScanPoints(o), A = RB.ACTIONS.length;
+  const clear = (x, y) => { let m = Infinity; for (const p of pts) m = Math.min(m, Math.hypot(x - p[0], y - p[1])); return m - RB.RADIUS; };
+  const c1 = [], ok1 = [], ok = [];
+  for (let a = 0; a < A; a++) {
+    const [p, h] = rbMove([0, 0], 0, a); c1.push(clear(p[0], p[1])); ok1.push(c1[a] > margin);
+    let any = false;
+    for (let b = 0; b < A && !any; b++) { const [p2] = rbMove(p, h, b); any = clear(p2[0], p2[1]) > margin; }
+    ok.push(ok1[a] && any);
+  }
+  const allowed = ok.some(Boolean) ? ok : ok1;
+  let best = -1;
+  for (let a = 0; a < A; a++) if (allowed[a] && (best < 0 || scores[a] > scores[best])) best = a;
+  if (best < 0) best = c1.indexOf(Math.max(...c1));
+  return { a: best, allowed };
+}
+
 function rbDistanceField(occ, gi, gj) {
   const G = RB.G, D = new Float64Array(G * G).fill(Infinity), near = new Uint8Array(G * G);
   const N8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
@@ -95,7 +129,7 @@ function defaultRoom() {
 async function initRobot() {
   const cv = $("#robotCv"), ctx = cv.getContext("2d"), G = RB.G;
   const R = robot = { occ: defaultRoom(), pos: [1.25, 1.25], h: 0, goal: [8.75, 8.75], trail: [], running: false,
-    probs: null, state: null, policies: {}, D: null, Dfin: null, steps: 0, result: "" };
+    probs: null, state: null, policies: {}, D: null, Dfin: null, steps: 0, result: "", vetoes: 0, vetoFlash: 0, allowed: null };
   const status = (t) => ($("#robotStatus").textContent = t);
   const brain = () => $("#robotBrain").value;
   const toCell = (p) => [Math.floor(p[0] / RB.CELL), Math.floor(p[1] / RB.CELL)];
@@ -106,12 +140,14 @@ async function initRobot() {
       p.sess = await ort.InferenceSession.create(`models/${p.file}.onnx`, { executionProviders: ["wasm"] });
       R.policies[p.name] = p;
       const opt = $("#robotBrain").querySelector(`[value="${p.name}"]`);
-      if (opt) { opt.disabled = false; opt.textContent = `${p.label} (${human(p.params)} params, ${Math.round(100 * p.metrics.nav_success)}% on unseen rooms)`; }
+      const pc = (v) => `${Math.round(100 * v)}%`, sh = p.metrics.nav_success_shielded;
+      if (opt) { opt.disabled = false; opt.textContent = `${p.label} (${human(p.params)} params; ${pc(p.metrics.nav_success)} of unseen rooms${sh != null ? `, ${pc(sh)} with filter` : ""})`; }
     }
     metaList($("#robotMeta"), [["Task", "reach the flag, never touch a wall"],
       ["Sees", "32-beam LiDAR + goal direction"], ["Trained", `behaviour cloning, ${dur(meta.train_seconds)} each on ${trainedOn(meta.hardware)}`],
       ["Data", `${human(meta.demos)} expert steps in ${human(meta.rooms)} random rooms`],
-      ["Expert", `${Math.round(100 * meta.expert_success)}% on unseen rooms (it knows the map)`]]);
+      ["Expert", `${Math.round(100 * meta.expert_success)}% on unseen rooms (it knows the map)`],
+      ...(meta.greedy ? [["No learning", `head for the flag: ${Math.round(100 * meta.greedy.success)}% alone, ${Math.round(100 * meta.greedy.success_shielded)}% with the filter`]] : [])]);
     $("#robotGo").disabled = false; status("Draw walls, drag the robot or the flag, then press Go.");
   } catch (e) { status("Could not load the policies: " + e); return; }
 
@@ -170,22 +206,39 @@ async function initRobot() {
     ctx.fillStyle = R.result === "crash" ? warn : acc; ctx.beginPath(); ctx.arc(X(R.pos), Y(R.pos), RB.RADIUS * s, 0, 7); ctx.fill();
     ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X(R.pos), Y(R.pos));
     ctx.lineTo(X(R.pos) + RB.RADIUS * s * Math.cos(R.h), Y(R.pos) - RB.RADIUS * s * Math.sin(R.h)); ctx.stroke();
+    if (R.vetoFlash > 0) {     // the safety filter just overruled the policy
+      ctx.strokeStyle = warn; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(X(R.pos), Y(R.pos), (RB.RADIUS + 0.12) * s, 0, 7); ctx.stroke(); R.vetoFlash--;
+    }
     // action probabilities
     const bars = $("#robotProbs");
-    bars.innerHTML = RB.ACT_NAMES.map((n, a) => `<div class="pbar"><span>${n}</span><i style="width:${R.probs ? Math.round(100 * R.probs[a]) : 0}%"></i></div>`).join("");
+    bars.innerHTML = RB.ACT_NAMES.map((n, a) => `<div class="pbar${R.allowed && !R.allowed[a] ? " vetoed" : ""}"><span>${n}</span><i style="width:${R.probs ? Math.round(100 * R.probs[a]) : 0}%"></i></div>`).join("");
   }
 
   async function decide() {
     const { o } = rbObserve(R.occ, R.pos, R.h, R.goal);
+    R.allowed = null;
     if (brain() === "expert") { const a = rbExpert(R.occ, R.Dfin, R.pos, R.h, R.goal); R.probs = RB.ACT_NAMES.map((_, k) => +(k === a)); return a; }
+    const want = await policyProbs(o);
+    const top = want.indexOf(Math.max(...want));
+    if (!$("#robotShield").checked) return top;
+    const { a, allowed } = rbShield(o, want);
+    R.allowed = allowed;
+    if (a !== top) { R.vetoes++; R.vetoFlash = 3; }
+    return a;
+  }
+  async function policyProbs(o) {
+    if (brain() === "greedy") {      // no learning: turn toward the flag, ignore the scan
+      const bearing = Math.atan2(o[RB.BEAMS + 1], o[RB.BEAMS + 2]);
+      const z = RB.ACTIONS.map(([, w]) => -4 * Math.abs(bearing - w)), m = Math.max(...z), e = z.map((v) => Math.exp(v - m)), S = e.reduce((x, y) => x + y);
+      return (R.probs = e.map((v) => v / S));
+    }
     const p = R.policies[brain()];
     const feeds = { obs: new ort.Tensor("float32", o, [1, o.length]) };
     if (p.state) { if (!R.state) R.state = new ort.Tensor("float32", new Float32Array(p.state), [1, 1, p.state]); feeds.h = R.state; }
     const out = await p.sess.run(feeds);
     if (p.state) R.state = out.h_out;
     const z = out.logits.data, m = Math.max(...z), e = Array.from(z, (v) => Math.exp(v - m)), S = e.reduce((a, b) => a + b);
-    R.probs = e.map((v) => v / S);
-    return R.probs.indexOf(Math.max(...R.probs));
+    return (R.probs = e.map((v) => v / S));
   }
   async function go() {
     if (R.running) { R.running = false; return; }
@@ -195,16 +248,20 @@ async function initRobot() {
       const a = await decide();
       const [p, h] = rbMove(R.pos, R.h, a);
       R.steps++;
-      if (rbCollides(R.occ, p[0], p[1])) { R.result = "crash"; status(`Bump! It touched a wall after ${R.steps} steps.`); break; }
+      if (rbCollides(R.occ, p[0], p[1])) { R.result = "crash"; status(`Bump! It touched a wall after ${R.steps} steps.${vetoNote()}`); break; }
       R.pos = p; R.h = h; R.trail.push(p);
-      if (Math.hypot(p[0] - R.goal[0], p[1] - R.goal[1]) < RB.GOAL_TOL) { R.result = "goal"; status(`Reached the flag in ${R.steps} steps.`); break; }
+      if (Math.hypot(p[0] - R.goal[0], p[1] - R.goal[1]) < RB.GOAL_TOL) { R.result = "goal"; status(`Reached the flag in ${R.steps} steps.${vetoNote()}`); break; }
       if (R.steps >= 400) { R.result = "timeout"; status("Gave up after 400 steps (it is probably stuck in a dead end)."); break; }
-      status(`Driving… step ${R.steps}`);
+      status(`Driving… step ${R.steps}${vetoNote()}`);
       draw(); await new Promise((r) => setTimeout(r, +$("#robotSpeed").value));
     }
     R.running = false; $("#robotGo").textContent = "Go"; draw();
   }
-  function reset() { R.trail = []; R.steps = 0; R.result = ""; R.state = null; R.probs = null;
+  function vetoNote() {
+    if (!$("#robotShield").checked || brain() === "expert") return "";
+    return ` The safety filter overruled the policy ${R.vetoes} time${R.vetoes === 1 ? "" : "s"}.`;
+  }
+  function reset() { R.trail = []; R.steps = 0; R.result = ""; R.state = null; R.probs = null; R.allowed = null; R.vetoes = 0; R.vetoFlash = 0;
     if (R.start) { R.pos = R.start.slice(); R.h = R.startH; } }
   function randomRoom() {
     const occ = new Uint8Array(G * G);
@@ -250,7 +307,7 @@ async function initRobot() {
   $("#robotRandom").addEventListener("click", randomRoom);
   $("#robotClear").addEventListener("click", () => { const o = defaultRoom().map(() => 0);
     for (let i = 0; i < G; i++) { o[i * G] = o[i * G + G - 1] = o[i] = o[(G - 1) * G + i] = 1; } R.occ = o; R.running = false; reset(); field(); draw(); });
-  ["#robotLidar", "#robotRoute"].forEach((s) => $(s).addEventListener("change", draw));
+  ["#robotLidar", "#robotRoute", "#robotShield"].forEach((s) => $(s).addEventListener("change", draw));
   $("#robotBrain").addEventListener("change", () => { R.state = null; });
   R.start = R.pos.slice(); R.startH = R.h;
   field(); draw();

@@ -17,7 +17,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from ..data.lidar import BEAMS
+from ..data.lidar import ACTIONS, BEAMS
 from ..registry import register_model
 from ..train import build_optimizer, lr_factor
 from ..tasks.navigation import masked_ce
@@ -139,6 +139,28 @@ class BCGRUDAgger(DAgger, BCGRU):
 
 class BCCNNDAgger(DAgger, BCCNN):
     pass
+
+
+class GoalGreedy(_Policy):
+    """No learning: turn toward the goal, ignore the scan. Alone it drives into whatever is in
+    the way; behind the LiDAR safety filter it is a strong classical baseline."""
+
+    def __init__(self, spec):
+        super().__init__()
+        self.register_buffer("turn", ACTIONS[:, 1].clone())
+
+    def seq(self, obs, state=None):
+        bearing = torch.atan2(obs[..., -2], obs[..., -1])
+        return -(bearing[..., None] - self.turn).abs(), state
+
+    def fit(self, task, recipe, budget_s):
+        return {"steps": 1, "samples": 0}
+
+
+@register_model("goal_greedy", family="classical", kinds=NAV,
+                description="No learning: turn toward the goal (reported alone and behind the safety filter)")
+def goal_greedy(spec):
+    return GoalGreedy(spec)
 
 
 @register_model("bc_mlp", family="mlp", kinds=NAV, description="2x256 MLP on LiDAR scan + goal (behaviour cloning)",

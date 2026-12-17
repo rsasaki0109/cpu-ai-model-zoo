@@ -15,7 +15,7 @@ from __future__ import annotations
 import torch
 import torch.nn.functional as F
 
-from ..data.lidar import N_ACT, OBS_DIM, World, collect_demos, run_policy
+from ..data.lidar import N_ACT, OBS_DIM, World, collect_demos, run_policy, shield
 from ..registry import register_task
 from .base import Task
 
@@ -75,8 +75,20 @@ class LidarNav(Task):
             return lg.argmax(-1), state
 
         r = run_policy(act, self.eval_world(), max_steps=200)
+        # the same policy behind the LiDAR safety filter (vetoes moves the scan says would hit)
+        vetoes = []
+
+        def act_shielded(o, state):
+            lg, state = model.step(o, state)
+            a, vetoed = shield(o, lg)
+            vetoes.append(vetoed.float().mean())
+            return a, state
+
+        rs = run_policy(act_shielded, self.eval_world(), max_steps=200)
         return {"nav_success": r["success"], "crash_rate": r["crash"], "timeout_rate": r["timeout"],
-                "steps_to_goal": r["steps_success"], "expert_agreement": float(agree)}
+                "steps_to_goal": r["steps_success"], "expert_agreement": float(agree),
+                "nav_success_shielded": rs["success"], "crash_rate_shielded": rs["crash"],
+                "timeout_rate_shielded": rs["timeout"], "veto_rate": float(torch.stack(vetoes).mean())}
 
     def example_input(self, batch_size):
         return (self.Ov[:batch_size, 0].clone(),)

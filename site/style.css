@@ -187,6 +187,8 @@ tr.best td { background: var(--accent-soft); }
 .pbars { display: grid; gap: 4px; font-size: 13px; }
 .pbar { display: grid; grid-template-columns: 80px 1fr; align-items: center; gap: 8px; color: var(--muted); }
 .pbar i { display: block; height: 10px; background: var(--accent); border-radius: 3px; transition: width .08s; }
+.pbar.vetoed span { text-decoration: line-through; color: var(--warn); }
+.pbar.vetoed i { background: var(--warn); opacity: .45; }
 #poleBrain { font-size: 14px; max-width: 100%; }
 #armCv { cursor: crosshair; }
 #armBrain { width: 100%; font-size: 14px; }

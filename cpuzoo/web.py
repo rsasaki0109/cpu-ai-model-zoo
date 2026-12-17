@@ -327,6 +327,19 @@ class _GRUStep(nn.Module):
         return logits[:, 0], h
 
 
+def _greedy_reference(seed=0):
+    """The no-learning baseline (turn toward the goal) alone and behind the safety filter."""
+    from .data.lidar import World, run_policy, shield
+    from .models.navigation import GoalGreedy
+
+    g = GoalGreedy({})
+    out = {}
+    for key, filt in (("success", False), ("success_shielded", True)):
+        w = World(200, torch.Generator().manual_seed(50_000 + seed))
+        out[key] = run_policy(lambda o, s: ((shield(o, g.step(o)[0])[0] if filt else g.step(o)[0].argmax(-1)), s), w)["success"]
+    return out
+
+
 def export_robot(out: Path, budget: float):
     from .tasks.navigation import expert_reference
 
@@ -347,7 +360,7 @@ def export_robot(out: Path, budget: float):
         policies.append(entry)
     meta = {"model": DEMOS["robot"]["model"], "task": "lidar_nav", "budget_s": budget, "train_seconds": budget,
             "policies": policies, "nav_success": policies[0]["metrics"]["nav_success"],
-            "expert_success": expert_reference(0)["success"], "demos": int(task.M.sum()), "rooms": int(task.M.shape[0]),
+            "expert_success": expert_reference(0)["success"], "greedy": _greedy_reference(), "demos": int(task.M.sum()), "rooms": int(task.M.shape[0]),
             "hardware": rec.get("hardware", {}), "exported": time.strftime("%Y-%m-%d")}
     (out / "robot.json").write_text(json.dumps(meta))
     return meta

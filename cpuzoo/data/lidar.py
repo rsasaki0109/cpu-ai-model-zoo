@@ -220,6 +220,51 @@ class World:
         self.done |= crashed | reached
 
 
+def scan_points(obs, densify=4, join=0.6):
+    """Obstacle points in the robot frame (n, P, 2) from the LiDAR part of the observation.
+    Neighbouring beam hits closer than ``join`` metres are assumed to lie on the same surface and
+    are joined with ``densify`` extra points, so a thin gap between two beams is not mistaken for
+    free space. Beams that saw nothing (max range) give points far away."""
+    r = obs[:, :BEAMS] * MAX_RANGE
+    ang = _BEAM_ANG[None].expand_as(r)
+    q = torch.stack([r * torch.cos(ang), r * torch.sin(ang)], -1)            # n, B, 2
+    hit = r < MAX_RANGE - 1e-4
+    q = torch.where(hit[..., None], q, torch.full_like(q, 1e3))
+    q2, hit2 = q.roll(-1, 1), hit.roll(-1, 1)
+    same = hit & hit2 & ((q - q2).norm(dim=-1) < join)
+    f = torch.arange(1, densify + 1) / (densify + 1)
+    mid = q[:, :, None] + (q2 - q)[:, :, None] * f[None, None, :, None]       # n, B, K, 2
+    mid = torch.where(same[..., None, None], mid, torch.full_like(mid, 1e3))
+    return torch.cat([q, mid.flatten(1, 2)], 1)
+
+
+_A2 = torch.arange(N_ACT).repeat_interleave(N_ACT), torch.arange(N_ACT).repeat(N_ACT)
+
+
+def shield(obs, logits, margin=0.05, lookahead=True):
+    """A LiDAR safety filter: veto any primitive whose next pose would put the robot disc within
+    ``margin`` of a point the scan sees (with ``lookahead``, also any primitive after which no
+    second primitive is safe, i.e. a dead end). Among the allowed primitives it keeps the
+    policy's preference; if none is allowed it picks the one with the most clearance. Uses only
+    what the robot senses: the same scan the policy sees, no map. Returns (action, vetoed)."""
+    pts = scan_points(obs)                                                   # n, P, 2
+    n = obs.shape[0]
+    zero = torch.zeros(n, N_ACT * N_ACT, 2)
+    p1, h1 = move(zero[:, :N_ACT], torch.zeros(n, N_ACT), torch.arange(N_ACT).expand(n, N_ACT))
+    clear1 = torch.cdist(p1, pts).amin(-1) - RADIUS                          # n, A
+    ok = clear1 > margin
+    if lookahead:
+        a1, a2 = _A2
+        p2, _ = move(p1[:, a1], h1[:, a1], a2.expand(n, -1))
+        ok2 = (torch.cdist(p2, pts).amin(-1) - RADIUS > margin).view(n, N_ACT, N_ACT).any(-1)
+        both = ok & ok2                    # fall back to the one-step test if nothing passes both
+        ok = torch.where(both.any(-1, keepdim=True), both, ok)
+    masked = torch.where(ok, logits, torch.full_like(logits, -1e9))
+    a = torch.where(ok.any(-1), masked.argmax(-1), clear1.argmax(-1))
+    vetoed = ~ok.gather(1, logits.argmax(-1, keepdim=True))[:, 0]
+    return a, vetoed
+
+
 @torch.no_grad()
 def collect_demos(n_maps: int, steps: int, gen: torch.Generator, noise=0.25, policy=None):
     """Demonstrations labelled by the expert. With ``policy=None`` the expert drives, with
