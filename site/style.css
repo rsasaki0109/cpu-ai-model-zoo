@@ -193,3 +193,9 @@ tr.best td { background: var(--accent-soft); }
 #poleBrain { font-size: 14px; max-width: 100%; }
 #armCv { cursor: crosshair; }
 #armBrain { width: 100%; font-size: 14px; }
+.grid.teach { margin-top: 18px; }
+.teach h3 { margin-top: 0; }
+#teachCv { width: 300px; max-width: 100%; height: auto; aspect-ratio: 1; border-radius: 10px; background: var(--bg); }
+.hist { font-size: 13px; margin-top: 6px; }
+.hist th, .hist td { padding: 3px 6px; text-align: right; }
+.hist th:first-child, .hist td:first-child { text-align: left; }

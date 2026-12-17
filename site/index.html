@@ -349,6 +349,7 @@
               <option value="bc_gru_dagger" disabled>GRU policy (memory)</option>
               <option value="bc_cnn_dagger" disabled>Circular-CNN policy</option>
               <option value="bc_mlp_dagger" disabled>MLP policy</option>
+              <option value="local" disabled>Learned here (train it below)</option>
               <option value="greedy">Head for the flag (no learning)</option>
               <option value="expert">Expert (knows the map: cheating)</option>
             </select>
@@ -381,6 +382,45 @@
         <dl id="robotMeta" class="meta"><dt>Status</dt><dd>loading…</dd></dl>
       </aside>
     </div>
+    <div class="grid teach">
+      <div class="card main">
+        <h3>Teach one here: imitation learning and DAgger in your browser</h3>
+        <div class="robot-layout">
+          <canvas id="teachCv" width="300" height="300"></canvas>
+          <div class="robot-side">
+            <button id="teachStart" class="primary">1 · Clone 15 expert drives</button>
+            <div class="robot-buttons">
+              <button id="teachDagger" disabled>+ DAgger round</button>
+              <button id="teachMore" disabled>+ 15 expert drives</button>
+            </div>
+            <button id="teachReset" disabled>Start over</button>
+            <p class="status" id="teachStatus">A fresh 7K-parameter network, trained right here.</p>
+            <table id="teachHist" class="hist"><thead><tr><th>step</th><th>states</th><th>success</th><th>+ filter</th></tr></thead><tbody></tbody></table>
+          </div>
+        </div>
+        <p class="note"><b>1 · Clone</b>: the expert (it knows the map) drives 15 random rooms, with random
+          nudges so it also shows how to recover; a small network (35 → 64 → 64 → 5, plain JavaScript,
+          backprop and Adam) learns to copy its choices for two seconds. It is then tested on 60 rooms
+          it has never seen. <b>+ DAgger round</b>: now the <i>student</i> drives 15 new rooms, and the
+          expert labels every state the student gets itself into (red dots: where the expert would have
+          done something else). Those states join the training set: the student learns to recover from
+          its own mistakes, not only the expert's. <b>+ 15 expert drives</b> adds the same amount of
+          ordinary demonstrations instead, for a fair comparison. Then pick <i>Learned here</i> above
+          and let it drive your room. Results vary from run to run: it is a small test.</p>
+      </div>
+      <aside class="card side">
+        <h3>What DAgger fixes</h3>
+        <p class="note">A cloned policy only saw states the expert visits. One small mistake takes it
+          somewhere the expert never went, where it has no idea what to do, and errors compound. DAgger
+          (Ross, Gordon &amp; Bagnell, 2011) asks the expert about the states the <i>learner</i> visits.
+          In the benchmark, five DAgger rounds inside a 2-minute budget lift every policy, mostly by
+          cutting collisions; the safety filter then removes most of the rest.</p>
+        <p class="note">This page's version, measured over 6 runs on 100 test rooms: cloning 15 expert
+          drives reaches 67%; four DAgger rounds after it 82% (crashes 17%); four rounds of 15 more expert
+          drives instead 78% (crashes 21%). DAgger won 5 of the 6 runs. With the safety filter both reach
+          96%.</p>
+      </aside>
+    </div>
   </section>
 
   <!-- ------------------------------------------------------------------ leaderboard -->
@@ -410,6 +450,7 @@
 <script src="arm.js"></script>
 <script src="quad.js"></script>
 <script src="robot.js"></script>
+<script src="teach.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

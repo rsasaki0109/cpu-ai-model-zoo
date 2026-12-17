@@ -5,7 +5,7 @@ tells you which one to pick for your time budget.**
 
 [日本語版 README](README.ja.md) · **[Try it in your browser](https://rsasaki0109.github.io/cpu-ai-model-zoo/)**: race a GPT against Mamba (both trained
 for 30 minutes on a CPU) on writing a story, draw a digit, name a photo (CIFAR-10, 89% after 3 min), play inside a
-world model's dream (or let an AI pilot steer by its belief), watch a looped transformer add 16-digit numbers it was never trained on, let a cart-pole robot learn its own physics from 15 seconds of flailing and swing itself up (you can poke it), drag a target for a two-joint robot arm that learned its dynamics the same way, blow wind at a drone that learned to fly from 8 seconds of tumbling, draw a room for a LiDAR robot that learned to navigate by imitation (and switch its safety filter on and off), explore the leaderboard.
+world model's dream (or let an AI pilot steer by its belief), watch a looped transformer add 16-digit numbers it was never trained on, let a cart-pole robot learn its own physics from 15 seconds of flailing and swing itself up (you can poke it), drag a target for a two-joint robot arm that learned its dynamics the same way, blow wind at a drone that learned to fly from 8 seconds of tumbling, draw a room for a LiDAR robot that learned to navigate by imitation (and switch its safety filter on and off, or train your own with behaviour cloning and DAgger in the browser), explore the leaderboard.
 The models run locally via onnxruntime-web; rebuild them with `cpuzoo export-web`.
 
 `cpu-model-zoo` collects models from many architecture families — CNNs, Vision
@@ -347,7 +347,11 @@ model trained from scratch within the stated wall-clock budget. Latency = batch 
    the expert labels what it sees) lifts them: `bc_cnn_dagger` **88.8 ± 1.0%**,
    `bc_gru_dagger` 86.7 ± 1.5%, `bc_mlp_dagger` 85.8 ± 2.8%, mostly by cutting collisions
    (14-15% → 7-10%). A cheap simulator turns CPU time into on-policy data, which buys more than
-   memory or convolutions. One decision costs 0.03-0.14 ms on one core.
+   memory or convolutions. One decision costs 0.03-0.14 ms on one core. The browser demo
+   reproduces it in plain JavaScript (a 7K-parameter MLP, hand-written backprop, two seconds of
+   training per round; 6 runs, 100 test rooms): cloning 15 expert drives 67%, then four DAgger
+   rounds 82% vs four rounds of the same number of extra expert drives 78% (DAgger ahead in 5 of
+   6 runs; crashes 17% vs 21%).
 
 22. **The structured model's lead is a property of the robot, not of the method.** The same
    four dynamics models on a planar two-link arm reaching random targets (3 seeds, 30 s).

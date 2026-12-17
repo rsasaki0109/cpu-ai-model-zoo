@@ -41,7 +41,6 @@ function rbMove(pos, h, a) {
   const [v, w] = RB.ACTIONS[a], h2 = Math.atan2(Math.sin(h + w), Math.cos(h + w));
   return [[pos[0] + v * Math.cos(h + w), pos[1] + v * Math.sin(h + w)], h2];
 }
-// expert's map: geodesic cost-to-goal (Dijkstra on the grid; cells next to walls cost extra)
 // LiDAR safety filter (port of cpuzoo.data.lidar.shield): obstacle points from the scan alone
 // (neighbouring hits closer than 0.6 m joined into a surface), then veto any primitive whose next
 // pose comes within 5 cm of a point, or after which no second primitive is safe (a dead end).
@@ -76,6 +75,7 @@ function rbShield(o, scores, margin = 0.05) {
   return { a: best, allowed };
 }
 
+// expert's map: geodesic cost-to-goal (Dijkstra on the grid; cells next to walls cost extra)
 function rbDistanceField(occ, gi, gj) {
   const G = RB.G, D = new Float64Array(G * G).fill(Infinity), near = new Uint8Array(G * G);
   const N8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
@@ -232,6 +232,10 @@ async function initRobot() {
       const z = RB.ACTIONS.map(([, w]) => -4 * Math.abs(bearing - w)), m = Math.max(...z), e = z.map((v) => Math.exp(v - m)), S = e.reduce((x, y) => x + y);
       return (R.probs = e.map((v) => v / S));
     }
+    if (brain() === "local") {        // the network trained in this page (teach.js)
+      const z = robotLocal.logits(o), m = Math.max(...z), e = Array.from(z, (v) => Math.exp(v - m)), S = e.reduce((x, y) => x + y);
+      return (R.probs = e.map((v) => v / S));
+    }
     const p = R.policies[brain()];
     const feeds = { obs: new ort.Tensor("float32", o, [1, o.length]) };
     if (p.state) { if (!R.state) R.state = new ort.Tensor("float32", new Float32Array(p.state), [1, 1, p.state]); feeds.h = R.state; }
@@ -311,5 +315,6 @@ async function initRobot() {
   $("#robotBrain").addEventListener("change", () => { R.state = null; });
   R.start = R.pos.slice(); R.startH = R.h;
   field(); draw();
+  initTeach();
 }
 function stopRobot() { if (robot) robot.running = false; }
