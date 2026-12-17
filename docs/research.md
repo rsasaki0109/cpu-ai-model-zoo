@@ -132,7 +132,8 @@ position accuracy (and pixel MSE), which is what matters for planning.
    but need a careful anti-collapse regulariser to produce rollouts that a probe can decode.
 6. **Robotics**: with little data, a structured closed-form dynamics model (SINDy) controls a
    robot better than a neural net; in imitation, on-policy data (DAgger) beats architecture;
-   a hand-written LiDAR safety filter around a learned policy beats either.
+   a hand-written LiDAR safety filter around a learned policy beats either; SINDy with the
+   mass-matrix structure built in wins the robot where plain SINDy lost.
 
 ## 5. Findings (4-core x86 CPU, see BENCHMARKS.md)
 
@@ -165,6 +166,7 @@ position accuracy (and pixel MSE), which is what matters for planning.
 | 21 | On-policy data (DAgger) inside the same budget beats more gradient steps | **Held, modestly (3 seeds)** | +1-5 points (`bc_cnn_dagger` 88.8 ± 1.0%, `bc_gru_dagger` 86.7 ± 1.5%, `bc_mlp_dagger` 85.8 ± 2.8%); collisions 14-15% → 7-10% |
 | 22 | The few-data advantage of sparse closed-form dynamics carries over to another robot | **Did not hold (3 seeds)** | Two-link arm, 400 transitions: `dyn_mlp` 96%, `dyn_sindy` 84%, ensemble 74%, linear 15% (60K: MLP / ensemble 100%, SINDy 69%). The arm's dynamics are rational in `cos q2`. A sparser STLSQ threshold (0.05) gives SINDy 100% on the arm but 61% on the cart-pole (`results/sindy_threshold/`) |
 | 23 | A scan-only safety filter (veto moves that the LiDAR says would hit) improves learned navigation policies | **Held (3 seeds)** | Every policy +3-12 points, collisions 7-15% → ~3%; `bc_cnn` + filter 94.3 ± 1.0% (expert 95.7%). With the filter DAgger's gain vanishes (92.3-92.8%). No-learning `goal_greedy`: 35.7% → 88.8% |
+| 24 | Building in the rigid-body structure (mass matrix on the input side, implicit SINDy) recovers SINDy's few-data lead on the arm | **Held (3 seeds)** | `arm_reach_few` 100/100/100% (MLP 96%, plain SINDy 84%), `arm_reach` 100% (plain 69%); one-step NMSE 0.017 vs 0.104, 25-step hand drift 8 vs 28 cm. Browser, 5 s flail: 27/30 vs 8/30 targets. Rational models can have poles outside the data (one `cartpole_few` seed); an invertibility check over all angles falls back to plain SINDy: 100/100/96% |
 
 Additional lessons:
 

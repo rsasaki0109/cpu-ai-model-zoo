@@ -79,3 +79,25 @@ def test_safety_filter_uses_only_the_scan_and_prevents_crashes():
         rates[filt] = run_policy(act, w, max_steps=120)
     assert rates[True]["crash"] < 0.5 * rates[False]["crash"]
     assert rates[True]["success"] > rates[False]["success"]
+
+
+def test_implicit_sindy_captures_the_arms_mass_matrix():
+    """Mass matrix on the input side: much better one-step fit than plain SINDy on the arm,
+    and the explicit solve matches the implicit equations it was fitted to."""
+    t = get_task("arm_reach", n_train=10, n_val=20, n_episodes=2).setup()
+    s, u, s1 = t.transitions()
+    sv, uv, s1v = t.Sv[:, :-1].reshape(-1, 4), t.Uv.reshape(-1, 2), t.Sv[:, 1:].reshape(-1, 4)
+    err = {}
+    for name in ("dyn_sindy", "dyn_sindy_implicit"):
+        m = build_model(name, t)
+        m.fit(t, {}, 1.0)
+        err[name] = float((((m.sys.delta(sv, m(sv, uv)) - m.sys.delta(sv, s1v)) / t.stats["out_std"]) ** 2).mean())
+    assert not m.fallback
+    assert err["dyn_sindy_implicit"] < 0.5 * err["dyn_sindy"]
+    # the solved velocity change satisfies (I - A - c B) dv = Theta xi
+    f_n = (m.sys.features(s[:50], u[:50]) - m.in_mean) / m.in_std
+    d = m.predict_delta_n(f_n)
+    rhs = m.lib(f_n) @ m.coef
+    dv, c = d[:, m.vel], f_n[:, m.mult]
+    implied = rhs[:, m.vel] + dv @ m.A[:, m.vel] + (c[:, None] * dv) @ m.B[:, m.vel]
+    assert torch.allclose(implied, dv, atol=1e-4)

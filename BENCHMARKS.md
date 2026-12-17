@@ -359,7 +359,8 @@ Each model is trained from scratch for the *same wall-clock budget* on the task,
 | 1 | `dyn_ensemble` | mlp | **1.0000** ± 0.0000 | 0.818 | 1.46 | 0.0004 | 1.19 | 24K | 47K | 2,339 | 19,959 | 80 | 0.14 | 0.14 | 255,927 | 0 |
 | 2 | `dyn_mlp` | mlp | **1.0000** ± 0.0000 | 0.821 | 1.43 | 0.0000 | 0.20 | 34K | 68K | 5,957 | 50,828 | 81 | 0.07 | 0.07 | 470,136 | 0 |
 | 3 | `dyn_sindy` | closed-form | **1.0000** ± 0.0000 | 0.816 | 1.47 | 0.0007 | 3.33 | 0 | 0K | 1 | - | 55 | 0.05 | 0.05 | 658,499 | 0 |
-| 4 | `dyn_linear` | closed-form | **0.0000** ± 0.0000 | 0.086 | 2.40 | 0.1097 | 44.04 | 0 | 0K | 1 | - | 9 | 0.05 | 0.05 | 1,053,221 | 0 |
+| 4 | `dyn_sindy_implicit` | closed-form | **1.0000** ± 0.0000 | 0.820 | 1.44 | 0.0001 | 0.99 | 0 | 0K | 1 | - | 84 | 0.09 | 0.11 | 393,512 | 0 |
+| 5 | `dyn_linear` | closed-form | **0.0000** ± 0.0000 | 0.086 | 2.40 | 0.1097 | 44.04 | 0 | 0K | 1 | - | 9 | 0.05 | 0.05 | 1,053,221 | 0 |
 
 ## Cart-pole swing-up from 400 transitions (20 s) of gentle pushes on a hanging pole (models must extrapolate to upright) - budget 30 s
 
@@ -368,9 +369,10 @@ Each model is trained from scratch for the *same wall-clock budget* on the task,
 | # | model | family | **swingup_success** ↑ | upright frac | time to upright (s) | 1-step NMSE | 25-step θ err (deg) | params | FLOPs | steps | train samples/s | train mem MB | lat bs1 1T ms | lat bs1 ms | thrpt bs64 /s | infer mem MB |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | `dyn_sindy` | closed-form | **1.0000** ± 0.0000 | 0.815 | 1.45 | 0.0063 | 3.78 | 0 | 0K | 1 | - | 5 | 0.05 | 0.05 | 658,624 | 0 |
-| 2 | `dyn_mlp` | mlp | **0.7083** ± 0.4350 | 0.704 | 1.34 | 0.0239 | 5.36 | 34K | 68K | 6,081 | 51,887 | 84 | 0.07 | 0.07 | 471,012 | 0 |
-| 3 | `dyn_ensemble` | mlp | **0.5833** ± 0.3632 | 0.618 | 1.65 | 0.0321 | 6.12 | 24K | 47K | 2,403 | 20,504 | 82 | 0.15 | 0.14 | 265,705 | 0 |
-| 4 | `dyn_linear` | closed-form | **0.0000** ± 0.0000 | 0.103 | 1.29 | 0.4140 | 36.25 | 0 | 0K | 1 | - | 3 | 0.05 | 0.05 | 1,042,944 | 0 |
+| 2 | `dyn_sindy_implicit` | closed-form | **0.9861** ± 0.0241 | 0.803 | 1.55 | 0.0171 | 1.56 | 0 | 0K | 1 | - | 5 | 0.09 | 0.09 | 438,544 | 0 |
+| 3 | `dyn_mlp` | mlp | **0.7083** ± 0.4350 | 0.704 | 1.34 | 0.0239 | 5.36 | 34K | 68K | 6,081 | 51,887 | 84 | 0.07 | 0.07 | 471,012 | 0 |
+| 4 | `dyn_ensemble` | mlp | **0.5833** ± 0.3632 | 0.618 | 1.65 | 0.0321 | 6.12 | 24K | 47K | 2,403 | 20,504 | 82 | 0.15 | 0.14 | 265,705 | 0 |
+| 5 | `dyn_linear` | closed-form | **0.0000** ± 0.0000 | 0.103 | 1.29 | 0.4140 | 36.25 | 0 | 0K | 1 | - | 3 | 0.05 | 0.05 | 1,042,944 | 0 |
 
 ## Two-link arm reaching (learn dynamics from 60K random transitions, then CEM MPC; success = hand within 5 cm for the final 0.5 s) - budget 30 s
 
@@ -380,8 +382,9 @@ Each model is trained from scratch for the *same wall-clock budget* on the task,
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | `dyn_ensemble` | mlp | **1.0000** ± 0.0000 | 0.66 | 0.83 | 0.0029 | 4.04 | 25K | 49K | 2,337 | 19,942 | 79 | 0.12 | 0.12 | 258,618 | 0 |
 | 2 | `dyn_mlp` | mlp | **1.0000** ± 0.0000 | 0.42 | 0.82 | 0.0001 | 0.68 | 35K | 69K | 5,039 | 42,994 | 80 | 0.06 | 0.07 | 426,053 | 0 |
-| 3 | `dyn_sindy` | closed-form | **0.6875** ± 0.1083 | 3.32 | 0.92 | 0.0237 | 17.89 | 0 | 1K | 1 | - | 82 | 0.05 | 0.05 | 487,098 | 0 |
-| 4 | `dyn_linear` | closed-form | **0.1146** ± 0.0722 | 6.63 | 1.61 | 0.2400 | 48.25 | 0 | 0K | 1 | - | 10 | 0.05 | 0.05 | 957,919 | 0 |
+| 3 | `dyn_sindy_implicit` | closed-form | **1.0000** ± 0.0000 | 0.47 | 0.83 | 0.0146 | 5.40 | 0 | 1K | 1 | - | 118 | 0.10 | 0.10 | 380,347 | 0 |
+| 4 | `dyn_sindy` | closed-form | **0.6875** ± 0.1083 | 3.32 | 0.92 | 0.0237 | 17.89 | 0 | 1K | 1 | - | 82 | 0.05 | 0.05 | 487,098 | 0 |
+| 5 | `dyn_linear` | closed-form | **0.1146** ± 0.0722 | 6.63 | 1.61 | 0.2400 | 48.25 | 0 | 0K | 1 | - | 10 | 0.05 | 0.05 | 957,919 | 0 |
 
 ## Two-link arm reaching from 400 random transitions - budget 30 s
 
@@ -389,10 +392,11 @@ Each model is trained from scratch for the *same wall-clock budget* on the task,
 
 | # | model | family | **reach_success** ↑ | final dist (cm) | time to reach (s) | 1-step NMSE | 25-step hand err (cm) | params | FLOPs | steps | train samples/s | train mem MB | lat bs1 1T ms | lat bs1 ms | thrpt bs64 /s | infer mem MB |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | `dyn_mlp` | mlp | **0.9583** ± 0.0722 | 1.62 | 0.87 | 0.0318 | 17.61 | 35K | 69K | 4,792 | 40,889 | 84 | 0.06 | 0.07 | 432,800 | 0 |
-| 2 | `dyn_sindy` | closed-form | **0.8438** ± 0.1127 | 2.35 | 1.10 | 0.0636 | 28.47 | 0 | 1K | 1 | - | 6 | 0.05 | 0.05 | 486,514 | 0 |
-| 3 | `dyn_ensemble` | mlp | **0.7396** ± 0.0651 | 2.45 | 0.88 | 0.0642 | 28.54 | 25K | 49K | 2,336 | 19,931 | 82 | 0.13 | 0.13 | 258,976 | 0 |
-| 4 | `dyn_linear` | closed-form | **0.1458** ± 0.1721 | 9.78 | 2.02 | 0.2528 | 64.57 | 0 | 0K | 1 | - | 3 | 0.04 | 0.04 | 1,007,585 | 0 |
+| 1 | `dyn_sindy_implicit` | closed-form | **1.0000** ± 0.0000 | 0.94 | 0.83 | 0.0092 | 9.37 | 0 | 1K | 1 | - | 6 | 0.10 | 0.09 | 370,621 | 0 |
+| 2 | `dyn_mlp` | mlp | **0.9583** ± 0.0722 | 1.62 | 0.87 | 0.0318 | 17.61 | 35K | 69K | 4,792 | 40,889 | 84 | 0.06 | 0.07 | 432,800 | 0 |
+| 3 | `dyn_sindy` | closed-form | **0.8438** ± 0.1127 | 2.35 | 1.10 | 0.0636 | 28.47 | 0 | 1K | 1 | - | 6 | 0.05 | 0.05 | 486,514 | 0 |
+| 4 | `dyn_ensemble` | mlp | **0.7396** ± 0.0651 | 2.45 | 0.88 | 0.0642 | 28.54 | 25K | 49K | 2,336 | 19,931 | 82 | 0.13 | 0.13 | 258,976 | 0 |
+| 5 | `dyn_linear` | closed-form | **0.1458** ± 0.1721 | 9.78 | 2.02 | 0.2528 | 64.57 | 0 | 0K | 1 | - | 3 | 0.04 | 0.04 | 1,007,585 | 0 |
 
 ## LiDAR navigation in 200 unseen rooms (behaviour cloning from a map-aware expert; success = reach goal, no collision) - budget 120 s
 

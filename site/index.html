@@ -252,10 +252,11 @@
         <div class="robot-layout">
           <canvas id="armCv" width="480" height="480"></canvas>
           <div class="robot-side">
-            <label class="note">Flail for <input type="range" id="armSec" min="5" max="30" value="20"> <output id="armSecOut">20 s</output></label>
+            <label class="note">Flail for <input type="range" id="armSec" min="5" max="30" value="10"> <output id="armSecOut">10 s</output></label>
             <button id="armExplore">1 · Explore</button>
             <select id="armBrain" aria-label="which model plans">
-              <option value="sindy" disabled>SINDy learned here (sparse equation)</option>
+              <option value="sindy_mass" disabled>SINDy + mass matrix, learned here</option>
+              <option value="sindy" disabled>Plain SINDy learned here (polynomial)</option>
               <option value="linear" disabled>Linear model learned here</option>
               <option value="net" disabled>Neural net pre-trained in Python (loading…)</option>
               <option value="true" selected>True physics (cheating)</option>
@@ -274,14 +275,16 @@
         <p class="note">A two-joint robot arm on a table, seen from above, with a motor at each joint.
           <b>1 · Explore</b>: it flails with random torques and records what happens. From that it fits
           a model of its own physics in your browser in milliseconds (SINDy, as in the pole demo; the
-          line above shows the biggest terms of the elbow's acceleration). <b>Reach</b>: every 50 ms it
+          line above shows the learned equation for the elbow). <b>Reach</b>: every 50 ms it
           imagines hundreds of torque sequences 0.75 s ahead with that model, applies the first torque
           of the best one, and repeats. The dotted line is where it believes its hand is going.
           <b>Click or drag</b> anywhere to move the target; <b>Shove</b> knocks the arm. The arm is
-          harder than the pole for a polynomial model: its inertia changes with the elbow angle, so
-          the true equations are fractions, not polynomials. In the benchmark the neural net wins here
-          even with 400 transitions (96% vs 84% of targets reached), the opposite of the pole. In the
-          browser SINDy still reaches most targets; try a longer flail if it misses.</p>
+          harder than the pole for a plain polynomial model: its inertia changes with the elbow angle,
+          so solved for the accelerations its equations are fractions. <b>SINDy + mass matrix</b>
+          knows only the shape every robot obeys, <i>mass matrix × acceleration = forces</i>, and
+          learns both sides as sparse polynomials: the left side above (the elbow's row, with its
+          <code>cos q₂</code> coupling) is the mass matrix it found. That one piece of physics is
+          the difference between the plain polynomial missing targets and it beating the neural net.</p>
       </div>
       <aside class="card side">
         <h3>Pre-trained alternative</h3>

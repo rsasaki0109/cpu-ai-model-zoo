@@ -25,7 +25,7 @@ See [docs/research.md](docs/research.md) for the survey and rationale.
 pip install torch --index-url https://download.pytorch.org/whl/cpu
 pip install -e .
 
-cpuzoo list                                             # 44 models, 19 tasks
+cpuzoo list                                             # 45 models, 19 tasks
 cpuzoo train --task mnist --model airnet --budget 60    # train + evaluate + measure, 60 s budget
 cpuzoo bench --suite cifar10                             # full leaderboard for one task
 cpuzoo bench --suite smoke                               # 2-minute sanity check, no downloads
@@ -62,6 +62,7 @@ Bold = CPU-oriented or recent architectures/methods that are the zoo's focus:
 | `*_bitnet` | BitNet b1.58 ternary weights, 8-bit activations (QAT) | Matmuls become additions with packed kernels (bitnet.cpp) |
 | `tdmpc_wm` | Task-centric latent model (TD-MPC2-style): trained only by predicting the task signal (agent→ball displacement) and latent consistency; no pixels in the loss | Planning is a GRU/MLP update per step, no decoding: ~18x cheaper MPC than the transformer world model |
 | `dyn_sindy` | SINDy (Brunton et al., 2016): sparse least squares over 56 polynomial terms of (ẋ, sin θ, cos θ, θ̇, u) | Fits in milliseconds with no backprop; a readable equation; ~0.05 ms per batched planner call |
+| `dyn_sindy_implicit` | SINDy with the mass matrix on the input side (`M(cos q) dv = poly`; implicit SINDy / SINDy-PI) and an invertibility check over all angles | Still one least-squares solve plus a 2x2 solve per call; 400 transitions reach every arm target |
 | `*_dagger` | DAgger (Ross et al., 2011) inside the wall-clock budget: the policy drives in fresh simulated rooms, the expert labels what it sees | The simulator is a few tensor ops, so on-policy data is cheaper on a CPU than more gradient steps |
 | LiDAR safety filter (`shield`) | Not a model: vetoes motion primitives whose next pose the scan says would hit, around any navigation policy (reported as `nav_success_shielded`) | Geometry on 32 ranges, ~0.1 ms; no map, no training |
 | `jepa_wm` | Predicts next-state *embeddings* (JEPA / LeWorldModel-style) with VICReg anti-collapse | No pixel decoder in the training loop; imagination runs in latent space |
@@ -370,6 +371,22 @@ model trained from scratch within the stated wall-clock budget. Latency = batch 
    (`goal_greedy`) goes from 35.7% to **88.8%** behind the filter, about where unfiltered
    cloning was. The robotics lesson: learn the part that is hard to write down (where to go in an
    unknown room), and keep the part that is easy to check (do not hit what you can see) as code.
+
+24. **Give SINDy the one piece of physics every robot shares, and it wins the arm too.** A
+   rigid body obeys `M(q) dv = f(q, v, u)`: solved for the accelerations its equations are
+   fractions, which is why plain SINDy lost the arm (finding 22). `dyn_sindy_implicit`
+   regresses each output on the polynomial library *plus* `dv_j` and `cos q2 · dv_j`, so the
+   mass matrix sits on the input side and the problem stays linear least squares; prediction
+   solves a 2x2 system. On the arm (3 seeds, same threshold 0.01 as plain SINDy): 400
+   transitions **100 / 100 / 100%** (MLP 96%, plain SINDy 84%), 60K transitions 100% (plain
+   SINDy 69%), one-step error 6x lower than plain SINDy's with 400 transitions and 25-step hand
+   drift 8 cm vs 28 cm (MLP 21 cm), from about half the terms. In the browser the same fit from a
+   5 s flail reaches 27/30 targets against plain SINDy's 8/30. One caveat is specific to rational
+   models: on one `cartpole_few` seed the pole never rose above horizontal and the learned mass
+   matrix turned singular in the upright region it had never seen, a pole of the fraction. A
+   physics check (the mass matrix must stay invertible for every angle, not only the recorded
+   ones) catches it and falls back to plain SINDy: `cartpole_few` 100 / 100 / 96%, `cartpole`
+   100% with a 5x lower one-step error than plain SINDy.
 
 ## How the benchmark works
 

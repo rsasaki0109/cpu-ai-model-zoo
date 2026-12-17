@@ -68,44 +68,88 @@ function lstsq(Phi, y, cols, ridge) {
 }
 
 class PolyModel {                   // degree 1 = linear least squares, degree 3 = SINDy (STLSQ)
-  constructor(degree, sys = POLE_SYS) { this.degree = degree; this.sys = sys; this.terms = monomials(sys.nIn, degree, degree > 1 ? sys.skip : []); }
+  // implicit = true: SINDy with the mass matrix on the input side (port of DynSINDyImplicit):
+  // each output is also regressed on dv_j and c·dv_j (the two velocity changes, c = sys.implicit
+  // multiplier feature), and prediction solves the resulting 2x2 system M(c) dv = rhs.
+  constructor(degree, sys = POLE_SYS, implicit = false) {
+    this.degree = degree; this.sys = sys; this.imp = implicit && sys.implicit;
+    this.terms = monomials(sys.nIn, degree, degree > 1 ? sys.skip : []);
+  }
   fit(S, U, S1, threshold = 0.01, rounds = 8) {
-    const t0 = performance.now(), N = U.length;
-    const sys = this.sys, F = S.map((s, i) => sys.feat(s, U[i])), D = S.map((s, i) => sys.delta(s, S1[i]));
+    const t0 = performance.now(), sys = this.sys, nL = this.terms.length;
+    const F = S.map((s, i) => sys.feat(s, U[i])), D = S.map((s, i) => sys.delta(s, S1[i]));
     const stat = (rows, j) => { let m = 0; rows.forEach((r) => (m += r[j])); m /= rows.length;
       let v = 0; rows.forEach((r) => (v += (r[j] - m) ** 2)); return [m, Math.sqrt(v / Math.max(1, rows.length - 1)) + 1e-6]; };
     this.inS = [...Array(sys.nIn).keys()].map((j) => stat(F, j)); this.outS = [...Array(sys.nOut).keys()].map((j) => stat(D, j));
-    const Phi = F.map((f) => this.lib(f));
-    const all = this.terms.map((_, i) => i);
+    const Yn = D.map((d) => d.map((v, j) => (v - this.outS[j][0]) / this.outS[j][1]));
+    let Phi = F.map((f) => this.lib(f));
+    if (this.imp) {
+      const [[v1, v2], m] = this.imp;
+      Phi = Phi.map((row, n) => { const c = this.z(F[n])[m], a = Yn[n][v1], b = Yn[n][v2]; return row.concat([a, b, c * a, c * b]); });
+    }
     this.coef = [];
     for (let j = 0; j < sys.nOut; j++) {
-      const y = D.map((d) => (d[j] - this.outS[j][0]) / this.outS[j][1]);
-      let c = lstsq(Phi, y, all, 1e-6), cols = all;
+      const y = Yn.map((d) => d[j]);
+      let all = Phi[0].map((_, i) => i);
+      if (this.imp) { const self = this.imp[0].indexOf(j); if (self >= 0) all = all.filter((i) => i !== nL + self); }   // not dv_j itself
+      let c = new Array(Phi[0].length).fill(0), sol = lstsq(Phi, y, all, 1e-6);
+      all.forEach((i, a) => (c[i] = sol[a]));
       if (this.degree > 1) for (let r = 0; r < rounds; r++) {
-        cols = all.filter((i) => Math.abs(c[i]) >= threshold);
-        const sol = cols.length ? lstsq(Phi, y, cols, 1e-6) : [];
-        c = new Array(all.length).fill(0); cols.forEach((i, a) => (c[i] = sol[a]));
+        const cols = all.filter((i) => Math.abs(c[i]) >= threshold);
+        sol = cols.length ? lstsq(Phi, y, cols, 1e-6) : [];
+        c = new Array(Phi[0].length).fill(0); cols.forEach((i, a) => (c[i] = sol[a]));
       }
       this.coef.push(Float64Array.from(c));
     }
+    if (this.imp && !this.massOk()) { this.imp = false; return this.fit(S, U, S1, threshold, rounds); }   // fall back to plain SINDy
     this.fitMs = performance.now() - t0;
     this.kept = this.coef.reduce((a, c) => a + c.filter((v) => v !== 0).length, 0);
+    this.nTerms = this.coef.reduce((a, c) => a + c.length, 0) - (this.imp ? 2 : 0);
     return this;
   }
-  lib(f) {
-    const z = f.map((v, j) => (v - this.inS[j][0]) / this.inS[j][1]);
-    return this.terms.map((t) => t.reduce((p, i) => p * z[i], 1));
+  massOk() {     // a mass matrix is invertible at every configuration (multiplier over [-1, 1]), not only in the data
+    const [[v1, v2], m] = this.imp, nL = this.terms.length, dets = [];
+    for (let k = 0; k <= 40; k++) {
+      const c = (-1 + k / 20 - this.inS[m][0]) / this.inS[m][1];
+      const h = (mm, j) => this.coef[j][nL + mm] + c * this.coef[j][nL + 2 + mm];
+      dets.push((1 - h(0, v1)) * (1 - h(1, v2)) - h(1, v1) * h(0, v2));
+    }
+    const lo = Math.min(...dets), hi = Math.max(...dets);
+    return lo > 0 && lo >= 0.05 * hi;
   }
+  z(f) { return f.map((v, j) => (v - this.inS[j][0]) / this.inS[j][1]); }
+  lib(f) { const z = this.z(f); return this.terms.map((t) => t.reduce((p, i) => p * z[i], 1)); }
   predict(s, u) {
-    const phi = this.lib(this.sys.feat(s, u)), n = this.sys.nOut, d = new Array(n);
-    for (let j = 0; j < n; j++) { let v = 0; const c = this.coef[j]; for (let i = 0; i < c.length; i++) if (c[i]) v += c[i] * phi[i]; d[j] = Math.max(-20, Math.min(20, v)) * this.outS[j][1] + this.outS[j][0]; }
+    const f = this.sys.feat(s, u), phi = this.lib(f), n = this.sys.nOut, nL = this.terms.length, r = new Array(n);
+    for (let j = 0; j < n; j++) { let v = 0; const c = this.coef[j]; for (let i = 0; i < nL; i++) if (c[i]) v += c[i] * phi[i]; r[j] = v; }
+    if (this.imp) {
+      const [[v1, v2], m] = this.imp, c = this.z(f)[m];
+      const h = (mm, k) => this.coef[k][nL + mm] + c * this.coef[k][nL + 2 + mm];     // dv_mm's weight in output k
+      const a11 = 1 - h(0, v1), a12 = -h(1, v1), a21 = -h(0, v2), a22 = 1 - h(1, v2);
+      let det = a11 * a22 - a12 * a21; if (Math.abs(det) < 1e-3) det = det < 0 ? -1e-3 : 1e-3;
+      const d1 = (a22 * r[v1] - a12 * r[v2]) / det, d2 = (a11 * r[v2] - a21 * r[v1]) / det;
+      for (let k = 0; k < n; k++) r[k] += h(0, k) * d1 + h(1, k) * d2;
+      r[v1] = d1; r[v2] = d2;
+    }
+    const d = r.map((v, j) => Math.max(-20, Math.min(20, v)) * this.outS[j][1] + this.outS[j][0]);
     return this.sys.apply(s, d);
   }
   equation(j = 3, top = 5) {
-    const c = this.coef[j], idx = [...c.keys()].filter((i) => c[i]).sort((a, b) => Math.abs(c[b]) - Math.abs(c[a]));
+    const c = this.coef[j], nL = this.terms.length, idx = [...c.keys()].filter((i) => c[i] && i < nL).sort((a, b) => Math.abs(c[b]) - Math.abs(c[a]));
     const term = (t) => t.length ? t.map((i) => this.sys.featNames[i]).join("·") : "1";
     const parts = idx.slice(0, top).map((i) => `${c[i] < 0 ? "−" : "+"} ${Math.abs(c[i]).toFixed(2)}·${term(this.terms[i])}`);
-    return `${this.sys.outNames[j]} ∝ ${parts.join(" ").replace(/^\+ /, "")}${idx.length > top ? ` … (${idx.length} terms)` : ""}`;
+    let lhs = this.sys.outNames[j];
+    if (this.imp && this.imp[0].includes(j)) {      // move the implicit terms back to the left: M(c)·dv = rhs
+      const [vs, m] = this.imp, cn = this.sys.featNames[m], bits = [];
+      vs.forEach((v, mm) => {
+        const a = v === j ? 1 : -c[nL + mm], b = -c[nL + 2 + mm];
+        if (Math.abs(a) < 1e-9 && Math.abs(b) < 1e-9) return;
+        const coef = Math.abs(b) < 1e-9 ? `${a.toFixed(2)}` : `(${a.toFixed(2)} ${b < 0 ? "−" : "+"} ${Math.abs(b).toFixed(2)}·${cn})`;
+        bits.push(`${coef}·${this.sys.outNames[v]}`);
+      });
+      lhs = bits.join(" + ").replace(/\+ -/g, "− ");
+    }
+    return `${lhs} ∝ ${parts.join(" ").replace(/^\+ /, "")}${idx.length > top ? ` … (${idx.length} terms)` : ""}`;
   }
 }
 

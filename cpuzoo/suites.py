@@ -17,7 +17,7 @@ def _runs(task, models, budget, **kw):
     return [dict(task=task, model=m, budget=budget, **kw) for m in models]
 
 
-DYN = ["dyn_linear", "dyn_sindy", "dyn_mlp", "dyn_ensemble"]
+DYN = ["dyn_linear", "dyn_sindy", "dyn_sindy_implicit", "dyn_mlp", "dyn_ensemble"]
 
 SUITES = {
     # seconds-long sanity check on procedural data (no downloads) -- used by CI

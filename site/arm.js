@@ -26,7 +26,7 @@ function armCost(s, u0, u1, tx, ty) {
   const [hx, hy] = armHand(s), dx = hx - tx, dy = hy - ty;
   return 10 * (dx * dx + dy * dy) + 0.01 * (s[2] * s[2] + s[3] * s[3]) + 0.01 * (u0 * u0 + u1 * u1);
 }
-const ARM_SYS = { nIn: 8, nOut: 4, skip: [0, 1],
+const ARM_SYS = { nIn: 8, nOut: 4, skip: [0, 1], implicit: [[2, 3], 3],   // M(cos q2)·Δq̇ = poly
   feat: (s, u) => [Math.sin(s[0]), Math.cos(s[0]), Math.sin(s[1]), Math.cos(s[1]), s[2], s[3], u[0], u[1]],
   delta: (s, s1) => [wrap(s1[0] - s[0]), wrap(s1[1] - s[1]), s1[2] - s[2], s1[3] - s[3]],
   apply: (s, d) => [wrap(s[0] + d[0]), wrap(s[1] + d[1]), clampV(s[2] + d[2], 50), clampV(s[3] + d[3], 50)],
@@ -178,13 +178,14 @@ async function initArm() {
   function stop() { loopId++; A.mode = "idle"; A.imagined = []; draw(); refresh(); }
   function learn() {
     const { S, U, S1 } = A.data;
+    const m = (A.models.sindy_mass = new PolyModel(3, ARM_SYS, true).fit(S, U, S1, 0.01));
     A.models.sindy = new PolyModel(3, ARM_SYS).fit(S, U, S1, 0.05);   // sparser than the pole: see results/sindy_threshold
     A.models.linear = new PolyModel(1, ARM_SYS).fit(S, U, S1);
-    ["sindy", "linear"].forEach((k) => (sel.querySelector(`[value="${k}"]`).disabled = false));
-    if (sel.value === "true") sel.value = "sindy";
-    $("#armEq").textContent = A.models.sindy.equation(3);
-    status(`Learned from ${S.length} transitions in ${A.models.sindy.fitMs.toFixed(0)} ms (${A.models.sindy.kept} of ` +
-      `${A.models.sindy.terms.length * 4} terms kept). Press “Reach”, then drag the target around.`);
+    ["sindy_mass", "sindy", "linear"].forEach((k) => (sel.querySelector(`[value="${k}"]`).disabled = false));
+    if (sel.value === "true") sel.value = "sindy_mass";
+    $("#armEq").textContent = m.equation(3);
+    status(`Learned from ${S.length} transitions in ${m.fitMs.toFixed(0)} ms (${m.kept} of ` +
+      `${m.nTerms} terms kept). Press “Reach”, then drag the target around.`);
     refresh(); stats();
   }
   function newTarget() {

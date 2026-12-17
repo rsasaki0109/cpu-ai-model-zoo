@@ -9,6 +9,12 @@ not a luxury on a CPU: it decides whether planning runs in real time.
   cannot represent the nonlinear swing.
 * ``dyn_sindy``    : sparse regression over a library of polynomial terms up to degree 3
   (SINDy, Brunton et al. 2016): closed form, no backprop, an interpretable equation.
+* ``dyn_sindy_implicit`` : SINDy with the rigid-body structure built in. A robot's equations
+  of motion are ``M(q) dv = f(q, v, u)``: the accelerations come out *divided* by a mass-matrix
+  determinant, which no polynomial library represents. Moving the mass-matrix terms to the
+  regression's input side (``dv_j`` and ``cos q * dv_j``) makes the model linear in its
+  coefficients again; prediction solves a 2x2 linear system per call (implicit SINDy, Mangan et
+  al. 2016; SINDy-PI, Kaheman et al. 2020).
 * ``dyn_mlp``      : 3x128 MLP trained on multi-step rollouts (MBPO / PETS-style dynamics net).
 * ``dyn_ensemble`` : 5 smaller MLPs averaged (PETS). Costs 5x per call.
 """
@@ -177,6 +183,84 @@ class DynSINDy(DynLinear):
         return coef
 
 
+class DynSINDyImplicit(DynSINDy):
+    """SINDy for ``M(c) dv = f(x)`` where the mass matrix is affine in one feature ``c``.
+
+    Every output ``k`` is regressed on the polynomial library *plus* the implicit terms
+    ``dv_j`` and ``c * dv_j`` for the velocity outputs ``j`` (excluding ``dv_k`` itself), all
+    in normalised units. At prediction time the velocity rows form
+    ``(I - A - c B) dv = Theta Xi_v``, solved in closed form (2x2), then the other outputs
+    follow explicitly. Sparsified by the same thresholded least squares."""
+
+    def __init__(self, spec, degree=3, threshold=0.01, ridge=1e-6, rounds=8):
+        super().__init__(spec, degree, threshold, ridge, rounds)
+        vel, mult = self.sys.implicit
+        assert len(vel) == 2, "closed-form solve written for two coupled velocities"
+        self.vel, self.mult = list(vel), mult
+        n_lib = len(self.lib.terms)
+        self.register_buffer("coef", torch.zeros(n_lib, self.sys.n_out))
+        self.register_buffer("A", torch.zeros(2, self.sys.n_out))    # coefficient of dv_j  in output k
+        self.register_buffer("B", torch.zeros(2, self.sys.n_out))    # coefficient of c*dv_j in output k
+
+    def _implicit_terms(self, c, dv):
+        return torch.cat([dv, c[:, None] * dv], -1)                    # (N, 4): dv_1, dv_2, c dv_1, c dv_2
+
+    @torch.no_grad()
+    def fit(self, task, recipe, budget_s):
+        t0 = time.perf_counter()
+        s, u, s1 = task.transitions()
+        f_n = (self.sys.features(s, u) - self.in_mean) / self.in_std
+        Phi = self.lib(f_n).double()
+        Y = ((self.sys.delta(s, s1) - self.out_mean) / self.out_std).double()
+        imp = self._implicit_terms(f_n[:, self.mult].double(), Y[:, self.vel])
+        n_lib = Phi.shape[1]
+        coef = torch.zeros(n_lib, Y.shape[1], dtype=torch.float64)
+        A = torch.zeros(2, Y.shape[1], dtype=torch.float64)
+        B = torch.zeros(2, Y.shape[1], dtype=torch.float64)
+        for k in range(Y.shape[1]):
+            cols = [i for i in range(4) if not (k in self.vel and i == self.vel.index(k))]   # not dv_k itself
+            c = self._solve(torch.cat([Phi, imp[:, cols]], -1), Y[:, k:k + 1])[:, 0]
+            coef[:, k] = c[:n_lib]
+            full = torch.zeros(4, dtype=torch.float64)
+            full[cols] = c[n_lib:]
+            A[:, k], B[:, k] = full[:2], full[2:]
+        # physics check: a mass matrix is invertible at *every* configuration, not only the ones in
+        # the data. If the learned one turns singular anywhere in the multiplier's physical range
+        # (e.g. cos theta in [-1, 1] when the pole never got above horizontal), the rational model
+        # has a pole there; fall back to plain (explicit) SINDy rather than plan through it.
+        lo, hi = self.sys.implicit_range
+        c = (torch.linspace(lo, hi, 41, dtype=torch.float64) - self.in_mean[self.mult]) / self.in_std[self.mult]
+        H = A[:, self.vel][None] + c[:, None, None] * B[:, self.vel][None]
+        det = (1 - H[:, 0, 0]) * (1 - H[:, 1, 1]) - H[:, 1, 0] * H[:, 0, 1]
+        self.fallback = bool(det.min() < 0.05 * det.max().clamp(min=0) or det.min() <= 0)   # scale-free: no near-zero
+        if self.fallback:
+            coef, A, B = DynSINDy._solve(self, Phi, Y), A * 0, B * 0
+        self.coef.copy_(coef.float()); self.A.copy_(A.float()); self.B.copy_(B.float())
+        return {"steps": 1, "samples": len(s), "fit_time_s": time.perf_counter() - t0, "explicit_fallback": self.fallback,
+                "terms": int((self.coef != 0).sum() + (self.A != 0).sum() + (self.B != 0).sum())}
+
+    def predict_delta_n(self, f_n):
+        rhs = self.lib(f_n) @ self.coef                                 # (N, n_out)
+        c = f_n[..., self.mult]
+        (i, j) = self.vel
+        H = self.A[:, self.vel] + c[..., None, None] * self.B[:, self.vel]   # H[m, k]: dv_m in output k
+        # velocity rows: dv_k - sum_m H[m, k] dv_m = rhs_k  ->  M2 dv = rhs_v
+        a11, a12 = 1 - H[..., 0, 0], -H[..., 1, 0]
+        a21, a22 = -H[..., 0, 1], 1 - H[..., 1, 1]
+        det = a11 * a22 - a12 * a21
+        det = torch.where(det.abs() < 1e-3, torch.where(det < 0, -1e-3, 1e-3), det)   # never divide by ~0
+        r1, r2 = rhs[..., i], rhs[..., j]
+        dv1, dv2 = (a22 * r1 - a12 * r2) / det, (a11 * r2 - a21 * r1) / det
+        dv = torch.stack([dv1, dv2], -1)
+        out = rhs + dv @ self.A + (c[..., None] * dv) @ self.B          # explicit outputs (velocity rows overwritten)
+        out = out.clone()
+        out[..., i], out[..., j] = dv1, dv2
+        return out
+
+    def equation(self):
+        return {"terms": int((self.coef != 0).sum()), "implicit": int((self.A != 0).sum() + (self.B != 0).sum())}
+
+
 @register_model("dyn_linear", family="closed-form", kinds=DYN,
                 description="Linear least squares on (x, x_dot, sin, cos, theta_dot, u): closed form baseline")
 def dyn_linear(spec):
@@ -188,6 +272,13 @@ def dyn_linear(spec):
                 reference="Brunton, Proctor & Kutz 2016 (SINDy)", tags=("novel", "cpu-tuned"))
 def dyn_sindy(spec, degree=3, threshold=0.01):
     return DynSINDy(spec, degree, threshold)
+
+
+@register_model("dyn_sindy_implicit", family="closed-form", kinds=DYN,
+                description="SINDy with the mass matrix on the input side (M(cos q) dv = poly): rational dynamics, still linear least squares",
+                reference="Mangan et al. 2016 (implicit SINDy); Kaheman, Kutz & Brunton 2020 (SINDy-PI)", tags=("novel", "cpu-tuned"))
+def dyn_sindy_implicit(spec, degree=3, threshold=0.01):
+    return DynSINDyImplicit(spec, degree, threshold)
 
 
 @register_model("dyn_mlp", family="mlp", kinds=DYN,

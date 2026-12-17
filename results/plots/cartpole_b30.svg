@@ -66,6 +66,12 @@ latency bs1 1T: 0.07 ms
 params: 34,436
 train steps in budget: 5956.666666666667</title><circle class="d1" cx="325.9" cy="101.2" r="5"/><circle class="hit" cx="325.9" cy="101.2" r="12"/></g>
 <text class="lab" x="334.9" y="105.2" text-anchor="start">dyn_mlp</text>
+<g><title>dyn_sindy_implicit (closed-form)
+swingup_success: 1.0000
+latency bs1 1T: 0.09 ms
+params: 0
+train steps in budget: 1</title><circle class="d2" cx="450.0" cy="101.2" r="5"/><circle class="hit" cx="450.0" cy="101.2" r="12"/></g>
+<text class="lab" x="459.0" y="105.2" text-anchor="start">dyn_sindy_implicit</text>
 <g><title>dyn_ensemble (mlp)
 swingup_success: 1.0000
 latency bs1 1T: 0.14 ms

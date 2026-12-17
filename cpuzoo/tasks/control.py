@@ -48,6 +48,10 @@ class CartPoleSystem:
     """How a learned model sees the cart-pole: inputs, targets and how to apply a predicted change."""
     n_in, n_out, state_dim, action_dim = 6, 4, 4, 1
     lib_skip = (0,)                     # the cart position does not enter the dynamics
+    # rigid-body structure for implicit SINDy: the mass matrix couples the two accelerations
+    # (outputs 1, 3) through cos theta (feature 3): M(cos theta) dv = f(state, u)
+    implicit = ((1, 3), 3)
+    implicit_range = (-1.0, 1.0)        # cos theta over every pole angle
     features = staticmethod(features)
     delta = staticmethod(delta)
     apply = staticmethod(apply_delta)
@@ -143,6 +147,8 @@ class ArmSystem:
     """Planar 2-link arm: inputs (sin/cos of both joints, joint speeds, both torques)."""
     n_in, n_out, state_dim, action_dim = 8, 4, 4, 2
     lib_skip = (0, 1)                   # the shoulder angle does not enter the dynamics (symmetry)
+    implicit = ((2, 3), 3)              # M(cos q2) dw = f(state, u): joint speeds couple through cos q2
+    implicit_range = (-1.0, 1.0)
 
     @staticmethod
     def features(s, u):
