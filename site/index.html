@@ -297,7 +297,8 @@
           arrow), a force the model never saw. With <b>estimate the pull</b> on, the planner compares
           each step it predicted with what happened and adds the smoothed difference to its imagined
           futures (a disturbance observer, as in the drone demo); the solid arrow is the pull it
-          inferred from that, converted back to a force at the hand. In our tests of this page's code
+          inferred from that, converted back to a force at the hand. It also soaks up the model's own
+          errors, so it wobbles around the true pull (usually 0.8-1.1 N, sometimes more). In our tests of this page's code
           (10 s flail, 60 targets) the pull cut reaches from 60 to 30; the estimate brought them back to 54.</p>
       </div>
       <aside class="card side">
