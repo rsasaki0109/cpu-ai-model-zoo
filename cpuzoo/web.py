@@ -415,6 +415,14 @@ def export_lines(out: Path, budget: float):
         "line_hit": rec["score"], "metrics": rec["metrics"], "params": rec["params"], "steps": rec.get("steps"),
         "H": H, "W": W, "rows": list(ROWS), "hardware": rec.get("hardware", {}), "exported": time.strftime("%Y-%m-%d"),
     }
+    # the row scan as a baseline for the virtual robot: one tuned threshold
+    from .data import linetrack as T
+
+    classic = build_model("line_classic", task)
+    classic.fit(task, {}, 1)
+    meta["classic_k"] = float(classic.k)
+    meta["classic_laps"] = T.drive(classic, n_tracks=50, seed=70_000)["lap_success"]
+    meta["track"] = {k: getattr(T, k) for k in ("ARENA", "NEAR", "FAR", "TAN", "SPEED", "DT", "GAIN", "SEARCH", "LOST")}
     # a few test frames (uint8 gray, 60x80) to try without a camera
     meta["examples"] = [base64.b64encode(task.Xt[i, 0].contiguous().numpy().tobytes()).decode() for i in range(16)]
     (out / "lines.json").write_text(json.dumps(meta))

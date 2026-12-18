@@ -401,6 +401,37 @@
         <dl id="lineMeta" class="meta"><dt>Status</dt><dd>loading…</dd></dl>
       </aside>
     </div>
+    <div class="grid">
+      <div class="card main">
+        <h3>Virtual robot: drive on what the camera sees</h3>
+        <div class="robot-layout">
+          <canvas id="trackCv" width="480" height="480"></canvas>
+          <div class="robot-side">
+            <div class="robot-buttons">
+              <button id="trackGo" class="primary" disabled>Go</button>
+              <button id="trackNew" disabled>New track</button>
+            </div>
+            <select id="trackBrain" aria-label="what finds the line">
+              <option value="cnn" selected>CNN (trained on synthetic frames)</option>
+              <option value="classic">Row scan (no learning)</option>
+            </select>
+            <label class="note"><input type="checkbox" id="trackFast"> 3&times; speed</label>
+            <p class="note">Its camera (80&times;60):</p>
+            <canvas id="trackCam" width="160" height="120"></canvas>
+            <dl id="trackStats" class="meta"></dl>
+          </div>
+        </div>
+        <p class="status" id="trackStatus"></p>
+        <p class="note">Getting single frames right is not the same as driving. Here a robot (seen from
+          above, its camera's view of the floor in white) knows nothing but its camera: every 50 ms the floor
+          in front of it is rendered into an 80&times;60 frame with perspective, the same model as above finds
+          the line, and the steering rule from the bar above turns it. If no line is in view it stops and turns
+          toward where it last saw it. Every <b>New track</b> brings a new floor, tape, clutter and shadows.
+          <b>Drag on the floor</b> to lay your own tape (end near the start for a loop). In the benchmark
+          (50 random tracks, one lap each) the CNN completes <span id="trackCnnLaps">–</span> of laps and
+          the row scan <span id="trackClassicLaps">–</span>.</p>
+      </div>
+    </div>
   </section>
 
   <!-- ------------------------------------------------------------------ robot -->
@@ -526,6 +557,7 @@
 <script src="robot.js"></script>
 <script src="teach.js"></script>
 <script src="lines.js"></script>
+<script src="track.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

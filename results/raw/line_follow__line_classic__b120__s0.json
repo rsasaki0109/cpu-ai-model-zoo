@@ -13,22 +13,24 @@
   "line_hit": 0.4033333361148834,
   "presence_acc": 0.722000002861023,
   "x_err_px": 13.613984107971191,
-  "near_hit": 0.3644999861717224
+  "near_hit": 0.3644999861717224,
+  "lap_success": 0.9200000166893005,
+  "lap_progress": 0.9584344625473022
  },
  "params": 0,
  "model_size_mb": 3.814697265625e-06,
- "train_time_s": 0.05299689900039084,
+ "train_time_s": 0.04424252900025749,
  "steps": 1,
  "samples_per_s": null,
  "train_logs": {
   "steps": 1,
   "samples": 3000,
-  "train_time_s": 0.05299689900039084
+  "train_time_s": 0.04424252900025749
  },
  "history": [],
- "eval_time_s": 0.027444162999927357,
- "train_mem_mb": 110.375,
- "data_rss_mb": 329.3359375,
+ "eval_time_s": 7.773449409998648,
+ "train_mem_mb": 110.421875,
+ "data_rss_mb": 329.1953125,
  "recipe": {
   "optimizer": "adamw",
   "lr": 0.003,
@@ -41,8 +43,8 @@
  "hparams": {},
  "task_kwargs": {},
  "version": "0.1.0",
- "git": "61eed37",
- "timestamp": "2026-12-18T10:24:51+00:00",
+ "git": "8c3a22a",
+ "timestamp": "2026-12-18T11:18:07+00:00",
  "hardware": {
   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
   "arch": "x86_64",
@@ -63,8 +65,8 @@
   "platform": "Linux-6.18.44-fc-v2836-x86_64-with-glibc2.39"
  },
  "flops_per_sample": 0,
- "latency_bs1_1t_ms": 0.1840515001276799,
- "latency_bs1_ms": 0.19006750017069862,
- "throughput_bs64": 130011.40639534731,
- "infer_mem_mb": 0.36328125
+ "latency_bs1_1t_ms": 0.09442999999009771,
+ "latency_bs1_ms": 0.0989834998108563,
+ "throughput_bs64": 142984.00906670935,
+ "infer_mem_mb": 0.0
 }

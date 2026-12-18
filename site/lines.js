@@ -20,6 +20,7 @@ async function initLines() {
       ["Rows right (synthetic test)", `${Math.round(100 * L.meta.line_hit)}%`]]);
     status("Press “Use camera” and point the phone at a line on the floor or on paper (or try a sample frame).");
     $("#lineCam").disabled = false; $("#lineSample").disabled = false;
+    initTrack(L.sess, L.meta);
   } catch (e) { status("Could not load the model: " + e); return; }
 
   // ---- one frame: crop to 4:3, shrink to 80x60 gray, run, draw
@@ -149,4 +150,4 @@ async function initLines() {
   });
   ctx.fillStyle = getComputedStyle(document.body).getPropertyValue("--line"); ctx.fillRect(0, 0, cv.width, cv.height);
 }
-function stopLines() { if (lines && lines.stop) lines.stop(); }
+function stopLines() { if (lines && lines.stop) lines.stop(); stopTrack(); }

@@ -439,12 +439,12 @@ Each model is trained from scratch for the *same wall-clock budget* on the task,
 
 ![line_follow quality vs latency](results/plots/line_follow_b120.svg)
 
-| # | model | family | **line_hit** ↑ | line there or not | x error (px) | near row right | params | FLOPs | steps | train samples/s | train mem MB | lat bs1 1T ms | lat bs1 ms | thrpt bs64 /s | infer mem MB |
+| # | model | family | **line_hit** ↑ | laps driven | line there or not | x error (px) | params | FLOPs | steps | train samples/s | train mem MB | lat bs1 1T ms | lat bs1 ms | thrpt bs64 /s | infer mem MB |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | `line_cnn` | cnn | **0.9371** ± 0.0104 | 0.968 | 1.35 | 0.904 | 225K | 7.9M | 2,347 | 2,503 | 197 | 0.44 | 0.32 | 16,066 | 0 |
-| 2 | `line_cnn_s` | cnn | **0.9233** ± 0.0070 | 0.969 | 1.49 | 0.900 | 57K | 2.1M | 5,068 | 5,405 | 157 | 0.19 | 0.22 | 29,859 | 0 |
-| 3 | `line_mlp` | mlp | **0.8561** ± 0.0042 | 0.937 | 2.26 | 0.817 | 144K | 288K | 19,703 | 21,016 | 99 | 0.07 | 0.07 | 74,314 | 3 |
-| 4 | `line_classic` | classical | **0.4029** ± 0.0066 | 0.727 | 13.15 | 0.370 | 0 | - | 1 | - | 110 | 0.14 | 0.15 | 118,177 | 0 |
+| 1 | `line_cnn` | cnn | **0.9363** ± 0.0060 | 1.000 | 0.970 | 1.36 | 225K | 7.9M | 2,385 | 2,544 | 200 | 0.41 | 0.32 | 19,128 | 0 |
+| 2 | `line_cnn_s` | cnn | **0.9276** ± 0.0069 | 1.000 | 0.969 | 1.55 | 57K | 2.1M | 4,741 | 5,057 | 149 | 0.23 | 0.27 | 23,715 | 0 |
+| 3 | `line_mlp` | mlp | **0.8567** ± 0.0063 | 0.960 | 0.943 | 2.35 | 144K | 288K | 18,766 | 20,017 | 100 | 0.06 | 0.07 | 66,047 | 0 |
+| 4 | `line_classic` | classical | **0.4029** ± 0.0066 | 0.880 | 0.727 | 13.15 | 0 | - | 1 | - | 110 | 0.10 | 0.11 | 120,036 | 0 |
 
 ## LiDAR navigation in 200 unseen rooms with U-shaped traps (harder rooms; same models and metric as lidar_nav) - budget 120 s
 

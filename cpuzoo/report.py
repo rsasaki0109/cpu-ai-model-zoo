@@ -47,7 +47,7 @@ SECONDARY = {
     "quad": [("final_dist_cm", "final dist (cm)", 2), ("crash_rate", "crash", 3),
              ("hover_success_observer", "success + wind estimate", 3),
              ("one_step_nmse", "1-step NMSE", 4), ("rollout25_pos_cm", "25-step pos err (cm)", 2)],
-    "line": [("presence_acc", "line there or not", 3), ("x_err_px", "x error (px)", 2), ("near_hit", "near row right", 3)],
+    "line": [("lap_success", "laps driven", 3), ("presence_acc", "line there or not", 3), ("x_err_px", "x error (px)", 2)],
     "navigation": [("crash_rate", "crash", 3), ("timeout_rate", "timeout", 3), ("steps_to_goal", "steps to goal", 1),
                    ("expert_agreement", "expert agreement", 3),
                    ("nav_success_shielded", "success + safety filter", 3), ("crash_rate_shielded", "crash + filter", 3)],

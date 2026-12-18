@@ -192,3 +192,23 @@ def test_line_frames_labels_and_models():
         m = build_model(name, t)
         out = m(img)
         assert out.shape == (64, 6) and (out[:, 3:].abs() <= 1.06).all()
+
+
+def test_line_track_closed_loop():
+    from cpuzoo.data import linetrack as T
+    from cpuzoo.models.line import LineClassic
+
+    g = torch.Generator().manual_seed(0)
+    curves, polar = T.track_curves(2, g)
+    maps = T.floors(2, g, polar)
+    assert maps.shape == (2, T.M, T.M)
+    pos = curves[:, 0]
+    d = curves[:, 1] - curves[:, 0]
+    img = T.render(maps, pos, torch.atan2(d[:, 1], d[:, 0]), g)
+    assert img.shape == (2, 1, 60, 80)
+    # at the start the tape runs up the middle of the bottom row
+    assert ((img[:, 0, -3:, 35:50].mean((1, 2)) - img[:, 0, -3:, :10].mean((1, 2))).abs() > 0.1).all()
+    m = LineClassic()
+    m.k.fill_(1.25)
+    r = T.drive(m, n_tracks=3, seed=1, seconds=3.0)
+    assert 0 < r["lap_progress"] <= 1

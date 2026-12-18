@@ -4,7 +4,9 @@ Synthetic, domain-randomized grayscale frames (``cpuzoo.data.lines``), 60 x 80. 
 image ``(B, 1, 60, 80)`` in [0, 1] to ``(B, 6)``: three visibility logits (near, middle, far)
 then three x positions in [-1, 1]. Primary metric ``line_hit``: the share of rows where the
 model is right about whether the line is there and, if it is, places it within 4 px (5% of
-the width). Also: presence accuracy, x error in pixels on rows that have the line.
+the width). Also: presence accuracy, x error in pixels on rows that have the line, and the
+closed-loop test (``cpuzoo.data.linetrack``): share of 50 random taped tracks on which a robot
+steering by the model's detections, seeing only its rendered camera view, drives a full lap.
 """
 from __future__ import annotations
 
@@ -12,6 +14,7 @@ import torch
 import torch.nn.functional as F
 
 from ..data.lines import H, W, generate
+from ..data.linetrack import drive
 from ..registry import register_task
 from ..utils import data_root
 from .base import Task
@@ -87,7 +90,11 @@ class LineFollow(Task):
         if hasattr(model, "eval"):
             model.eval()
         outs = [model(self.Xt[k:k + 500].float() / 255) for k in range(0, self.Xt.shape[0], 500)]
-        return line_metrics(torch.cat(outs), self.xt, self.vt)
+        r = line_metrics(torch.cat(outs), self.xt, self.vt)
+        # closed loop: drive laps of random taped tracks with only the rendered camera view
+        r.update(drive(model, n_tracks=self.kwargs.get("n_tracks", 50), seed=70_000 + self.seed,
+                       seconds=self.kwargs.get("drive_s", 40.0)))
+        return r
 
     def example_input(self, batch_size):
         return (self.Xt[:batch_size].float() / 255,)
