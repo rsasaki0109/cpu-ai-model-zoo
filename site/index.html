@@ -415,6 +415,7 @@
             <select id="trackBrain" aria-label="what finds the line">
               <option value="cnn" selected>CNN (trained on synthetic frames)</option>
               <option value="classic">Row scan (no learning)</option>
+              <option value="e2e">Learned steering (imitates an expert, no rules)</option>
             </select>
             <label class="note"><input type="checkbox" id="trackBridge" checked> <b>bridge gaps</b> (drive on for 0.5 s, steer by the far row)</label>
             <label class="note"><input type="checkbox" id="trackFast"> 3&times; speed</label>
@@ -439,6 +440,14 @@
           <i>goes</i>, not where the paint is. On 50 hard tracks this model completes
           <span id="trackHardBasic">–</span> of laps with the plain rule and <span id="trackHardBridge">–</span>
           bridging gaps. Untick it and watch what happens at a gap.</p>
+        <p class="note"><b>Learned steering</b> has no rules at all: a CNN of the same size maps the camera frame
+          straight to the steering. It was trained for 2 minutes by imitation: an expert that knows the track
+          (it steers toward the tape 15 cm ahead) drove 80 hard tracks with random wobbles added, and every frame
+          was labelled with the expert's steering. It crosses gaps without being told how, and completes
+          <span id="trackE2eLaps">–</span> of the 50 hard benchmark laps. It also held up better than the detector
+          + rule when the world changed (more noise, higher speed, wider or dashed tape), though a checkerboard
+          floor defeats both. The catch: it learned in this simulator only, while the detector above was
+          trained to transfer to real cameras.</p>
       </div>
     </div>
   </section>

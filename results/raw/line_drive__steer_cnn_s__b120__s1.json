@@ -1,0 +1,128 @@
+{
+ "task": "line_drive",
+ "model": "steer_cnn_s",
+ "family": "cnn",
+ "tags": [],
+ "budget_s": 120.0,
+ "seed": 1,
+ "threads": 4,
+ "metric": "lap_hard",
+ "higher_is_better": true,
+ "score": 1.0,
+ "metrics": {
+  "steer_mae": 0.030266014859080315,
+  "lap_hard": 1.0,
+  "lap_easy": 1.0
+ },
+ "params": 56313,
+ "model_size_mb": 0.21551895141601562,
+ "train_time_s": 120.00650762400028,
+ "steps": 3222,
+ "samples_per_s": 6873.227263510838,
+ "train_logs": {
+  "train_time_s": 120.00650762400028,
+  "steps": 3222,
+  "samples": 824832,
+  "samples_per_s": 6873.227263510838,
+  "final_train_loss": 0.005670383282076874,
+  "train_peak_rss_mb": 680.19140625
+ },
+ "history": [
+  {
+   "t": 10.01,
+   "step": 310,
+   "loss": 0.01382
+  },
+  {
+   "t": 20.02,
+   "step": 614,
+   "loss": 0.01145
+  },
+  {
+   "t": 30.03,
+   "step": 918,
+   "loss": 0.01214
+  },
+  {
+   "t": 40.05,
+   "step": 1222,
+   "loss": 0.0117
+  },
+  {
+   "t": 50.07,
+   "step": 1489,
+   "loss": 0.00889
+  },
+  {
+   "t": 60.11,
+   "step": 1760,
+   "loss": 0.01165
+  },
+  {
+   "t": 70.13,
+   "step": 2022,
+   "loss": 0.00865
+  },
+  {
+   "t": 80.13,
+   "step": 2254,
+   "loss": 0.00999
+  },
+  {
+   "t": 90.16,
+   "step": 2511,
+   "loss": 0.00648
+  },
+  {
+   "t": 100.18,
+   "step": 2752,
+   "loss": 0.00685
+  },
+  {
+   "t": 110.22,
+   "step": 2987,
+   "loss": 0.00796
+  }
+ ],
+ "eval_time_s": 26.68472201199984,
+ "train_mem_mb": 203.0390625,
+ "data_rss_mb": 477.15234375,
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.002,
+  "weight_decay": 0.0001,
+  "batch_size": 256,
+  "warmup": 0.03,
+  "grad_clip": 1.0,
+  "seed": 1
+ },
+ "hparams": {},
+ "task_kwargs": {},
+ "version": "0.1.0",
+ "git": "eac9b6b",
+ "timestamp": "2026-12-18T18:56:16+00:00",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "arch": "x86_64",
+  "isa": [
+   "avx2",
+   "fma",
+   "avx512f",
+   "avx512_vnni",
+   "avx_vnni",
+   "avx512_bf16",
+   "amx_tile"
+  ],
+  "logical_cores": 4,
+  "torch_threads": 4,
+  "mem_gb": 15.7,
+  "python": "3.13.18",
+  "torch": "2.15.0+cpu",
+  "platform": "Linux-6.18.44-fc-v2836-x86_64-with-glibc2.39"
+ },
+ "flops_per_sample": 2051968,
+ "latency_bs1_1t_ms": 0.5253270001048804,
+ "latency_bs1_ms": 0.4085539999323373,
+ "throughput_bs64": 19433.94387387838,
+ "infer_mem_mb": 0.0703125
+}

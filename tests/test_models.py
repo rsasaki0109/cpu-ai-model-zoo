@@ -17,6 +17,7 @@ TASK_FOR_KIND = {
     "dynamics": ("cartpole", {"n_train": 16, "n_val": 8, "n_episodes": 2}),
     "navigation": ("lidar_nav", {"n_train": 16, "steps": 20, "n_eval": 4}),
     "line": ("line_follow", {"n_train": 256, "n_test": 64, "n_tracks": 2, "drive_s": 1.0}),
+    "steer": ("line_drive", {"n_train": 2, "n_val": 1, "n_tracks": 2, "drive_s": 1.0}),
 }
 _TASKS = {}
 

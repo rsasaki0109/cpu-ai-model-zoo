@@ -42,6 +42,7 @@ DEMOS = {
     "drone": dict(task="quad_hover", model="dyn_mlp", budget=60),
     "robot": dict(task="lidar_nav", model="bc_gru_dagger,bc_cnn_dagger,bc_mlp_dagger", budget=120),
     "lines": dict(task="line_follow", model="line_cnn", budget=120),
+    "steer": dict(task="line_drive", model="steer_cnn", budget=120),
 }
 
 
@@ -429,9 +430,19 @@ def export_lines(out: Path, budget: float):
     return meta
 
 
+def export_steer(out: Path, budget: float):
+    task, model, rec = _train("steer", budget)
+    _export(model, task.example_input(1)[0], None, out / "steer.onnx")
+    meta = {"model": DEMOS["steer"]["model"], "task": "line_drive", "budget_s": budget, "lap_hard": rec["score"],
+            "metrics": rec["metrics"], "params": rec["params"], "steps": rec.get("steps"),
+            "hardware": rec.get("hardware", {}), "exported": time.strftime("%Y-%m-%d")}
+    (out / "steer.json").write_text(json.dumps(meta))
+    return meta
+
+
 EXPORTERS = {"digits": export_digits, "photos": export_photos, "world": export_world, "adder": export_adder,
              "story": export_story, "story_rnn": export_story_rnn, "pole": export_pole, "arm": export_arm, "drone": export_drone, "robot": export_robot,
-             "lines": export_lines}
+             "lines": export_lines, "steer": export_steer}
 
 
 def export_web(out="site/models", only=None, budgets=None):
@@ -445,6 +456,6 @@ def export_web(out="site/models", only=None, budgets=None):
     for k, m in done.items():
         f = out / f"{k}.onnx"
         size = (f if f.exists() else next(out.glob(f"{k}_*.onnx"))).stat().st_size / 1e6
-        score = next(m[key] for key in ("val_bpc", "accuracy", "pos_acc", "acc_ood", "swingup_success", "reach_success", "hover_success", "nav_success", "line_hit") if key in m)
+        score = next(m[key] for key in ("val_bpc", "accuracy", "pos_acc", "acc_ood", "swingup_success", "reach_success", "hover_success", "nav_success", "line_hit", "lap_hard") if key in m)
         print(f"{k}: {m['model']} on {m['task']} ({m['budget_s']:.0f} s) -> {score:.4f}, {size:.1f} MB")
     return done

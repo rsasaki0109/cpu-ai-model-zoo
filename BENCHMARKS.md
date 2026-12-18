@@ -446,6 +446,16 @@ Each model is trained from scratch for the *same wall-clock budget* on the task,
 | 3 | `line_mlp` | mlp | **0.8152** ± 0.0083 | 1.000 | 0.880 | 0.980 | 2.79 | 144K | 288K | 21,473 | 22,904 | 100 | 0.07 | 0.07 | 71,469 | 0 |
 | 4 | `line_classic` | classical | **0.3708** ± 0.0078 | 0.880 | 0.620 | 0.620 | 15.05 | 0 | - | 1 | - | 73 | 0.09 | 0.12 | 110,778 | 0 |
 
+## End-to-end line following: camera frame -> steering, imitating a track-aware expert on hard tracks; share of 50 hard tracks lapped - budget 120 s
+
+![line_drive quality vs latency](results/plots/line_drive_b120.svg)
+
+| # | model | family | **lap_hard** ↑ | easy laps | steering error | params | FLOPs | steps | train samples/s | train mem MB | lat bs1 1T ms | lat bs1 ms | thrpt bs64 /s | infer mem MB |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | `steer_cnn_s` | cnn | **1.0000** ± 0.0000 | 1.000 | 0.029 | 56K | 2.1M | 3,351 | 7,147 | 201 | 0.36 | 0.30 | 24,267 | 0 |
+| 2 | `steer_gru` | rnn | **1.0000** ± 0.0000 | 1.000 | 0.027 | 81K | 2.1M | 2,577 | 5,496 | 216 | 0.40 | 0.35 | 22,791 | 0 |
+| 3 | `steer_cnn` | cnn | **0.9867** ± 0.0115 | 1.000 | 0.029 | 224K | 7.9M | 1,678 | 3,578 | 286 | 0.44 | 0.36 | 16,947 | 0 |
+
 ## LiDAR navigation in 200 unseen rooms with U-shaped traps (harder rooms; same models and metric as lidar_nav) - budget 120 s
 
 ![lidar_nav_traps quality vs latency](results/plots/lidar_nav_traps_b120.svg)

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" role="img" aria-label="End-to-end line following: camera frame -&gt; steering, imitating a track-aware expert on hard tracks; share of 50 hard tracks lapped - 120 s training budget">
+
+<style>
+  .viz { --surface:#ffffff; --ink:#191919; --ink2:#666666; --grid:#e7e7e7; --axis:#c2c2c2;
+         --s1:#257de0; --s2:#f47230; font-family: system-ui,-apple-system,"Segoe UI",sans-serif; }
+  @media (prefers-color-scheme: dark) {
+    .viz { --surface:#191919; --ink:#efefef; --ink2:#9c9c9c; --grid:#303030; --axis:#474747;
+           --s1:#338ced; --s2:#e76624; }
+  }
+  .bg { fill: var(--surface); }
+  .title { fill: var(--ink); font-size: 15px; font-weight: 600; }
+  .sub, .tick, .axt, .leg { fill: var(--ink2); font-size: 11px; }
+  .axt { font-size: 12px; }
+  .lab { fill: var(--ink); font-size: 11px; }
+  .grid { stroke: var(--grid); stroke-width: 1; }
+  .axis { stroke: var(--axis); stroke-width: 1; }
+  .front { stroke: var(--ink2); stroke-width: 2; fill: none; stroke-dasharray: 4 4; opacity: .6; }
+  .d1 { fill: var(--s1); stroke: var(--surface); stroke-width: 2; }
+  .d2 { fill: var(--s2); stroke: var(--surface); stroke-width: 2; }
+  .hit { fill: transparent; }
+</style>
+
+<g class="viz">
+<rect class="bg" width="760" height="440" rx="8"/>
+<text class="title" x="64" y="24">End-to-end line following: camera frame -&gt; steering, imitating a track-aware expert on hard tracks; share of 50 hard tracks lapped - 120 s training budget</text>
+<text class="sub" x="64" y="42">lap_hard (higher is better) vs. inference latency - dashed line = Pareto frontier</text>
+<line class="grid" x1="64" x2="736" y1="300.4" y2="300.4"/>
+<text class="tick" x="56" y="304.4" text-anchor="end">0.99</text>
+<line class="grid" x1="64" x2="736" y1="200.8" y2="200.8"/>
+<text class="tick" x="56" y="204.8" text-anchor="end">0.995</text>
+<line class="grid" x1="64" x2="736" y1="101.2" y2="101.2"/>
+<text class="tick" x="56" y="105.2" text-anchor="end">1</text>
+<line class="grid" x1="191.8" x2="191.8" y1="80" y2="388"/>
+<text class="tick" x="191.8" y="404" text-anchor="middle">0.3</text>
+<line class="grid" x1="569.1" x2="569.1" y1="80" y2="388"/>
+<text class="tick" x="569.1" y="404" text-anchor="middle">0.5</text>
+<line class="axis" x1="64" x2="736" y1="388" y2="388"/>
+<text class="axt" x="400.0" y="430" text-anchor="middle">batch-1 latency, 1 thread (ms, log scale)</text>
+<text class="axt" transform="translate(16 234.0) rotate(-90)" text-anchor="middle">lap_hard</text>
+<g><title>steer_cnn_s (cnn)
+lap_hard: 1.0000
+latency bs1 1T: 0.36 ms
+params: 56,313
+train steps in budget: 3350.6666666666665</title><circle class="d1" cx="319.1" cy="101.2" r="5"/><circle class="hit" cx="319.1" cy="101.2" r="12"/></g>
+<text class="lab" x="310.1" y="105.2" text-anchor="end">steer_cnn_s</text>
+<g><title>steer_gru (rnn)
+lap_hard: 1.0000
+latency bs1 1T: 0.40 ms
+params: 81,273
+train steps in budget: 2576.6666666666665</title><circle class="d1" cx="399.7" cy="101.2" r="5"/><circle class="hit" cx="399.7" cy="101.2" r="12"/></g>
+<text class="lab" x="408.7" y="105.2" text-anchor="start">steer_gru</text>
+<g><title>steer_cnn (cnn)
+lap_hard: 0.9867
+latency bs1 1T: 0.44 ms
+params: 224,497
+train steps in budget: 1677.6666666666667</title><circle class="d1" cx="480.9" cy="366.8" r="5"/><circle class="hit" cx="480.9" cy="366.8" r="12"/></g>
+<text class="lab" x="489.9" y="370.8" text-anchor="start">steer_cnn</text>
+<circle class="d1" cx="69" cy="58" r="5"/><text class="leg" x="79" y="62">established baseline</text>
+<circle class="d2" cx="219" cy="58" r="5"/><text class="leg" x="229" y="62">CPU-oriented / novel</text>
+</g></svg>

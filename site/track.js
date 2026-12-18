@@ -163,10 +163,15 @@ function initTrack(sess, meta) {
   async function control() {
     const img = renderCam();
     let o;
-    if (T.brain === "cnn") o = Array.from((await T.sess.run({ x: new ort.Tensor("float32", img, [1, 1, H, W]) })).y.data);
-    else o = rowScan(img);
-    T.img = img; T.out = o;
-    let s = steer(o);
+    let s;
+    if (T.brain === "e2e") {                            // learned steering: frame -> wheel, no rules
+      s = (await T.steerSess.run({ x: new ort.Tensor("float32", img, [1, 1, H, W]) })).y.data[0];
+      T.img = img; T.out = null; T.e2e = s;
+    } else {
+      const o = T.brain === "cnn" ? Array.from((await T.sess.run({ x: new ort.Tensor("float32", img, [1, 1, H, W]) })).y.data) : rowScan(img);
+      T.img = img; T.out = o;
+      s = steer(o);
+    }
     if (s !== null) { T.last = s >= 0 ? 1 : -1; T.lastSteer = s; T.unseen = 0; } else T.unseen += P.DT;
     T.coasting = s === null && T.bridge && T.unseen <= 0.5;
     if (T.coasting) s = T.lastSteer;                    // drive on across a gap
@@ -222,7 +227,12 @@ function initTrack(sess, meta) {
       const tmp = document.createElement("canvas"); tmp.width = W; tmp.height = H; tmp.getContext("2d").putImageData(id, 0, 0);
       cctx.imageSmoothingEnabled = false; cctx.drawImage(tmp, 0, 0, cam.width, cam.height);
       const o = T.out;
-      ROWS.forEach((rr, k) => {
+      if (!o) {                                         // end-to-end: just show the steering it chose
+        const cx = cam.width / 2, y = cam.height - 10;
+        cctx.fillStyle = "rgba(0,0,0,0.5)"; cctx.fillRect(cx - 60, y - 6, 120, 12);
+        cctx.fillStyle = css("--accent"); cctx.fillRect(Math.min(cx, cx + T.e2e * 58), y - 4, Math.abs(T.e2e * 58), 8);
+      }
+      if (o) ROWS.forEach((rr, k) => {
         if (o[k] <= 0) return;
         cctx.fillStyle = "#fff"; cctx.beginPath(); cctx.arc((o[3 + k] + 1) / 2 * cam.width, rr * cam.height, 6, 0, 7); cctx.fill();
         cctx.fillStyle = css("--accent"); cctx.beginPath(); cctx.arc((o[3 + k] + 1) / 2 * cam.width, rr * cam.height, 4, 0, 7); cctx.fill();
@@ -230,7 +240,7 @@ function initTrack(sess, meta) {
     }
     metaList($("#trackStats"), [["Laps", T.closed ? String(T.laps) : "–"],
       ["Driven", `${(Math.max(0, T.progress)).toFixed(1)} m (lap ${T.length.toFixed(1)} m)`],
-      ["Steering by", T.brain === "cnn" ? "CNN" : "row scan"],
+      ["Steering by", { cnn: "CNN + rule", classic: "row scan + rule", e2e: "learned steering" }[T.brain]],
       ["Line in view", T.out ? (T.coasting ? "no: driving on" : T.miss ? "no: searching" : "yes") : "–"]]);
   }
 
@@ -262,7 +272,15 @@ function initTrack(sess, meta) {
     T.run = true; $("#trackGo").textContent = "Stop";
     status("Driving on its camera only.");
   });
-  $("#trackBrain").addEventListener("change", (e) => (T.brain = e.target.value));
+  $("#trackBrain").addEventListener("change", async (e) => {
+    if (e.target.value === "e2e" && !T.steerSess) {
+      status("Loading the learned steering model…");
+      try { T.steerSess = await ort.InferenceSession.create("models/steer.onnx", { executionProviders: ["wasm"] }); status("Learned steering loaded."); }
+      catch (err) { status("Could not load the steering model: " + err); e.target.value = T.brain; return; }
+    }
+    T.brain = e.target.value;
+  });
+  fetch("models/steer.json").then((r) => r.json()).then((m) => { $("#trackE2eLaps").textContent = `${Math.round(100 * m.lap_hard)}%`; }).catch(() => {});
   T.speedSet = 1;
   $("#trackFast").addEventListener("change", (e) => (T.speedSet = e.target.checked ? 3 : 1));
   // draw your own tape: drag on the floor

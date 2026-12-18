@@ -267,6 +267,7 @@ const TASKS = {
   lidar_nav: ["LiDAR navigation", "200 unseen rooms, success rate (policy alone; see the README for the safety filter)", "acc"],
   lidar_nav_traps: ["LiDAR navigation, traps", "rooms with U-shaped pockets, success rate (policy alone)", "acc"],
   line_follow: ["Line following (camera)", "synthetic 80x60 frames, rows judged right (present? where within 4 px)", "acc"],
+  line_drive: ["Line following, learned steering", "camera frame to steering by imitation, laps on 50 hard tracks", "acc"],
 };
 
 let rows = [];

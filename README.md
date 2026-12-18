@@ -5,7 +5,7 @@ tells you which one to pick for your time budget.**
 
 [日本語版 README](README.ja.md) · **[Try it in your browser](https://rsasaki0109.github.io/cpu-ai-model-zoo/)**: race a GPT against Mamba (both trained
 for 30 minutes on a CPU) on writing a story, draw a digit, name a photo (CIFAR-10, 89% after 3 min), play inside a
-world model's dream (or let an AI pilot steer by its belief), watch a looped transformer add 16-digit numbers it was never trained on, let a cart-pole robot learn its own physics from 6 seconds of flailing and swing itself up (you can poke it), drag a target for a two-joint robot arm that learned its dynamics the same way (and pull its hand with a string), blow wind at a drone that learned to fly from 8 seconds of tumbling, draw a room for a LiDAR robot that learned to navigate by imitation (and switch its safety filter on and off, or train your own with behaviour cloning and DAgger in the browser), point your phone camera at a line on the floor and watch a CNN trained only on synthetic images find it in real time (or watch a virtual robot drive a track you draw on what its own camera sees), explore the leaderboard.
+world model's dream (or let an AI pilot steer by its belief), watch a looped transformer add 16-digit numbers it was never trained on, let a cart-pole robot learn its own physics from 6 seconds of flailing and swing itself up (you can poke it), drag a target for a two-joint robot arm that learned its dynamics the same way (and pull its hand with a string), blow wind at a drone that learned to fly from 8 seconds of tumbling, draw a room for a LiDAR robot that learned to navigate by imitation (and switch its safety filter on and off, or train your own with behaviour cloning and DAgger in the browser), point your phone camera at a line on the floor and watch a CNN trained only on synthetic images find it in real time (or watch a virtual robot drive a track you draw on what its own camera sees, with rules or with steering it learned by imitation), explore the leaderboard.
 The models run locally via onnxruntime-web; rebuild them with `cpuzoo export-web`.
 
 `cpu-model-zoo` collects models from many architecture families — CNNs, Vision
@@ -44,6 +44,7 @@ cpuzoo bench --suite smoke                               # 2-minute sanity check
 | **Robot arm: learned dynamics + MPC** — planar two-link arm reaching random targets, from 60K (`arm_reach`) or 400 (`arm_reach_few`) random transitions | same dynamics models | reach success (hand within 5 cm for the final 0.5 s) |
 | **Robot navigation: imitation** — `lidar_nav`: 32-beam LiDAR + goal direction → 5 motion primitives, 200 unseen rooms; `lidar_nav_traps`: the same in rooms with U-shaped pockets | `goal_greedy`, **`map_planner`**, `bc_mlp`, `bc_cnn`, `bc_gru`, `*_dagger` (each also reported behind a LiDAR safety filter) | success rate (goal reached, no collision) |
 | **Line following from a camera** — `line_follow`: synthetic, domain-randomized 60x80 grayscale frames → is the line in the near / middle / far row, and where (2,000 held-out frames) | `line_classic` (row scan), `line_mlp`, `line_cnn_s`, `line_cnn` | rows right (presence + within 4 px); laps driven on 50 rendered tracks |
+| **Line following, end to end** — `line_drive`: camera frame → steering, imitating a track-aware expert (DART noise) on 80 hard tracks; 50 hard test tracks | `steer_cnn_s`, `steer_cnn`, `steer_gru` | laps completed |
 
 Bold = CPU-oriented or recent architectures/methods that are the zoo's focus:
 
@@ -526,6 +527,24 @@ same robot trained in the browser). The summary, with six lessons, is in
    the driving that matters improved: the label decides what "accurate" means. The browser's
    *Hard track* button and *bridge gaps* switch show the failure (it turns round at a gap) and
    the fix.
+
+33. **Learned steering beats detector + rules, even when the world shifts.** `line_drive`
+   drops the hand-written steering rule: a CNN maps the frame straight to the steering,
+   trained for 120 s by imitation. An expert that knows the track (pure pursuit on the tape
+   15 cm ahead; 100% of laps everywhere) drives 80 hard tracks with smooth random noise
+   added (DART), and each frame is labelled with its steering. On the 50 hard tracks of
+   finding 32 (same floors, same seeds), 3 seeds: `steer_cnn` **99.3%**, `steer_cnn_s` 100%,
+   `steer_gru` 100% (detector + gap-bridging rule: 95-98%). Under six shifts it never saw
+   (`python -m cpuzoo.line_shift`; camera tilted up, 4x noise plus blur, 1.5x speed, 5 cm
+   tape, a checkerboard floor, dashed tape), averaged over shifts: row scan + rule 56.3%,
+   detector MLP / CNN + rule 81.3% / 79.4%, learned CNN **85.9%**, learned GRU **91.9%**. The
+   rule's weak spot was speed (81% at 1.5x: its fixed gains were tuned at one speed; learned
+   steering 95-99%); the learned CNN's was noise (82% against the detector's 88-90%), which
+   the GRU's memory smooths (93%). A 5 cm checkerboard floor defeats everything (23-62%)
+   although the expert laps it: no model saw strong straight edges on the floor. Caveat: the
+   learned steering was trained in this simulator only, while the detector was trained on
+   broadly randomized frames to transfer to a real camera (finding 30); the next question is
+   which of the two transfers to a phone.
 
 ## How the benchmark works
 

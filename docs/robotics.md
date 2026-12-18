@@ -34,6 +34,7 @@ Two ways to get a robot to do something, both cheap on a CPU:
 | LiDAR robot, rooms with traps | the same, with U-shaped pockets | nothing (maps as it drives) | own occupancy map + replanning 92.5% (learned + filter ≤ 84%, expert 94%) | – |
 | LiDAR robot, in the browser | the same, trained in JavaScript | 15 expert drives + 4 DAgger rounds | 82% (95% with the filter) | same tab, *Teach one here* |
 | Line follower's camera | is the line in the near / middle / far row, and where | 20K synthetic, domain-randomized frames, 2 min | CNN 93.7% of rows (row scan 40%); laps on rendered tracks: CNN 100%, row scan 89%; hard tracks with gaps: CNN 95% once trained on broken lines and coasting through gaps (10% without); 0.44 ms per frame | [Follow a line](https://rsasaki0109.github.io/cpu-ai-model-zoo/#lines) (phone camera) |
+| Line follower, learned steering | camera frame straight to steering, hard tracks | imitating a track-aware expert on 80 tracks, 2 min | 99-100% of hard laps; best under unseen shifts (GRU 92% mean) | [Follow a line](https://rsasaki0109.github.io/cpu-ai-model-zoo/#lines), *Learned steering* |
 
 ## Six lessons
 
