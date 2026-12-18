@@ -5,7 +5,7 @@ tells you which one to pick for your time budget.**
 
 [日本語版 README](README.ja.md) · **[Try it in your browser](https://rsasaki0109.github.io/cpu-ai-model-zoo/)**: race a GPT against Mamba (both trained
 for 30 minutes on a CPU) on writing a story, draw a digit, name a photo (CIFAR-10, 89% after 3 min), play inside a
-world model's dream (or let an AI pilot steer by its belief), watch a looped transformer add 16-digit numbers it was never trained on, let a cart-pole robot learn its own physics from 6 seconds of flailing and swing itself up (you can poke it), drag a target for a two-joint robot arm that learned its dynamics the same way (and pull its hand with a string), blow wind at a drone that learned to fly from 8 seconds of tumbling, draw a room for a LiDAR robot that learned to navigate by imitation (and switch its safety filter on and off, or train your own with behaviour cloning and DAgger in the browser), explore the leaderboard.
+world model's dream (or let an AI pilot steer by its belief), watch a looped transformer add 16-digit numbers it was never trained on, let a cart-pole robot learn its own physics from 6 seconds of flailing and swing itself up (you can poke it), drag a target for a two-joint robot arm that learned its dynamics the same way (and pull its hand with a string), blow wind at a drone that learned to fly from 8 seconds of tumbling, draw a room for a LiDAR robot that learned to navigate by imitation (and switch its safety filter on and off, or train your own with behaviour cloning and DAgger in the browser), point your phone camera at a line on the floor and watch a CNN trained only on synthetic images find it in real time, explore the leaderboard.
 The models run locally via onnxruntime-web; rebuild them with `cpuzoo export-web`.
 
 `cpu-model-zoo` collects models from many architecture families — CNNs, Vision
@@ -43,6 +43,7 @@ cpuzoo bench --suite smoke                               # 2-minute sanity check
 | **Drone: learned dynamics + MPC in wind** — planar quadrotor holding random targets while an unmodelled wind blows and a gust hits, from 60K (`quad_hover`) or 120 (`quad_hover_few`) transitions of tumbling in still air | same dynamics models | hover success (within 15 cm for the final 1 s, no crash) |
 | **Robot arm: learned dynamics + MPC** — planar two-link arm reaching random targets, from 60K (`arm_reach`) or 400 (`arm_reach_few`) random transitions | same dynamics models | reach success (hand within 5 cm for the final 0.5 s) |
 | **Robot navigation: imitation** — `lidar_nav`: 32-beam LiDAR + goal direction → 5 motion primitives, 200 unseen rooms; `lidar_nav_traps`: the same in rooms with U-shaped pockets | `goal_greedy`, **`map_planner`**, `bc_mlp`, `bc_cnn`, `bc_gru`, `*_dagger` (each also reported behind a LiDAR safety filter) | success rate (goal reached, no collision) |
+| **Line following from a camera** — `line_follow`: synthetic, domain-randomized 60x80 grayscale frames → is the line in the near / middle / far row, and where (2,000 held-out frames) | `line_classic` (row scan), `line_mlp`, `line_cnn_s`, `line_cnn` | rows right (presence + within 4 px) |
 
 Bold = CPU-oriented or recent architectures/methods that are the zoo's focus:
 
@@ -475,6 +476,26 @@ same robot trained in the browser). The summary, with six lessons, is in
    (85%); marking the hit sample itself, which by construction lies inside the wall, gives
    zero false walls. For these robots the useful division of labour is a map and a planner for
    where to go, geometry for not crashing, and learning for what neither can write down.
+
+30. **A line follower's eye, trained only on drawings, and the gap a fake camera exposed.**
+   `line_follow`: 60x80 grayscale frames drawn by `cpuzoo/data/lines.py` (about 50 lines of
+   torch, 4 ms per frame) with everything irrelevant randomized: floor brightness, gradients,
+   blobs, tile seams and grain, coarse texture, shadows, vignetting, gamma, blur and noise; the
+   line is a random cubic Bezier, dark or light, 0.2-0.7 contrast, crisp to blurry, with short
+   distractor strokes. The model says, for a near, middle and far row, whether the line is there
+   and where (20K training frames, 2,000 held out, 120 s, 3 seeds). A tuned row scan gets
+   **40.3%** of rows right, an MLP 85.6%, a 57K-parameter CNN 92.3% and a 225K one **93.7 ± 0.8%**
+   (1.35 px mean error, 0.44 ms per frame on one core; 1.1 ms in a phone-class browser via
+   ONNX/WASM). Before trusting it on a real camera we fed the browser demo a fake camera stream
+   (a dark tape line on a noisy floor, rendered by different code): the first version found the
+   line in the right place but was unsure it existed, **57%** of rows right. Probing showed why:
+   a straight, sharp-edged line on a clean floor scored 0.07-0.5 while the same line with a
+   little noise scored 0.9+. Its training lines were almost always curved and soft, and the
+   only straight, crisp things it had seen were tile seams, labelled "no line". Adding 30%
+   near-straight lines, sharper edges, wider lines and coarse texture lifted the fake camera to
+   **100%** at the same synthetic accuracy. The lesson for domain randomization: randomize what
+   the real world will hold fixed (real tape is straight and crisp), and test on a source the
+   generator did not draw. Real phone cameras remain the real test.
 
 ## How the benchmark works
 

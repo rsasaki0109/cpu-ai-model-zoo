@@ -435,6 +435,17 @@ Each model is trained from scratch for the *same wall-clock budget* on the task,
 | 7 | `bc_mlp` | mlp | **0.8300** ± 0.0377 | 0.195 | 0.015 | 34.7 | 0.725 | 0.935 | 0.040 | 76K | 152K | 23,254 | 24,803 | 83 | 0.03 | 0.03 | 478,298 | 0 |
 | 8 | `goal_greedy` | classical | **0.3567** ± 0.0333 | 0.665 | 0.000 | 23.8 | 0.444 | 0.940 | 0.050 | 0 | - | 1 | - | 0 | 0.01 | 0.01 | 5,946,539 | 0 |
 
+## Line following from a camera: synthetic, domain-randomized 60x80 frames; share of near/middle/far rows right (line there or not, and within 4 px) - budget 120 s
+
+![line_follow quality vs latency](results/plots/line_follow_b120.svg)
+
+| # | model | family | **line_hit** ↑ | line there or not | x error (px) | near row right | params | FLOPs | steps | train samples/s | train mem MB | lat bs1 1T ms | lat bs1 ms | thrpt bs64 /s | infer mem MB |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | `line_cnn` | cnn | **0.9371** ± 0.0104 | 0.968 | 1.35 | 0.904 | 225K | 7.9M | 2,347 | 2,503 | 197 | 0.44 | 0.32 | 16,066 | 0 |
+| 2 | `line_cnn_s` | cnn | **0.9233** ± 0.0070 | 0.969 | 1.49 | 0.900 | 57K | 2.1M | 5,068 | 5,405 | 157 | 0.19 | 0.22 | 29,859 | 0 |
+| 3 | `line_mlp` | mlp | **0.8561** ± 0.0042 | 0.937 | 2.26 | 0.817 | 144K | 288K | 19,703 | 21,016 | 99 | 0.07 | 0.07 | 74,314 | 3 |
+| 4 | `line_classic` | classical | **0.4029** ± 0.0066 | 0.727 | 13.15 | 0.370 | 0 | - | 1 | - | 110 | 0.14 | 0.15 | 118,177 | 0 |
+
 ## LiDAR navigation in 200 unseen rooms with U-shaped traps (harder rooms; same models and metric as lidar_nav) - budget 120 s
 
 ![lidar_nav_traps quality vs latency](results/plots/lidar_nav_traps_b120.svg)

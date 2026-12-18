@@ -62,6 +62,7 @@ SUITES = {
     "quad_hover_few": _runs("quad_hover_few", [m for m in DYN if m != "dyn_sindy_implicit"], 30),
     # robotics: LiDAR navigation in unseen rooms by behaviour cloning
     "lidar_nav": _runs("lidar_nav", ["goal_greedy", "map_planner", "bc_mlp", "bc_cnn", "bc_gru", "bc_mlp_dagger", "bc_cnn_dagger", "bc_gru_dagger"], 120),
+    "line_follow": _runs("line_follow", ["line_classic", "line_mlp", "line_cnn_s", "line_cnn"], 120),
     "lidar_nav_traps": _runs("lidar_nav_traps", ["goal_greedy", "map_planner", "bc_mlp", "bc_cnn", "bc_gru", "bc_mlp_dagger", "bc_cnn_dagger", "bc_gru_dagger"], 120),
     # deployment backends: eager vs dynamic int8 vs ONNX Runtime (fp32 / int8) on trained models
     "deploy": (_runs("mnist", VISION, 60, deploy=True, tag="deploy")
@@ -77,4 +78,4 @@ SUITES["all"] = (SUITES["mnist"] + SUITES["fashion_mnist"] + SUITES["cifar10"] +
                  + SUITES["addition"] + SUITES["parity"] + SUITES["ballroom"]
                  + SUITES["cartpole"] + SUITES["cartpole_few"] + SUITES["arm_reach"] + SUITES["arm_reach_few"]
                  + SUITES["quad_hover"] + SUITES["quad_hover_few"]
-                 + SUITES["lidar_nav"] + SUITES["lidar_nav_traps"])
+                 + SUITES["lidar_nav"] + SUITES["lidar_nav_traps"] + SUITES["line_follow"])

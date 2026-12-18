@@ -16,6 +16,7 @@ TASK_FOR_KIND = {
     "world": ("ballroom", {"n_train": 64, "n_test": 16, "horizon": 4}),
     "dynamics": ("cartpole", {"n_train": 16, "n_val": 8, "n_episodes": 2}),
     "navigation": ("lidar_nav", {"n_train": 16, "steps": 20, "n_eval": 4}),
+    "line": ("line_follow", {"n_train": 256, "n_test": 64}),
 }
 _TASKS = {}
 

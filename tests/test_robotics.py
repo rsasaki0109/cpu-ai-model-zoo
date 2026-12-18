@@ -172,3 +172,23 @@ def test_map_planner_maps_from_scans_and_reaches_goals():
     m.fit(t, {}, 1)
     r = t.evaluate(m, {})
     assert r["nav_success"] >= 0.8 and r["ms_per_decision"] < 50
+
+
+def test_line_frames_labels_and_models():
+    from cpuzoo.data.lines import H, W, ROWS, generate
+    from cpuzoo.tasks.line_follow import line_metrics
+
+    img, x, vis = generate(64, torch.Generator().manual_seed(3))
+    assert img.shape == (64, 1, H, W) and 0 <= img.min() and img.max() <= 1
+    assert x.shape == vis.shape == (64, len(ROWS))
+    assert (x.abs() <= 1).all() and 0.5 < vis[:, 0].mean() <= 1        # the near row usually has the line
+    assert (x[vis == 0] == 0).all()
+    perfect = torch.cat([vis * 20 - 10, x], 1)
+    assert line_metrics(perfect, x, vis)["line_hit"] == 1.0
+    t = get_task("line_follow", seed=0, n_train=256, n_test=64)
+    t.X, t.x, t.v = ((img * 255).round().to(torch.uint8), x, vis)
+    t.Xt, t.xt, t.vt = t.X, t.x, t.v
+    for name in ("line_classic", "line_mlp", "line_cnn_s"):
+        m = build_model(name, t)
+        out = m(img)
+        assert out.shape == (64, 6) and (out[:, 3:].abs() <= 1.06).all()

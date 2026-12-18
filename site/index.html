@@ -25,6 +25,7 @@
       <button role="tab" aria-selected="false" data-tab="arm">Move an arm</button>
       <button role="tab" aria-selected="false" data-tab="drone">Fly a drone</button>
       <button role="tab" aria-selected="false" data-tab="robot">Drive a robot</button>
+      <button role="tab" aria-selected="false" data-tab="lines">Follow a line</button>
       <button role="tab" aria-selected="false" data-tab="board">Leaderboard</button>
     </nav>
   </div>
@@ -362,6 +363,46 @@
     </div>
   </section>
 
+  <!-- ------------------------------------------------------------------ lines -->
+  <section id="lines" class="panel" role="tabpanel" hidden>
+    <div class="grid">
+      <div class="card main">
+        <div class="robot-layout">
+          <canvas id="lineCv" width="480" height="360"></canvas>
+          <video id="lineVideo" playsinline muted hidden></video>
+          <div class="robot-side">
+            <div class="robot-buttons">
+              <button id="lineCam" class="primary" disabled>Use camera</button>
+              <button id="lineSample" disabled>Sample frame</button>
+            </div>
+            <label class="note">or a photo: <input type="file" id="lineFile" accept="image/*"></label>
+            <label class="note"><input type="checkbox" id="lineSmooth" checked> smooth over frames</label>
+            <p class="note">What the model sees (80&times;60, gray):</p>
+            <canvas id="lineInput" width="160" height="120"></canvas>
+            <dl id="lineStats" class="meta"></dl>
+          </div>
+        </div>
+        <p class="status" id="lineStatus">loading…</p>
+        <p class="note">The eye of a line-following robot. Every camera frame is shrunk to 80&times;60 gray
+          pixels and a small CNN answers, for a near, a middle and a far row: <i>is the line there, and
+          where?</i> (dots). From where the line is and where it is heading, the bar at the bottom shows how
+          a robot would steer. On a phone, press <b>Use camera</b> and point the back camera down at tape on
+          the floor, a cable, or a thick pen line on paper.</p>
+        <p class="note">It never saw a photo. It was trained for 2 minutes on 4 CPU threads, on synthetic
+          frames drawn by a few lines of Python with everything that should not matter made random: floor
+          brightness and texture, light gradients, shadows, stray marks, line width, contrast, dark or light
+          line, blur and noise (<i>domain randomization</i>). On held-out synthetic frames a hand-written
+          row scan gets 40% of rows right and the CNN 94%. A first version failed on straight, crisp
+          tape: it had only seen curved, soft lines and took straight ones for tile seams. Randomizing that
+          too fixed it on a test camera stream. How well it carries over to your camera is the real test.</p>
+      </div>
+      <aside class="card side">
+        <h3>Model</h3>
+        <dl id="lineMeta" class="meta"><dt>Status</dt><dd>loading…</dd></dl>
+      </aside>
+    </div>
+  </section>
+
   <!-- ------------------------------------------------------------------ robot -->
   <section id="robot" class="panel" role="tabpanel" hidden>
     <div class="grid">
@@ -484,6 +525,7 @@
 <script src="quad.js"></script>
 <script src="robot.js"></script>
 <script src="teach.js"></script>
+<script src="lines.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

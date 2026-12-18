@@ -1,2 +1,2 @@
-from . import algorithmic, classification, control, language_modeling, navigation, world_model  # noqa: F401
+from . import algorithmic, classification, control, language_modeling, line_follow, navigation, world_model  # noqa: F401
 from .base import Task  # noqa: F401

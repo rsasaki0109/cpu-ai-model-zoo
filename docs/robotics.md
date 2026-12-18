@@ -1,6 +1,6 @@
 # Robotics on a CPU: what we learned
 
-Five small robots, each learned on an ordinary CPU in seconds to minutes, each playable in the
+Six small robots, each learned on an ordinary CPU in seconds to minutes, each playable in the
 browser ([demo](https://rsasaki0109.github.io/cpu-ai-model-zoo/#pole)). This page condenses the
 robotics half of the zoo: what was measured, what held, and what to take away. The numbers come
 from `results/raw` (3 seeds per run, 4-core x86 CPU); the numbered findings in the
@@ -33,6 +33,7 @@ Two ways to get a robot to do something, both cheap on a CPU:
 | LiDAR robot | reach a flag in an unseen room, never touch a wall | 1,000 expert drives, 2 min | cloned CNN + safety filter 96%, no learning + filter 95% (expert 96%) | [Drive a robot](https://rsasaki0109.github.io/cpu-ai-model-zoo/#robot) |
 | LiDAR robot, rooms with traps | the same, with U-shaped pockets | nothing (maps as it drives) | own occupancy map + replanning 92.5% (learned + filter ≤ 84%, expert 94%) | – |
 | LiDAR robot, in the browser | the same, trained in JavaScript | 15 expert drives + 4 DAgger rounds | 82% (95% with the filter) | same tab, *Teach one here* |
+| Line follower's camera | is the line in the near / middle / far row, and where | 20K synthetic, domain-randomized frames, 2 min | CNN 93.7% of rows (row scan 40%); 0.44 ms per frame | [Follow a line](https://rsasaki0109.github.io/cpu-ai-model-zoo/#lines) (phone camera) |
 
 ## Six lessons
 

@@ -41,6 +41,7 @@ DEMOS = {
     "arm": dict(task="arm_reach", model="dyn_mlp", budget=60),
     "drone": dict(task="quad_hover", model="dyn_mlp", budget=60),
     "robot": dict(task="lidar_nav", model="bc_gru_dagger,bc_cnn_dagger,bc_mlp_dagger", budget=120),
+    "lines": dict(task="line_follow", model="line_cnn", budget=120),
 }
 
 
@@ -404,8 +405,25 @@ def export_robot(out: Path, budget: float):
     return meta
 
 
+def export_lines(out: Path, budget: float):
+    from .data.lines import H, ROWS, W
+
+    task, model, rec = _train("lines", budget)
+    _export(model, task.Xt[:1].float() / 255, None, out / "lines.onnx")
+    meta = {
+        "model": DEMOS["lines"]["model"], "task": "line_follow", "budget_s": budget,
+        "line_hit": rec["score"], "metrics": rec["metrics"], "params": rec["params"], "steps": rec.get("steps"),
+        "H": H, "W": W, "rows": list(ROWS), "hardware": rec.get("hardware", {}), "exported": time.strftime("%Y-%m-%d"),
+    }
+    # a few test frames (uint8 gray, 60x80) to try without a camera
+    meta["examples"] = [base64.b64encode(task.Xt[i, 0].contiguous().numpy().tobytes()).decode() for i in range(16)]
+    (out / "lines.json").write_text(json.dumps(meta))
+    return meta
+
+
 EXPORTERS = {"digits": export_digits, "photos": export_photos, "world": export_world, "adder": export_adder,
-             "story": export_story, "story_rnn": export_story_rnn, "pole": export_pole, "arm": export_arm, "drone": export_drone, "robot": export_robot}
+             "story": export_story, "story_rnn": export_story_rnn, "pole": export_pole, "arm": export_arm, "drone": export_drone, "robot": export_robot,
+             "lines": export_lines}
 
 
 def export_web(out="site/models", only=None, budgets=None):
@@ -419,6 +437,6 @@ def export_web(out="site/models", only=None, budgets=None):
     for k, m in done.items():
         f = out / f"{k}.onnx"
         size = (f if f.exists() else next(out.glob(f"{k}_*.onnx"))).stat().st_size / 1e6
-        score = next(m[key] for key in ("val_bpc", "accuracy", "pos_acc", "acc_ood", "swingup_success", "reach_success", "hover_success", "nav_success") if key in m)
+        score = next(m[key] for key in ("val_bpc", "accuracy", "pos_acc", "acc_ood", "swingup_success", "reach_success", "hover_success", "nav_success", "line_hit") if key in m)
         print(f"{k}: {m['model']} on {m['task']} ({m['budget_s']:.0f} s) -> {score:.4f}, {size:.1f} MB")
     return done

@@ -17,8 +17,9 @@ function show(tab) {
   if (tab !== "robot") stopRobot();
   if (tab !== "arm") stopArm();
   if (tab !== "drone") stopQuad();
+  if (tab !== "lines") stopLines();
   if (!loaded[tab]) { loaded[tab] = true; ({ story: initStory, digits: initDigits, photos: initPhotos, world: initWorld, adder: initAdder,
-    pole: initPole, arm: initArm, drone: initQuad, robot: initRobot, board: initBoard })[tab](); }
+    pole: initPole, arm: initArm, drone: initQuad, robot: initRobot, lines: initLines, board: initBoard })[tab](); }
   history.replaceState(null, "", "#" + tab);
 }
 document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => show(b.dataset.tab)));
@@ -265,6 +266,7 @@ const TASKS = {
   quad_hover_few: ["Drone in wind (120)", "the same from 120 transitions, success rate", "acc"],
   lidar_nav: ["LiDAR navigation", "200 unseen rooms, success rate (policy alone; see the README for the safety filter)", "acc"],
   lidar_nav_traps: ["LiDAR navigation, traps", "rooms with U-shaped pockets, success rate (policy alone)", "acc"],
+  line_follow: ["Line following (camera)", "synthetic 80x60 frames, rows judged right (present? where within 4 px)", "acc"],
 };
 
 let rows = [];
@@ -629,7 +631,7 @@ async function think() {
   }
 }
 
-const TABS = ["story", "digits", "photos", "world", "adder", "pole", "arm", "drone", "robot", "board"];
+const TABS = ["story", "digits", "photos", "world", "adder", "pole", "arm", "drone", "robot", "lines", "board"];
 const fromHash = () => (TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "story");
 window.addEventListener("hashchange", () => show(fromHash()));
 show(fromHash());
