@@ -122,7 +122,7 @@ function initTrack(sess, meta) {
   function reset() {
     const p = T.pts, d = [p[1][0] - p[0][0], p[1][1] - p[0][1]];
     T.pos = p[0].slice(); T.hd = Math.atan2(d[1], d[0]); T.progress = 0; T.idx = 0; T.laps = 0; T.last = 1; T.trail = [];
-    T.lastSteer = 0; T.unseen = 0; T.coasting = false;
+    T.lastSteer = 0; T.unseen = 0; T.coasting = false; T.best = 0; T.stall = 0;
     let len = 0; T.cum = [0];
     for (let i = 1; i <= p.length; i++) { if (i === p.length && !T.closed) break; const a = p[i - 1], b = p[i % p.length]; len += Math.hypot(b[0] - a[0], b[1] - a[1]); T.cum.push(len); }
     T.length = len; T.lost = false; T.done = false;
@@ -183,6 +183,8 @@ function initTrack(sess, meta) {
     let step = T.cum[bj] - T.cum[T.idx];
     if (T.closed) { step = ((step % T.length) + T.length) % T.length; if (step > T.length / 2) step -= T.length; }
     T.progress += step; T.idx = bj;
+    if (T.progress > T.best + 0.05) { T.best = T.progress; T.stall = 0; } else T.stall += P.DT;
+    if (T.stall > 20) { T.lost = true; T.run = false; status("No progress for 20 s: it keeps turning back and forth between gaps. Press Go to start again."); }
     if (T.progress < -0.3) { T.lost = true; T.run = false; status("Turned around: after searching, it found the tape again facing the wrong way and drove back. Press Go to start again."); }
     if (T.unseen > 6) { T.lost = true; T.run = false; status("Gave up: no line in view for 6 s (it spun on the spot looking for it). Press Go to start again."); }
     if (bd > P.LOST) { T.lost = true; T.run = false; status("Lost the line. Press Go to start again from the beginning."); }
