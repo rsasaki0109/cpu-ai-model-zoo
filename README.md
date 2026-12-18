@@ -65,7 +65,7 @@ Bold = CPU-oriented or recent architectures/methods that are the zoo's focus:
 | `dyn_sindy` | SINDy (Brunton et al., 2016): sparse least squares over 56 polynomial terms of (ẋ, sin θ, cos θ, θ̇, u) | Fits in milliseconds with no backprop; a readable equation; ~0.05 ms per batched planner call |
 | `dyn_sindy_implicit` | SINDy with the mass matrix on the input side (`M(cos q) dv = poly`; implicit SINDy / SINDy-PI) and an invertibility check over all angles | Still one least-squares solve plus a 2x2 solve per call; 400 transitions reach every arm target |
 | `*_dagger` | DAgger (Ross et al., 2011) inside the wall-clock budget: the policy drives in fresh simulated rooms, the expert labels what it sees | The simulator is a few tensor ops, so on-policy data is cheaper on a CPU than more gradient steps |
-| LiDAR safety filter (`shield`) | Not a model: vetoes motion primitives whose next pose the scan says would hit, around any navigation policy (reported as `nav_success_shielded`) | Geometry on 32 ranges, ~0.1 ms; no map, no training |
+| LiDAR safety filter (`shield`) | Not a model: allows a motion primitive only if some 3-move sequence starting with it stays clear of what the scan sees, around any navigation policy (reported as `nav_success_shielded`) | Geometry on 32 ranges, ~0.2 ms; no map, no training |
 | `jepa_wm` | Predicts next-state *embeddings* (JEPA / LeWorldModel-style) with VICReg anti-collapse | No pixel decoder in the training loop; imagination runs in latent space |
 
 ## Benchmarks
@@ -350,14 +350,16 @@ same robot trained in the browser). The summary, with five lessons, is in
 
 21. **For LiDAR navigation by imitation, architecture barely matters; the training data
    does.** 32-beam LiDAR + goal direction, 5 motion primitives, 200 unseen random rooms, 120 s
-   (3 seeds). Behaviour cloning on expert demonstrations with DART noise: `bc_mlp` 84.5 ±
-   3.0%, `bc_cnn` (circular convs over the beams) 84.0 ± 2.8%, `bc_gru` 82.0 ± 2.0%, against
+   (3 seeds). Behaviour cloning on expert demonstrations with DART noise: `bc_mlp` 83.0 ±
+   3.8%, `bc_cnn` (circular convs over the beams) 83.8 ± 1.5%, `bc_gru` 85.0 ± 2.6%, against
    95.7% for the map-aware expert; the MLP does 6x the steps of the GRU and ends level.
    DAgger inside the same budget (five rounds in which the policy drives 600 fresh rooms and
-   the expert labels what it sees) lifts them: `bc_cnn_dagger` **88.8 ± 1.0%**,
-   `bc_gru_dagger` 86.7 ± 1.5%, `bc_mlp_dagger` 85.8 ± 2.8%, mostly by cutting collisions
-   (14-15% → 7-10%). A cheap simulator turns CPU time into on-policy data, which buys more than
-   memory or convolutions. One decision costs 0.03-0.14 ms on one core. The browser demo
+   the expert labels what it sees) lifts the MLP and the CNN: `bc_mlp_dagger` **87.8 ± 2.8%**,
+   `bc_cnn_dagger` 87.2 ± 3.2%, mostly by cutting collisions (15% → 8-9%), but not the GRU
+   (84.2 ± 1.5%). Reruns move these by 1-3 points (an earlier run had the GRU at 82% and
+   `bc_cnn_dagger` at 89%), so read the gaps between architectures as noise and DAgger's gain as
+   small but real for the feed-forward policies. A cheap simulator turns CPU time into on-policy
+   data, which buys more than memory or convolutions. One decision costs 0.03-0.14 ms on one core. The browser demo
    reproduces it in plain JavaScript (a 7K-parameter MLP, hand-written backprop, two seconds of
    training per round; 6 runs, 100 test rooms): cloning 15 expert drives 67%, then four DAgger
    rounds 82% vs four rounds of the same number of extra expert drives 78% (DAgger ahead in 5 of
@@ -376,16 +378,16 @@ same robot trained in the browser). The summary, with five lessons, is in
 
 23. **A few lines of geometry beat the learned part at not crashing.** A LiDAR safety
    filter (`cpuzoo.data.lidar.shield`) turns the scan into obstacle points, joins
-   neighbouring hits into surfaces, and vetoes any primitive whose next pose comes within 5 cm
-   of one or leaves no safe second move; otherwise the policy's choice stands. It needs no map
-   and no training, and costs ~0.1 ms. Same trained policies, same 200 rooms (3 seeds): every
-   policy gains 3-12 points and collisions fall from 7-15% to ~3%. `bc_cnn` + filter
-   **94.3 ± 1.0%**, `bc_mlp` + filter 93.8 ± 1.5%, against 95.7% for the expert that knows the
-   map. With the filter, DAgger no longer helps (92.3-92.8%): both fix the same failure, walls
-   the policy did not see coming. A no-learning baseline that only turns toward the goal
-   (`goal_greedy`) goes from 35.7% to **88.8%** behind the filter, about where unfiltered
-   cloning was. The robotics lesson: learn the part that is hard to write down (where to go in an
-   unknown room), and keep the part that is easy to check (do not hit what you can see) as code.
+   neighbouring hits into surfaces, and allows a primitive only if some three-move sequence
+   starting with it keeps the robot more than 5 cm from all of them (finding 28); among the
+   allowed ones the policy's choice stands. It needs no map and no training, and costs ~0.2 ms.
+   Same trained policies, same 200 rooms (3 seeds): every policy gains 4-12 points and
+   collisions fall from 8-15% to 2-3%. `bc_cnn` + filter **95.5 ± 1.0%**, `bc_gru` 94.5%,
+   `bc_mlp` 94.0%, against 95.7% for the expert that knows the map. With the filter, DAgger no
+   longer helps (91.8-93.3%): both fix the same failure, walls the policy did not see coming,
+   and what is left is mostly dithering until the 200-step limit (timeouts 2-6%). The robotics
+   lesson: learn the part that is hard to write down, and keep the part that is easy to check
+   (do not hit what you can see) as code.
 
 24. **Give SINDy the one piece of physics every robot shares, and it wins the arm too.** A
    rigid body obeys `M(q) dv = f(q, v, u)`: solved for the accelerations its equations are
@@ -439,6 +441,21 @@ same robot trained in the browser). The summary, with five lessons, is in
    fitted from a 10 s flail reaches 30 / 60 targets under the pull and 54 / 60 with the estimate
    (60 / 60 without the pull), and the force it infers from the residuals, converted back to the
    hand with `J^-T M(q)`, ends within ~0.1-0.2 N of the true 1 N.
+
+28. **Looking three moves ahead, the filter alone drives as well as the expert, and the learned
+   policy adds nothing.** Every collision behind the first filter (one-step check plus "is there
+   a safe second move") was the same situation: the robot facing a wall 5 cm away with every
+   move closing in, because its primitives cannot reverse or turn on the spot, and it had walked
+   into that pocket a step earlier. Scoring each primitive by the best worst-case clearance over
+   all 5^d sequences that start with it, and taking the best-clearance path when nothing is safe,
+   fixes it. A policy that only turns toward the goal (`goal_greedy`, 36% alone) behind the
+   filter, with depth 1 / 2 / 3 / 4: 86% / 92% / **95%** / 96% on the benchmark rooms; on 1,000
+   fresh rooms 90% / 95% / **97.1%** against **97.6%** for the map-aware expert. Depth 3 costs
+   twice depth 2 and depth 4 seven times. Relaxing the margin when cornered made things worse
+   (80%). With depth 3 in the benchmark, `goal_greedy` + filter (95.3 ± 1.2%) ties every learned
+   policy behind the same filter (91.8-95.5%) and the expert: in these rooms, once the safety
+   layer plans a few moves ahead, there is nothing left for imitation learning to add. The
+   browser robot uses the same search, ported to JavaScript.
 
 ## How the benchmark works
 

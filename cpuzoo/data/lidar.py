@@ -238,30 +238,37 @@ def scan_points(obs, densify=4, join=0.6):
     return torch.cat([q, mid.flatten(1, 2)], 1)
 
 
-_A2 = torch.arange(N_ACT).repeat_interleave(N_ACT), torch.arange(N_ACT).repeat(N_ACT)
 
 
-def shield(obs, logits, margin=0.05, lookahead=True):
-    """A LiDAR safety filter: veto any primitive whose next pose would put the robot disc within
-    ``margin`` of a point the scan sees (with ``lookahead``, also any primitive after which no
-    second primitive is safe, i.e. a dead end). Among the allowed primitives it keeps the
-    policy's preference; if none is allowed it picks the one with the most clearance. Uses only
-    what the robot senses: the same scan the policy sees, no map. Returns (action, vetoed)."""
+def _sequences(depth):
+    """All primitive sequences of a given length: (depth, N_ACT ** depth), first action slowest."""
+    g = torch.meshgrid(*[torch.arange(N_ACT)] * depth, indexing="ij")
+    return torch.stack([x.reshape(-1) for x in g])
+
+
+def shield(obs, logits, margin=0.05, depth=3):
+    """A LiDAR safety filter. For every primitive it asks: is there a ``depth``-step sequence
+    starting with it that keeps the robot disc more than ``margin`` from every point the scan
+    sees? (``depth=1`` checks only the next pose; deeper also rules out driving into a dead end:
+    the robot cannot reverse or turn on the spot.) Among the primitives that pass, it keeps the
+    policy's preference; if none passes, it takes the first move of the sequence with the largest
+    worst-case clearance. Depth 3 is 125 sequences, ~0.2 ms per robot step. Uses only what
+    the robot senses: the same scan the policy sees, no map. Returns (action, vetoed), where
+    vetoed means the policy's first choice was overruled."""
     pts = scan_points(obs)                                                   # n, P, 2
     n = obs.shape[0]
-    zero = torch.zeros(n, N_ACT * N_ACT, 2)
-    p1, h1 = move(zero[:, :N_ACT], torch.zeros(n, N_ACT), torch.arange(N_ACT).expand(n, N_ACT))
-    clear1 = torch.cdist(p1, pts).amin(-1) - RADIUS                          # n, A
-    ok = clear1 > margin
-    if lookahead:
-        a1, a2 = _A2
-        p2, _ = move(p1[:, a1], h1[:, a1], a2.expand(n, -1))
-        ok2 = (torch.cdist(p2, pts).amin(-1) - RADIUS > margin).view(n, N_ACT, N_ACT).any(-1)
-        both = ok & ok2                    # fall back to the one-step test if nothing passes both
-        ok = torch.where(both.any(-1, keepdim=True), both, ok)
+    seq = _sequences(depth)                                                  # depth, S
+    p = torch.zeros(n, seq.shape[1], 2)
+    h = torch.zeros(n, seq.shape[1])
+    worst = torch.full((n, seq.shape[1]), float("inf"))
+    for a in seq:                                   # worst clearance along each sequence
+        p, h = move(p, h, a.expand(n, -1))
+        worst = torch.minimum(worst, torch.cdist(p, pts).amin(-1) - RADIUS)
+    escape = worst.view(n, N_ACT, -1).amax(-1)     # n, A: best sequence that starts with each move
+    ok = escape > margin
     masked = torch.where(ok, logits, torch.full_like(logits, -1e9))
-    a = torch.where(ok.any(-1), masked.argmax(-1), clear1.argmax(-1))
-    vetoed = ~ok.gather(1, logits.argmax(-1, keepdim=True))[:, 0]
+    a = torch.where(ok.any(-1), masked.argmax(-1), escape.argmax(-1))
+    vetoed = a != logits.argmax(-1)
     return a, vetoed
 
 

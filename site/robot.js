@@ -41,9 +41,8 @@ function rbMove(pos, h, a) {
   const [v, w] = RB.ACTIONS[a], h2 = Math.atan2(Math.sin(h + w), Math.cos(h + w));
   return [[pos[0] + v * Math.cos(h + w), pos[1] + v * Math.sin(h + w)], h2];
 }
-// LiDAR safety filter (port of cpuzoo.data.lidar.shield): obstacle points from the scan alone
-// (neighbouring hits closer than 0.6 m joined into a surface), then veto any primitive whose next
-// pose comes within 5 cm of a point, or after which no second primitive is safe (a dead end).
+// obstacle points from the scan alone, for the safety filter below (neighbouring hits closer than
+// 0.6 m joined into a surface)
 function rbScanPoints(o) {
   const B = RB.BEAMS, pts = [], q = [];
   for (let b = 0; b < B; b++) {
@@ -58,21 +57,27 @@ function rbScanPoints(o) {
   }
   return pts;
 }
-function rbShield(o, scores, margin = 0.05) {
+// LiDAR safety filter (port of cpuzoo.data.lidar.shield): a move is allowed if some `depth`-step
+// sequence starting with it keeps the robot more than `margin` from every scan point (the robot
+// cannot reverse or turn on the spot, so depth > 1 also avoids dead ends). Among allowed moves the
+// brain's preference stands; if none is allowed, take the first move of the path with the most
+// worst-case clearance.
+function rbShield(o, scores, margin = 0.05, depth = 3) {
   const pts = rbScanPoints(o), A = RB.ACTIONS.length;
   const clear = (x, y) => { let m = Infinity; for (const p of pts) m = Math.min(m, Math.hypot(x - p[0], y - p[1])); return m - RB.RADIUS; };
-  const c1 = [], ok1 = [], ok = [];
-  for (let a = 0; a < A; a++) {
-    const [p, h] = rbMove([0, 0], 0, a); c1.push(clear(p[0], p[1])); ok1.push(c1[a] > margin);
-    let any = false;
-    for (let b = 0; b < A && !any; b++) { const [p2] = rbMove(p, h, b); any = clear(p2[0], p2[1]) > margin; }
-    ok.push(ok1[a] && any);
-  }
-  const allowed = ok.some(Boolean) ? ok : ok1;
-  let best = -1;
-  for (let a = 0; a < A; a++) if (allowed[a] && (best < 0 || scores[a] > scores[best])) best = a;
-  if (best < 0) best = c1.indexOf(Math.max(...c1));
-  return { a: best, allowed };
+  const best = (p, h, d, worst) => {          // largest worst-case clearance over the remaining d steps
+    if (d === 0) return worst;
+    let b = -Infinity;
+    for (let a = 0; a < A; a++) { const [p2, h2] = rbMove(p, h, a); b = Math.max(b, best(p2, h2, d - 1, Math.min(worst, clear(p2[0], p2[1])))); }
+    return b;
+  };
+  const escape = [];
+  for (let a = 0; a < A; a++) { const [p, h] = rbMove([0, 0], 0, a); escape.push(best(p, h, depth - 1, clear(p[0], p[1]))); }
+  const allowed = escape.map((e) => e > margin);
+  let pick = -1;
+  for (let a = 0; a < A; a++) if (allowed[a] && (pick < 0 || scores[a] > scores[pick])) pick = a;
+  if (pick < 0) pick = escape.indexOf(Math.max(...escape));
+  return { a: pick, allowed };
 }
 
 // expert's map: geodesic cost-to-goal (Dijkstra on the grid; cells next to walls cost extra)

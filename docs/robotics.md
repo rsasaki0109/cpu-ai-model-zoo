@@ -30,8 +30,8 @@ Two ways to get a robot to do something, both cheap on a CPU:
 | Cart-pole | swing up and balance | 400 random transitions (20 s) | SINDy 100%, fitted in milliseconds | [Balance a pole](https://rsasaki0109.github.io/cpu-ai-model-zoo/#pole) |
 | Two-link arm | reach a target and stop | 400 transitions | SINDy + mass matrix 100% (MLP 94%) | [Move an arm](https://rsasaki0109.github.io/cpu-ai-model-zoo/#arm) |
 | Drone (2D quadrotor) | hold a target in unmodelled wind + a gust | 120 transitions (6 s) | SINDy + wind estimate 99% | [Fly a drone](https://rsasaki0109.github.io/cpu-ai-model-zoo/#drone) |
-| LiDAR robot | reach a flag in an unseen room, never touch a wall | 1,000 expert drives, 2 min | cloned CNN + safety filter 94% (expert 96%) | [Drive a robot](https://rsasaki0109.github.io/cpu-ai-model-zoo/#robot) |
-| LiDAR robot, in the browser | the same, trained in JavaScript | 15 expert drives + 4 DAgger rounds | 82% (96% with the filter) | same tab, *Teach one here* |
+| LiDAR robot | reach a flag in an unseen room, never touch a wall | 1,000 expert drives, 2 min | cloned CNN + safety filter 96%, no learning + filter 95% (expert 96%) | [Drive a robot](https://rsasaki0109.github.io/cpu-ai-model-zoo/#robot) |
+| LiDAR robot, in the browser | the same, trained in JavaScript | 15 expert drives + 4 DAgger rounds | 82% (95% with the filter) | same tab, *Teach one here* |
 
 ## Five lessons
 
@@ -58,16 +58,20 @@ Two ways to get a robot to do something, both cheap on a CPU:
    speeds handles a 1 N string pulling its hand: mass-matrix SINDy from 400 transitions falls from
    100% to 42% under the pull and recovers to 94%.
 4. **In imitation, the data the learner collects matters more than its architecture.** MLP,
-   circular CNN and GRU policies all reach 82-85% by cloning; DAgger (the learner drives, the
-   expert labels what it sees) adds up to 5 points inside the same 2-minute budget, mostly by
-   cutting collisions. The browser version reproduces it: 67% → 82% after four rounds, against
-   78% for the same number of extra expert drives.
-5. **Keep the easy-to-check part as code.** A few dozen lines of LiDAR geometry (a safety filter) vetoes any move the
-   scan says would hit a wall. Every policy gains 3-12 points (collisions 7-15% → ~3%), the
-   cloned CNN reaches 94% against the map-aware expert's 96%, and DAgger's gain disappears
-   because both fix the same failure. A policy that only turns toward the goal goes from 36% to
-   89% behind the filter. Learn the part that is hard to write down; check the part that is easy
-   to check.
+   circular CNN and GRU policies all reach 83-85% by cloning; DAgger (the learner drives, the
+   expert labels what it sees) adds about 4-5 points for the MLP and the CNN inside the same
+   2-minute budget, mostly by cutting collisions (not for the GRU). The browser version
+   reproduces it: 67% → 82% after four rounds, against 78% for the same number of extra expert
+   drives.
+5. **Keep the easy-to-check part as code, and let it look a few moves ahead.** A few dozen
+   lines of LiDAR geometry (a safety filter) allow a move only if some three-move path starting
+   with it stays clear of what the scan sees; the robot cannot reverse or spin on the spot, so
+   checking one move is not enough (that version still drove into dead ends). Every policy gains
+   4-12 points (collisions 8-15% → 2-3%), the cloned CNN reaches 96% against the map-aware
+   expert's 96%, and DAgger's gain disappears because both fix the same failure. A policy that
+   only turns toward the goal goes from 36% to 95% behind the filter, as good as any learned
+   policy: in these rooms the learned part has nothing left to add. Learn the part that is hard
+   to write down; check the part that is easy to check.
 
 ## Why this suits a CPU
 

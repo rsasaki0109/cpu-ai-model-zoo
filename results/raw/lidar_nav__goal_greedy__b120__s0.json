@@ -15,25 +15,25 @@
   "timeout_rate": 0.0,
   "steps_to_goal": 24.759492874145508,
   "expert_agreement": 0.372890442609787,
-  "nav_success_shielded": 0.875,
-  "crash_rate_shielded": 0.125,
-  "timeout_rate_shielded": 0.0,
-  "veto_rate": 0.19093139469623566
+  "nav_success_shielded": 0.9599999785423279,
+  "crash_rate_shielded": 0.009999999776482582,
+  "timeout_rate_shielded": 0.029999999329447746,
+  "veto_rate": 0.11334998905658722
  },
  "params": 0,
  "model_size_mb": 1.9073486328125e-05,
- "train_time_s": 9.41400003284798e-06,
+ "train_time_s": 1.6889999869817984e-06,
  "steps": 1,
  "samples_per_s": null,
  "train_logs": {
   "steps": 1,
   "samples": 0,
-  "train_time_s": 9.41400003284798e-06
+  "train_time_s": 1.6889999869817984e-06
  },
  "history": [],
- "eval_time_s": 0.8816555299999891,
+ "eval_time_s": 2.854201934999992,
  "train_mem_mb": 0.00390625,
- "data_rss_mb": 268.6484375,
+ "data_rss_mb": 268.515625,
  "recipe": {
   "optimizer": "adamw",
   "lr": 0.002,
@@ -46,8 +46,8 @@
  "hparams": {},
  "task_kwargs": {},
  "version": "0.1.0",
- "git": "eab93da",
- "timestamp": "2026-12-17T04:35:23+00:00",
+ "git": "9893954",
+ "timestamp": "2026-12-17T23:10:32+00:00",
  "hardware": {
   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
   "arch": "x86_64",
@@ -68,8 +68,8 @@
   "platform": "Linux-6.18.44-fc-v2771-x86_64-with-glibc2.39"
  },
  "flops_per_sample": 0,
- "latency_bs1_1t_ms": 0.009550999976681851,
- "latency_bs1_ms": 0.009511499996506245,
- "throughput_bs64": 5913059.551069569,
+ "latency_bs1_1t_ms": 0.009413499981292262,
+ "latency_bs1_ms": 0.009292000015648227,
+ "throughput_bs64": 5998687.784102206,
  "infer_mem_mb": 0.0
 }

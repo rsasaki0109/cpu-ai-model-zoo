@@ -136,3 +136,15 @@ def test_arm_pull_hurts_and_disturbance_observer_recovers():
     kw = dict(n_episodes=16, seed=1234, pull=1.0)
     plain, obs = run_reach(arm_step, **kw)["reach_success"], run_reach(arm_step, observer=True, **kw)["reach_success"]
     assert obs > plain and obs >= 0.9
+
+
+def test_shield_lookahead_avoids_dead_ends():
+    from cpuzoo.data.lidar import shield
+    from cpuzoo.models.navigation import GoalGreedy
+
+    g = GoalGreedy(None)
+    res = {}
+    for depth in (1, 3):
+        w = World(60, torch.Generator().manual_seed(77_000))
+        res[depth] = run_policy(lambda o, s: (shield(o, g.seq(o)[0], depth=depth)[0], s), w, max_steps=200)
+    assert res[3]["crash"] < res[1]["crash"] and res[3]["success"] > res[1]["success"]
