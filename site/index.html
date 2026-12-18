@@ -392,7 +392,7 @@
           frames drawn by a few lines of Python with everything that should not matter made random: floor
           brightness and texture, light gradients, shadows, stray marks, line width, contrast, dark or light
           line, blur and noise (<i>domain randomization</i>). On held-out synthetic frames a hand-written
-          row scan gets 40% of rows right and the CNN 94%. A first version failed on straight, crisp
+          row scan gets under 40% of rows right and the CNN about 90%. A first version failed on straight, crisp
           tape: it had only seen curved, soft lines and took straight ones for tile seams. Randomizing that
           too fixed it on a test camera stream. How well it carries over to your camera is the real test.</p>
       </div>
@@ -410,11 +410,13 @@
             <div class="robot-buttons">
               <button id="trackGo" class="primary" disabled>Go</button>
               <button id="trackNew" disabled>New track</button>
+              <button id="trackHard" disabled>Hard track</button>
             </div>
             <select id="trackBrain" aria-label="what finds the line">
               <option value="cnn" selected>CNN (trained on synthetic frames)</option>
               <option value="classic">Row scan (no learning)</option>
             </select>
+            <label class="note"><input type="checkbox" id="trackBridge" checked> <b>bridge gaps</b> (drive on for 0.5 s, steer by the far row)</label>
             <label class="note"><input type="checkbox" id="trackFast"> 3&times; speed</label>
             <p class="note">Its camera (80&times;60):</p>
             <canvas id="trackCam" width="160" height="120"></canvas>
@@ -430,6 +432,13 @@
           <b>Drag on the floor</b> to lay your own tape (end near the start for a loop). In the benchmark
           (50 random tracks, one lap each) the CNN completes <span id="trackCnnLaps">–</span> of laps and
           the row scan <span id="trackClassicLaps">–</span>.</p>
+        <p class="note"><b>Hard track</b>: tight S-bends and three gaps where the tape is missing. With the
+          plain rule a robot that loses the line stops and spins, and often finds the tape again facing the
+          wrong way. <b>Bridge gaps</b> keeps it driving for half a second on its last steering and lets it steer
+          by the far row alone. Its model was also trained on broken lines labelled with where the path
+          <i>goes</i>, not where the paint is. On 50 hard tracks this model completes
+          <span id="trackHardBasic">–</span> of laps with the plain rule and <span id="trackHardBridge">–</span>
+          bridging gaps. Untick it and watch what happens at a gap.</p>
       </div>
     </div>
   </section>

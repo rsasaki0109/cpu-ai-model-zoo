@@ -509,6 +509,24 @@ same robot trained in the browser). The summary, with six lessons, is in
    closed-loop test saturates quickly; both are needed. The browser tab runs the same loop
    (`site/track.js`, the CNN in ONNX or the row scan in plain JS), and you can lay your own tape.
 
+32. **On hard tracks the most accurate detector drove worst, until the labels said where the path
+   goes.** Hard tracks have tight S-bends (down to 10 cm radius) and three 4-10 cm gaps in the
+   tape (50 tracks, one lap, 3 seeds). With the plain rule (no line in view: stop and spin
+   toward where it was) the CNNs completed only **9-10%** of laps, the row scan 66% and the
+   MLP **90%**. On the same tracks without gaps the CNN laps 100%: the gaps were the whole
+   problem. The CNN reported them faithfully as "no line", stopped, spun, and usually found the
+   tape again facing backwards; the coarse MLP and the row scan tended to "see" a line across
+   the gap and just kept going. Two fixes, each a few lines: a controller that drives on for
+   0.5 s on its last steering and steers by the far row alone when the near rows are blank
+   (CNNs 91%, MLP 98%), and training data with broken lines whose labels still follow the
+   curve, so the model learns where the path goes rather than where the paint is (plain rule:
+   CNN **72%**, small CNN 63%). Together: **95.3%** CNN, **98.0%** small CNN, 97.3% MLP, row
+   scan 66%. The per-row scores on the new test frames (which now include broken lines) fell
+   slightly, from 93.4% to 90.6% for the CNN (row scan 37.1%, MLP 81.5%, small CNN 89.0%), while
+   the driving that matters improved: the label decides what "accurate" means. The browser's
+   *Hard track* button and *bridge gaps* switch show the failure (it turns round at a gap) and
+   the fix.
+
 ## How the benchmark works
 
 * **Equal wall-clock budget.** Every model trains for the same number of seconds on a

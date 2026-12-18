@@ -6,7 +6,9 @@ then three x positions in [-1, 1]. Primary metric ``line_hit``: the share of row
 model is right about whether the line is there and, if it is, places it within 4 px (5% of
 the width). Also: presence accuracy, x error in pixels on rows that have the line, and the
 closed-loop test (``cpuzoo.data.linetrack``): share of 50 random taped tracks on which a robot
-steering by the model's detections, seeing only its rendered camera view, drives a full lap.
+steering by the model's detections, seeing only its rendered camera view, drives a full lap;
+the same on hard tracks (tight bends, gaps in the tape) with the basic steering rule
+(``lap_hard_basic``) and with one that bridges gaps (``lap_hard``).
 """
 from __future__ import annotations
 
@@ -24,7 +26,7 @@ TOL = 0.1                               # x tolerance in [-1, 1] units = 4 px of
 
 def image_pool(n: int, seed: int):
     """``n`` generated frames as uint8 (cached on disk: generation costs ~4 ms per image)."""
-    p = data_root() / "lines" / f"pool_v2_{n}_{seed}.pt"
+    p = data_root() / "lines" / f"pool_v3_{n}_{seed}.pt"
     if p.exists():
         return torch.load(p)
     g = torch.Generator().manual_seed(seed)
@@ -92,8 +94,13 @@ class LineFollow(Task):
         outs = [model(self.Xt[k:k + 500].float() / 255) for k in range(0, self.Xt.shape[0], 500)]
         r = line_metrics(torch.cat(outs), self.xt, self.vt)
         # closed loop: drive laps of random taped tracks with only the rendered camera view
-        r.update(drive(model, n_tracks=self.kwargs.get("n_tracks", 50), seed=70_000 + self.seed,
-                       seconds=self.kwargs.get("drive_s", 40.0)))
+        n, sec = self.kwargs.get("n_tracks", 50), self.kwargs.get("drive_s", 40.0)
+        r.update(drive(model, n_tracks=n, seed=70_000 + self.seed, seconds=sec))
+        # hard tracks (tight S-bends, gaps in the tape): the basic rule, then one that bridges gaps
+        # (drive on for 0.5 s when the line vanishes, and steer by the far row alone if need be)
+        hard = dict(n_tracks=n, seed=80_000 + self.seed, seconds=1.5 * sec, hard=True)
+        r["lap_hard_basic"] = drive(model, **hard)["lap_success"]
+        r["lap_hard"] = drive(model, coast=0.5, use_far=True, **hard)["lap_success"]
         return r
 
     def example_input(self, batch_size):

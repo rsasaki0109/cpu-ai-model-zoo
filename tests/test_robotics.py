@@ -212,3 +212,18 @@ def test_line_track_closed_loop():
     m.k.fill_(1.25)
     r = T.drive(m, n_tracks=3, seed=1, seconds=3.0)
     assert 0 < r["lap_progress"] <= 1
+
+
+def test_hard_tracks_have_tight_bends_and_gaps():
+    from cpuzoo.data import linetrack as T
+
+    g = torch.Generator().manual_seed(2)
+    curves, polar = T.track_curves(8, g, hard=True)
+    r = T.min_radius(curves)
+    assert (r >= 0.095).all() and (r < 0.3).any()
+    gaps = polar[4]
+    assert gaps.shape == (8, 3, 2)
+    out = torch.tensor([[-5.0, -5.0, 5.0, 0.0, 0.0, 0.4]])        # only the far row sees the line
+    assert not T.steering(out)[1].any()
+    st, seen = T.steering(out, use_far=True)
+    assert seen.all() and st.item() > 0

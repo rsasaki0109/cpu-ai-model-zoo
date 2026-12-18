@@ -8,7 +8,7 @@ Nothing here comes from real photos. Each image is drawn with *domain randomizat
 floor brightness, gradients, blotches, tile seams and wood-grain stripes, shadows, vignetting,
 gamma, blur and sensor noise; the line is a random cubic Bezier curve, wider near the bottom
 (perspective), dark-on-light or light-on-dark, sometimes absent, sometimes leaving the frame
-at a side. A model that copes with all of that has a chance on a real phone camera.
+at a side, sometimes broken (a stretch of tape missing; the labels follow the path through it). A model that copes with all of that has a chance on a real phone camera.
 
 Images are grayscale ``(n, 1, H, W)`` in [0, 1], H x W = 60 x 80 (4:3, like a camera frame).
 Labels: ``x (n, 3)`` in [-1, 1] (left edge to right edge) and ``vis (n, 3)`` in {0, 1} for the
@@ -99,6 +99,13 @@ def generate(n: int, gen: torch.Generator, p_absent=0.15):
     half = (w_far[:, None, None] + (w_near - w_far)[:, None, None] * yy / H)
     soft = 0.15 + U(n) * 1.4                                       # crisp tape to blurry marker
     mask = torch.sigmoid((half - dist) / soft[:, None, None]) * (~absent)[:, None, None]
+    # broken tape: on some frames a stretch of the line is missing, but the labels still follow
+    # the curve: the model is taught where the path goes, not only where the paint is
+    seg = seg.view(n, H, W).float() / (_PTS - 1)                   # position along the curve, 0..1
+    g0 = 0.1 + 0.5 * U(n)
+    g1 = g0 + 0.05 + 0.3 * U(n)
+    broken = (U(n) < 0.3)[:, None, None] & (seg >= g0[:, None, None]) & (seg <= g1[:, None, None])
+    mask = mask * ~broken
     contrast = 0.2 + 0.5 * U(n)
     polarity = torch.where(U(n) < 0.75, -1.0, 1.0)                # mostly dark lines on lighter floors
     line_val = floor.mean((1, 2)) + polarity * contrast

@@ -439,12 +439,12 @@ Each model is trained from scratch for the *same wall-clock budget* on the task,
 
 ![line_follow quality vs latency](results/plots/line_follow_b120.svg)
 
-| # | model | family | **line_hit** ↑ | laps driven | line there or not | x error (px) | params | FLOPs | steps | train samples/s | train mem MB | lat bs1 1T ms | lat bs1 ms | thrpt bs64 /s | infer mem MB |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | `line_cnn` | cnn | **0.9363** ± 0.0060 | 1.000 | 0.970 | 1.36 | 225K | 7.9M | 2,385 | 2,544 | 200 | 0.41 | 0.32 | 19,128 | 0 |
-| 2 | `line_cnn_s` | cnn | **0.9276** ± 0.0069 | 1.000 | 0.969 | 1.55 | 57K | 2.1M | 4,741 | 5,057 | 149 | 0.23 | 0.27 | 23,715 | 0 |
-| 3 | `line_mlp` | mlp | **0.8567** ± 0.0063 | 0.960 | 0.943 | 2.35 | 144K | 288K | 18,766 | 20,017 | 100 | 0.06 | 0.07 | 66,047 | 0 |
-| 4 | `line_classic` | classical | **0.4029** ± 0.0066 | 0.880 | 0.727 | 13.15 | 0 | - | 1 | - | 110 | 0.10 | 0.11 | 120,036 | 0 |
+| # | model | family | **line_hit** ↑ | laps driven | hard laps, basic rule | hard laps, bridging gaps | x error (px) | params | FLOPs | steps | train samples/s | train mem MB | lat bs1 1T ms | lat bs1 ms | thrpt bs64 /s | infer mem MB |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | `line_cnn` | cnn | **0.9061** ± 0.0049 | 1.000 | 0.780 | 0.940 | 1.72 | 225K | 7.9M | 2,629 | 2,804 | 195 | 0.46 | 0.30 | 19,234 | 0 |
+| 2 | `line_cnn_s` | cnn | **0.8901** ± 0.0060 | 1.000 | 0.640 | 0.960 | 1.89 | 57K | 2.1M | 5,803 | 6,189 | 151 | 0.20 | 0.26 | 26,996 | 0 |
+| 3 | `line_mlp` | mlp | **0.8152** ± 0.0083 | 1.000 | 0.880 | 0.980 | 2.79 | 144K | 288K | 21,473 | 22,904 | 100 | 0.07 | 0.07 | 71,469 | 0 |
+| 4 | `line_classic` | classical | **0.3708** ± 0.0078 | 0.880 | 0.620 | 0.620 | 15.05 | 0 | - | 1 | - | 73 | 0.09 | 0.12 | 110,778 | 0 |
 
 ## LiDAR navigation in 200 unseen rooms with U-shaped traps (harder rooms; same models and metric as lidar_nav) - budget 120 s
 

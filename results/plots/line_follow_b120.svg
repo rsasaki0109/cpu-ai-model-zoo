@@ -24,48 +24,48 @@
 <rect class="bg" width="760" height="440" rx="8"/>
 <text class="title" x="64" y="24">Line following from a camera: synthetic, domain-randomized 60x80 frames; share of near/middle/far rows right (line there or not, and within 4 px) - 120 s training budget</text>
 <text class="sub" x="64" y="42">line_hit (higher is better) vs. inference latency - dashed line = Pareto frontier</text>
-<line class="grid" x1="64" x2="736" y1="368.2" y2="368.2"/>
-<text class="tick" x="56" y="372.2" text-anchor="end">0.4</text>
-<line class="grid" x1="64" x2="736" y1="268.7" y2="268.7"/>
-<text class="tick" x="56" y="272.7" text-anchor="end">0.6</text>
-<line class="grid" x1="64" x2="736" y1="169.1" y2="169.1"/>
-<text class="tick" x="56" y="173.1" text-anchor="end">0.8</text>
-<line class="grid" x1="122.6" x2="122.6" y1="80" y2="388"/>
-<text class="tick" x="122.6" y="404" text-anchor="middle">0.05</text>
-<line class="grid" x1="296.9" x2="296.9" y1="80" y2="388"/>
-<text class="tick" x="296.9" y="404" text-anchor="middle">0.1</text>
-<line class="grid" x1="471.2" x2="471.2" y1="80" y2="388"/>
-<text class="tick" x="471.2" y="404" text-anchor="middle">0.2</text>
-<line class="grid" x1="701.6" x2="701.6" y1="80" y2="388"/>
-<text class="tick" x="701.6" y="404" text-anchor="middle">0.5</text>
+<line class="grid" x1="64" x2="736" y1="352.3" y2="352.3"/>
+<text class="tick" x="56" y="356.3" text-anchor="end">0.4</text>
+<line class="grid" x1="64" x2="736" y1="253.1" y2="253.1"/>
+<text class="tick" x="56" y="257.1" text-anchor="end">0.6</text>
+<line class="grid" x1="64" x2="736" y1="153.9" y2="153.9"/>
+<text class="tick" x="56" y="157.9" text-anchor="end">0.8</text>
+<line class="grid" x1="68.3" x2="68.3" y1="80" y2="388"/>
+<text class="tick" x="68.3" y="404" text-anchor="middle">0.05</text>
+<line class="grid" x1="249.4" x2="249.4" y1="80" y2="388"/>
+<text class="tick" x="249.4" y="404" text-anchor="middle">0.1</text>
+<line class="grid" x1="430.4" x2="430.4" y1="80" y2="388"/>
+<text class="tick" x="430.4" y="404" text-anchor="middle">0.2</text>
+<line class="grid" x1="669.8" x2="669.8" y1="80" y2="388"/>
+<text class="tick" x="669.8" y="404" text-anchor="middle">0.5</text>
 <line class="axis" x1="64" x2="736" y1="388" y2="388"/>
 <text class="axt" x="400.0" y="430" text-anchor="middle">batch-1 latency, 1 thread (ms, log scale)</text>
 <text class="axt" transform="translate(16 234.0) rotate(-90)" text-anchor="middle">line_hit</text>
-<path class="front" d="M150.8,140.9 L507.9,105.6 L649.2,101.2"/>
+<path class="front" d="M154.2,146.3 L424.6,109.2 L645.8,101.2"/>
 <g><title>line_mlp (mlp)
-line_hit: 0.8567
-latency bs1 1T: 0.06 ms
+line_hit: 0.8152
+latency bs1 1T: 0.07 ms
 params: 144,390
-train steps in budget: 18766</title><circle class="d1" cx="150.8" cy="140.9" r="5"/><circle class="hit" cx="150.8" cy="140.9" r="12"/></g>
-<text class="lab" x="159.8" y="144.9" text-anchor="start">line_mlp</text>
+train steps in budget: 21472.666666666668</title><circle class="d1" cx="154.2" cy="146.3" r="5"/><circle class="hit" cx="154.2" cy="146.3" r="12"/></g>
+<text class="lab" x="163.2" y="150.3" text-anchor="start">line_mlp</text>
 <g><title>line_classic (classical)
-line_hit: 0.4029
-latency bs1 1T: 0.10 ms
+line_hit: 0.3708
+latency bs1 1T: 0.09 ms
 params: 0
-train steps in budget: 1</title><circle class="d1" cx="288.6" cy="366.8" r="5"/><circle class="hit" cx="288.6" cy="366.8" r="12"/></g>
-<text class="lab" x="297.6" y="370.8" text-anchor="start">line_classic</text>
+train steps in budget: 1</title><circle class="d1" cx="227.5" cy="366.8" r="5"/><circle class="hit" cx="227.5" cy="366.8" r="12"/></g>
+<text class="lab" x="236.5" y="370.8" text-anchor="start">line_classic</text>
 <g><title>line_cnn_s (cnn)
-line_hit: 0.9276
-latency bs1 1T: 0.23 ms
+line_hit: 0.8901
+latency bs1 1T: 0.20 ms
 params: 56,638
-train steps in budget: 4741.333333333333</title><circle class="d1" cx="507.9" cy="105.6" r="5"/><circle class="hit" cx="507.9" cy="105.6" r="12"/></g>
-<text class="lab" x="516.9" y="109.6" text-anchor="start">line_cnn_s</text>
+train steps in budget: 5802.666666666667</title><circle class="d1" cx="424.6" cy="109.2" r="5"/><circle class="hit" cx="424.6" cy="109.2" r="12"/></g>
+<text class="lab" x="433.6" y="113.2" text-anchor="start">line_cnn_s</text>
 <g><title>line_cnn (cnn)
-line_hit: 0.9363
-latency bs1 1T: 0.41 ms
+line_hit: 0.9061
+latency bs1 1T: 0.46 ms
 params: 225,142
-train steps in budget: 2385.3333333333335</title><circle class="d1" cx="649.2" cy="101.2" r="5"/><circle class="hit" cx="649.2" cy="101.2" r="12"/></g>
-<text class="lab" x="658.2" y="105.2" text-anchor="start">line_cnn</text>
+train steps in budget: 2628.6666666666665</title><circle class="d1" cx="645.8" cy="101.2" r="5"/><circle class="hit" cx="645.8" cy="101.2" r="12"/></g>
+<text class="lab" x="654.8" y="105.2" text-anchor="start">line_cnn</text>
 <circle class="d1" cx="69" cy="58" r="5"/><text class="leg" x="79" y="62">established baseline</text>
 <circle class="d2" cx="219" cy="58" r="5"/><text class="leg" x="229" y="62">CPU-oriented / novel</text>
 </g></svg>
