@@ -21,6 +21,9 @@ async function initLines() {
     status("Press “Use camera” and point the phone at a line on the floor or on paper (or try a sample frame).");
     $("#lineCam").disabled = false; $("#lineSample").disabled = false;
     initTrack(L.sess, L.meta);
+    fetch("models/steer.json").then((r) => r.json()).then(async (m) => {
+      L.steerMeta = m; L.steerSess = await ort.InferenceSession.create("models/steer.onnx", { executionProviders: ["wasm"] });
+    }).catch(() => {});
   } catch (e) { status("Could not load the model: " + e); return; }
 
   // ---- one frame: crop to 4:3, shrink to 80x60 gray, run, draw
@@ -38,6 +41,13 @@ async function initLines() {
     const t0 = performance.now();
     const { y } = await L.sess.run({ x: new ort.Tensor("float32", x, [1, 1, 60, 80]) });
     L.ms = L.ms ? 0.9 * L.ms + 0.1 * (performance.now() - t0) : performance.now() - t0;
+    if (L.steerSess) {                                  // learned steering, straight from the frame
+      const feeds = { x: new ort.Tensor("float32", x, [1, 1, 60, 80]) };
+      if (L.steerMeta.recurrent) feeds.h = (L.stream && L.h) || new ort.Tensor("float32", new Float32Array(L.steerMeta.hidden), [1, 1, L.steerMeta.hidden]);
+      const r = await L.steerSess.run(feeds), l = r.y.data[0];
+      L.h = r.h1;                                       // memory across camera frames (reset for single images)
+      L.learned = L.learned === undefined || !$("#lineSmooth").checked ? l : 0.5 * L.learned + 0.5 * l;
+    }
     const o = Array.from(y.data), p = o.slice(0, 3).map((z) => 1 / (1 + Math.exp(-z))), xs = o.slice(3);
     // light smoothing over frames (a camera shakes); reset when the line disappears
     if (!L.ema || !$("#lineSmooth").checked) L.ema = { p: p.slice(), x: xs.slice() };
@@ -89,13 +99,24 @@ async function initLines() {
       ctx.fillStyle = acc; ctx.fillRect(Math.min(cx, cx + s * 140), cy - 9, Math.abs(s * 140), 18);
       ctx.beginPath(); ctx.arc(cx + s * 140, cy, 9, 0, 7); ctx.fill();
     }
+    ctx.font = "600 12px system-ui, sans-serif"; ctx.textAlign = "left"; ctx.fillStyle = "#fff";
+    ctx.fillText("rule", cx - 146, cy - 4);
+    if (L.learned !== undefined) {                      // second gauge: the learned steering
+      const ly = 22, l = L.learned;                     // at the top, clear of the row dots
+      ctx.fillStyle = "rgba(0,0,0,0.45)"; ctx.fillRect(cx - 150, ly - 12, 300, 24);
+      ctx.fillStyle = "#fff"; ctx.fillRect(cx - 1, ly - 9, 2, 18); ctx.fillText("learned", cx - 146, ly - 1);
+      ctx.fillStyle = "rgba(255,255,255,0.85)"; ctx.fillRect(Math.min(cx, cx + l * 140), ly - 5, Math.abs(l * 140), 10);
+      ctx.beginPath(); ctx.arc(cx + l * 140, ly, 7, 0, 7); ctx.fill();
+    }
   }
 
+  const word = (s) => (s === null ? "no line" : Math.abs(s) < 0.15 ? "straight" : s < 0 ? `left ${Math.round(-100 * s)}%` : `right ${Math.round(100 * s)}%`);
   function stats(p, xs) {
     const s = steering(p, xs);
     const pc = (v) => `${Math.round(100 * v)}%`;
     metaList($("#lineStats"), [
-      ["Steer", s === null ? "no line" : Math.abs(s) < 0.15 ? "straight" : s < 0 ? `left ${Math.round(-100 * s)}%` : `right ${Math.round(100 * s)}%`],
+      ["Steer (rule)", word(s)],
+      ["Steer (learned)", L.learned === undefined ? "loading…" : word(L.learned)],
       ["Line seen (near / mid / far)", `${pc(p[0])} / ${pc(p[1])} / ${pc(p[2])}`],
       ["Model time", `${L.ms.toFixed(1)} ms per frame`],
       ["Frames per second", L.stream ? L.fps.toFixed(0) : "–"]]);

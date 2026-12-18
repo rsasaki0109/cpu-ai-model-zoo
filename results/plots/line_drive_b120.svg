@@ -24,37 +24,40 @@
 <rect class="bg" width="760" height="440" rx="8"/>
 <text class="title" x="64" y="24">End-to-end line following: camera frame -&gt; steering, imitating a track-aware expert on hard tracks; share of 50 hard tracks lapped - 120 s training budget</text>
 <text class="sub" x="64" y="42">lap_hard (higher is better) vs. inference latency - dashed line = Pareto frontier</text>
-<line class="grid" x1="64" x2="736" y1="300.4" y2="300.4"/>
-<text class="tick" x="56" y="304.4" text-anchor="end">0.99</text>
-<line class="grid" x1="64" x2="736" y1="200.8" y2="200.8"/>
-<text class="tick" x="56" y="204.8" text-anchor="end">0.995</text>
+<line class="grid" x1="64" x2="736" y1="340.2" y2="340.2"/>
+<text class="tick" x="56" y="344.2" text-anchor="end">0.994</text>
+<line class="grid" x1="64" x2="736" y1="260.6" y2="260.6"/>
+<text class="tick" x="56" y="264.6" text-anchor="end">0.996</text>
+<line class="grid" x1="64" x2="736" y1="180.9" y2="180.9"/>
+<text class="tick" x="56" y="184.9" text-anchor="end">0.998</text>
 <line class="grid" x1="64" x2="736" y1="101.2" y2="101.2"/>
 <text class="tick" x="56" y="105.2" text-anchor="end">1</text>
-<line class="grid" x1="191.8" x2="191.8" y1="80" y2="388"/>
-<text class="tick" x="191.8" y="404" text-anchor="middle">0.3</text>
-<line class="grid" x1="569.1" x2="569.1" y1="80" y2="388"/>
-<text class="tick" x="569.1" y="404" text-anchor="middle">0.5</text>
+<line class="grid" x1="251.2" x2="251.2" y1="80" y2="388"/>
+<text class="tick" x="251.2" y="404" text-anchor="middle">0.3</text>
+<line class="grid" x1="625.8" x2="625.8" y1="80" y2="388"/>
+<text class="tick" x="625.8" y="404" text-anchor="middle">0.5</text>
 <line class="axis" x1="64" x2="736" y1="388" y2="388"/>
 <text class="axt" x="400.0" y="430" text-anchor="middle">batch-1 latency, 1 thread (ms, log scale)</text>
 <text class="axt" transform="translate(16 234.0) rotate(-90)" text-anchor="middle">lap_hard</text>
+<path class="front" d="M317.3,366.8 L351.9,101.2"/>
 <g><title>steer_cnn_s (cnn)
-lap_hard: 1.0000
-latency bs1 1T: 0.36 ms
+lap_hard: 0.9933
+latency bs1 1T: 0.33 ms
 params: 56,313
-train steps in budget: 3350.6666666666665</title><circle class="d1" cx="319.1" cy="101.2" r="5"/><circle class="hit" cx="319.1" cy="101.2" r="12"/></g>
-<text class="lab" x="310.1" y="105.2" text-anchor="end">steer_cnn_s</text>
+train steps in budget: 3739.6666666666665</title><circle class="d1" cx="317.3" cy="366.8" r="5"/><circle class="hit" cx="317.3" cy="366.8" r="12"/></g>
+<text class="lab" x="326.3" y="370.8" text-anchor="start">steer_cnn_s</text>
 <g><title>steer_gru (rnn)
 lap_hard: 1.0000
-latency bs1 1T: 0.40 ms
+latency bs1 1T: 0.34 ms
 params: 81,273
-train steps in budget: 2576.6666666666665</title><circle class="d1" cx="399.7" cy="101.2" r="5"/><circle class="hit" cx="399.7" cy="101.2" r="12"/></g>
-<text class="lab" x="408.7" y="105.2" text-anchor="start">steer_gru</text>
+train steps in budget: 3522</title><circle class="d1" cx="351.9" cy="101.2" r="5"/><circle class="hit" cx="351.9" cy="101.2" r="12"/></g>
+<text class="lab" x="360.9" y="105.2" text-anchor="start">steer_gru</text>
 <g><title>steer_cnn (cnn)
-lap_hard: 0.9867
-latency bs1 1T: 0.44 ms
+lap_hard: 0.9933
+latency bs1 1T: 0.41 ms
 params: 224,497
-train steps in budget: 1677.6666666666667</title><circle class="d1" cx="480.9" cy="366.8" r="5"/><circle class="hit" cx="480.9" cy="366.8" r="12"/></g>
-<text class="lab" x="489.9" y="370.8" text-anchor="start">steer_cnn</text>
+train steps in budget: 1754.6666666666667</title><circle class="d1" cx="482.7" cy="366.8" r="5"/><circle class="hit" cx="482.7" cy="366.8" r="12"/></g>
+<text class="lab" x="491.7" y="370.8" text-anchor="start">steer_cnn</text>
 <circle class="d1" cx="69" cy="58" r="5"/><text class="leg" x="79" y="62">established baseline</text>
 <circle class="d2" cx="219" cy="58" r="5"/><text class="leg" x="229" y="62">CPU-oriented / novel</text>
 </g></svg>

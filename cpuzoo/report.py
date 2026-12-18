@@ -29,6 +29,7 @@ TASK_TITLES = {
     "lidar_nav": "LiDAR navigation in 200 unseen rooms (behaviour cloning from a map-aware expert; success = reach goal, no collision)",
     "line_follow": "Line following from a camera: synthetic, domain-randomized 60x80 frames; share of near/middle/far rows right (line there or not, and within 4 px)",
     "line_drive": "End-to-end line following: camera frame -> steering, imitating a track-aware expert on hard tracks; share of 50 hard tracks lapped",
+    "line_drive_rand": "End-to-end line following with every training sequence's appearance randomized; share of 50 hard tracks lapped",
     "lidar_nav_traps": "LiDAR navigation in 200 unseen rooms with U-shaped traps (harder rooms; same models and metric as lidar_nav)",
     "shapes": "Shapes (procedural, smoke test)",
     "synthetic_text": "Synthetic text (procedural, smoke test)",
@@ -48,7 +49,7 @@ SECONDARY = {
     "quad": [("final_dist_cm", "final dist (cm)", 2), ("crash_rate", "crash", 3),
              ("hover_success_observer", "success + wind estimate", 3),
              ("one_step_nmse", "1-step NMSE", 4), ("rollout25_pos_cm", "25-step pos err (cm)", 2)],
-    "steer": [("lap_easy", "easy laps", 3), ("steer_mae", "steering error", 3)],
+    "steer": [("lap_easy", "easy laps", 3), ("transfer_sign", "unseen frames: turns right way", 3), ("transfer_corr", "unseen frames: corr", 3)],
     "line": [("lap_success", "laps driven", 3), ("lap_hard_basic", "hard laps, basic rule", 3), ("lap_hard", "hard laps, bridging gaps", 3), ("x_err_px", "x error (px)", 2)],
     "navigation": [("crash_rate", "crash", 3), ("timeout_rate", "timeout", 3), ("steps_to_goal", "steps to goal", 1),
                    ("expert_agreement", "expert agreement", 3),
@@ -56,7 +57,7 @@ SECONDARY = {
 }
 KIND = {"mnist": "image", "fashion_mnist": "image", "cifar10": "image", "shapes": "image", "tiny_imagenet": "image", "tinystories": "lm", "tinystories_bpe": "lm", "tinystories_bpe4k": "lm", "tinystories_bpe8k": "lm",
         "tinyshakespeare": "lm", "synthetic_text": "lm", "addition": "algo", "parity": "algo", "ballroom": "world",
-        "cartpole": "dynamics", "cartpole_few": "dynamics", "arm_reach": "arm", "arm_reach_few": "arm", "quad_hover": "quad", "quad_hover_few": "quad", "lidar_nav": "navigation", "lidar_nav_traps": "navigation", "line_follow": "line", "line_drive": "steer"}
+        "cartpole": "dynamics", "cartpole_few": "dynamics", "arm_reach": "arm", "arm_reach_few": "arm", "quad_hover": "quad", "quad_hover_few": "quad", "lidar_nav": "navigation", "lidar_nav_traps": "navigation", "line_follow": "line", "line_drive": "steer", "line_drive_rand": "steer"}
 
 
 def load(raw_dir):

@@ -122,7 +122,7 @@ function initTrack(sess, meta) {
   function reset() {
     const p = T.pts, d = [p[1][0] - p[0][0], p[1][1] - p[0][1]];
     T.pos = p[0].slice(); T.hd = Math.atan2(d[1], d[0]); T.progress = 0; T.idx = 0; T.laps = 0; T.last = 1; T.trail = [];
-    T.lastSteer = 0; T.unseen = 0; T.coasting = false; T.best = 0; T.stall = 0;
+    T.lastSteer = 0; T.unseen = 0; T.coasting = false; T.best = 0; T.stall = 0; T.h = null;
     let len = 0; T.cum = [0];
     for (let i = 1; i <= p.length; i++) { if (i === p.length && !T.closed) break; const a = p[i - 1], b = p[i % p.length]; len += Math.hypot(b[0] - a[0], b[1] - a[1]); T.cum.push(len); }
     T.length = len; T.lost = false; T.done = false;
@@ -165,7 +165,10 @@ function initTrack(sess, meta) {
     let o;
     let s;
     if (T.brain === "e2e") {                            // learned steering: frame -> wheel, no rules
-      s = (await T.steerSess.run({ x: new ort.Tensor("float32", img, [1, 1, H, W]) })).y.data[0];
+      const feeds = { x: new ort.Tensor("float32", img, [1, 1, H, W]) };
+      if (T.steerMeta && T.steerMeta.recurrent) feeds.h = T.h || new ort.Tensor("float32", new Float32Array(T.steerMeta.hidden), [1, 1, T.steerMeta.hidden]);
+      const r = await T.steerSess.run(feeds);
+      s = r.y.data[0]; if (r.h1) T.h = r.h1;            // the GRU's memory, carried to the next frame
       T.img = img; T.out = null; T.e2e = s;
     } else {
       const o = T.brain === "cnn" ? Array.from((await T.sess.run({ x: new ort.Tensor("float32", img, [1, 1, H, W]) })).y.data) : rowScan(img);
@@ -280,7 +283,7 @@ function initTrack(sess, meta) {
     }
     T.brain = e.target.value;
   });
-  fetch("models/steer.json").then((r) => r.json()).then((m) => { $("#trackE2eLaps").textContent = `${Math.round(100 * m.lap_hard)}%`; }).catch(() => {});
+  fetch("models/steer.json").then((r) => r.json()).then((m) => { T.steerMeta = m; $("#trackE2eLaps").textContent = `${Math.round(100 * m.lap_hard)}%`; }).catch(() => {});
   T.speedSet = 1;
   $("#trackFast").addEventListener("change", (e) => (T.speedSet = e.target.checked ? 3 : 1));
   // draw your own tape: drag on the floor

@@ -45,6 +45,7 @@ cpuzoo bench --suite smoke                               # 2-minute sanity check
 | **Robot navigation: imitation** — `lidar_nav`: 32-beam LiDAR + goal direction → 5 motion primitives, 200 unseen rooms; `lidar_nav_traps`: the same in rooms with U-shaped pockets | `goal_greedy`, **`map_planner`**, `bc_mlp`, `bc_cnn`, `bc_gru`, `*_dagger` (each also reported behind a LiDAR safety filter) | success rate (goal reached, no collision) |
 | **Line following from a camera** — `line_follow`: synthetic, domain-randomized 60x80 grayscale frames → is the line in the near / middle / far row, and where (2,000 held-out frames) | `line_classic` (row scan), `line_mlp`, `line_cnn_s`, `line_cnn` | rows right (presence + within 4 px); laps driven on 50 rendered tracks |
 | **Line following, end to end** — `line_drive`: camera frame → steering, imitating a track-aware expert (DART noise) on 80 hard tracks; 50 hard test tracks | `steer_cnn_s`, `steer_cnn`, `steer_gru` | laps completed |
+| **… with randomized looks** — `line_drive_rand`: the same demonstrations, each training sequence's appearance randomized | same models | laps completed; turns right on unseen frames |
 
 Bold = CPU-oriented or recent architectures/methods that are the zoo's focus:
 
@@ -545,6 +546,23 @@ same robot trained in the browser). The summary, with six lessons, is in
    learned steering was trained in this simulator only, while the detector was trained on
    broadly randomized frames to transfer to a real camera (finding 30); the next question is
    which of the two transfers to a phone.
+
+34. **Randomizing how the simulator looks cut the learned driver's transfer errors by two
+   thirds, and paired best with memory.** A sim-to-real proxy built into `line_drive`: the
+   domain-randomized frames of `line_follow` (a different generator, never rendered by the
+   track simulator) with the line's true positions; on unambiguous bends (near and far points
+   on the same side) any sensible controller turns that way. Learned steering trained on the
+   simulator as-is: **95.8%** right (CNN and GRU). Trained with every sequence's appearance
+   randomized (`line_drive_rand`: brightness, contrast, gamma, shading, a shadow edge, stray
+   strokes, inverted polarity, blur, noise; the same demonstrations): **98.5%** (CNN) and
+   98.1% (GRU), against 99.3-99.7% for the detectors on their own kind of frames. Laps on the
+   hard tracks stay 98-100%. Under the six shifts of finding 33 it depends on the model: the
+   randomized GRU is the best driver yet (**93.3%** mean; noise 98.7%, checkerboard floor
+   70.7%), but the randomized single-frame CNN got *more* fragile (77.0% mean; 1.5x speed
+   71.3%, checkerboard 14.7%). Randomization took away the cues the CNN leaned on; the GRU
+   could fall back on what it saw a moment ago. The browser now uses the randomized GRU, with
+   its memory carried across frames, both in the virtual robot and as a second steering bar on
+   the phone camera (3 seeds, `python -m cpuzoo.line_shift`).
 
 ## How the benchmark works
 

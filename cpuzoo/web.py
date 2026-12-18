@@ -42,7 +42,7 @@ DEMOS = {
     "drone": dict(task="quad_hover", model="dyn_mlp", budget=60),
     "robot": dict(task="lidar_nav", model="bc_gru_dagger,bc_cnn_dagger,bc_mlp_dagger", budget=120),
     "lines": dict(task="line_follow", model="line_cnn", budget=120),
-    "steer": dict(task="line_drive", model="steer_cnn", budget=120),
+    "steer": dict(task="line_drive_rand", model="steer_gru", budget=120),
 }
 
 
@@ -432,8 +432,23 @@ def export_lines(out: Path, budget: float):
 
 def export_steer(out: Path, budget: float):
     task, model, rec = _train("steer", budget)
-    _export(model, task.example_input(1)[0], None, out / "steer.onnx")
-    meta = {"model": DEMOS["steer"]["model"], "task": "line_drive", "budget_s": budget, "lap_hard": rec["score"],
+    x = task.example_input(1)[0]
+    if getattr(model, "recurrent", False):                     # the browser carries the memory
+        class Step(nn.Module):
+            def __init__(self, m):
+                super().__init__()
+                self.m = m
+
+            def forward(self, x, h):
+                y, h1 = self.m.step(x, h)
+                return y, h1
+
+        h = torch.zeros(1, 1, model.gru.hidden_size)
+        _export(Step(model), (x, h), None, out / "steer.onnx", input_names=("x", "h"), output_names=("y", "h1"))
+    else:
+        _export(model, x, None, out / "steer.onnx")
+    meta = {"model": DEMOS["steer"]["model"], "task": DEMOS["steer"]["task"], "recurrent": getattr(model, "recurrent", False),
+            "hidden": getattr(getattr(model, "gru", None), "hidden_size", 0), "budget_s": budget, "lap_hard": rec["score"],
             "metrics": rec["metrics"], "params": rec["params"], "steps": rec.get("steps"),
             "hardware": rec.get("hardware", {}), "exported": time.strftime("%Y-%m-%d")}
     (out / "steer.json").write_text(json.dumps(meta))

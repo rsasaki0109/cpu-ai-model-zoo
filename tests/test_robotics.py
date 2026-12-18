@@ -227,3 +227,17 @@ def test_hard_tracks_have_tight_bends_and_gaps():
     assert not T.steering(out)[1].any()
     st, seen = T.steering(out, use_far=True)
     assert seen.all() and st.item() > 0
+
+
+def test_photometric_randomization_and_transfer_scores():
+    from cpuzoo.tasks.line_drive import photometric, transfer_scores
+
+    g = torch.Generator().manual_seed(0)
+    x = torch.rand(4, 3, 1, 60, 80)
+    y = photometric(x, g)
+    assert y.shape == x.shape and 0 <= y.min() and y.max() <= 1 and not torch.allclose(x, y)
+    pos = torch.tensor([[0.5, 0.6, 0.7], [-0.4, -0.5, -0.6]])
+    vis = torch.ones(2, 3)
+    r = transfer_scores(torch.tensor([0.3, -0.2]), pos, vis)
+    assert r["transfer_turn"] == 1.0
+    assert transfer_scores(torch.tensor([-0.3, 0.2]), pos, vis)["transfer_turn"] == 0.0
