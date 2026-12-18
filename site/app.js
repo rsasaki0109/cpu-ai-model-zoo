@@ -257,6 +257,14 @@ const TASKS = {
   addition: ["Addition", "train ≤ 8 digits, test 9–16 (OOD accuracy)", "acc"],
   parity: ["Parity", "train ≤ 8 bits, test 9–16 (OOD accuracy)", "acc"],
   ballroom: ["BallRoom", "action-conditioned world model", "acc"],
+  cartpole: ["Cart-pole (60K)", "learned dynamics + MPC swing-up, success rate", "acc"],
+  cartpole_few: ["Cart-pole (400)", "the same from 400 transitions, success rate", "acc"],
+  arm_reach: ["Robot arm (60K)", "learned dynamics + MPC reaching, success rate", "acc"],
+  arm_reach_few: ["Robot arm (400)", "the same from 400 transitions, success rate", "acc"],
+  quad_hover: ["Drone in wind (60K)", "learned dynamics + MPC hover in unmodelled wind, success rate", "acc"],
+  quad_hover_few: ["Drone in wind (120)", "the same from 120 transitions, success rate", "acc"],
+  lidar_nav: ["LiDAR navigation", "200 unseen rooms, success rate (policy alone; see the README for the safety filter)", "acc"],
+  lidar_nav_traps: ["LiDAR navigation, traps", "rooms with U-shaped pockets, success rate (policy alone)", "acc"],
 };
 
 let rows = [];

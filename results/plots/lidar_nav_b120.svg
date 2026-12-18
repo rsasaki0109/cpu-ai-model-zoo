@@ -24,68 +24,84 @@
 <rect class="bg" width="760" height="440" rx="8"/>
 <text class="title" x="64" y="24">LiDAR navigation in 200 unseen rooms (behaviour cloning from a map-aware expert; success = reach goal, no collision) - 120 s training budget</text>
 <text class="sub" x="64" y="42">nav_success (higher is better) vs. inference latency - dashed line = Pareto frontier</text>
-<line class="grid" x1="64" x2="736" y1="344.7" y2="344.7"/>
-<text class="tick" x="56" y="348.7" text-anchor="end">0.4</text>
-<line class="grid" x1="64" x2="736" y1="242.9" y2="242.9"/>
-<text class="tick" x="56" y="246.9" text-anchor="end">0.6</text>
-<line class="grid" x1="64" x2="736" y1="141.1" y2="141.1"/>
-<text class="tick" x="56" y="145.1" text-anchor="end">0.8</text>
-<line class="grid" x1="139.7" x2="139.7" y1="80" y2="388"/>
-<text class="tick" x="139.7" y="404" text-anchor="middle">0.01</text>
-<line class="grid" x1="273.6" x2="273.6" y1="80" y2="388"/>
-<text class="tick" x="273.6" y="404" text-anchor="middle">0.02</text>
-<line class="grid" x1="450.7" x2="450.7" y1="80" y2="388"/>
-<text class="tick" x="450.7" y="404" text-anchor="middle">0.05</text>
-<line class="grid" x1="584.6" x2="584.6" y1="80" y2="388"/>
-<text class="tick" x="584.6" y="404" text-anchor="middle">0.1</text>
-<line class="grid" x1="718.6" x2="718.6" y1="80" y2="388"/>
-<text class="tick" x="718.6" y="404" text-anchor="middle">0.2</text>
+<line class="grid" x1="64" x2="736" y1="347.5" y2="347.5"/>
+<text class="tick" x="56" y="351.5" text-anchor="end">0.4</text>
+<line class="grid" x1="64" x2="736" y1="258.8" y2="258.8"/>
+<text class="tick" x="56" y="262.8" text-anchor="end">0.6</text>
+<line class="grid" x1="64" x2="736" y1="170.0" y2="170.0"/>
+<text class="tick" x="56" y="174.0" text-anchor="end">0.8</text>
+<line class="grid" x1="64" x2="736" y1="81.3" y2="81.3"/>
+<text class="tick" x="56" y="85.3" text-anchor="end">1</text>
+<line class="grid" x1="103.6" x2="103.6" y1="80" y2="388"/>
+<text class="tick" x="103.6" y="404" text-anchor="middle">0.01</text>
+<line class="grid" x1="173.6" x2="173.6" y1="80" y2="388"/>
+<text class="tick" x="173.6" y="404" text-anchor="middle">0.02</text>
+<line class="grid" x1="266.2" x2="266.2" y1="80" y2="388"/>
+<text class="tick" x="266.2" y="404" text-anchor="middle">0.05</text>
+<line class="grid" x1="336.3" x2="336.3" y1="80" y2="388"/>
+<text class="tick" x="336.3" y="404" text-anchor="middle">0.1</text>
+<line class="grid" x1="406.3" x2="406.3" y1="80" y2="388"/>
+<text class="tick" x="406.3" y="404" text-anchor="middle">0.2</text>
+<line class="grid" x1="498.9" x2="498.9" y1="80" y2="388"/>
+<text class="tick" x="498.9" y="404" text-anchor="middle">0.5</text>
+<line class="grid" x1="568.9" x2="568.9" y1="80" y2="388"/>
+<text class="tick" x="568.9" y="404" text-anchor="middle">1</text>
+<line class="grid" x1="639.0" x2="639.0" y1="80" y2="388"/>
+<text class="tick" x="639.0" y="404" text-anchor="middle">2</text>
+<line class="grid" x1="731.5" x2="731.5" y1="80" y2="388"/>
+<text class="tick" x="731.5" y="404" text-anchor="middle">5</text>
 <line class="axis" x1="64" x2="736" y1="388" y2="388"/>
 <text class="axt" x="400.0" y="430" text-anchor="middle">batch-1 latency, 1 thread (ms, log scale)</text>
 <text class="axt" transform="translate(16 234.0) rotate(-90)" text-anchor="middle">nav_success</text>
-<path class="front" d="M130.7,366.8 L355.5,125.8 L382.4,101.2"/>
+<path class="front" d="M98.9,366.8 L216.4,156.7 L230.5,135.3 L701.1,101.2"/>
 <g><title>goal_greedy (classical)
 nav_success: 0.3567
 latency bs1 1T: 0.01 ms
 params: 0
-train steps in budget: 1</title><circle class="d1" cx="130.7" cy="366.8" r="5"/><circle class="hit" cx="130.7" cy="366.8" r="12"/></g>
-<text class="lab" x="139.7" y="370.8" text-anchor="start">goal_greedy</text>
+train steps in budget: 1</title><circle class="d1" cx="98.9" cy="366.8" r="5"/><circle class="hit" cx="98.9" cy="366.8" r="12"/></g>
+<text class="lab" x="107.9" y="370.8" text-anchor="start">goal_greedy</text>
 <g><title>bc_mlp (mlp)
 nav_success: 0.8300
 latency bs1 1T: 0.03 ms
 params: 76,293
-train steps in budget: 23254</title><circle class="d1" cx="355.5" cy="125.8" r="5"/><circle class="hit" cx="355.5" cy="125.8" r="12"/></g>
-<text class="lab" x="364.5" y="129.8" text-anchor="start">bc_mlp</text>
+train steps in budget: 23254</title><circle class="d1" cx="216.4" cy="156.7" r="5"/><circle class="hit" cx="216.4" cy="156.7" r="12"/></g>
+<text class="lab" x="225.4" y="160.7" text-anchor="start">bc_mlp</text>
 <g><title>bc_mlp_dagger (mlp)
 nav_success: 0.8783
 latency bs1 1T: 0.04 ms
 params: 76,293
-train steps in budget: 19533</title><circle class="d2" cx="382.4" cy="101.2" r="5"/><circle class="hit" cx="382.4" cy="101.2" r="12"/></g>
-<text class="lab" x="391.4" y="105.2" text-anchor="start">bc_mlp_dagger</text>
+train steps in budget: 19533</title><circle class="d2" cx="230.5" cy="135.3" r="5"/><circle class="hit" cx="230.5" cy="135.3" r="12"/></g>
+<text class="lab" x="239.5" y="139.3" text-anchor="start">bc_mlp_dagger</text>
 <g><title>bc_cnn (cnn)
 nav_success: 0.8383
 latency bs1 1T: 0.09 ms
 params: 36,741
-train steps in budget: 7187</title><circle class="d2" cx="558.8" cy="121.6" r="5"/><circle class="hit" cx="558.8" cy="121.6" r="12"/></g>
-<text class="lab" x="567.8" y="125.6" text-anchor="start">bc_cnn</text>
+train steps in budget: 7187</title><circle class="d2" cx="322.7" cy="153.0" r="5"/><circle class="hit" cx="322.7" cy="153.0" r="12"/></g>
+<text class="lab" x="313.7" y="157.0" text-anchor="end">bc_cnn</text>
 <g><title>bc_cnn_dagger (cnn)
 nav_success: 0.8717
 latency bs1 1T: 0.10 ms
 params: 36,741
-train steps in budget: 5932.666666666667</title><circle class="d2" cx="590.6" cy="104.6" r="5"/><circle class="hit" cx="590.6" cy="104.6" r="12"/></g>
-<text class="lab" x="599.6" y="108.6" text-anchor="start">bc_cnn_dagger</text>
+train steps in budget: 5932.666666666667</title><circle class="d2" cx="339.4" cy="138.2" r="5"/><circle class="hit" cx="339.4" cy="138.2" r="12"/></g>
+<text class="lab" x="339.4" y="127.2" text-anchor="middle">bc_cnn_dagger</text>
 <g><title>bc_gru_dagger (rnn)
 nav_success: 0.8417
 latency bs1 1T: 0.15 ms
 params: 119,301
-train steps in budget: 2984.6666666666665</title><circle class="d2" cx="663.6" cy="119.9" r="5"/><circle class="hit" cx="663.6" cy="119.9" r="12"/></g>
-<text class="lab" x="663.6" y="137.9" text-anchor="middle">bc_gru_dagger</text>
+train steps in budget: 2984.6666666666665</title><circle class="d2" cx="377.6" cy="151.5" r="5"/><circle class="hit" cx="377.6" cy="151.5" r="12"/></g>
+<text class="lab" x="386.6" y="155.5" text-anchor="start">bc_gru_dagger</text>
 <g><title>bc_gru (rnn)
 nav_success: 0.8500
 latency bs1 1T: 0.15 ms
 params: 119,301
-train steps in budget: 3922.6666666666665</title><circle class="d1" cx="669.3" cy="115.7" r="5"/><circle class="hit" cx="669.3" cy="115.7" r="12"/></g>
-<text class="lab" x="678.3" y="119.7" text-anchor="start">bc_gru</text>
+train steps in budget: 3922.6666666666665</title><circle class="d1" cx="380.5" cy="147.8" r="5"/><circle class="hit" cx="380.5" cy="147.8" r="12"/></g>
+<text class="lab" x="389.5" y="137.8" text-anchor="start">bc_gru</text>
+<g><title>map_planner (classical)
+nav_success: 0.9550
+latency bs1 1T: 3.70 ms
+params: 0
+train steps in budget: 1</title><circle class="d1" cx="701.1" cy="101.2" r="5"/><circle class="hit" cx="701.1" cy="101.2" r="12"/></g>
+<text class="lab" x="692.1" y="105.2" text-anchor="end">map_planner</text>
 <circle class="d1" cx="69" cy="58" r="5"/><text class="leg" x="79" y="62">established baseline</text>
 <circle class="d2" cx="219" cy="58" r="5"/><text class="leg" x="229" y="62">CPU-oriented / novel</text>
 </g></svg>

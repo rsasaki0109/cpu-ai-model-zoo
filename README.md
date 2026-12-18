@@ -42,7 +42,7 @@ cpuzoo bench --suite smoke                               # 2-minute sanity check
 | **Robot control: learned dynamics + MPC** — cart-pole swing-up from 60K random transitions (`cartpole`) or from 400 (`cartpole_few`); CEM plans with the model, acts on the true physics | `dyn_linear`, **`dyn_sindy`**, `dyn_mlp`, `dyn_ensemble` | swing-up success rate (upright for the final 2 s) |
 | **Drone: learned dynamics + MPC in wind** — planar quadrotor holding random targets while an unmodelled wind blows and a gust hits, from 60K (`quad_hover`) or 120 (`quad_hover_few`) transitions of tumbling in still air | same dynamics models | hover success (within 15 cm for the final 1 s, no crash) |
 | **Robot arm: learned dynamics + MPC** — planar two-link arm reaching random targets, from 60K (`arm_reach`) or 400 (`arm_reach_few`) random transitions | same dynamics models | reach success (hand within 5 cm for the final 0.5 s) |
-| **Robot navigation: imitation** — `lidar_nav`: 32-beam LiDAR + goal direction → 5 motion primitives, 200 unseen rooms | `goal_greedy`, `bc_mlp`, `bc_cnn`, `bc_gru`, **`*_dagger`** (each also reported behind a LiDAR safety filter) | success rate (goal reached, no collision) |
+| **Robot navigation: imitation** — `lidar_nav`: 32-beam LiDAR + goal direction → 5 motion primitives, 200 unseen rooms; `lidar_nav_traps`: the same in rooms with U-shaped pockets | `goal_greedy`, **`map_planner`**, `bc_mlp`, `bc_cnn`, `bc_gru`, `*_dagger` (each also reported behind a LiDAR safety filter) | success rate (goal reached, no collision) |
 
 Bold = CPU-oriented or recent architectures/methods that are the zoo's focus:
 
@@ -65,6 +65,7 @@ Bold = CPU-oriented or recent architectures/methods that are the zoo's focus:
 | `dyn_sindy` | SINDy (Brunton et al., 2016): sparse least squares over 56 polynomial terms of (ẋ, sin θ, cos θ, θ̇, u) | Fits in milliseconds with no backprop; a readable equation; ~0.05 ms per batched planner call |
 | `dyn_sindy_implicit` | SINDy with the mass matrix on the input side (`M(cos q) dv = poly`; implicit SINDy / SINDy-PI) and an invertibility check over all angles | Still one least-squares solve plus a 2x2 solve per call; 400 transitions reach every arm target |
 | `*_dagger` | DAgger (Ross et al., 2011) inside the wall-clock budget: the policy drives in fresh simulated rooms, the expert labels what it sees | The simulator is a few tensor ops, so on-policy data is cheaper on a CPU than more gradient steps |
+| `map_planner` | Not learned: an occupancy map built from its own scans as it drives (unknown = free), replanning to the goal every step with the expert's planner; knows its pose, not the map | Spatial memory as a 20x20 grid instead of a recurrent state; ~4 ms per decision on one core (30-100x a learned policy) |
 | LiDAR safety filter (`shield`) | Not a model: allows a motion primitive only if some 3-move sequence starting with it stays clear of what the scan sees, around any navigation policy (reported as `nav_success_shielded`) | Geometry on 32 ranges, ~0.2 ms; no map, no training |
 | `jepa_wm` | Predicts next-state *embeddings* (JEPA / LeWorldModel-style) with VICReg anti-collapse | No pixel decoder in the training loop; imagination runs in latent space |
 
@@ -101,7 +102,7 @@ model trained from scratch within the stated wall-clock budget. Latency = batch 
 ### Robotics in two charts
 
 Five small robots learned on a CPU (cart-pole, two-link arm, drone in wind, LiDAR robot, and the
-same robot trained in the browser). The summary, with five lessons, is in
+same robot trained in the browser). The summary, with six lessons, is in
 **[docs/robotics.md](docs/robotics.md)**; findings 19-26 below have the details.
 
 ![With little data, which learned model controls the robot?](results/plots/robotics_models.svg)
@@ -456,6 +457,24 @@ same robot trained in the browser). The summary, with five lessons, is in
    policy behind the same filter (91.8-95.5%) and the expert: in these rooms, once the safety
    layer plans a few moves ahead, there is nothing left for imitation learning to add. The
    browser robot uses the same search, ported to JavaScript.
+
+29. **In rooms with traps, the robot needs a map, not more learning.** `lidar_nav_traps` adds
+   3-5 U-shaped walls per room (`trap_maps`): pockets that a robot heading for a goal behind
+   them drives into, with the way out behind it. 200 unseen rooms, 3 seeds, 120 s per policy.
+   The map-aware expert reaches 93.5%; turning toward the goal behind the safety filter 82.8%.
+   Learning does not close the gap: cloned MLP / CNN / GRU 67-69% alone and **81.5-83.5%**
+   behind the filter; DAgger 70-75% alone but 78-80% behind it, with more timeouts (the policy
+   learns to dither, the filter no longer saves it). The GRU's memory does not help. What does
+   is memory of the explicit kind: `map_planner` marks the cell of every LiDAR hit in a 20x20
+   occupancy grid, assumes unknown cells are free, and replans with the expert's own planner on
+   that grid every step. It knows its pose (odometry) and the goal, never the map: **92.5%** in
+   the trap rooms and 95.5% in the ordinary ones (expert 93.5% / 95.7%), with no training, at
+   ~4 ms per decision for one robot on one core (0.25 ms per robot when 200 rooms run as one
+   batch): 30-100x a learned policy, still far inside a 50 ms control step. One detail decided it: marking the cell 2 cm *beyond* each hit
+   put false walls behind one-cell-thick walls in 86% of rooms and left the robot circling
+   (85%); marking the hit sample itself, which by construction lies inside the wall, gives
+   zero false walls. For these robots the useful division of labour is a map and a planner for
+   where to go, geometry for not crashing, and learning for what neither can write down.
 
 ## How the benchmark works
 

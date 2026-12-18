@@ -5,6 +5,7 @@
   so a wall looks the same in any direction), then an MLP with the goal.
 * ``bc_gru``  : the CNN encoder + a GRU (128) so the policy can remember what it has seen,
   e.g. that it already tried the left side of an obstacle.
+* ``goal_greedy`` / ``map_planner``: classical baselines with no learning (see their docstrings).
 
 All are tiny (20K-70K parameters): one decision costs well under a millisecond on a CPU core,
 which is what a 10-50 Hz robot control loop needs.
@@ -17,7 +18,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from ..data.lidar import ACTIONS, BEAMS
+from ..data.lidar import ACTIONS, BEAMS, G, N_ACT, distance_field, finite_field, mark_hits, plan_on_map
 from ..registry import register_model
 from ..train import build_optimizer, lr_factor
 from ..tasks.navigation import masked_ce
@@ -161,6 +162,35 @@ class GoalGreedy(_Policy):
                 description="No learning: turn toward the goal (reported alone and behind the safety filter)")
 def goal_greedy(spec):
     return GoalGreedy(spec)
+
+
+class MapPlanner(GoalGreedy):
+    """No learning, explicit memory: builds an occupancy map of the room from its own scans as it
+    drives (unknown cells are assumed free), and every step replans to the goal on that map with
+    the expert's planner (:func:`~cpuzoo.data.lidar.plan_on_map`). It needs its pose and the goal
+    position (odometry), never the map. The task calls ``bind(world)`` before a closed-loop run;
+    unbound (e.g. for latency or agreement measurements) it falls back to turning toward the goal."""
+
+    def bind(self, world):
+        self.world = world
+        b = torch.zeros(world.n, G, G, dtype=torch.bool)
+        b[:, 0, :] = b[:, -1, :] = b[:, :, 0] = b[:, :, -1] = True       # the room's outer walls
+        self.belief = b
+
+    def step(self, obs, state=None):
+        w = getattr(self, "world", None)
+        if w is None or obs.shape[0] != w.n:
+            return super().step(obs, state)
+        mark_hits(self.belief, obs, w.pos, w.heading)
+        Dfin = finite_field(distance_field(self.belief, w.goal_cell))
+        a = plan_on_map(self.belief, Dfin, w.pos, w.heading, w.goal)
+        return F.one_hot(a, N_ACT).float() * 10.0, state
+
+
+@register_model("map_planner", family="classical", kinds=NAV,
+                description="No learning: occupancy map from its own scans + replanning every step (knows its pose, not the map)")
+def map_planner(spec):
+    return MapPlanner(spec)
 
 
 @register_model("bc_mlp", family="mlp", kinds=NAV, description="2x256 MLP on LiDAR scan + goal (behaviour cloning)",

@@ -148,3 +148,27 @@ def test_shield_lookahead_avoids_dead_ends():
         w = World(60, torch.Generator().manual_seed(77_000))
         res[depth] = run_policy(lambda o, s: (shield(o, g.seq(o)[0], depth=depth)[0], s), w, max_steps=200)
     assert res[3]["crash"] < res[1]["crash"] and res[3]["success"] > res[1]["success"]
+
+
+def test_trap_maps_are_walled_harder_rooms():
+    from cpuzoo.data.lidar import random_maps, trap_maps
+
+    t = trap_maps(50, torch.Generator().manual_seed(0))
+    assert t[:, 0].all() and t[:, -1].all() and t[:, :, 0].all() and t[:, :, -1].all()
+    assert t.float().mean() > random_maps(50, torch.Generator().manual_seed(0)).float().mean()
+    w = World(20, torch.Generator().manual_seed(1), style="traps")
+    assert torch.isfinite(w.D[torch.arange(20), w.start_cell[:, 0], w.start_cell[:, 1]]).all()   # goal reachable
+
+
+def test_map_planner_maps_from_scans_and_reaches_goals():
+    from cpuzoo.data.lidar import mark_hits
+
+    w = World(30, torch.Generator().manual_seed(5), style="traps")
+    b = torch.zeros_like(w.occ)
+    mark_hits(b, w.obs(), w.pos, w.heading)
+    assert b.any() and not (b & ~w.occ).any()          # it only ever marks real walls
+    t = get_task("lidar_nav_traps", seed=0, n_train=20, n_eval=30).setup()
+    m = build_model("map_planner", t)
+    m.fit(t, {}, 1)
+    r = t.evaluate(m, {})
+    assert r["nav_success"] >= 0.8 and r["ms_per_decision"] < 50

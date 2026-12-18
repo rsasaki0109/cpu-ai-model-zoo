@@ -46,6 +46,31 @@ def random_maps(n: int, gen: torch.Generator, n_boxes=(5, 10)) -> torch.Tensor:
     return occ                                   # occ[n, ix, iy]
 
 
+def trap_maps(n: int, gen: torch.Generator, n_cups=(3, 5), n_boxes=(2, 4)) -> torch.Tensor:
+    """Harder rooms: U-shaped walls ("cups", 5-9 cells wide, arms 2-4 cells deep, any of four
+    orientations) plus a few boxes. A cup facing the robot is a pocket: heading straight for a
+    goal behind it leads in, and the way out is backwards, which the scan alone does not show."""
+    occ = random_maps(n, gen, n_boxes)
+    ii = torch.arange(G)
+    for c in range(n_cups[1]):
+        on = c < torch.randint(n_cups[0], n_cups[1] + 1, (n,), generator=gen)
+        span = torch.randint(5, 10, (n,), generator=gen)
+        depth = torch.randint(2, 5, (n,), generator=gen)
+        x0 = torch.randint(1, G - 1, (n,), generator=gen)
+        y0 = torch.randint(1, G - 1, (n,), generator=gen)
+        o = torch.randint(0, 4, (n,), generator=gen)               # which side is open
+        X, Y = ii[None, :, None], ii[None, None, :]
+        u, v = (X - x0[:, None, None]), (Y - y0[:, None, None])     # cup in local coordinates
+        a = torch.where((o % 2 == 0)[:, None, None], u, v)          # along the base
+        b = torch.where((o % 2 == 0)[:, None, None], v, u)          # along the arms
+        b = torch.where((o >= 2)[:, None, None], -b, b)
+        sp, dp = span[:, None, None], depth[:, None, None]
+        base = (b == 0) & (a >= 0) & (a < sp)
+        arms = ((a == 0) | (a == sp - 1)) & (b >= 0) & (b <= dp)
+        occ |= (base | arms) & on[:, None, None]
+    return occ
+
+
 def _shift(D, dx, dy, fill):
     out = torch.full_like(D, fill)
     sx = slice(max(dx, 0), G + min(dx, 0))
@@ -151,12 +176,53 @@ def move(pos, heading, a):
     return p, torch.atan2(torch.sin(h), torch.cos(h))
 
 
+def finite_field(D):
+    """Replace unreachable cells (inf) by a cost a little above the largest reachable one."""
+    fin = torch.isfinite(D)
+    dmax = torch.where(fin, D, torch.zeros_like(D)).amax((1, 2))
+    return torch.where(fin, D, (dmax + 3.0)[:, None, None].expand_as(D))
+
+
+def plan_on_map(occ, Dfin, pos, heading, goal, lookahead=2):
+    """Best first primitive of all two-primitive plans (+ a short straight run), scored by
+    collisions with ``occ`` along the way, then the cost-to-go ``Dfin`` at the end. On the true
+    map this is the expert; on a map built from the robot's own scans, the mapping planner."""
+    n = occ.shape[0]
+    a1 = torch.arange(N_ACT).repeat_interleave(N_ACT).expand(n, N_ACT * N_ACT)
+    a2 = torch.arange(N_ACT).repeat(N_ACT).expand(n, N_ACT * N_ACT)
+    p = pos[:, None].expand(n, N_ACT * N_ACT, 2)
+    h = heading[:, None].expand(n, N_ACT * N_ACT)
+    hits = torch.zeros(n, N_ACT * N_ACT)
+    seq = [a1, a2] + [torch.zeros_like(a1)] * lookahead
+    for k, a in enumerate(seq):
+        p, h = move(p, h, a)
+        hits = hits + collides(occ, p).float() * 0.5 ** k
+    near = (p - goal[:, None]).norm(dim=-1) < GOAL_TOL
+    cost = 100.0 * hits + _interp(Dfin, p) - 5.0 * near
+    return a1[torch.arange(n), cost.argmin(-1)]
+
+
+def mark_hits(belief, obs, pos, heading):
+    """Add what one scan shows to an occupancy map (n, G, G), in place: the cell of every beam's
+    hit point. That point is the ray sample that stopped the beam, so it lies inside the wall;
+    nudging it further can land in the free cell behind a one-cell wall and close a real passage.
+    Needs the robot's pose, not the map."""
+    r = obs[:, :BEAMS] * MAX_RANGE
+    ang = heading[:, None] + _BEAM_ANG[None]
+    end = pos[:, None] + torch.stack([torch.cos(ang), torch.sin(ang)], -1) * r[..., None]
+    hit = r < MAX_RANGE - 1e-4
+    c = (end / CELL).floor().long().clamp(0, G - 1)
+    idx = torch.arange(belief.shape[0])[:, None].expand_as(hit)
+    belief[idx[hit], c[..., 0][hit], c[..., 1][hit]] = True
+    return belief
+
+
 class World:
     """n independent maps, each with a robot, a goal and the expert's distance field."""
 
-    def __init__(self, n: int, gen: torch.Generator, min_goal_dist=4.0):
+    def __init__(self, n: int, gen: torch.Generator, min_goal_dist=4.0, style="boxes"):
         self.n = n
-        self.occ = random_maps(n, gen)
+        self.occ = trap_maps(n, gen) if style == "traps" else random_maps(n, gen)
         free = ~self.occ
         # goal: any free cell; start: a reachable free cell at least min_goal_dist away
         gi = torch.multinomial(free.reshape(n, -1).float(), 1, generator=gen)[:, 0]
@@ -168,9 +234,7 @@ class World:
             ok[bad] = torch.isfinite(self.D[bad]) & (self.D[bad] > 0)
         si = torch.multinomial(ok.reshape(n, -1).float() + 1e-9, 1, generator=gen)[:, 0]
         self.start_cell = torch.stack([si // G, si % G], -1)
-        fin = torch.isfinite(self.D)
-        dmax = torch.where(fin, self.D, torch.zeros_like(self.D)).amax((1, 2))
-        self.Dfin = torch.where(fin, self.D, (dmax + 3.0)[:, None, None].expand_as(self.D))
+        self.Dfin = finite_field(self.D)
         self.goal = (self.goal_cell.float() + 0.5) * CELL
         self.reset(gen)
 
@@ -186,22 +250,8 @@ class World:
         return observe(self.occ, self.pos, self.heading, self.goal)
 
     def expert(self, lookahead=2):
-        """Best first primitive of all two-primitive plans (+ a short straight run), scored by
-        collisions along the way, then cost-to-go at the end."""
-        n = self.n
-        a1 = torch.arange(N_ACT).repeat_interleave(N_ACT).expand(n, N_ACT * N_ACT)
-        a2 = torch.arange(N_ACT).repeat(N_ACT).expand(n, N_ACT * N_ACT)
-        p = self.pos[:, None].expand(n, N_ACT * N_ACT, 2)
-        h = self.heading[:, None].expand(n, N_ACT * N_ACT)
-        hits = torch.zeros(n, N_ACT * N_ACT)
-        seq = [a1, a2] + [torch.zeros_like(a1)] * lookahead
-        for k, a in enumerate(seq):
-            p, h = move(p, h, a)
-            hits = hits + collides(self.occ, p).float() * 0.5 ** k
-        near = (p - self.goal[:, None]).norm(dim=-1) < GOAL_TOL
-        cost = 100.0 * hits + _interp(self.Dfin, p) - 5.0 * near
-        best = cost.argmin(-1)
-        return a1[torch.arange(n), best]
+        """The privileged expert: plans on the true map (:func:`plan_on_map`)."""
+        return plan_on_map(self.occ, self.Dfin, self.pos, self.heading, self.goal, lookahead)
 
     def step(self, a, crash_ends=True):
         live = ~self.done
@@ -273,14 +323,14 @@ def shield(obs, logits, margin=0.05, depth=3):
 
 
 @torch.no_grad()
-def collect_demos(n_maps: int, steps: int, gen: torch.Generator, noise=0.25, policy=None):
+def collect_demos(n_maps: int, steps: int, gen: torch.Generator, noise=0.25, policy=None, style="boxes"):
     """Demonstrations labelled by the expert. With ``policy=None`` the expert drives, with
     DART-style noise injection: with prob ``noise`` a random primitive is executed, but the
     label is always the expert's choice, so the data cover the recovery states a cloned policy
     drifts into. With ``policy(obs, state) -> (action, state)`` the *learner* drives and the
     expert only labels (DAgger). Collisions block the move instead of ending the episode.
     Returns obs (n, T, D), expert actions (n, T), valid mask (n, T)."""
-    w = World(n_maps, gen)
+    w = World(n_maps, gen, style=style)
     O, A, M = [], [], []
     state = None
     for _ in range(steps):

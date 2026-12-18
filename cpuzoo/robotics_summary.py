@@ -113,6 +113,8 @@ def additions_svg(raw, width=760):
         ("LiDAR robot, unseen rooms", "cloned CNN → + safety filter", nav("bc_cnn"), nav("bc_cnn", "nav_success_shielded")),
         ("LiDAR robot, unseen rooms", "no learning → + safety filter", nav("goal_greedy"),
          nav("goal_greedy", "nav_success_shielded")),
+        ("LiDAR robot, rooms with U-shaped traps", "head for goal + filter → own map",
+         _mean(raw, "lidar_nav_traps", "goal_greedy", "nav_success_shielded"), _mean(raw, "lidar_nav_traps", "map_planner")),
         ("LiDAR robot, in the browser", "clone 15 drives → + 4 DAgger rounds", 66.8, 81.7),
     ]
     ml, mr, top, rowh = 300, 50, 96, 34

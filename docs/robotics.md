@@ -31,9 +31,10 @@ Two ways to get a robot to do something, both cheap on a CPU:
 | Two-link arm | reach a target and stop | 400 transitions | SINDy + mass matrix 100% (MLP 94%) | [Move an arm](https://rsasaki0109.github.io/cpu-ai-model-zoo/#arm) |
 | Drone (2D quadrotor) | hold a target in unmodelled wind + a gust | 120 transitions (6 s) | SINDy + wind estimate 99% | [Fly a drone](https://rsasaki0109.github.io/cpu-ai-model-zoo/#drone) |
 | LiDAR robot | reach a flag in an unseen room, never touch a wall | 1,000 expert drives, 2 min | cloned CNN + safety filter 96%, no learning + filter 95% (expert 96%) | [Drive a robot](https://rsasaki0109.github.io/cpu-ai-model-zoo/#robot) |
+| LiDAR robot, rooms with traps | the same, with U-shaped pockets | nothing (maps as it drives) | own occupancy map + replanning 92.5% (learned + filter ≤ 84%, expert 94%) | – |
 | LiDAR robot, in the browser | the same, trained in JavaScript | 15 expert drives + 4 DAgger rounds | 82% (95% with the filter) | same tab, *Teach one here* |
 
-## Five lessons
+## Six lessons
 
 1. **With little data, a sparse equation beats a neural net, when its terms fit the physics.**
    Sparse regression over polynomial terms (SINDy) needs no backprop, fits in milliseconds and
@@ -72,6 +73,12 @@ Two ways to get a robot to do something, both cheap on a CPU:
    only turns toward the goal goes from 36% to 95% behind the filter, as good as any learned
    policy: in these rooms the learned part has nothing left to add. Learn the part that is hard
    to write down; check the part that is easy to check.
+6. **When the room has traps, remember it explicitly.** In rooms with U-shaped pockets the
+   filtered no-learning policy falls to 83% (expert 94%), and no learned policy does better:
+   cloning with or without a GRU's memory, or with DAgger, ends at 78-84% behind the filter. A
+   robot that writes every LiDAR hit into a 20x20 occupancy grid and replans on it each step
+   reaches 92.5%, with no training and ~4 ms per decision on one core. Memory as a map beats memory as a
+   recurrent state here.
 
 ## Why this suits a CPU
 
